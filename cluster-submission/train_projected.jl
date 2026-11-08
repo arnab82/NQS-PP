@@ -86,14 +86,19 @@ end
 io = resume ? open(out * ".log.csv", "a") : open(out * ".log.csv", "w"); resume || println(io, "iter,E,err,varE,acc,S2")
 s2λ = env_float("S2_LAMBDA", 0.0); s2sub = env_int("S2_SUBSET", 0)
 s2λ != 0 && @printf("spin penalty: minimising ⟨H⟩ + %.4g ⟨S²_tot⟩ (S2_SUBSET = %d)\n", s2λ, s2sub)
-best = (Inf, copy(sym.p)); prev = copy(sym.p); ηscale = 1.0; nrev = 0
-if resume
-    pb = Vector{T}(undef, length(sym.p)); read!(out * ".sym", pb); rs = split(read(out * ".resume", String))
-    best = (parse(Float64, rs[3]) * l.N, pb); ηscale = parse(Float64, rs[2]); nrev = parse(Int, rs[4])
+# prev = the parameters the next samples are drawn from; good = the last parameters whose samples passed every check
+# (the revert target); best = lowest sampled E among passed checks (the saved output). Reverts restore `good` and reset
+# `prev` to it, so an energy is never attributed to parameters it was not measured on.
+best = (Inf, copy(sym.p)); prev = copy(sym.p); good = copy(sym.p); ηscale = 1.0; nrev = 0; consec = 0
+dshift0 = env_float("DIAG_SHIFT", 1e-3); dshift = dshift0      # SR diagonal shift: ×2 per revert (≤ 0.1), relaxes ×0.9
+maxcons = env_int("MAX_CONSEC_REVERTS", 30)                   # give up only after this many reverts in a row
+if resume                                 # start from the current parameters; revert counts are per segment
+    rs = split(read(out * ".resume", String)); ηscale = parse(Float64, rs[2])
+    length(rs) >= 5 && (dshift = parse(Float64, rs[5]))
 end
 srmode = Symbol(env_str("SR_MODE", "auto"))
 vhist = Float64[]; shist = Float64[]                       # recent accepted var(E) and ⟨S²⟩ (spike guard)
-spikef = env_float("VAR_SPIKE", 6.0); maxrev = env_int("MAX_REVERTS", 100)
+spikef = env_float("VAR_SPIKE", 10.0)
 # S² jump rule: once the energy is within S2_JUMP_EWIN (2 %) of the reference E_REF (E/N, Pauli units; without a
 # reference, of the best sampled energy so far), a step whose ⟨S²⟩ jumps from below 1 (last accepted value) to
 # S2_JUMP (4) or more is undone
@@ -107,22 +112,23 @@ for it in it0+1:iters
     η = ηscale * η0 * (fr < 0.3 ? 1.0 : fr < 0.7 ? 0.4 : 0.15)
     result = try
         psr_step!(r, sym, perms, l.bonds, l.J; nsamples = fr < 0.6 ? ns : 2ns, η = η, rng = rng,
-                  max_step = env_float("MAX_STEP", 0.05), diag_shift = env_float("DIAG_SHIFT", 1e-3),
+                  max_step = env_float("MAX_STEP", 0.05), diag_shift = dshift,
                   s2_lambda = s2λ, s2_subset = s2sub, measure_s2 = s2λ != 0 || it == 1 || it % 10 == 0, sr_mode = srmode)
     catch err
         recoverable(err) || rethrow()
         nothing
     end
     if result === nothing
-        global nrev += 1; sym.p .= best[2]; expand!(r, sym); global ηscale = max(ηfloor, ηscale / 2)
-        @printf("%5d  REVERT: numerical minSR failure, η scale %.3f\n", it, ηscale); flush(stdout)
-        nrev > maxrev && error("projected training keeps diverging: lower ETA or raise DIAG_SHIFT")
+        global nrev += 1; global consec += 1; sym.p .= good; expand!(r, sym); global prev = copy(good)
+        global ηscale = max(ηfloor, ηscale / 2); global dshift = min(0.1, 2dshift)
+        @printf("%5d  REVERT: numerical minSR failure, η scale %.3f, diag shift %.1e\n", it, ηscale, dshift); flush(stdout)
+        consec > maxcons && error("projected training: $maxcons reverts in a row: lower ETA or raise DIAG_SHIFT")
         continue
     end
     E, dE, varE, acc, S2 = result
     # collapse guard: energies are measured on the parameters before this step; if they are far above the best so far
     # (or sampling froze), go back to the best parameters and halve the learning rate
-    # spike guard (VAR_SPIKE, default 6): a step whose var(E) or ⟨S²⟩ jumps far above the recent median is also a bad
+    # spike guard (VAR_SPIKE, default 10; 6 also caught heavy-tailed var(E) noise at 6–16× the median): a step whose var(E) or ⟨S²⟩ jumps far above the recent median is also a bad
     # step even when E itself looks fine (e.g. 4×4 J1–J2 it 220: var/N 0.02 → 0.43 with E within 0.2 %); revert it too
     vmed = length(vhist) >= 10 ? sort(vhist)[cld(length(vhist), 2)] : Inf
     smed = length(shist) >= 5 ? sort(shist)[cld(length(shist), 2)] : Inf
@@ -134,14 +140,16 @@ for it in it0+1:iters
     sspike |= sjump
     if !all(isfinite, (E, dE, varE, acc)) || !all(isfinite, sym.p) || acc < 0.02 || E < Elow ||
        (isfinite(best[1]) && E > best[1] + max(10dE, 0.02 * abs(best[1]))) || vspike || sspike
-        global nrev += 1; sym.p .= best[2]; expand!(r, sym); global ηscale = max(ηfloor, ηscale / 2)
+        global nrev += 1; global consec += 1; sym.p .= good; expand!(r, sym); global prev = copy(good)
+        global ηscale = max(ηfloor, ηscale / 2); global dshift = min(0.1, 2dshift)
         sjump && @printf("%5d  S² jump %.3f → %.3f with E/N %.6f within %.3g %% of %.6f\n", it, shist[end], S2, E / l.N, 100ewin, eanchor)
-        @printf("%5d  REVERT (E = %.4f, acc %.3f, var/N %.4f vs median %.4f, S² %.4f vs median %.4f): back to best E = %.4f, η scale %.3f\n",
-                it, E, acc, varE / l.N, vmed / l.N, S2, smed, best[1], ηscale); flush(stdout)
-        nrev > maxrev && error("projected training keeps reverting ($maxrev): lower ETA or raise DIAG_SHIFT / VAR_SPIKE")
+        @printf("%5d  REVERT (E = %.4f, acc %.3f, var/N %.4f vs median %.4f, S² %.4f vs median %.4f): back to last good parameters, η scale %.3f, diag shift %.1e (%d in a row, %d total)\n",
+                it, E, acc, varE / l.N, vmed / l.N, S2, smed, ηscale, dshift, consec, nrev); flush(stdout)
+        consec > maxcons && error("projected training: $maxcons reverts in a row: lower ETA or raise DIAG_SHIFT / VAR_SPIKE")
         continue
     end
-    global ηscale = min(1.0, 1.05ηscale)
+    global ηscale = min(1.0, 1.05ηscale); global dshift = max(dshift0, 0.9dshift); global consec = 0
+    global good = copy(prev)                              # these samples came from prev and passed: new revert target
     push!(vhist, varE); length(vhist) > 20 && popfirst!(vhist)
     isfinite(S2) && (push!(shist, S2); length(shist) > 10 && popfirst!(shist))
     E < best[1] && (global best = (E, copy(prev)))       # prev = the parameters these samples came from
@@ -152,7 +160,7 @@ for it in it0+1:iters
         atomic_write(out * ".bin", getparams(rb)); atomic_write(out * ".sym", sb.p)
         if isfinite(best[1])                                   # resume point: current parameters + bookkeeping
             atomic_write(out * ".cur", sym.p)
-            open(out * ".resume.tmp", "w") do f; println(f, it, " ", ηscale, " ", best[1] / l.N, " ", nrev); end
+            open(out * ".resume.tmp", "w") do f; println(f, it, " ", ηscale, " ", best[1] / l.N, " ", nrev, " ", dshift); end
             mv(out * ".resume.tmp", out * ".resume"; force = true)
         end
     end
