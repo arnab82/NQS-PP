@@ -1,0 +1,13 @@
+STARTED 2026-11-05 19:20:36 | 4x4 xtx, source 1 | CompositeTruncation{Tuple{CoeffTruncation, WeightTruncation}}((CoeffTruncation(1.0e-6), WeightTruncation(6))) | t ≤ 0.40 dt 0.05 | RBM α=4 rbm_4x4_alpha4.bin | chunk 1/1, 80000 samples (seed 1001) in 1.9s, acc 0.337 | 6 threads
+OUT=/Users/arnab/arnab/workspace/PP-Dynamics/NQS/data/4x4/ppnqs_iso/nqs_corr_xtx_4x4_cut1e-6_w6_a4_t1_s1.csv
+     t        |W|   groups     prop    group  contract                 C_c(t)  RSS GB
+ 0.000          1        1     0.0s     0.1s      0.5s    1.00000  +0.00000i     0.5
+ 0.050      19504     1080     0.2s     0.0s     23.6s    0.90931  -0.35870i     0.5
+ 0.100      92111     2145     0.3s     0.0s     53.2s    0.66860  -0.62167i     0.5
+ 0.150     263620     3510     0.7s     0.1s     97.4s    0.35409  -0.73330i     0.5
+ 0.200     576472     4425     1.8s     0.1s    152.4s    0.05119  -0.69070i     0.6
+ 0.250     835251     4799     5.3s     0.3s    182.6s   -0.17120  -0.53035i     0.8
+ 0.300    1152628     4923     5.1s     0.3s    196.7s   -0.27246  -0.30773i     0.8
+ 0.350    1387733     4943     6.9s     0.3s    258.1s   -0.24481  -0.08597i     0.8
+ 0.400    1539950     4944     7.9s     0.2s    340.3s   -0.11401  +0.07067i     0.9
+COMPLETED 2026-11-05 19:42:52

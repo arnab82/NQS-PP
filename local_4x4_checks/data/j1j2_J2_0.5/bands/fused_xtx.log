@@ -1,0 +1,54 @@
+point group |G| = 8, irrep characters 1,1,1,1,1,1,1,1
+STARTED 2026-11-07 21:19:12 | J1J2 square 4x4 J1=1.0 J2=0.5 xtx, source 1 | CoeffTruncation(1.0e-6) | t ≤ 0.50 dt 0.05 | RBM α=4 rbm_j1j2_4x4_J2_0.5_proj_a4_s2.bin | chunk 1/1, 40000 samples (seed 1001) in 68.9s, acc 0.187 | 4 threads
+OUT=/Users/arnab/arnab/workspace/PP-Dynamics/NQS/data/j1j2_s2/4x4/bands/results/nqs_corr_xtx_j1j2_4x4_J2_0.5_proj_c1_cut1e-6w0_t1_s1.csv
+     t        |W|   groups     prop    group  contract                 C_c(t)  RSS GB
+ 0.000          1        1     0.0s     0.1s      3.9s    1.00000  -0.00000i     0.6
+
+[12063] signal 15: Terminated: 15
+in expression starting at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/cluster/pp_nqs_fused.jl:226
+__psynch_cvwait at /usr/lib/system/libsystem_kernel.dylib (unknown line)
+unknown function (ip: 0x0)
+unknown function (ip: 0x142774268)
+unknown function (ip: 0x0)
+/ at ./complex.jl:397
+log1p at ./complex.jl:762
+lncosh at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/nqs_core.jl:99 [inlined]
+#corr_all_j!#145 at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/cluster/pp_nqs_lib.jl:211
+corr_all_j! at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/cluster/pp_nqs_lib.jl:170 [inlined]
+macro expansion at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/projected.jl:221 [inlined]
+#255#threadsfor_fun#243 at ./threadingconstructs.jl:253
+#255#threadsfor_fun at ./threadingconstructs.jl:220 [inlined]
+#1 at ./threadingconstructs.jl:154
+unknown function (ip: 0x1427a4053)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/./julia.h:2157 [inlined]
+start_task at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/task.c:1202
+unknown function (ip: 0x0)
+log1p at ./special/log.jl:0
+log at ./complex.jl:666
+log1p at ./complex.jl:762
+lncosh at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/nqs_core.jl:99 [inlined]
+#corr_all_j!#145 at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/cluster/pp_nqs_lib.jl:211
+corr_all_j! at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/cluster/pp_nqs_lib.jl:170 [inlined]
+macro expansion at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/projected.jl:221 [inlined]
+#255#threadsfor_fun#243 at ./threadingconstructs.jl:253
+#255#threadsfor_fun at ./threadingconstructs.jl:220 [inlined]
+#1 at ./threadingconstructs.jl:154
+unknown function (ip: 0x1427a4053)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/./julia.h:2157 [inlined]
+start_task at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/task.c:1202
+unknown function (ip: 0x0)
+Complex at ./complex.jl:14 [inlined]
+log at ./complex.jl:670
+log1p at ./complex.jl:762
+lncosh at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/nqs_core.jl:99 [inlined]
+#corr_all_j!#145 at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/cluster/pp_nqs_lib.jl:211
+corr_all_j! at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/cluster/pp_nqs_lib.jl:170 [inlined]
+macro expansion at /Users/arnab/arnab/workspace/PP-Dynamics/file-transfer-NQS/projected.jl:221 [inlined]
+#255#threadsfor_fun#243 at ./threadingconstructs.jl:253
+#255#threadsfor_fun at ./threadingconstructs.jl:220 [inlined]
+#1 at ./threadingconstructs.jl:154
+unknown function (ip: 0x1427a4053)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/./julia.h:2157 [inlined]
+start_task at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/task.c:1202
+unknown function (ip: 0x0)
+Allocations: 74059976 (Pool: 74058950; Big: 1026); GC: 276

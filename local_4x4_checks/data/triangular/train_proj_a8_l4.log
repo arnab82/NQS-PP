@@ -1,0 +1,98 @@
+irrep characters: 1 1 1 1 1 1 1 1 1 1 1 1
+STARTED 11:18:54 | triangular 4x4 J=1.0, N = 16 | point-group-projected symmetric RBM α = 8 (ComplexF64), 128 params, |G| = 12
+spin penalty: minimising ⟨H⟩ + 4 ⟨S²_tot⟩ (S2_SUBSET = 0)
+S² jump rule: revert if ⟨S²⟩ goes from < 1 to ≥ 4 while E/N is within 2 % of E_REF = -2.138879
+    1  E/N = 2.996015 ± 0.001873 (S·S 0.749004)  var/N 0.1123  acc 0.97  S² 71.9240  3.8s
+   10  E/N = 2.508006 ± 0.020457 (S·S 0.627001)  var/N 13.3918  acc 0.68  S² 62.6645  1.3s
+   20  E/N = 1.952201 ± 0.024759 (S·S 0.488050)  var/N 19.6168  acc 0.56  S² 51.7997  1.2s
+   30  E/N = 1.310114 ± 0.025673 (S·S 0.327529)  var/N 21.0906  acc 0.49  S² 39.4247  1.1s
+   40  E/N = 0.729550 ± 0.021001 (S·S 0.182387)  var/N 14.1130  acc 0.46  S² 28.2991  1.1s
+   50  E/N = 0.230832 ± 0.021857 (S·S 0.057708)  var/N 15.2868  acc 0.46  S² 18.5983  1.1s
+   60  E/N = -0.385966 ± 0.020650 (S·S -0.096492)  var/N 13.6458  acc 0.43  S² 9.4423  1.0s
+   70  E/N = -1.186811 ± 0.019387 (S·S -0.296703)  var/N 12.0274  acc 0.38  S² 2.7764  1.2s
+   80  E/N = -1.903366 ± 0.010819 (S·S -0.475842)  var/N 3.7457  acc 0.28  S² 0.3924  1.0s
+   90  E/N = -2.096717 ± 0.005671 (S·S -0.524179)  var/N 1.0291  acc 0.20  S² 0.0697  1.0s
+  100  E/N = -2.122480 ± 0.003197 (S·S -0.530620)  var/N 0.3271  acc 0.20  S² 0.0616  1.8s
+  110  E/N = -2.124725 ± 0.005632 (S·S -0.531181)  var/N 1.0151  acc 0.20  S² 0.0475  0.9s
+  120  E/N = -2.120918 ± 0.004201 (S·S -0.530229)  var/N 0.5648  acc 0.20  S² 0.0949  1.1s
+  130  E/N = -2.127042 ± 0.004851 (S·S -0.531761)  var/N 0.7531  acc 0.20  S² 0.0578  1.2s
+  140  E/N = -2.115536 ± 0.006348 (S·S -0.528884)  var/N 1.2897  acc 0.20  S² 0.1930  1.1s
+  150  E/N = -2.120039 ± 0.003532 (S·S -0.530010)  var/N 0.3992  acc 0.19  S² 0.0655  1.0s
+  160  E/N = -2.119774 ± 0.003741 (S·S -0.529943)  var/N 0.4479  acc 0.19  S² 0.1404  1.0s
+  170  E/N = -2.134199 ± 0.001898 (S·S -0.533550)  var/N 0.1153  acc 0.20  S² 0.0034  1.0s
+  180  E/N = -2.118751 ± 0.003865 (S·S -0.529688)  var/N 0.4781  acc 0.20  S² 0.1193  0.9s
+  190  E/N = -2.135203 ± 0.000873 (S·S -0.533801)  var/N 0.0244  acc 0.19  S² 0.0095  0.9s
+  200  E/N = -2.135813 ± 0.001179 (S·S -0.533953)  var/N 0.0445  acc 0.19  S² 0.0094  0.9s
+  202  REVERT (E = -34.1717, acc 0.190, var/N 0.2720 vs median 0.0302, S² 0.0131 vs median 0.0065): back to best E = -34.2059, η scale 0.500
+  207  REVERT (E = -34.1668, acc 0.193, var/N 0.5277 vs median 0.0302, S² 0.0144 vs median 0.0065): back to best E = -34.2059, η scale 0.304
+  209  REVERT (E = -34.1574, acc 0.192, var/N 0.5970 vs median 0.0302, S² 0.0147 vs median 0.0065): back to best E = -34.2059, η scale 0.160
+  210  REVERT (E = -34.1627, acc 0.192, var/N 0.2451 vs median 0.0302, S² 0.0092 vs median 0.0065): back to best E = -34.2059, η scale 0.080
+  212  REVERT (E = -34.1563, acc 0.191, var/N 0.4832 vs median 0.0302, S² 0.0140 vs median 0.0065): back to best E = -34.2059, η scale 0.042
+  213  REVERT (E = -34.1851, acc 0.193, var/N 0.8200 vs median 0.0302, S² -0.0048 vs median 0.0065): back to best E = -34.2059, η scale 0.031
+  215  REVERT (E = -34.1139, acc 0.192, var/N 0.7877 vs median 0.0302, S² 0.0172 vs median 0.0065): back to best E = -34.2059, η scale 0.031
+  217  REVERT (E = -34.1291, acc 0.192, var/N 0.2136 vs median 0.0302, S² 0.0111 vs median 0.0088): back to best E = -34.2059, η scale 0.031
+  220  REVERT (E = -34.1307, acc 0.194, var/N 0.9017 vs median 0.0334, S² 0.0118 vs median 0.0088): back to best E = -34.2059, η scale 0.031
+  222  REVERT (E = -34.1000, acc 0.197, var/N 0.2434 vs median 0.0342, S² 0.0126 vs median 0.0056): back to best E = -34.2059, η scale 0.031
+  225  REVERT (E = -34.2587, acc 0.191, var/N 0.7718 vs median 0.0342, S² 0.0007 vs median 0.0059): back to best E = -34.2059, η scale 0.031
+  230  E/N = -2.134462 ± 0.001938 (S·S -0.533615)  var/N 0.1201  acc 0.20  S² 0.0111  0.8s
+  240  E/N = -2.134819 ± 0.001321 (S·S -0.533705)  var/N 0.0559  acc 0.20  S² 0.0065  0.9s
+  246  REVERT (E = -34.1620, acc 0.191, var/N 0.5569 vs median 0.0576, S² 0.0089 vs median 0.0075): back to best E = -34.2059, η scale 0.041
+  250  E/N = -2.135713 ± 0.000706 (S·S -0.533928)  var/N 0.0160  acc 0.19  S² 0.0062  0.8s
+  260  E/N = -2.133997 ± 0.001388 (S·S -0.533499)  var/N 0.0617  acc 0.19  S² 0.0121  0.8s
+  270  E/N = -2.136185 ± 0.001123 (S·S -0.534046)  var/N 0.0404  acc 0.19  S² 0.0047  0.8s
+  274  REVERT (E = -34.1465, acc 0.193, var/N 0.8920 vs median 0.0404, S² 0.0094 vs median 0.0043): back to best E = -34.2059, η scale 0.077
+  280  E/N = -2.135648 ± 0.002117 (S·S -0.533912)  var/N 0.1435  acc 0.19  S² 0.0011  0.9s
+  290  E/N = -2.133470 ± 0.001042 (S·S -0.533367)  var/N 0.0348  acc 0.19  S² 0.0061  0.9s
+  298  REVERT (E = -34.0793, acc 0.194, var/N 1.9398 vs median 0.0412, S² 0.0126 vs median 0.0064): back to best E = -34.2059, η scale 0.119
+  300  E/N = -2.135902 ± 0.001256 (S·S -0.533975)  var/N 0.0505  acc 0.19  S² 0.0113  0.9s
+  310  E/N = -2.135321 ± 0.000938 (S·S -0.533830)  var/N 0.0281  acc 0.20  S² 0.0047  0.9s
+  320  E/N = -2.136738 ± 0.000723 (S·S -0.534185)  var/N 0.0167  acc 0.19  S² 0.0057  0.8s
+  330  E/N = -2.137320 ± 0.001492 (S·S -0.534330)  var/N 0.0712  acc 0.19  S² 0.0016  0.8s
+  336  REVERT (E = -34.1704, acc 0.199, var/N 0.1981 vs median 0.0309, S² 0.0024 vs median 0.0033): back to best E = -34.2059, η scale 0.361
+  340  E/N = -2.135426 ± 0.001201 (S·S -0.533856)  var/N 0.0462  acc 0.19  S² 0.0032  0.8s
+  350  E/N = -2.136322 ± 0.001110 (S·S -0.534080)  var/N 0.0394  acc 0.19  S² 0.0095  0.8s
+  353  REVERT (E = -34.1662, acc 0.196, var/N 1.9388 vs median 0.0437, S² 0.0211 vs median 0.0033): back to best E = -34.2059, η scale 0.394
+  360  E/N = -2.135598 ± 0.001081 (S·S -0.533899)  var/N 0.0748  acc 0.19  S² 0.0072  1.6s
+  362  REVERT (E = -34.1275, acc 0.194, var/N 1.1681 vs median 0.0472, S² 0.0083 vs median 0.0050): back to best E = -34.2059, η scale 0.291
+  370  E/N = -2.135878 ± 0.001089 (S·S -0.533970)  var/N 0.0760  acc 0.19  S² 0.0040  1.6s
+  376  REVERT (E = -34.2256, acc 0.195, var/N 0.3439 vs median 0.0424, S² 0.0012 vs median 0.0046): back to best E = -34.2059, η scale 0.275
+  380  REVERT (E = -34.1582, acc 0.195, var/N 0.4654 vs median 0.0472, S² 0.0055 vs median 0.0046): back to best E = -34.2059, η scale 0.159
+  386  REVERT (E = -34.2089, acc 0.194, var/N 0.4133 vs median 0.0645, S² 0.0050 vs median 0.0059): back to best E = -34.2059, η scale 0.101
+  390  E/N = -2.134950 ± 0.000802 (S·S -0.533737)  var/N 0.0411  acc 0.19  S² 0.0050  1.5s
+  400  E/N = -2.134157 ± 0.001226 (S·S -0.533539)  var/N 0.0963  acc 0.19  S² 0.0126  1.0s
+  410  E/N = -2.136551 ± 0.000722 (S·S -0.534138)  var/N 0.0334  acc 0.19  S² 0.0037  1.0s
+  415  REVERT (E = -34.2079, acc 0.194, var/N 0.4554 vs median 0.0334, S² 0.0012 vs median 0.0045): back to best E = -34.2059, η scale 0.199
+  416  REVERT (E = -34.1270, acc 0.193, var/N 0.3900 vs median 0.0334, S² 0.0112 vs median 0.0045): back to best E = -34.2059, η scale 0.099
+  420  E/N = -2.136104 ± 0.000608 (S·S -0.534026)  var/N 0.0237  acc 0.19  S² 0.0082  1.0s
+  427  REVERT (E = -34.1529, acc 0.192, var/N 0.3081 vs median 0.0330, S² 0.0103 vs median 0.0049): back to best E = -34.2059, η scale 0.081
+  430  E/N = -2.133698 ± 0.000950 (S·S -0.533424)  var/N 0.0577  acc 0.20  S² 0.0095  1.0s
+  440  E/N = -2.135010 ± 0.001025 (S·S -0.533752)  var/N 0.0672  acc 0.19  S² 0.0110  1.0s
+  441  REVERT (E = -34.1816, acc 0.192, var/N 0.3922 vs median 0.0559, S² 0.0037 vs median 0.0071): back to best E = -34.2059, η scale 0.076
+  442  REVERT (E = -34.1144, acc 0.191, var/N 1.2016 vs median 0.0559, S² 0.0121 vs median 0.0071): back to best E = -34.2059, η scale 0.038
+  450  E/N = -2.134364 ± 0.000800 (S·S -0.533591)  var/N 0.0410  acc 0.19  S² 0.0077  1.0s
+  460  E/N = -2.134179 ± 0.000564 (S·S -0.533545)  var/N 0.0203  acc 0.19  S² 0.0015  1.2s
+  470  REVERT (E = -34.1408, acc 0.189, var/N 0.4702 vs median 0.0410, S² 0.0154 vs median 0.0046): back to best E = -34.2059, η scale 0.071
+  480  E/N = -2.134679 ± 0.000866 (S·S -0.533670)  var/N 0.0480  acc 0.19  S² 0.0069  1.0s
+  485  REVERT (E = -34.2000, acc 0.193, var/N 0.4663 vs median 0.0480, S² 0.0056 vs median 0.0069): back to best E = -34.2059, η scale 0.071
+  490  E/N = -2.135285 ± 0.000701 (S·S -0.533821)  var/N 0.0314  acc 0.19  S² 0.0060  1.0s
+  500  E/N = -2.135742 ± 0.001144 (S·S -0.533935)  var/N 0.0837  acc 0.19  S² 0.0033  1.0s
+  502  REVERT (E = -34.1103, acc 0.191, var/N 1.1418 vs median 0.0673, S² 0.0139 vs median 0.0088): back to best E = -34.2059, η scale 0.077
+  506  REVERT (E = -34.1929, acc 0.193, var/N 0.4412 vs median 0.0680, S² -0.0001 vs median 0.0072): back to best E = -34.2059, η scale 0.045
+  510  E/N = -2.135642 ± 0.001088 (S·S -0.533910)  var/N 0.0757  acc 0.20  S² 0.0088  1.1s
+  513  REVERT (E = -34.1091, acc 0.196, var/N 1.2369 vs median 0.0680, S² 0.0137 vs median 0.0077): back to best E = -34.2059, η scale 0.031
+  520  E/N = -2.135182 ± 0.001345 (S·S -0.533796)  var/N 0.1158  acc 0.19  S² 0.0066  1.0s
+  525  REVERT (E = -34.1545, acc 0.192, var/N 0.5421 vs median 0.0757, S² 0.0068 vs median 0.0077): back to best E = -34.2059, η scale 0.031
+  530  E/N = -2.135387 ± 0.001108 (S·S -0.533847)  var/N 0.0786  acc 0.19  S² 0.0063  1.0s
+  536  REVERT (E = -34.1305, acc 0.193, var/N 0.4968 vs median 0.0786, S² 0.0078 vs median 0.0065): back to best E = -34.2059, η scale 0.031
+  540  E/N = -2.136793 ± 0.000858 (S·S -0.534198)  var/N 0.0471  acc 0.19  S² 0.0060  1.0s
+  550  E/N = -2.134274 ± 0.001236 (S·S -0.533569)  var/N 0.0978  acc 0.19  S² 0.0129  1.0s
+  560  REVERT (E = -34.1109, acc 0.193, var/N 1.3531 vs median 0.0713, S² 0.0123 vs median 0.0083): back to best E = -34.2059, η scale 0.048
+  566  REVERT (E = -34.1901, acc 0.192, var/N 0.4609 vs median 0.0713, S² 0.0062 vs median 0.0059): back to best E = -34.2059, η scale 0.031
+  570  E/N = -2.133997 ± 0.000846 (S·S -0.533499)  var/N 0.0458  acc 0.19  S² 0.0111  1.0s
+  576  REVERT (E = -34.1834, acc 0.191, var/N 0.8728 vs median 0.0705, S² 0.0076 vs median 0.0082): back to best E = -34.2059, η scale 0.031
+  580  E/N = -2.134934 ± 0.001075 (S·S -0.533734)  var/N 0.0740  acc 0.19  S² 0.0108  1.0s
+  590  E/N = -2.135304 ± 0.001040 (S·S -0.533826)  var/N 0.0692  acc 0.19  S² 0.0081  1.0s
+  592  REVERT (E = -34.1756, acc 0.196, var/N 0.4358 vs median 0.0717, S² 0.0009 vs median 0.0072): back to best E = -34.2059, η scale 0.032
+  600  E/N = -2.134318 ± 0.001121 (S·S -0.533579)  var/N 0.0804  acc 0.19  S² 0.0073  1.0s
+best sampled E/N = -2.137869 (S·S -0.534467); 36 reverts
+EXACT: projected RBM E/N = -0.533654 (S·S), exact -0.534720, rel err 1.99e-03, fidelity 0.99670

@@ -1,0 +1,32 @@
+STARTED 2026-10-23 15:08:47 | J1J2 square 4x4 J1=1.0 J2=0.5 xtx, source 1 | CoeffTruncation(1.0e-6) | t ≤ 0.60 dt 0.05 | RBM α=4 prbm_J20.5_a4.bin | chunk 1/1, 8000 samples (seed 1001) in 26.7s, acc 0.191 | 2 threads
+OUT=NQS/data/frustrated/j1j2_4x4_J0.5/results_projected/nqs_corr_xtx_J1J2_4x4_J0.5_c1_cut1e-6_t1_s1.csv
+     t        |W|   groups     prop    group  contract                 C_c(t)  RSS GB
+ 0.000          1        1     0.0s     0.2s      2.1s    1.00000  +0.00000i     0.6
+ 0.050      57486     1960     0.4s     0.0s    610.4s    0.95210  -0.27608i     0.6
+ 0.100     482782     5810     2.5s     0.1s   1854.5s    0.81863  -0.51335i     0.6
+ 0.150    2376441    11293    12.2s     0.5s   2863.5s    0.62288  -0.67905i     1.5
+ 0.200    8907312    18187    39.4s     1.5s   5957.4s    0.40727  -0.77234i     4.5
+
+[79030] signal 15: Terminated: 15
+in expression starting at /Users/arnab/arnab/workspace/PP-Dynamics/NQS/cluster/pp_nqs_fused.jl:178
+getindex at ./essentials.jl:917 [inlined]
+corr_all_j! at /Users/arnab/arnab/workspace/PP-Dynamics/NQS/cluster/pp_nqs_lib.jl:184
+macro expansion at /Users/arnab/arnab/workspace/PP-Dynamics/NQS/projected.jl:173 [inlined]
+#233#threadsfor_fun#209 at ./threadingconstructs.jl:253
+#233#threadsfor_fun at ./threadingconstructs.jl:220 [inlined]
+#1 at ./threadingconstructs.jl:154
+unknown function (ip: 0x13d99c053)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/./julia.h:2157 [inlined]
+start_task at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/task.c:1202
+unknown function (ip: 0x0)
+getindex at ./essentials.jl:917 [inlined]
+corr_all_j! at /Users/arnab/arnab/workspace/PP-Dynamics/NQS/cluster/pp_nqs_lib.jl:187
+macro expansion at /Users/arnab/arnab/workspace/PP-Dynamics/NQS/projected.jl:173 [inlined]
+#233#threadsfor_fun#209 at ./threadingconstructs.jl:253
+#233#threadsfor_fun at ./threadingconstructs.jl:220 [inlined]
+#1 at ./threadingconstructs.jl:154
+unknown function (ip: 0x13d99c053)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/./julia.h:2157 [inlined]
+start_task at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/task.c:1202
+unknown function (ip: 0x0)
+Allocations: 245356263 (Pool: 245355228; Big: 1035); GC: 198

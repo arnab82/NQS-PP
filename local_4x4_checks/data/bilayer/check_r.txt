@@ -1,0 +1,6 @@
+rbm_bilayer_4x4_proj_a8_l4_r (C4v-projected, α=8 Float64)  samples 100000 acc 0.32  (21 s)
+  E/N = -3.221132 ± 0.000165 (Pauli)
+  var(E)/N = 0.0876
+  ⟨S²⟩ = 0.0129 ± 0.0037 (20000 samples)
+  ref E/N = -3.222806 (our SSE QMC)  ΔE/|E| = +0.052 %
+ROW,bilayer 2x4x4 J=1.0 Jperp=1.0,32,8,-3.2211320,0.0001655,8.75979e-02,0.01291,0.00373,20000,-3.2228056

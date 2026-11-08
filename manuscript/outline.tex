@@ -1,0 +1,286 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{orcidlink}
+\usepackage{authblk}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
+
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{0.15em}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\draftnote}[1]{\textcolor{red!70!black}{\textbf{[Draft note: #1]}}}
+\newcommand{\tov}{\textcolor{red!70!black}{\small[to verify]}}
+\newcommand{\src}[1]{\textcolor{gray}{\small(#1)}}
+\newcommand{\done}{\textcolor{green!45!black}{\small[done]}}
+\newcommand{\running}{\textcolor{orange!80!black}{\small[running]}}
+\newcommand{\todo}{\textcolor{red!70!black}{\small[to do]}}
+\newcommand{\IU}{Department of Chemistry, Indiana University, Bloomington, IN 47405, USA}
+
+\title{Pauli Propagation on Neural Quantum States:\\Spin Dynamics, Magnon Bands and Error Control\\from Bipartite to Frustrated Lattices}
+\begin{document}
+\author[1]{Arnab Bachhar\orcidlink{0009-0000-1170-0078}}
+\author[1]{\draftnote{co-authors}}
+\affil[1]{\IU}
+\date{\today}
+\maketitle
+
+\noindent\textbf{Status marks:} \done\ result in hand; \running\ jobs submitted; \todo\ not started.
+Numbers below are from \texttt{NQS/data/6x6\_s2/RESULTS.md}, \texttt{NQS/PLAN\_STATUS.md}, the TFIM analysis
+(TFIM\_REPORT.md), the $S^2$ survey (s2\_survey) and the $J_1$--$J_2$ plan (j1j2\_s2/PLAN.md), 2026-11-07. Every reference value is labelled by its source.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}c l l l@{}}
+\toprule
+\# & System & Sign & QMC \\
+\midrule
+1 & Square Heisenberg & Marshall exact & yes \\
+2 & Square bilayer, $J_\perp=1$ & Marshall exact & SSE reference \\
+3 & Triangular Heisenberg & none; sign fully learned by a complex RBM & sign problem \\
+4 & $J_1$--$J_2$ square, $J_2=0.2$ & Marshall prior plus learned corrections & sign problem \\
+5 & $J_1$--$J_2$ square, $J_2=0.5$ & rule badly violated; complex RBM and C$_{4v}$ projection & out of reach \\
+\bottomrule
+\end{tabular}
+\caption{The five systems.}
+\end{table*}
+
+%------------------------------------------------------------------------------
+\section{Introduction}
+
+\paragraph{P1. Dynamical structure factors of 2D quantum magnets.}
+$S(\mathbf k,\omega)$ is what neutron scattering measures: magnon bands, multi-magnon continua, spinon-like
+features. In 2D it is hard to compute: exact diagonalization is limited to $\lesssim 40$ spins, DMRG/MPS time
+evolution is limited by entanglement growth in width, and QMC needs analytic continuation (and is sign-free
+only on bipartite, unfrustrated models).
+\textbf{References}: Sandvik \& Singh PRL 86, 528 (2001); Shao \emph{et al.} PRX 7, 041072 (2017);
+Zheng, Oitmaa \& Hamer PRB 71, 184440 (2005) \tov; neutron: Dalla Piazza \emph{et al.} Nat.\ Phys.\ (2015) \tov.
+
+\paragraph{P2. Two ingredients and why they fit together.}
+(i) Heisenberg-picture Pauli propagation (PP): $W(t)=e^{iHt}X_ce^{-iHt}$ as a truncated sum of Pauli strings,
+system-size-agnostic inside the light cone. (ii) Neural quantum states (NQS): a variational ground state in 2D
+that is not area-law limited, queried one amplitude at a time. Contraction
+$C_j(t)=\langle\psi|W(t)X_j|\psi\rangle$ is a Monte Carlo average of local estimators: no tensor contraction,
+no wavefunction time evolution (unlike t-VMC / t-NQS).
+\textbf{References}: Carleo \& Troyer, Science 355, 602 (2017); PP: Rudolph \emph{et al.}; Bermejo \emph{et al.}
+\tov; t-VMC/NQS dynamics: Schmitt \& Heyl PRL (2020) \tov.
+
+\paragraph{P3. What has been missing.}
+A controlled error budget: ground-state quality (energy is not enough), Pauli truncation, Monte Carlo sampling,
+and the spectral extraction (short-time data $\to$ $S(\mathbf k,\omega)$). Each of these can masquerade as
+physics, e.g.\ a spin-contaminated NQS shifts zone-boundary energies by as much as the X-point anomaly itself.
+
+\paragraph{P4. What we do.}
+PP-NQS with (a) singlet-projected/penalised RBM training and reference-free acceptance tests
+($\langle S^2\rangle$, variance, sum rules); (b) composite Pauli truncation with convergence in weight cap and
+cutoff; (c) chunked sampling with bootstrap errors; (d) PSD-Prony extension with window and rank
+diagnostics; applied to five systems (Table above): square Heisenberg and square bilayer (QMC exact),
+a non-bipartite lattice (triangular), and the frustrated $J_1$--$J_2$ model at $J_2=0.2$ and $0.5$ where the
+sign is learned and QMC cannot go; the TFIM at $g_c$ is the benchmark against published NQS dynamics.
+
+\paragraph{P5. Map.} Sec.~2 theory (RBM, training, PP, contraction, sampling, errors, PSD-Prony);
+Sec.~3 validation and the TFIM benchmark; Sec.~4 the five systems with one protocol (4.1 square Heisenberg,
+4.2 bilayer, 4.3 triangular, 4.4--4.5 $J_1$--$J_2$ at 0.2 and 0.5); Sec.~5 discussion.
+
+%------------------------------------------------------------------------------
+\section{Theory and method}
+
+\subsection*{2.1 Neural-network ground states}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item[2.1.1] RBM: $\psi(\sigma)=e^{\sum_q a_q\sigma_q}\prod_j\cosh\theta_j$, $\theta=b+W\sigma$; real vs complex
+  parameters; hidden density $\alpha=M/N$ as the expressivity knob.
+  \item[2.1.2] Symmetries: translation-shared filters (SymRBM, $\alpha N$ parameters), spin-flip, $S^z=0$ sector,
+  Marshall sign prior on bipartite lattices; point-group (C$_{4v}$) projection
+  $\psi_P(\sigma)=\sum_g\chi(g)\psi(g\sigma)$ \done\ (code, 4$\times$4 validated).
+  \item[2.1.3] Sign structure: exact Marshall sign (bipartite) vs learned complex phases (frustrated).
+\end{itemize}
+
+\subsection*{2.2 Training: VMC with minSR}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item[2.2.1] Local energy, stochastic reconfiguration, minSR ($N_s\times N_s$ solve) \src{Chen \& Heyl 2024 \tov}.
+  \item[2.2.2] Stability: trust region, divergence guard (energy, acceptance, and $\langle S^2\rangle$ outliers),
+  checkpoint/resume, staged training.
+  \item[2.2.3] Plateau-adaptive schedule: learning rate steps $1\to0.4\to0.1\to0.03$ when running means of
+  $E$, $\Var E$, $\langle S^2\rangle$ stop improving (reference moves only on real improvement).
+  \item[2.2.4] \textbf{Spin penalty} $\langle H\rangle+\lambda\langle S^2_{\rm tot}\rangle$: exact estimator
+  $S^2_{\rm loc}=N/2+\sum_{i\uparrow,j\downarrow}\psi(\sigma^{ij})/\psi(\sigma)$; sample-subset reweighting (unbiased);
+  pair sampling is unbiased but useless near a singlet (sign cancellation).
+\end{itemize}
+\draftnote{Key finding: $\alpha=4$ RBMs are spin-contaminated ($\langle S^2\rangle=0.49$ on 8$\times$8, 0.095 on
+6$\times$6) although $E/N$ is 0.2\,\% above QMC/ED. At $\alpha=4$ the penalty costs energy; at $\alpha\ge8$ it does not.}
+
+\subsection*{2.3 Ground-state acceptance without a reference}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item $E/N$, $\Var(E)/N$ (zero for an eigenstate), $\langle S^2\rangle$ (zero for a singlet), from fresh samples.
+  \item Cross-checks from the dynamics data: $C(\Gamma,t)=0$ (singlet), $C^{xx}=C^{zz}$, first-moment sum rule
+  $\langle\omega\rangle_{\mathbf k}=m_1/m_0$ with $m_1\propto\langle S_iS_j\rangle_{nn}(1-\gamma_{\mathbf k})$.
+\end{itemize}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item $\langle S^2\rangle$ applies only to $SU(2)$ models (systems 1--5). TFIM ($[H,S^2]\ne0$, $\langle S^2\rangle\sim N^2$
+  is physical): parity $\langle\prod X\rangle=1$, $\psi>0$, var$(E)/N$, and the sum rule
+  $\langle\omega\rangle_\Gamma=2g\langle X\rangle/S^{zz}(\Gamma)\ge\Delta$ \done.
+  \item Tools: \texttt{check\_lattice\_state.jl} (any lattice; $E$ vs labelled reference, var, $\langle S^2\rangle$,
+  sign structure $|\langle e^{i\varphi}\rangle|$ relative to Marshall), \texttt{check\_projected.jl},
+  \texttt{check\_tfim\_state.jl} \done.
+\end{itemize}
+\textbf{Table T1} (6$\times$6, exact $E/N=-2.71549$): old $\alpha=4$ ($-2.7099$, 0.106, 0.095); real $\alpha=8$
+($-2.71210$, 0.085, 0.024); complex $\alpha=8$ ($-2.71263$, 0.058, 0.018); real $\alpha=16$ ($-2.71315$, 0.065,
+0.013); $\alpha=8$ penalty then $\lambda=0$ ($-2.71318$, 0.064, 0.030); quieter SR (no gain) \done.
+
+\subsection*{2.4 Pauli propagation}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Heisenberg picture, Trotterised (2nd order); SparsePauliVector (PauliOperators.jl), word width for $N>128$.
+  \item Composite truncation: coefficient cutoff + weight cap ($w4/w6/w8$/no cap); norm loss as a single-run
+  indicator \todo.
+  \item Cost and memory vs $t$, weight cap, lattice (light-cone-limited, size-agnostic).
+  \item Exactness of $SU(2)$/label symmetry under truncation; Trotter-order splitting of $C^{xx}$/$C^{zz}$
+  (0.004\,J on 4$\times$4).
+\end{itemize}
+
+\subsection*{2.5 Contraction with the NQS}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item $C_j(t)=\E_{\sigma\sim|\psi|^2}[O_{\rm loc}(\sigma)]$; flip groups (strings sharing an $X$-pattern) and
+  $S^z$-sector selection; all $j$ in one pass; ratio tables.
+  \item Channels $xx$, $yy$, $zz$; $C_{\rm iso}=(2C^{xx}+C^{zz})/3$; D$_4$ symmetrisation; spatial FT to $\mathbf k$.
+  \item Cost: $\propto$ samples $\times$ flip groups; complex RBM $\approx3.5\times$ real.
+\end{itemize}
+
+\subsection*{2.6 Sampling, variance and errors}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Metropolis (exchange moves), chains, burn-in, thinning; fresh samples per time step (\texttt{RESAMPLE}=1)
+  vs reused samples (correlated in $t$; cancellation in $C(t)/C(0)$).
+  \item Independent chunks $\to$ error of the mean $\sigma/\sqrt{N_{\rm tot}}$ (checked vs per-sample
+  $\sigma/\sqrt N$: ratio 0.7--0.9); bootstrap over chunks for nonlinear fits (as QMC bins,
+  Shao \emph{et al.}); jackknife.
+  \item Statistical vs systematic: fit-window spread, truncation level, state ($\alpha$, real/complex).
+\end{itemize}
+\textbf{Figure F1}: error of rank-2 $\omega(X)$ vs total samples (20k$\to$240k, $\propto1/\sqrt N$) and
+$\omega(X)$ vs fit window \src{fig\_window24.png} \done.
+
+\subsection*{2.7 From $C(\mathbf k,t)$ to $S(\mathbf k,\omega)$: PSD-Prony}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item PSD-Toeplitz denoising, ESPRIT poles, non-negative weights; extension and damped FFT (paper style).
+  \item Rank 1 = spectral centroid (fit-free check via the sum rule \done); rank 2 separates magnon and continuum.
+  \item Diagnostics: window stability, per-$k$ vs joint-$k$ fit, synthetic test, magnon weight $a_0(\mathbf k)$.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\section{Validation and benchmark}
+
+\subsection*{3.1 Small clusters against exact results}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item 4$\times$4 Heisenberg vs exact Lanczos + exact Trotter (bands within 1--2\,\%) \done; ladder, dimer, trimer,
+  kagome, triangular, honeycomb small clusters \done; $\langle S^2\rangle$ estimator vs exact (real, complex,
+  projected) \done.
+\end{itemize}
+
+\subsection*{3.2 TFIM at $g_c=3.044$: benchmark vs Mendes-Santos, Schmitt \& Heyl, PRL 131, 046501 (2023)}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Why: the only published NQS dynamics at criticality up to 24$\times$24; sign-free (stoquastic), so the
+  ground state can be compared in detail (their Zenodo data, 10.5281/zenodo.7766984).
+  \item Ground state: $E/N$ below their CNN at $L=8,12,20,24$ (by 2.6--5.1$\times10^{-5}$), var$/N$ 4--9$\times$
+  smaller, $\langle P\rangle=1$, $\psi>0$; $S^{zz}(\Gamma)$ follows $AL^{1-\eta}$ to $L=24$ while theirs falls short
+  at 24 \done.
+  \item Gap: 24$\times$24 ours $0.208\pm0.007$ vs theirs 0.212; both above the $z=1$ value $\approx0.18$--0.19
+  (short window $\to$ first moment; their $S(\Gamma)$ deficit) \done. Truncation limits $t\le0.5$ at w6 \done.
+  \item Next: $L=4,20,30$ with 24 chunks + truncation tests (4$\times$4 no cap, 20$\times$20 w8), $z$ fit \running.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\section{The five systems}
+\noindent\textbf{Common protocol} (Sec.~2): singlet ground state (complex/real RBM, $\alpha\ge8$, spin penalty
+$\lambda\langle S^2\rangle$, C$_{4v}$ projection where needed) accepted on $\langle S^2\rangle<0.05$, var$/N$ and a
+labelled reference $\to$ PP with cutoff $10^{-6}$ + weight $\le8$ (w6 shown to bias the zone boundary,
+Sec.~4.1) $\to$ $C^{xx},C^{zz}$, 24 chunks, bootstrap $\to$ PSD-Prony rank 1 and 2 at $t\le0.25$--0.4 $\to$
+$S(\mathbf k,\omega)$, magnon weight, sum-rule and $\Gamma$ checks. Sizes 6, 8, 10, 12 (16 where affordable).
+
+\subsection*{4.1 System 1 --- square Heisenberg (bipartite, Marshall exact, QMC benchmark)}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Question:} magnon band and the zone-boundary (X) anomaly; can PP-NQS reach QMC+SAC accuracy with
+  controlled errors?
+  \item \textbf{Ground state:} singlet RBM $\alpha=8$, $\lambda=4$: 6$\times$6 $E/N$ +0.12\,\%, $\langle S^2\rangle=0.02$
+  \done; 8$\times$8 complex $\alpha=8$ +0.16\,\% vs Sandvik 1997 QMC, $\langle S^2\rangle=0.058$ (polish $\lambda=8$)
+  \running; 10, 12, 16 (\texttt{submit\_singlet\_bands.sh}) \running.
+  \item \textbf{Dynamics (6$\times$6):} w6 drifted with the window ($\omega(X)$ 2.43$\to$2.15\,J, weight
+  0.85$\to$0.60) and 4$\times$ samples did not help; \textbf{w8 removes it}: $\omega(X)=2.49\to2.47$\,J ($\pm0.004$),
+  weight 0.89, flat zone boundary $X\approx(\pi,\pi/3)=2.48$\,J; the w6 ``continuum'' at 3.5--3.8\,J was
+  truncation \done\ \src{fig\_compare6, fig\_heatmaps6\_w6\_w8}. Convergence test w10 / no cap \todo; 8$\times$8
+  w8/w6/w4/no cap \running.
+  \item \textbf{Reference:} QMC+SAC (Shao \emph{et al.} PRX 2017: $\approx$10\,\% dip at X, $a_0(\pi,0)\approx0.4$),
+  series (Zheng, Oitmaa \& Hamer 2005); LSW$\times Z_c$.
+\end{itemize}
+
+\subsection*{4.2 System 2 --- square bilayer (bipartite, Marshall exact, our SSE QMC)}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Question:} magnon/triplon bands across the N\'eel--dimer transition ($J_\perp=1$ and the QCP 2.522).
+  \item \textbf{Ground state:} existing $\alpha=4$ states have good energies (0.07--0.43\,\% vs our SSE QMC) but are
+  \textbf{not singlets} (8$\times$8$\times$2: $\langle S^2\rangle=1.41$) \done; retrain $\alpha=8$, $\lambda=4$
+  (\texttt{submit\_train\_singlet\_lattice.sh}) \todo.
+  \item \textbf{Dynamics:} $k_z=0,\pi$ channels; gap at M vs $L$ (tower of states), $\omega(X)$; w8 \todo.
+  \item \textbf{Reference:} our SSE QMC energies and $S(M)$ ($L=8,10,12$); Lohöfer \emph{et al.} 2015 (QCP).
+\end{itemize}
+
+\subsection*{4.3 System 3 --- triangular Heisenberg (non-bipartite, sign fully learned)}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Question:} magnon dispersion of the 120$^\circ$ state, roton-like minimum at M and line-shape
+  anomalies (Ba$_3$CoSb$_2$O$_9$ neutron data) \tov; kagome is not used (spin liquid, no magnons).
+  \item \textbf{Ground state:} no Marshall prior; complex RBM $\alpha=8$, $\lambda=4$ (+ point-group projection if
+  needed), 6$\times$6 first, then 12$\times$12 \todo.
+  \item \textbf{Reference:} 36-site exact energy, series expansion / DMRG dispersion \draftnote{collect with sources}.
+\end{itemize}
+
+\subsection*{4.4 System 4 --- $J_1$--$J_2$ square, $J_2=0.2$ (frustrated N\'eel)}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Question:} how frustration renormalises the magnon band; X softening with $J_2$.
+  \item \textbf{Ground state:} Marshall prior + complex corrections; the learned phase is Marshall
+  ($|\langle e^{i\varphi}\rangle|=0.9997$, 10$\times$10), but existing $\alpha=4$ states are spin-contaminated
+  ($\langle S^2\rangle$ 0.09 / 0.42 / 0.74 at 6 / 8 / 10) \done: recipe scan (below) then retrain \running.
+  \item \textbf{Reference:} exact Lanczos 4$\times$4 ($-0.619874$, here); VMC dynamics (Ferrari \& Becca PRB 98, 100405
+  (2018)). Earlier contaminated runs: $\omega(X)$ 1.85--1.95\,J \done.
+\end{itemize}
+
+\subsection*{4.5 System 5 --- $J_1$--$J_2$ square, $J_2=0.5$ (sign learned; QMC cannot reach)}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Question:} spectrum in the spin-liquid / VBS regime: $(\pi,0)$ softening, spinon continuum vs
+  $(\pi/2,\pi/2)$; PP-NQS as the dynamics method where QMC has a sign problem.
+  \item \textbf{Ground state:} Marshall rule badly violated; existing $\alpha=4$ states fail ($\langle S^2\rangle$
+  0.49 / 0.82 / 1.55, $E/N$ +1.4--1.6\,\%) \done. Recipe scan on 4$\times$4 and 6$\times$6 (plain $\alpha=8,16$,
+  $\lambda=0,4,8$ vs C$_{4v}$-projected $\alpha=4,8$) \running; first local result: projected $\alpha=4$ reaches
+  +0.15--0.25\,\% vs exact Lanczos with $\langle S^2\rangle<0.01$ and var$/N\approx0.03$--0.1 (plain $\alpha=8$:
+  +0.72\,\%) \done. Scale the winner to 8, 10, 12 \todo.
+  \item \textbf{Reference:} Schulz--Ziman--Poilblanc 1996 (6$\times$6, $-0.50381$); Nomura \& Imada (10$\times$10,
+  $-0.497629$); Roth, Szab\'o \& MacDonald (deep GCNN, $-0.497437$, $\langle S^2\rangle=0.038$); Ferrari \& Becca
+  2018 (dynamics).
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\section{Discussion}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Error budget table: state ($\langle S^2\rangle$, variance), truncation (w-cap), sampling ($1/\sqrt N$),
+  extraction (window/rank). Which dominates where.
+  \item Energy is not a sufficient quality measure for dynamics; reference-free acceptance criteria.
+  \item Limits: short time windows ($t\le0.4$--0.6), late-time truncation growth, cost of complex/projected states.
+  \item Outlook: Jastrow/deeper networks, larger $\alpha$, longer times with tighter PP, sign-problem models.
+\end{itemize}
+
+\section{Conclusion}
+\draftnote{One paragraph after the X-point and finite-size results are final.}
+
+\section*{Appendices}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item A. $S^2$ local estimator, penalty gradient, sample-subset reweighting (derivations).
+  \item B. First-moment sum rule for $C^{xx},C^{zz},C_{\rm iso}$ (Pauli units).
+  \item C. Flip-group contraction and ratio tables; cost model.
+  \item D. Bootstrap/jackknife for Prony poles; synthetic tests.
+  \item E. Training settings per lattice/size; resources.
+\end{itemize}
+
+\end{document}

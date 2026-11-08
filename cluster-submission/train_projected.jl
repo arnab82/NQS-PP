@@ -1,0 +1,170 @@
+#!/usr/bin/env julia
+#=
+train_projected.jl -- C4v-projected, translation-symmetric (complex) RBM for L×L J1–J2, minSR.
+
+    LATTICE=j1j2 LX=4 LY=4 J2=0.5 ALPHA=4 COMPLEX=1 ITERS=800 N_SAMPLES=2000 OUT=<stem> julia -t 4 NQS/train_projected.jl
+
+PG_CHARS selects the point-group irrep (ψ = Σ_g χ(g) ψ_RBM(g·σ)): unset = A1 (all +1); "auto" = from ED (N ≤ 20);
+"scan" = train every 1D irrep for SCAN_ITERS (100) and keep the lowest energy; or explicit "1,1,-1,...".
+INIT_SYM=<stem>.sym starts from previously trained filters (warm start along a coupling path; this matters near level
+crossings, e.g. 18-site J1–J2 honeycomb at J2/J1 = 0.3, where a cold start settles in the nearly degenerate excited
+singlet of the same symmetry).
+The choice is written to <stem>.irrep and picked up by pp_nqs_fused.jl (PROJECTED=1) when PG_CHARS is not set.
+RESUME=1 continues an interrupted run (walltime) from <stem>.cur/<stem>.resume, written at every checkpoint, with the
+same iteration schedule; a finished run leaves <stem>.done and a resumed job then exits at once, so the same command
+can be chained (sbatch --dependency=afterany) until the run is complete. SR_MODE = auto (default; P × P SR when
+samples > parameters, identical update to minSR) | minsr | sr.
+
+Writes <stem>.bin (dense RBM parameters), <stem>.sym (shared filters), <stem>.log.csv. For N ≤ 20 it also
+prints the exact energy and fidelity of the projected state against Lanczos ED.
+=#
+include(joinpath(@__DIR__, "cluster", "pp_nqs_lib.jl")); include(joinpath(@__DIR__, "projected.jl"))
+using Printf, Dates
+
+recoverable(err) = err isa DomainError || err isa LinearAlgebra.PosDefException ||
+                   err isa LinearAlgebra.SingularException || err isa LinearAlgebra.LAPACKException
+function atomic_write(path, values)
+    open(path * ".tmp", "w") do f; write(f, values); end
+    mv(path * ".tmp", path; force = true)
+end
+
+l = lattice_from_env(); l === nothing && error("set LATTICE")
+α = env_int("ALPHA", 4); T = env_bool("COMPLEX", true) ? ComplexF64 : Float64
+iters = env_int("ITERS", 800); ns = env_int("N_SAMPLES", 2000); η0 = env_float("ETA", 0.01)
+out = env_str("OUT", "rbm_projected"); rng = Xoshiro(env_int("SEED", 1))
+resume = env_bool("RESUME", false) && isfile(out * ".resume") && isfile(out * ".cur")
+if env_bool("RESUME", false) && isfile(out * ".done")
+    println("already finished: ", out, ".done exists"); exit(0)
+end
+resume && isfile(out * ".irrep") && (ENV["PG_CHARS"] = strip(read(out * ".irrep", String)))   # keep the irrep chosen at start
+perms = best_point_group(l)              # full point group of the cluster (C4v square, C6v kagome, ...)
+if env_str("PG_CHARS", "") == "auto"     # small clusters: take the irrep of the exact ground state
+    E0x, ψx = exact_ground_state(l); PG_CHARS[] = round.(ground_state_chars(ψx, perms, l.N))
+    ENV["PG_CHARS"] = join(Int.(PG_CHARS[]), ",")
+end
+if env_str("PG_CHARS", "") == "scan"     # large clusters: try every 1D irrep briefly, keep the lowest energy
+    irr = one_d_irreps(perms); nscan = env_int("SCAN_ITERS", 100); res = Float64[]
+    @printf("irrep scan: %d one-dimensional irreps, %d iterations each\n", length(irr), nscan)
+    for χ in irr
+        PG_CHARS[] = χ
+        sy = SymRBM(l, α * l.m; σ0 = env_float("SIGMA0", 0.02), rng = Xoshiro(env_int("SEED", 1)), T = T); rr = rbm_for(l, α * l.m; T = T); expand!(rr, sy)
+        Es = Float64[]
+        for it in 1:nscan
+            snap = copy(sy.p)
+            result = try
+                psr_step!(rr, sy, perms, l.bonds, l.J; nsamples = ns, η = η0, rng = rng, max_step = env_float("MAX_STEP", 0.05))
+            catch err
+                recoverable(err) || rethrow()
+                nothing
+            end
+            if result === nothing || !all(isfinite, result[1:4]) || !all(isfinite, sy.p)
+                sy.p .= snap; expand!(rr, sy); push!(Es, Inf); break
+            end
+            push!(Es, result[1])
+        end
+        nkeep = min(20, length(Es)); push!(res, nkeep == 0 ? Inf : sum(@view Es[end-nkeep+1:end]) / nkeep)
+        @printf("   χ = %s : E/N = %.5f (S·S %.5f)\n", join(Int.(χ), " "), res[end] / l.N, res[end] / 4l.N); flush(stdout)
+    end
+    PG_CHARS[] = irr[argmin(res)]; ENV["PG_CHARS"] = join(Int.(PG_CHARS[]), ",")
+end
+ENV["PG_CHARS"] = join(Int.(pchars(length(perms))), ",")
+open(f -> println(f, ENV["PG_CHARS"]), out * ".irrep", "w")              # read by pp_nqs_fused.jl
+@printf("irrep characters: %s\n", join(Int.(pchars(length(perms))), " "))
+sym = SymRBM(l, α * l.m; σ0 = env_float("SIGMA0", 0.02), rng = rng, T = T); r = rbm_for(l, α * l.m; T = T); expand!(r, sym)
+it0 = 0
+if resume                                 # continue: current parameters, best so far, iteration, η scale, revert count
+    rs = split(read(out * ".resume", String)); it0 = parse(Int, rs[1])
+    pc = Vector{T}(undef, length(sym.p)); read!(out * ".cur", pc); sym.p .= pc; expand!(r, sym)
+    rng = Xoshiro(env_int("SEED", 1) + it0)
+    @printf("RESUME from iteration %d (η scale %s, best E/N %s)\n", it0, rs[2], rs[3])
+elseif haskey(ENV, "INIT_SYM")            # warm start (e.g. from a neighbouring coupling): continue a ground-state branch
+    p0 = Vector{T}(undef, length(sym.p)); read!(ENV["INIT_SYM"], p0); sym.p .= p0; expand!(r, sym)
+    println("warm start from ", ENV["INIT_SYM"])
+end
+@printf("STARTED %s | %s, N = %d | point-group-projected symmetric RBM α = %d (%s), %d params, |G| = %d\n",
+        Dates.format(now(), "HH:MM:SS"), l.name, l.N, α, T, length(sym.p), length(perms))
+io = resume ? open(out * ".log.csv", "a") : open(out * ".log.csv", "w"); resume || println(io, "iter,E,err,varE,acc,S2")
+s2λ = env_float("S2_LAMBDA", 0.0); s2sub = env_int("S2_SUBSET", 0)
+s2λ != 0 && @printf("spin penalty: minimising ⟨H⟩ + %.4g ⟨S²_tot⟩ (S2_SUBSET = %d)\n", s2λ, s2sub)
+best = (Inf, copy(sym.p)); prev = copy(sym.p); ηscale = 1.0; nrev = 0
+if resume
+    pb = Vector{T}(undef, length(sym.p)); read!(out * ".sym", pb); rs = split(read(out * ".resume", String))
+    best = (parse(Float64, rs[3]) * l.N, pb); ηscale = parse(Float64, rs[2]); nrev = parse(Int, rs[4])
+end
+srmode = Symbol(env_str("SR_MODE", "auto"))
+vhist = Float64[]; shist = Float64[]                       # recent accepted var(E) and ⟨S²⟩ (spike guard)
+spikef = env_float("VAR_SPIKE", 6.0); maxrev = env_int("MAX_REVERTS", 100)
+# S² jump rule: once the energy is within S2_JUMP_EWIN (2 %) of the reference E_REF (E/N, Pauli units; without a
+# reference, of the best sampled energy so far), a step whose ⟨S²⟩ jumps from below 1 (last accepted value) to
+# S2_JUMP (4) or more is undone
+eref = env_float("E_REF", NaN); s2jump = env_float("S2_JUMP", 4.0); ewin = env_float("S2_JUMP_EWIN", 0.02)
+@printf("S² jump rule: revert if ⟨S²⟩ goes from < 1 to ≥ %.3g while E/N is within %.3g %% of %s\n", s2jump, 100ewin,
+        isfinite(eref) ? @sprintf("E_REF = %.6f", eref) : "the best sampled energy")
+ηfloor = env_float("ETA_FLOOR", 1 / 32)          # reverts halve η down to this floor; accepted steps recover it (×1.05)
+Elow = -3 * sum(abs, l.J)
+for it in it0+1:iters
+    t0 = time(); fr = it / iters
+    η = ηscale * η0 * (fr < 0.3 ? 1.0 : fr < 0.7 ? 0.4 : 0.15)
+    result = try
+        psr_step!(r, sym, perms, l.bonds, l.J; nsamples = fr < 0.6 ? ns : 2ns, η = η, rng = rng,
+                  max_step = env_float("MAX_STEP", 0.05), diag_shift = env_float("DIAG_SHIFT", 1e-3),
+                  s2_lambda = s2λ, s2_subset = s2sub, measure_s2 = s2λ != 0 || it == 1 || it % 10 == 0, sr_mode = srmode)
+    catch err
+        recoverable(err) || rethrow()
+        nothing
+    end
+    if result === nothing
+        global nrev += 1; sym.p .= best[2]; expand!(r, sym); global ηscale = max(ηfloor, ηscale / 2)
+        @printf("%5d  REVERT: numerical minSR failure, η scale %.3f\n", it, ηscale); flush(stdout)
+        nrev > maxrev && error("projected training keeps diverging: lower ETA or raise DIAG_SHIFT")
+        continue
+    end
+    E, dE, varE, acc, S2 = result
+    # collapse guard: energies are measured on the parameters before this step; if they are far above the best so far
+    # (or sampling froze), go back to the best parameters and halve the learning rate
+    # spike guard (VAR_SPIKE, default 6): a step whose var(E) or ⟨S²⟩ jumps far above the recent median is also a bad
+    # step even when E itself looks fine (e.g. 4×4 J1–J2 it 220: var/N 0.02 → 0.43 with E within 0.2 %); revert it too
+    vmed = length(vhist) >= 10 ? sort(vhist)[cld(length(vhist), 2)] : Inf
+    smed = length(shist) >= 5 ? sort(shist)[cld(length(shist), 2)] : Inf
+    vspike = varE > spikef * vmed
+    sspike = isfinite(S2) && S2 > max(0.05, spikef * smed)
+    eanchor = isfinite(eref) ? eref : (isfinite(best[1]) ? best[1] / l.N : NaN)
+    inwin = isfinite(eanchor) && abs(E / l.N - eanchor) <= ewin * abs(eanchor)
+    sjump = inwin && isfinite(S2) && !isempty(shist) && shist[end] < 1 && S2 >= s2jump
+    sspike |= sjump
+    if !all(isfinite, (E, dE, varE, acc)) || !all(isfinite, sym.p) || acc < 0.02 || E < Elow ||
+       (isfinite(best[1]) && E > best[1] + max(10dE, 0.02 * abs(best[1]))) || vspike || sspike
+        global nrev += 1; sym.p .= best[2]; expand!(r, sym); global ηscale = max(ηfloor, ηscale / 2)
+        sjump && @printf("%5d  S² jump %.3f → %.3f with E/N %.6f within %.3g %% of %.6f\n", it, shist[end], S2, E / l.N, 100ewin, eanchor)
+        @printf("%5d  REVERT (E = %.4f, acc %.3f, var/N %.4f vs median %.4f, S² %.4f vs median %.4f): back to best E = %.4f, η scale %.3f\n",
+                it, E, acc, varE / l.N, vmed / l.N, S2, smed, best[1], ηscale); flush(stdout)
+        nrev > maxrev && error("projected training keeps reverting ($maxrev): lower ETA or raise DIAG_SHIFT / VAR_SPIKE")
+        continue
+    end
+    global ηscale = min(1.0, 1.05ηscale)
+    push!(vhist, varE); length(vhist) > 20 && popfirst!(vhist)
+    isfinite(S2) && (push!(shist, S2); length(shist) > 10 && popfirst!(shist))
+    E < best[1] && (global best = (E, copy(prev)))       # prev = the parameters these samples came from
+    global prev = copy(sym.p)
+    println(io, join((it, E, dE, varE, acc, S2), ",")); flush(io)
+    if it % env_int("CHECKPOINT_EVERY", 25) == 0             # best parameters so far, usable before the run ends
+        rb = deepcopy(r); sb = SymRBM(sym.idx, copy(best[2])); expand!(rb, sb)
+        atomic_write(out * ".bin", getparams(rb)); atomic_write(out * ".sym", sb.p)
+        if isfinite(best[1])                                   # resume point: current parameters + bookkeeping
+            atomic_write(out * ".cur", sym.p)
+            open(out * ".resume.tmp", "w") do f; println(f, it, " ", ηscale, " ", best[1] / l.N, " ", nrev); end
+            mv(out * ".resume.tmp", out * ".resume"; force = true)
+        end
+    end
+    (it == 1 || it % 10 == 0) && (@printf("%5d  E/N = %.6f ± %.6f (S·S %.6f)  var/N %.4f  acc %.2f  S² %.4f  %.1fs\n", it, E / l.N, dE / l.N, E / 4l.N, varE / l.N, acc, S2, time() - t0); flush(stdout))
+end
+close(io)
+isfinite(best[1]) && all(isfinite, best[2]) || error("projected training produced no finite RBM; lower ETA or raise DIAG_SHIFT")
+sym.p .= best[2]; expand!(r, sym)                        # keep the best-energy parameters
+@printf("best sampled E/N = %.6f (S·S %.6f); %d reverts\n", best[1] / l.N, best[1] / 4l.N, nrev)
+atomic_write(out * ".bin", getparams(r)); atomic_write(out * ".sym", sym.p)
+open(f -> println(f, iters), out * ".done", "w")
+if l.N <= 20
+    E0, ψ = exact_ground_state(l); v = prbm_vector(r, perms); E = real(dot(v, hmul_lattice(v, l)))
+    @printf("EXACT: projected RBM E/N = %.6f (S·S), exact %.6f, rel err %.2e, fidelity %.5f\n", E / 4l.N, E0 / 4l.N, abs((E - E0) / E0), abs2(dot(ψ, v)))
+end

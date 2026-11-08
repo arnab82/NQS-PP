@@ -1,0 +1,8 @@
+[deps]
+PauliOperators = "be646426-f34c-4536-b1d4-a45a9633e6db"
+
+[sources]
+PauliOperators = {url = "https://github.com/nmayhall/PauliOperators.jl.git", rev = "df3430bd684fbf44cd5fa10df51c20fb5f300018"}
+
+[compat]
+julia = "1.11"
