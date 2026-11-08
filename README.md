@@ -15,7 +15,8 @@ Carlo average over |ψ|². Magnon bands S(k, ω) follow from PSD-Prony fits of C
 | 4 | J1–J2 square, J2 = 0.2 | Marshall prior + learned corrections | sign problem | 6×6–12×12 running |
 | 5 | J1–J2 square, J2 = 0.5 | strongly violated; complex RBM + C4v projection | out of reach | 4×4: +0.28 %, bands within 0.01 J; 6×6–12×12 running |
 
-Literature with reference numbers for each system: `paper/`.
+Literature with reference numbers for each system: `paper/`. Current status per system and lattice size, next to the
+literature values: `manuscript/status.md` (updated as results come in).
 
 ## Layout
 
