@@ -60,7 +60,7 @@ for run in $RUNS; do
     for J2 in $J2S; do
         D="$BASE_DIR/${L}x${L}_J2${J2}/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}"; STEM="$D/rbm_j1j2_${L}x${L}_J2_${J2}_proj_a${A}_l${LAM}"
         submit_dyn_run "$L" "$CUT" "$W" "$TMAX" "$D" "$STEM" "${L}x${L}_J2${J2}_cut${CUT}_w${W}_a${A}" \
-            "LATTICE=j1j2 LX=$L LY=$L J2=$J2" "$PCPU" "$PMEM" "$PTT" "$MAXT" "$NCH" "$NS" "$CPU" "$MEM" "$TT" "$A" 1 "jc_${L}_${J2}"
+            "LATTICE=j1j2 LX=$L LY=$L J2=$J2" "$PCPU" "$PMEM" "$PTT" "$MAXT" "$NCH" "$NS" "$CPU" "$MEM" "$TT" "$A" 1 "jc_${L}_${J2}${RUN_TAG:+_$RUN_TAG}"
     done
 done
 echo; echo "Propagation: tail -n 2 $BASE_DIR/*/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}/dyn_*/W/propagate_*.csv ; finished: ls $BASE_DIR/*/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}/dyn_*/W/DONE_*"

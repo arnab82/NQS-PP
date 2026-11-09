@@ -25,6 +25,7 @@
 # References, E/N in Pauli units (H = Σ_b J_b (XX+YY+ZZ) = 4 × the S·S energy):
 #   6×6   J2 = 0.5  −2.015240  Schulz, Ziman & Poilblanc, J. Phys. I 6, 675 (1996): −0.50381 S·S
 #   6×6   J2 = 0.2  −2.396184  Schulz, Ziman & Poilblanc (1996), 36-site A1: −0.599046 S·S
+#   8×8   J2 = 0.5  −1.994200  Hu, Becca, Parola & Sorella, PRB 88, 060402 (2013), VMC + 1 Lanczos step: −0.49855 S·S
 #   10×10 J2 = 0.5  −1.990516  Nomura & Imada, PRX 11, 031034 (2021): −0.497629 S·S
 #                              (Roth, Szabó & MacDonald, arXiv:2211.07749: −0.497437 S·S, ⟨S²⟩ = 0.038)
 #   others          none (variance and ⟨S²⟩ only)
@@ -50,7 +51,7 @@ A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"
 if julia +1.11 --version >/dev/null 2>&1; then JL="julia +1.11"; else JL="julia"; fi
 submit() { echo "+ $*" >&2; if [ "$DRY_RUN_SUBMIT" = 1 ]; then echo "DRY_RUN_JOBID"; else "$@" | tail -n 1; fi; }
-eref() { case "$1_$2" in 6_0.5) echo "-2.015240 Schulz-Ziman-Poilblanc_1996" ;; 6_0.2) echo "-2.396184 Schulz-Ziman-Poilblanc_1996" ;;
+eref() { case "$1_$2" in 6_0.5) echo "-2.015240 Schulz-Ziman-Poilblanc_1996" ;; 6_0.2) echo "-2.396184 Schulz-Ziman-Poilblanc_1996" ;; 8_0.5) echo "-1.994200 Hu-Becca-Parola-Sorella_2013_VMC+1Lanczos" ;;
                          10_0.5) echo "-1.990516 Nomura-Imada_2021" ;; *) echo "nan none" ;; esac; }
 for L in $SIZES; do
     case "$L" in      # defaults: CPUs  mem  segment walltime  segments  samples  S² subset  iterations
@@ -81,11 +82,11 @@ for L in $SIZES; do
         echo "     $CPU_L CPUs, $MEM_L, $SEG × $TT; ref $E ($REFNAME)"
         dep=""; jobs=""
         for k in $(seq 1 "$SEG"); do
-            j=$(submit sbatch --parsable ${dep:+--dependency=afterany:$dep} -J "jp_${L}_${J2}_s$k" -A "$ACCOUNT" -p "$PART" \
+            j=$(submit sbatch --parsable ${dep:+--dependency=afterany:$dep} -J "jp_${L}_${J2}${RUN_TAG:+_$RUN_TAG}_s$k" -A "$ACCOUNT" -p "$PART" \
                        -N1 -n1 -c"$CPU_L" --mem="$MEM_L" -t "$TT" -o "$D/logs/train_s${k}_%j.out" --wrap="$train")
             dep="$j"; jobs+=" $j"
         done
-        cj=$(submit sbatch --parsable --dependency=afterany:"$dep" -J "jc_${L}_${J2}" -A "$ACCOUNT" -p "$PART" -N1 -n1 \
+        cj=$(submit sbatch --parsable --dependency=afterany:"$dep" -J "jc_${L}_${J2}${RUN_TAG:+_$RUN_TAG}" -A "$ACCOUNT" -p "$PART" -N1 -n1 \
                     -c"$CPU_L" --mem="$MEM_L" -t 04:00:00 -o "$D/logs/check_%j.out" --wrap="$chk")
         echo "[train]$jobs   [check] $cj"
     done
