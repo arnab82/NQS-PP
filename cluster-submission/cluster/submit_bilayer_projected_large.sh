@@ -62,7 +62,8 @@ for L in $SIZES; do
     INITARG=""
     if [ "${INIT_FROM_OLD:-0}" = 1 ] && [ -n "${RUN_TAG:-}" ]; then   # continue from the untagged run: its last checkpoint (.cur), else best (.sym)
         OLD="${D%_$RUN_TAG}/$(basename "$STEM")"
-        for x in "$OLD.cur" "$OLD.sym"; do [ -s "$x" ] && { [ "$DRY_RUN_SUBMIT" = 1 ] || cp "$x" "$D/init.sym"; INITARG="INIT_SYM=$D/init.sym "; echo "     init from $x"; break; }; done
+        # .cur is used only if it has the size of .sym (a full disk can truncate it)
+        for x in "$OLD.cur" "$OLD.sym"; do [ -s "$x" ] && [ "$(stat -L -c %s "$x" 2>/dev/null || stat -L -f %z "$x")" = "$(stat -L -c %s "$OLD.sym" 2>/dev/null || stat -L -f %z "$OLD.sym")" ] && { [ "$DRY_RUN_SUBMIT" = 1 ] || cp "$x" "$D/init.sym"; INITARG="INIT_SYM=$D/init.sym "; echo "     init from $x"; break; }; done
     fi
     lat="LATTICE=bilayer LX=$L LY=$L JPERP=$JP COMPLEX=$CX ALPHA=$A"
     pre="export PATH=\$HOME/.juliaup/bin:\$PATH OPENBLAS_NUM_THREADS=$CPU_L OMP_NUM_THREADS=1; cd $D"

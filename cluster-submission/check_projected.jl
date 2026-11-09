@@ -6,7 +6,13 @@ include(joinpath(@__DIR__, "cluster", "pp_nqs_lib.jl")); include(joinpath(@__DIR
 using Printf, Statistics
 l = lattice_from_env(); VPRIOR[] = phase_prior(l); α = env_int("ALPHA", 8); T = env_bool("COMPLEX", false) ? ComplexF64 : Float64; stem = ENV["STEM"]
 isfile(stem * ".irrep") && (ENV["PG_CHARS"] = strip(read(stem * ".irrep", String)))
-perms = best_point_group(l); sym = SymRBM(l, α * l.m; T = T); read!(stem * ".sym", sym.p); r = rbm_for(l, α * l.m; T = T); expand!(r, sym)
+perms = best_point_group(l); sym = SymRBM(l, α * l.m; T = T); read!(stem * ".sym", sym.p); r = rbm_for(l, α * l.m; T = T)
+if isfile(stem * ".pp")                    # RBM × pair product (train_projected.jl PP=1)
+    PPF[] = load_pp!(PairProduct(l), stem * ".pp")
+    isfile(stem * ".ppmeta") && occursin("MARSHALL=0", read(stem * ".ppmeta", String)) && (r.A .= false)
+    println("pair-product factor loaded from $(stem).pp", r.A == falses(length(r.A)) ? " (no Marshall prior)" : "")
+end
+expand!(r, sym)
 tab = ptables(r)
 σs, acc = psample(r, perms, env_int("N_SAMPLES", 8000); nchains = max(32, Threads.nthreads()), nburn = 200, thin = 2,
                   rng = Xoshiro(env_int("SEED", 7)), tab = tab)

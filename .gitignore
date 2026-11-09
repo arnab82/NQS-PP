@@ -5,3 +5,4 @@ paper/**/pdfs/
 example/output/
 nqs_results/
 __pycache__/
+benchmarks/netket/.venv/

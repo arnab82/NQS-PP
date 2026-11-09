@@ -14,6 +14,10 @@ ELOC_CLIP=k (default 0 = off; 5 is the NetKet value) caps |E_loc − median| at 
 force (samples close to a zero of the complex RBM give rare huge local energies). The revert guards and the choice of the
 best parameters then use the capped mean, so one spike neither reverts a good step nor becomes the saved state; the
 logged and printed E is always the unclipped estimator. Any step with |E| above the physical bound 3 Σ|J| is reverted.
+PP=1 multiplies the RBM by a pair-product factor det F (pairproduct.jl; Nomura & Imada 2021), initialised from the
+Gutzwiller-projected d-wave state (PP_DELTA, PP_DS) and trained with the filters; MARSHALL=0 drops the Marshall sign prior
+of the RBM (the pair product carries its own sign structure). Writes <stem>.pp (best φ), <stem>.ppcur (current φ) and
+<stem>.ppmeta (MARSHALL=…), read by check_projected.jl.
 The choice is written to <stem>.irrep and picked up by pp_nqs_fused.jl (PROJECTED=1) when PG_CHARS is not set.
 RESUME=1 continues an interrupted run (walltime) from <stem>.cur/<stem>.resume, written at every checkpoint, with the
 same iteration schedule; a finished run leaves <stem>.done and a resumed job then exits at once, so the same command
@@ -52,7 +56,9 @@ end
 recoverable(err) = err isa DomainError || err isa LinearAlgebra.PosDefException ||
                    err isa LinearAlgebra.SingularException || err isa LinearAlgebra.LAPACKException
 function atomic_write(path, values)
-    open(path * ".tmp", "w") do f; write(f, values); end
+    open(path * ".tmp", "w") do f; write(f, values); flush(f); end
+    filesize(path * ".tmp") == sizeof(values) ||                 # full disk: close() can fail silently
+        error("short write of $path ($(filesize(path * ".tmp")) of $(sizeof(values)) bytes): disk full?")
     mv(path * ".tmp", path; force = true)
 end
 
@@ -104,6 +110,20 @@ ENV["PG_CHARS"] = join(Int.(pchars(length(perms))), ",")
 open(f -> println(f, ENV["PG_CHARS"]), out * ".irrep", "w")              # read by pp_nqs_fused.jl
 @printf("irrep characters: %s\n", join(Int.(pchars(length(perms))), " "))
 sym = SymRBM(l, α * l.m; σ0 = σinit, rng = rng, T = T); r = rbm_for(l, α * l.m; T = T); expand!(r, sym)
+usepp = env_bool("PP", false)
+if usepp
+    T <: Complex || error("PP=1 needs COMPLEX=1")
+    PPF[] = PairProduct(l; Δ0 = env_float("PP_DELTA", 1.0), δs = env_float("PP_DS", 0.0), noise = env_float("PP_NOISE", 0.05))
+    env_bool("MARSHALL", true) || (r.A .= false)
+    open(f -> println(f, "MARSHALL=", env_bool("MARSHALL", true) ? 1 : 0), out * ".ppmeta", "w")
+    @printf("pair product: %d complex parameters (d-wave start, Δ0 = %.2f, δs = %.2f), Marshall prior %s\n", length(PPF[].φ),
+            env_float("PP_DELTA", 1.0), env_float("PP_DS", 0.0), env_bool("MARSHALL", true) ? "on" : "off")
+end
+Pr = length(sym.p)
+getP() = PPF[] === nothing ? copy(sym.p) : vcat(sym.p, PPF[].φ)          # all trained parameters
+function setP!(v)
+    sym.p .= @view v[1:Pr]; PPF[] === nothing || (PPF[].φ .= @view v[Pr+1:end]); expand!(r, sym)
+end
 it0 = 0
 if resume                                 # continue: current parameters, best so far, iteration, η scale, revert count
     rs = split(read(out * ".resume", String)); it0 = parse(Int, rs[1])
@@ -112,6 +132,10 @@ if resume                                 # continue: current parameters, best s
           error("$out.cur ($(filesize(out * ".cur")) B) and .sym are both truncated (expected $nb B): restart without RESUME")
     src == out * ".cur" || @printf("WARNING: %s.cur is truncated (%d B, expected %d): resuming from the best parameters (.sym)\n", out, filesize(out * ".cur"), nb)
     read!(src, pc); sym.p .= pc; expand!(r, sym)
+    if PPF[] !== nothing
+        ppsrc = src == out * ".cur" && isfile(out * ".ppcur") ? out * ".ppcur" : out * ".pp"
+        load_pp!(PPF[], ppsrc)
+    end
     rng = Xoshiro(env_int("SEED", 1) + it0)
     @printf("RESUME from iteration %d (η scale %s, best E/N %s)\n", it0, rs[2], rs[3])
 elseif haskey(ENV, "INIT_SYM")            # warm start (e.g. from a neighbouring coupling): continue a ground-state branch
@@ -132,7 +156,7 @@ s2λ != 0 && @printf("spin penalty: minimising ⟨H⟩ + %.4g ⟨S²_tot⟩ (S2_
 # prev = the parameters the next samples are drawn from; good = the last parameters whose samples passed every check
 # (the revert target); best = lowest sampled E among passed checks (the saved output). Reverts restore `good` and reset
 # `prev` to it, so an energy is never attributed to parameters it was not measured on.
-best = (Inf, copy(sym.p)); prev = copy(sym.p); good = copy(sym.p); ηscale = 1.0; nrev = 0; consec = 0
+best = (Inf, getP()); prev = getP(); good = getP(); ηscale = 1.0; nrev = 0; consec = 0
 dshift0 = env_float("DIAG_SHIFT", 1e-3); dshift = dshift0      # SR diagonal shift: ×2 per revert (≤ 0.1), relaxes ×0.9
 maxcons = env_int("MAX_CONSEC_REVERTS", 30)                   # give up only after this many reverts in a row
 if resume                                 # start from the current parameters; revert counts are per segment
@@ -162,7 +186,7 @@ for it in it0+1:iters
         nothing
     end
     if result === nothing
-        global nrev += 1; global consec += 1; sym.p .= good; expand!(r, sym); global prev = copy(good)
+        global nrev += 1; global consec += 1; setP!(good); global prev = copy(good)
         global ηscale = max(ηfloor, ηscale / 2); global dshift = min(0.1, 2dshift)
         @printf("%5d  REVERT: numerical minSR failure, η scale %.3f, diag shift %.1e\n", it, ηscale, dshift); flush(stdout)
         consec > maxcons && error("projected training: $maxcons reverts in a row: lower ETA or raise DIAG_SHIFT")
@@ -185,9 +209,9 @@ for it in it0+1:iters
     sref = length(shist) >= 5 ? smed : (isempty(shist) ? NaN : shist[end])  # recent typical ⟨S²⟩, not one (possibly noisy) value
     sjump = inwin && isfinite(S2) && isfinite(sref) && 0 <= sref < 1 && S2 >= s2jump
     sspike |= sjump
-    if !all(isfinite, (E, dE, varE, acc)) || !all(isfinite, sym.p) || acc < 0.02 || E < Elow || E > -Elow ||
+    if !all(isfinite, (E, dE, varE, acc)) || !all(isfinite, getP()) || acc < 0.02 || E < Elow || E > -Elow ||
        (isfinite(best[1]) && E > best[1] + max(10dE, 0.02 * abs(best[1]))) || vspike || sspike
-        global nrev += 1; global consec += 1; sym.p .= good; expand!(r, sym); global prev = copy(good)
+        global nrev += 1; global consec += 1; setP!(good); global prev = copy(good)
         global ηscale = max(ηfloor, ηscale / 2); global dshift = min(0.1, 2dshift)
         sjump && @printf("%5d  S² jump %.3f → %.3f with E/N %.6f within %.3g %% of %.6f\n", it, sref, S2, E / l.N, 100ewin, eanchor)
         @printf("%5d  REVERT (E = %.4f, acc %.3f, var/N %.4f vs median %.4f, S² %.4f vs median %.4f): back to last good parameters, η scale %.3f, diag shift %.1e (%d in a row, %d total)\n",
@@ -200,13 +224,14 @@ for it in it0+1:iters
     push!(vhist, varE); length(vhist) > 20 && popfirst!(vhist)
     isfinite(S2) && (push!(shist, S2); length(shist) > 10 && popfirst!(shist))
     E < best[1] && (global best = (E, copy(prev)))       # prev = the parameters these samples came from
-    global prev = copy(sym.p)
+    global prev = getP()
     println(io, join((it, Eraw, dE, varE, acc, S2), ",")); flush(io)
     if it % env_int("CHECKPOINT_EVERY", 25) == 0             # best parameters so far, usable before the run ends
-        rb = deepcopy(r); sb = SymRBM(sym.idx, copy(best[2])); expand!(rb, sb)
+        rb = deepcopy(r); sb = SymRBM(sym.idx, best[2][1:Pr]); expand!(rb, sb)
         atomic_write(out * ".bin", getparams(rb)); atomic_write(out * ".sym", sb.p)
+        PPF[] === nothing || atomic_write(out * ".pp", best[2][Pr+1:end])
         if isfinite(best[1])                                   # resume point: current parameters + bookkeeping
-            atomic_write(out * ".cur", sym.p)
+            atomic_write(out * ".cur", sym.p); PPF[] === nothing || atomic_write(out * ".ppcur", PPF[].φ)
             open(out * ".resume.tmp", "w") do f; println(f, it, " ", ηscale, " ", best[1] / l.N, " ", nrev, " ", dshift); end
             mv(out * ".resume.tmp", out * ".resume"; force = true)
         end
@@ -216,9 +241,10 @@ for it in it0+1:iters
 end
 close(io)
 isfinite(best[1]) && all(isfinite, best[2]) || error("projected training produced no finite RBM; lower ETA or raise DIAG_SHIFT")
-sym.p .= best[2]; expand!(r, sym)                        # keep the best-energy parameters
+setP!(best[2])                                            # keep the best-energy parameters
 @printf("best sampled E/N = %.6f (S·S %.6f); %d reverts\n", best[1] / l.N, best[1] / 4l.N, nrev)
 atomic_write(out * ".bin", getparams(r)); atomic_write(out * ".sym", sym.p)
+PPF[] === nothing || atomic_write(out * ".pp", PPF[].φ)
 open(f -> println(f, iters), out * ".done", "w")
 if l.N <= 20
     E0, ψ = exact_ground_state(l); v = prbm_vector(r, perms); E = real(dot(v, hmul_lattice(v, l)))

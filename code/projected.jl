@@ -20,6 +20,7 @@ identity gives the all-pairs S² sum in (N/2)² · M multiply-adds per g instead
 Used by train_projected.jl (training) and estimate_corr_projected (contraction, slow generic path).
 =#
 using Statistics: median
+include(joinpath(@__DIR__, "pairproduct.jl"))
 
 "State-independent tables for the fast ratios: e^{−2W} and e^{+2W}. Rebuild after every parameter update."
 struct PTab{T}
@@ -37,6 +38,7 @@ struct PState{T}
     L::Vector{ComplexF64}           # log ψ_RBM(g·σ) including the Marshall sign as iπ if negative
     ρ::Vector{Vector{T}}            # ρ(θ_g) for the fast path (empty without tables)
     tab::Union{Nothing,PTab{T}}
+    pp::Vector{PPState}             # pair-product factor of g·σ (empty without PPF[])
 end
 
 "Point group of an L×L square with PBC as site permutations perm[g][q] = g(q) (sites in cell order of square lattices)."
@@ -85,7 +87,11 @@ function pstate(r::RBM{T}, perms, σ, tab::Union{Nothing,PTab{T}} = nothing) whe
     χ = pchars(length(perms)); length(χ) == length(perms) || error("PG_CHARS has $(length(χ)) entries, |G| = $(length(perms))")
     L = [logamp(r, s, t) + (χ[k] < 0 ? im * π : 0.0) + log(abs(χ[k]) + 1e-300) for (k, (s, t)) in enumerate(zip(gσ, θ))]
     ρ = tab === nothing ? Vector{T}[] : [ρof.(t) for t in θ]
-    return PState{T}(gσ, θ, L, ρ, tab)
+    pps = PPState[]
+    if PPF[] !== nothing
+        pps = [pp_init(PPF[], s) for s in gσ]; L .+= [ps.logdet for ps in pps]
+    end
+    return PState{T}(gσ, θ, L, ρ, tab, pps)
 end
 
 "log ψ_P(σ) (complex)."
@@ -124,13 +130,17 @@ function pratio(r::RBM, perms, st::PState, F)
     if st.tab !== nothing && length(F) == 2
         lp = plog(st); acc = zero(ComplexF64)
         for (k, p) in enumerate(perms)
-            acc += exp(st.L[k] - lp + flogratio(r, st.tab, st.gσ[k], st.ρ[k], p[F[1]], p[F[2]]))
+            t = exp(st.L[k] - lp + flogratio(r, st.tab, st.gσ[k], st.ρ[k], p[F[1]], p[F[2]]))
+            isempty(st.pp) || (t *= pp_ratio(PPF[], st.pp[k], p[F[1]], p[F[2]])[1])
+            acc += t
         end
         return acc
     end
     w = pweights(st); acc = zero(ComplexF64)
     for (k, p) in enumerate(perms)
-        acc += w[k] * ratio(r, st.gσ[k], st.θ[k], [p[q] for q in F])
+        gF = [p[q] for q in F]; t = w[k] * ratio(r, st.gσ[k], st.θ[k], gF)
+        isempty(st.pp) || (t *= pp_ratio_general(PPF[], st.pp[k], st.gσ[k], gF))
+        acc += t
     end
     return acc
 end
@@ -141,7 +151,13 @@ function pflip!(r::RBM, perms, st::PState, F)
     for (k, p) in enumerate(perms)
         gF = fast ? (p[F[1]], p[F[2]]) : [p[q] for q in F]          # tuple: no allocation on the hot path
         Δ = fast ? flogratio(r, st.tab, st.gσ[k], st.ρ[k], gF[1], gF[2]) : log(complex(ratio(r, st.gσ[k], st.θ[k], gF)))
+        if !isempty(st.pp) && length(F) == 2                     # exchange: rank-2 update of F⁻¹
+            rat, q = pp_ratio(PPF[], st.pp[k], gF[1], gF[2]); pp_apply!(PPF[], st.pp[k], gF[1], gF[2], rat, q); Δ += log(rat)
+        end
         flip!(r, st.gσ[k], st.θ[k], gF)
+        if !isempty(st.pp) && length(F) != 2
+            old = st.pp[k].logdet; st.pp[k] = pp_init(PPF[], st.gσ[k]); Δ += st.pp[k].logdet - old
+        end
         st.L[k] += Δ
         fast && (st.ρ[k] .= ρof.(st.θ[k]))
     end
@@ -181,6 +197,21 @@ end
 
 function plocal_energy(r::RBM, perms, st::PState, σ, bonds, Js)
     e = zero(ComplexF64)
+    if !isempty(st.pp) && st.tab !== nothing                     # pair product: O(1) exchange ratios from per-g tables
+        tabs = [pp_tables(PPF[], ps) for ps in st.pp]; lp = plog(st)
+        for k in eachindex(bonds)
+            a, b = bonds[k]; J = Js[k]
+            σ[a] == σ[b] && (e += J; continue)
+            acc = zero(ComplexF64)
+            for (g, p) in enumerate(perms)
+                Q, Pm, T = tabs[g]
+                acc += exp(st.L[g] - lp + flogratio(r, st.tab, st.gσ[g], st.ρ[g], p[a], p[b])) *
+                       pp_ratio_tab(PPF[], st.pp[g], Q, Pm, T, p[a], p[b])
+            end
+            e += -J + 2J * acc
+        end
+        return e
+    end
     for k in eachindex(bonds)
         a, b = bonds[k]; J = Js[k]
         e += σ[a] == σ[b] ? J : -J + 2J * pratio(r, perms, st, (a, b))
@@ -199,6 +230,7 @@ function ps2_local(r::RBM{T}, perms, st::PState, σ) where {T}
         lp = plog(st); M = length(r.b); α = zeros(T, M); β = zeros(T, M); em, ep = st.tab.em, st.tab.ep
         for k in eachindex(st.L)
             gs = st.gσ[k]; ρ = st.ρ[k]; acc = zero(ComplexF64)
+            pt = isempty(st.pp) ? nothing : pp_tables(PPF[], st.pp[k])
             for i in eachindex(gs)
                 gs[i] > 0 || continue
                 @inbounds for h in 1:M
@@ -215,7 +247,7 @@ function ps2_local(r::RBM{T}, perms, st::PState, σ) where {T}
                         end
                         Δ += log(complex(p)); h0 += 64
                     end
-                    acc += exp(Δ)
+                    acc += pt === nothing ? exp(Δ) : exp(Δ) * pp_ratio_tab(PPF[], st.pp[k], pt[1], pt[2], pt[3], i, j)
                 end
             end
             s += exp(st.L[k] - lp) * acc
@@ -231,9 +263,10 @@ end
 
 "∂ log ψ_P/∂p for the shared (SymRBM) parameters: Σ_g w_g O(g·σ)."
 function plogderivs!(O, sym::SymRBM, st::PState, buf)
-    fill!(O, 0); w = pweights(st)
+    fill!(O, 0); w = pweights(st); Pr = length(sym.p); Or = view(O, 1:Pr); bufr = view(buf, 1:Pr)
     for k in eachindex(st.L)
-        sym_logderivs!(buf, sym, st.gσ[k], st.θ[k]); O .+= w[k] .* buf
+        sym_logderivs!(bufr, sym, st.gσ[k], st.θ[k]); Or .+= w[k] .* bufr
+        isempty(st.pp) || pp_logderivs!(view(O, Pr+1:length(O)), PPF[], st.pp[k], w[k])   # pair-product parameters
     end
     return O
 end
@@ -246,7 +279,7 @@ function psr_step!(r::RBM{T}, sym::SymRBM, perms, bonds, Js; nsamples = 2000, η
                    s2_lambda = 0.0, s2_subset = 0, measure_s2 = false, sr_mode = :auto, eloc_clip = 0.0) where {T}
     tab = ptables(r)
     σs, acc = psample(r, perms, nsamples; nchains = nchains, nburn = nburn, thin = thin, rng = rng, tab = tab)
-    Ns = size(σs, 2); P = length(sym.p)
+    Ns = size(σs, 2); Pr = length(sym.p); P = Pr + (PPF[] === nothing ? 0 : length(PPF[].φ))
     E = Vector{ComplexF64}(undef, Ns); O = Matrix{ComplexF64}(undef, P, Ns)
     want_s2 = s2_lambda != 0 || measure_s2
     m = want_s2 && 0 < s2_subset < Ns ? s2_subset : Ns          # exact S² on m random samples, penalty reweighted by Ns/m
@@ -283,7 +316,8 @@ function psr_step!(r::RBM{T}, sym::SymRBM, perms, bonds, Js; nsamples = 2000, η
     step = η .* (eltype(sym.p) <: Real ? real.(δ) : δ)
     all(isfinite, step) || throw(DomainError(:minsr_step, "non-finite projected minSR update; reject this RBM step"))
     nst = norm(step); nst > max_step && (step .*= max_step / nst)      # trust region: no single wild update
-    sym.p .-= step
+    sym.p .-= @view step[1:Pr]
+    PPF[] === nothing || (PPF[].φ .-= @view step[Pr+1:P])
     expand!(r, sym)
     varE = sum(abs2, Eraw .- Ē) / Ns
     return real(Ē), sqrt(varE / Ns), varE, acc, want_s2 ? real(S2m) : NaN
@@ -308,6 +342,7 @@ end
 relabel(groups, p) = [FlipGroupPP(Int16[p[q] for q in grp.flips], Int16[p[q] for q in grp.zsites], grp.zoff, grp.ct) for grp in groups]
 
 function estimate_corr_projected(r::RBM{T}, perms, σs::AbstractMatrix, groups; tab = FlipTables(r), channel::Symbol = :xx) where {T}
+    PPF[] === nothing || error("the PP-NQS contraction does not support the pair-product factor yet")
     N, Ns = size(σs); M = length(r.b); G = length(perms)
     ggroups = [relabel(groups, p) for p in perms]
     nt = Threads.nthreads()
@@ -561,6 +596,7 @@ the other sites of each orbit. Cost per sample and group: |G| × (M·|F| table p
 """
 function estimate_corr_projected_fast(r::RBM{T}, perms, σs::AbstractMatrix, groups; tab = FlipTables(r), channel::Symbol = :xx,
                                       c::Int = 1) where {T}
+    PPF[] === nothing || error("the PP-NQS contraction does not support the pair-product factor yet")
     channel in (:xx, :zz) || error("fast projected contraction: channel must be :xx or :zz")
     N, Ns = size(σs); M = length(r.b); G = length(perms)
     reps, rep, nstab = site_orbits(perms, c, N); R = length(reps)

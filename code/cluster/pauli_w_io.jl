@@ -13,7 +13,11 @@ function save_w(path, W, N, t)
     open(path * ".tmp", "w") do io
         write(io, b"PPW1", Int64(N), Int64(sizeof(WT)), Int64(n), Float64(t))
         write(io, view(W.z, 1:n)); write(io, view(W.x, 1:n)); write(io, view(W.c, 1:n))
+        flush(io)
     end
+    # a full disk can make close() fail silently and leave a short file: never rename one into place
+    want = 36 + n * (2 * sizeof(WT) + sizeof(eltype(W.c)))
+    filesize(path * ".tmp") == want || error("short write of $path ($(filesize(path * ".tmp")) of $want bytes): disk full?")
     mv(path * ".tmp", path; force = true)
     return n
 end
