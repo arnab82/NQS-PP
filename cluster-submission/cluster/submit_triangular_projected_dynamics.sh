@@ -22,7 +22,7 @@ ACCOUNT="${ACCOUNT:-r01859}"; PART="${PART:-general}"
 JULIAENV="${JULIAENV:-$PKG/env}"; export JULIAENV
 case "${BASE_DIR:-}" in *triangular*) : "${TRIANGULAR_BASE_DIR:=$BASE_DIR}" ;; esac
 BASE_DIR="${TRIANGULAR_BASE_DIR:-/N/slate/$USER/PP-NQS/triangular-projected}"   # own variable: a BASE_DIR exported for another system is ignored
-RUNS="${RUNS:-6:1e-6:8:0.4 12:1e-6:6:0.4 12:2e-6:8:0.4}"
+RUNS="${RUNS:-6:1e-6:8:0.4 12:2e-6:8:0.4}"   # w8 only (2026-11-09)
 A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"; OBSERVABLES="${OBSERVABLES:-xtx ztz}"
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"
 if julia +1.11 --version >/dev/null 2>&1; then JL="julia +1.11"; else JL="julia"; fi

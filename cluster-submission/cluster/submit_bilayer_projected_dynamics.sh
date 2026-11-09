@@ -51,8 +51,8 @@ for run in $RUNS; do
     [ -n "${PROP_MEM:-}" ] && { PMEM="$PROP_MEM"; MAXT=$(maxterms_for "$PROP_MEM" $((2 * L * L))); }
     PTT="${PROP_TIME:-$PTT}"; NCH="${N_CHUNKS:-$NCH}"; NS="${N_SAMPLES:-$NS}"; CPU="${CHUNK_CPUS:-$CPU}"
     MEM="${CHUNK_MEM:-$MEM}"; TT="${TASK_TIME:-$TT}"
-    D="$BASE_DIR/bilayer_${L}x${L}_Jp${JP}/c${A}l${LAM}"; STEM="$D/rbm_bilayer_${L}x${L}_Jp${JP}_proj_a${A}_l${LAM}"
+    D="$BASE_DIR/bilayer_${L}x${L}_Jp${JP}/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}"; STEM="$D/rbm_bilayer_${L}x${L}_Jp${JP}_proj_a${A}_l${LAM}"
     submit_dyn_run "$L" "$CUT" "$W" "$TMAX" "$D" "$STEM" "bilayer_${L}x${L}_Jp${JP}_cut${CUT}_w${W}_a${A}" \
         "LATTICE=bilayer LX=$L LY=$L JPERP=$JP" "$PCPU" "$PMEM" "$PTT" "$MAXT" "$NCH" "$NS" "$CPU" "$MEM" "$TT" "$A" "$CX" "bc_${L}"
 done
-echo; echo "Propagation: tail -n 2 $BASE_DIR/*/c${A}l${LAM}/dyn_*/W/propagate_*.csv ; finished: ls $BASE_DIR/*/c${A}l${LAM}/dyn_*/W/DONE_*"
+echo; echo "Propagation: tail -n 2 $BASE_DIR/*/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}/dyn_*/W/propagate_*.csv ; finished: ls $BASE_DIR/*/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}/dyn_*/W/DONE_*"

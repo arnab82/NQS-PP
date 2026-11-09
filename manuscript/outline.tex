@@ -36,7 +36,7 @@
 \noindent\textbf{Status marks:} \done\ result in hand; \running\ jobs submitted; \todo\ not started.
 Numbers below are from the NQS-PP repository (\texttt{local\_4x4\_checks/}, \texttt{theory/projected\_pp\_nqs.md},
 literature notes in \texttt{paper/} with every reference value checked against the paper), \texttt{NQS/data/6x6\_s2/RESULTS.md},
-the TFIM analysis (TFIM\_REPORT.md) and the $S^2$ survey, 2026-11-08. Every reference value is labelled by its source.
+the TFIM analysis (TFIM\_REPORT.md), the $S^2$ survey, and the 8$\times$8 / 20$\times$20 analyses of 2026-11-09. Every reference value is labelled by its source.
 
 \begin{table*}[t]
 \centering\small
@@ -122,6 +122,16 @@ Sec.~3 validation and the TFIM benchmark; Sec.~4 the five systems with one proto
   \item[2.2.2] Stability: trust region, divergence guard (energy, acceptance), spike guard (var$(E)$ or $\langle S^2\rangle$
   far above the recent median), $\langle S^2\rangle$ jump guard (from $<1$ to $\ge4$ once $E$ is within 2\,\% of the
   reference), $\eta$ floor and recovery, checkpoint/resume across walltime limits, staged training \done.
+  \item[2.2.2b] \textbf{Heavy-tailed local energies} (samples near zeros of a complex RBM, $E_{\rm loc}\sim10^{15}$ on
+  12$\times$12): a single spiky iteration could be saved as the ``best'' state ($J_1$--$J_2$, $J_2=0.5$: training ends at
+  +1.1\,\% on 6$\times$6 but the saved state checks at +6.6\,\%, var$/N=68$). Fix: local-energy clipping in the force
+  and in the revert/best decisions ($|E_{\rm loc}-\mathrm{med}|\le5\,\overline{|E_{\rm loc}-\mathrm{med}|}$, NetKet
+  convention; the logged energy stays unclipped), physical bound $|E|\le3\sum|J|$, negative $\langle S^2\rangle$
+  estimates treated as spikes, resume from the best parameters when a checkpoint is truncated (4$\times$4:
+  $1.8\times10^{-4}$ from exact, fidelity 0.9996) \done.
+  \item[2.2.2c] Warm starts across sizes do not transfer: filters of a trained $L'\times L'$ state embedded by minimum
+  image into $L\times L$ give $E/N=+0.54$ (6$\to$10, square) at the first step; the complex filters carry
+  size-specific long-range phases. Every size starts cold \done.
   \item[2.2.3] Plateau-adaptive schedule: learning rate steps $1\to0.4\to0.1\to0.03$ when running means of
   $E$, $\Var E$, $\langle S^2\rangle$ stop improving (reference moves only on real improvement).
   \item[2.2.4] \textbf{Spin penalty} $\langle H\rangle+\lambda\langle S^2_{\rm tot}\rangle$: exact estimator
@@ -143,7 +153,8 @@ Sec.~3 validation and the TFIM benchmark; Sec.~4 the five systems with one proto
   $\langle\omega\rangle_\Gamma=2g\langle X\rangle/S^{zz}(\Gamma)\ge\Delta$ \done.
   \item Tools: \texttt{check\_lattice\_state.jl} (any lattice; $E$ vs labelled reference, var, $\langle S^2\rangle$,
   sign structure $|\langle e^{i\varphi}\rangle|$ relative to Marshall), \texttt{check\_projected.jl},
-  \texttt{check\_tfim\_state.jl} \done.
+  \texttt{check\_tfim\_state.jl} \done. The projected check also reports robust energies (clipped mean, median of
+  20 means) to separate a bad state from a heavy-tailed estimator \done.
 \end{itemize}
 \textbf{Table T1} (6$\times$6 square Heisenberg, exact $E/N=-2.71549$): old $\alpha=4$ ($-2.7099$, 0.106, 0.095); real $\alpha=8$
 ($-2.71210$, 0.085, 0.024); complex $\alpha=8$ ($-2.71263$, 0.058, 0.018); real $\alpha=16$ ($-2.71315$, 0.065,
@@ -152,14 +163,18 @@ Sec.~3 validation and the TFIM benchmark; Sec.~4 the five systems with one proto
 \subsection*{2.4 Pauli propagation}
 \begin{itemize}\setlength\itemsep{1pt}
   \item Heisenberg picture, Trotterised (2nd order); SparsePauliVector (PauliOperators.jl), word width for $N>128$.
-  \item Composite truncation: coefficient cutoff + weight cap ($w4/w6/w8$/no cap); norm loss as a single-run
-  indicator \todo.
+  \item Composite truncation: coefficient cutoff + weight cap ($w4/w6/w8$/no cap). \textbf{Norm loss}: rotations are
+  unitary, so $1-\sum|c|^2$ is exactly the discarded weight. 6$\times$6 Heisenberg, $Z_c$, $10^{-6}$: w6 keeps 0.996 / 0.984 /
+  0.959 / 0.918 at $t$ = 0.25 / 0.3 / 0.35 / 0.4 ($>99.9$\,\% of the loss from the cap); w8 keeps 0.9996 / 0.9972 /
+  0.9887 at $t$ = 0.25 / 0.3 / 0.35. The norm shows when truncation acts but understates the correlator error: at
+  $t=0.35$ the strings w6 drops and w8 keeps carry 4\,\% of the norm and 24\,\% of $C(X,t)$ \done.
   \item Cost and memory vs $t$, weight cap, lattice (light-cone-limited, size-agnostic). Measured growth, 6$\times$6
   $J_1$--$J_2$ at $10^{-6}$+w8: $1.1\times10^6$, $7.3\times10^6$, $3.7\times10^7$ strings at $t=0.1,0.15,0.2$ (9\,GB);
   bilayer w8 at $t=0.3$: $3.7\times10^8$ strings, 105\,GB (8$\times$8) \done.
   \item \textbf{Propagate once}: $W(t)$ is state- and sample-independent, so it is propagated once per run and channel,
   saved after every step, and the sample chunks only contract (identical to live propagation, tested); total cost of
-  the bilayer dynamics 5{,}700 $\to\approx$1{,}600 node-hours \done.
+  the bilayer dynamics 5{,}700 $\to\approx$1{,}600 node-hours \done. Stored $W(t)$ lives on scratch (tens of GB per
+  run; 977\,GB in use on 2026-11-09), results on the project file system \done.
   \item Exactness of $SU(2)$/label symmetry under truncation; Trotter-order splitting of $C^{xx}$/$C^{zz}$
   (0.004\,J on 4$\times$4).
 \end{itemize}
@@ -192,6 +207,10 @@ $\omega(X)$ vs fit window \src{fig\_window24.png} \done.
   \item PSD-Toeplitz denoising, ESPRIT poles, non-negative weights; extension and damped FFT (paper style).
   \item Rank 1 = spectral centroid (fit-free check via the sum rule \done); rank 2 separates magnon and continuum.
   \item Diagnostics: window stability, per-$k$ vs joint-$k$ fit, synthetic test, magnon weight $a_0(\mathbf k)$.
+  \item \textbf{Damped poles}: two Lorentzians of positive weight ($\gamma\ge0$) on the bootstrap replicas return
+  $\gamma=0$ for the magnon at every window $t\le0.4$ (no width resolved) and do not absorb the w6 drift; an
+  unconstrained matrix pencil fits w6 with an apparent width $\gamma=0.20(3)$\,J plus a growing mode, w8 with
+  $\gamma=-0.04(3)$\,J: the w6 ``width'' is truncation (6$\times$6) \done.
 \end{itemize}
 
 %------------------------------------------------------------------------------
@@ -235,7 +254,15 @@ curve), triangular and $J_1$--$J_2$ \done\ \src{local\_4x4\_checks/figures}. Tri
   at 24 \done.
   \item Gap: 24$\times$24 ours $0.208\pm0.007$ vs theirs 0.212; both above the $z=1$ value $\approx0.18$--0.19
   (short window $\to$ first moment; their $S(\Gamma)$ deficit) \done. Truncation limits $t\le0.5$ at w6 \done.
-  \item Next: $L=4,20,30$ with 24 chunks + truncation tests (4$\times$4 no cap, 20$\times$20 w8), $z$ fit \running.
+  \item \textbf{20$\times$20, retrained, w6 vs w8 on identical samples:} $E/N=-3.234076$ (CNN $-3.234049$),
+  $S^{zz}(\Gamma)=22.09(18)$ on $AL^{1-\eta}$; paired band shift w6$-$w8 $\le0.1$\,\% for $t\le0.5$ ($+0.0005(3)$ at
+  $\Gamma$, $+0.006(1)$ at X, $+0.009(1)$ at M): the TFIM band is converged in the weight cap at $t\le0.5$; $\Gamma$ pole
+  0.239(5) vs $\langle\omega\rangle=0.247$ \done\ \src{fig\_tfim20\_freq\_momentum, fig\_tfim20\_w6\_w8}.
+  \item \textbf{30$\times$30:} first state $S^{zz}(\Gamma)=25.1$, 78\,\% of the scaling (short-ranged; sampler ruled out).
+  The energy is flat along a uniform two-body Jastrow ($|\psi|^2\propto e^{vM^2}$: $E/N$ equal within $3\times10^{-6}$
+  for $S(\Gamma)=26$ and 34), so energy training cannot fix it; rerun with the Jastrow fixed at $v=8\times10^{-6}$
+  (filters trained, $S(\Gamma)$ 36$\to$28--31 during training) \running.
+  \item Next: $z$ fit with longer windows (w8 propagated beyond $t=0.5$) \todo.
 \end{itemize}
 
 %------------------------------------------------------------------------------
@@ -243,7 +270,7 @@ curve), triangular and $J_1$--$J_2$ \done\ \src{local\_4x4\_checks/figures}. Tri
 \noindent\textbf{Common protocol} (Sec.~2): singlet ground state (point-group-projected complex RBM, $\alpha=8$, spin
 penalty $\lambda=4$, cold start) accepted on an independent check (100k samples: $E/N$ vs a labelled reference,
 var$/N$, $\langle S^2\rangle<0.05$ on 20k) $\to$ PP propagated once per run, cutoff $10^{-6}$ + weight $\le8$ on 6 and 8
-(w6 shown to bias the zone boundary, Sec.~4.1), and $10^{-6}$+w6 or $2\times10^{-6}$+w8 on 10 and 12, $t\le0.4$ (shorter
+(w6 shown to bias the zone boundary, Sec.~4.1; \textbf{w8 only} from 2026-11-09), and $2\times10^{-6}$+w8 on 10 and 12, $t\le0.4$ (shorter
 where memory stops the propagation) $\to$ $C^{xx},C^{zz}$, 24 chunks, bootstrap $\to$ PSD-Prony rank 1 and 2 $\to$
 $S(\mathbf k,\omega)$, magnon weight, sum-rule and $\Gamma$ checks. Sizes 6, 8, 10, 12 (triangular: 6, 12).
 \textbf{Every system gets two figures}: $S(\mathbf k,\omega)$ in the frequency--momentum plane along the
@@ -254,18 +281,24 @@ high-symmetry path, and $C(\mathbf k,t)$ per momentum (data, extension, referenc
   \item \textbf{Question:} magnon band and the zone-boundary (X) anomaly; can PP-NQS reach QMC+SAC accuracy with
   controlled errors?
   \item \textbf{Ground state:} singlet RBM $\alpha=8$, $\lambda=4$: 6$\times$6 $E/N$ +0.12\,\%, $\langle S^2\rangle=0.02$
-  \done; 8$\times$8 complex $\alpha=8$ +0.16\,\% vs Sandvik 1997 QMC, $\langle S^2\rangle=0.058$ (polish $\lambda=8$)
-  \running; 10, 12, 16 (\texttt{submit\_singlet\_bands.sh}) \running.
+  \done; 8$\times$8 complex $\alpha=8$ +0.16\,\% vs Sandvik 1997 QMC, $\langle S^2\rangle=0.058$ \done; 10$\times$10
+  C$_{4v}$-projected complex $\alpha=8$: +0.08\,\% vs Sandvik 1997 at iteration 350, $\langle S^2\rangle\approx0.05$
+  \running; 12 and 16 restarted with local-energy clipping (\texttt{submit\_square\_projected.sh}) \running.
   \item \textbf{Dynamics (6$\times$6):} w6 drifted with the window ($\omega(X)$ 2.43$\to$2.15\,J, weight
   0.85$\to$0.60) and 4$\times$ samples did not help; \textbf{w8 removes it}: $\omega(X)=2.49\to2.47$\,J ($\pm0.004$),
   weight 0.89, flat zone boundary $X\approx(\pi,\pi/3)=2.48$\,J; the w6 ``continuum'' at 3.5--3.8\,J was
-  truncation \done\ \src{fig\_compare6, fig\_heatmaps6\_w6\_w8}. Convergence test w10 / no cap \todo; 8$\times$8
-  w8/w6/w4/no cap \running.
+  truncation \done\ \src{fig\_compare6, fig\_heatmaps6\_w6\_w8}. Convergence test w10 / no cap \todo.
+  \item \textbf{Dynamics (8$\times$8, same state, w4/w6/w8):} w8 (19$\times$10k) gives a window-independent magnon,
+  $\omega(X)=2.394\to2.417(9)$\,J for $t\le0.25\to0.4$, weight 0.85; $\omega(\pi/2,\pi/2)=2.586(2)$\,J. \textbf{The X dip is
+  resolved}: ratio 0.934 (series, infinite lattice: 0.914); rank 1 hides it (2.58 vs 2.60\,J). w6 drifts 2.31$\to$2.04\,J
+  at X but agrees with w8 at $(\pi/2,\pi/2)$; w4 fails everywhere: the cap damages X first \done\
+  \src{fig\_heis8\_freq\_momentum, fig\_heis8\_truncation}.
   \item \textbf{Reference:} $E/N=-0.669437(5)$, $m=0.3070(3)$ (Sandvik 1997, QMC); zone boundary
   $\omega(\pi,0)=2.18(1)$\,J, $\omega(\pi/2,\pi/2)=2.385(1)$\,J, a 9.4\,\% dispersion (Zheng, Oitmaa \& Hamer 2005, series);
   $\approx2.15$ and 2.39\,J ($L\to\infty$, Sandvik \& Singh 2001, QMC); QMC+SAC (Shao \emph{et al.} PRX 2017: dip at X,
   $a_0(\pi,0)\approx0.4$ \tov); magnon--Higgs mechanism (Powalski \emph{et al.} 2015); MPS dynamics (Verresen \emph{et al.}
-  2018); neutrons on CFTD (Christensen 2007, Dalla Piazza 2015); LSW$\times Z_c$. Our 2.48\,J is a 6$\times$6 value.
+  2018); neutrons on CFTD (Christensen 2007, Dalla Piazza 2015); LSW$\times Z_c$. Our 2.48 (6$\times$6) and 2.42\,J
+  (8$\times$8) are finite-size values; the zone boundary sits 6--10\,\% above the series values at 8$\times$8.
 \end{itemize}
 
 \subsection*{4.2 System 2 --- square bilayer (bipartite, Marshall exact, our SSE QMC)}
@@ -275,8 +308,9 @@ high-symmetry path, and $C(\mathbf k,t)$ per momentum (data, extension, referenc
   \item \textbf{Ground state:} existing $\alpha=4$ states have good energies (0.07--0.43\,\% vs our SSE QMC) but are
   \textbf{not singlets} (8$\times$8$\times$2: $\langle S^2\rangle=1.41$) \done. The earlier conclusion that a penalised
   RBM cannot be made spin-pure came from a 20-iteration warm start from that state without projection: the projected
-  recipe from a cold start works (4$\times$4: Sec.~3.1) \done. C$_{4v}$-projected complex $\alpha=8$, $\lambda=4$ at
-  6, 8, 10, 12 \running. Alternative under development: singlet Pfaffian $\times$ local SU(2)-scalar correlators
+  recipe from a cold start works (4$\times$4: Sec.~3.1) \done. C$_{4v}$-projected complex $\alpha=8$, $\lambda=4$:
+  6$\times$6 $\langle S^2\rangle=0.033$ \done; 8$\times$8 +0.13\,\% vs our SSE, $\langle S^2\rangle=0.081$ \running; 10 (restart
+  after a checkpoint truncated by the disk quota) and 12 (lighter sampling) \running. Alternative under development: singlet Pfaffian $\times$ local SU(2)-scalar correlators
   ($\langle S^2\rangle=0$ exactly; 2$\times$4 exact at depth 6) \running.
   \item \textbf{Dynamics:} $10^{-6}$+w8, $t\le0.4$ on 6 and 8, $\le0.35$ on 10 (memory), $5\times10^{-6}$+w8 on 12; 500 samples
   $\times$ 24/20/16/12 chunks \running; $k_z=0,\pi$ channels; gap at M vs $L$ (tower of states), $\omega(X)$.
@@ -292,8 +326,9 @@ high-symmetry path, and $C(\mathbf k,t)$ per momentum (data, extension, referenc
   \item \textbf{Clusters:} the 120$^\circ$ order needs K on the $k$-grid ($L$ divisible by 3) and the roton needs M ($L$ even):
   $L=6$, 12 (4$\times$4, 8, 10 frustrate the order).
   \item \textbf{Ground state:} no Marshall prior; C$_{6v}$-projected complex RBM (projection essential, Sec.~3.1):
-  4$\times$4 \done; 6$\times$6 and 12$\times$12, $\alpha=8$, $\lambda=4$, with $10^{-6}$+w8 (6) and $10^{-6}$+w6 /
-  $2\times10^{-6}$+w8 (12) dynamics, prepared for Quartz \todo.
+  4$\times$4 \done. 6$\times$6, $\alpha=8$, $\lambda=4$: +10.1\,\% vs the 36-site exact energy, $\langle S^2\rangle=0.31$:
+  \textbf{the ansatz is not sufficient}; 12$\times$12 stopped. Method development: 120$^\circ$ three-sublattice phase prior,
+  larger $\alpha$, tested on 6$\times$6 against the exact energy \todo. Dynamics $10^{-6}$+w8 (6), $2\times10^{-6}$+w8 (12).
   \item \textbf{Reference:} 36-site exact $E/N=-0.5603734$ (as quoted by Roth, Szab\'o \& MacDonald PRB 108, 054410 (2023),
   Table III; $-0.5604$ in Capriotti \emph{et al.}) \tov[: same 36-site cluster as our 6$\times$6]; GCNN 36 sites $-0.560313(3)$,
   $\langle S^2\rangle=0.0022$ (Roth \emph{et al.}); $L\to\infty$ $-0.5458(1)$ and $m=0.205(10)$ (Capriotti, Trumper \& Sorella
@@ -309,8 +344,9 @@ high-symmetry path, and $C(\mathbf k,t)$ per momentum (data, extension, referenc
   \item \textbf{Question:} how frustration renormalises the magnon band; X softening with $J_2$.
   \item \textbf{Ground state:} Marshall prior + complex corrections; the learned phase is Marshall
   ($|\langle e^{i\varphi}\rangle|=0.9997$, 10$\times$10), but existing $\alpha=4$ states are spin-contaminated
-  ($\langle S^2\rangle$ 0.09 / 0.42 / 0.74 at 6 / 8 / 10) \done. C$_{4v}$-projected complex $\alpha=8$, $\lambda=4$ at
-  6, 8, 10, 12 \running; dynamics $10^{-6}$+w8 (6, 8), $10^{-6}$+w6 and $2\times10^{-6}$+w8 (10, 12), $t\le0.4$ \running.
+  ($\langle S^2\rangle$ 0.09 / 0.42 / 0.74 at 6 / 8 / 10) \done. C$_{4v}$-projected complex $\alpha=8$, $\lambda=4$:
+  6$\times$6 +0.052\,\% vs exact, $\langle S^2\rangle=0.011$ \done; 8$\times$8 $E/N=-0.593210$, $\langle S^2\rangle=0.052$ \done;
+  10$\times$10 ($\langle S^2\rangle=0.070$) and 12 \running; dynamics $10^{-6}$+w8 (6, 8), $2\times10^{-6}$+w8 (10, 12), $t\le0.4$ \running.
   \item \textbf{Reference:} exact 4$\times$4 $-0.619874$ and 6$\times$6 $-0.599046$ (Schulz, Ziman \& Poilblanc J.\ Phys.\ I 6,
   675 (1996); same 6$\times$6 value in Choo, Neupert \& Carleo PRB 100, 125124 (2019), CNN $-0.59895(1)$); 40-site ED
   (Richter \& Schulenburg EPJB 73, 117 (2010)); series (Sushkov, Oitmaa \& Zheng 2001); VMC dynamics (Ferrari \& Becca
@@ -324,7 +360,10 @@ high-symmetry path, and $C(\mathbf k,t)$ per momentum (data, extension, referenc
   \item \textbf{Ground state:} Marshall rule badly violated; existing $\alpha=4$ states fail ($\langle S^2\rangle$
   0.49 / 0.82 / 1.55, $E/N$ +1.4--1.6\,\%) \done. 4$\times$4: projected $\alpha=4$, $\lambda=4$ is +0.28\,\% vs exact,
   fidelity 0.990, $\langle S^2\rangle=0.007$, bands within 0.01\,J of the exact state except the broad $(\pi/2,0)$
-  (plain $\alpha=8$: +0.72\,\%) \done. C$_{4v}$-projected complex $\alpha=8$, $\lambda=4$ at 6, 8, 10, 12 \running.
+  (plain $\alpha=8$: +0.72\,\%) \done. C$_{4v}$-projected complex $\alpha=8$, $\lambda=4$: training reaches +1.1\,\% (6$\times$6)
+  and +2.0\,\% (10$\times$10, vs Nomura \& Imada) but the saved 6 and 8 states fail the independent check (heavy-tailed
+  local energies, Sec.~2.2.2b); continued from the last checkpoint with clipping at 6, 8, 10, 12 \running. If they stay at
+  +1--2\,\%: larger $\alpha$ or a better sign prior \todo.
   \item \textbf{Reference:} exact 6$\times$6 $-0.503810$ (Schulz, Ziman \& Poilblanc 1996; CNN $-0.50185(1)$, Choo
   \emph{et al.} 2019); 10$\times$10: $-0.497629(1)$ RBM+PP (Nomura \& Imada PRX 11, 031034 (2021)), $-0.497437(7)$,
   $\langle S^2\rangle=0.038$, deep GCNN (Roth, Szab\'o \& MacDonald 2023), $-0.49718(1)$ VMC+1 Lanczos step (Hu \emph{et al.}
@@ -337,7 +376,10 @@ high-symmetry path, and $C(\mathbf k,t)$ per momentum (data, extension, referenc
 \begin{itemize}\setlength\itemsep{1pt}
   \item Error budget table: state ($\langle S^2\rangle$, variance), truncation (w-cap), sampling ($1/\sqrt N$),
   extraction (window/rank). Which dominates where.
-  \item Energy is not a sufficient quality measure for dynamics; reference-free acceptance criteria.
+  \item Energy is not a sufficient quality measure for dynamics; reference-free acceptance criteria. Two examples: the
+  30$\times$30 TFIM state (energy flat while $S(\Gamma)$ is 22\,\% short) and spin contamination at $\alpha=4$.
+  \item Truncation acts momentum-selectively: on 8$\times$8 the weight-6 cap shifts X by 0.3\,J while $(\pi/2,\pi/2)$ is
+  unchanged; for the TFIM at $t\le0.5$ it is negligible. Window stability per $\mathbf k$ is the practical test.
   \item Symmetry is not optional on frustrated lattices: point-group projection turns a +3\,\% state into a +0.1\,\% one
   (triangular 4$\times$4), and the spin penalty only works together with it from a cold start (bilayer).
   \item Limits: short time windows ($t\le0.4$--0.6), late-time truncation growth (memory: $10^8$--$10^9$ strings at

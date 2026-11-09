@@ -34,6 +34,8 @@
 #   ./submit_j1j2_projected_large.sh                  # L = 6 8 10 12, J2 = 0.5 0.2  (8 trainings)
 #   SIZES="6 8" J2S=0.5 ./submit_j1j2_projected_large.sh
 #   SIZES=12 TRAIN_CPUS=128 ./submit_j1j2_projected_large.sh               # override resources (e.g. if 128 CPUs are free)
+# 2026-11-09: ELOC_CLIP (default 5, local-energy clipping; 0 = off), RUN_TAG=<t> (output folder c<α>l<λ>_<t>; the old run
+#   is left untouched), INIT_FROM_OLD=1 (with RUN_TAG: start from the untagged run's last checkpoint .cur, else its .sym).
 # Optional: ALPHA, LAMBDA, ITERS, NS, S2SUB, SEGMENTS, TRAIN_TIME, PG_CHARS (default A1; "scan" tries all 1D irreps).
 # Output: $BASE_DIR/<L>x<L>_J2<J2>/c<α>l<λ>/ (rbm_*.sym/.bin/.irrep/.log.csv, logs/, check.txt). Send back the folder.
 set -euo pipefail
@@ -61,11 +63,16 @@ for L in $SIZES; do
     NS_L="${NS:-$ns}"; S2_L="${S2SUB:-$s2}"; IT_L="${ITERS:-$it}"
     for J2 in $J2S; do
         read -r E REFNAME <<< "$(eref "$L" "$J2")"
-        D="$BASE_DIR/${L}x${L}_J2${J2}/c${A}l${LAM}"; [ "$DRY_RUN_SUBMIT" = 1 ] || mkdir -p "$D/logs"
+        D="$BASE_DIR/${L}x${L}_J2${J2}/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}"; [ "$DRY_RUN_SUBMIT" = 1 ] || mkdir -p "$D/logs"
         STEM="$D/rbm_j1j2_${L}x${L}_J2_${J2}_proj_a${A}_l${LAM}"
+        INITARG=""
+        if [ "${INIT_FROM_OLD:-0}" = 1 ] && [ -n "${RUN_TAG:-}" ]; then   # continue from the untagged run: its last checkpoint (.cur), else best (.sym)
+            OLD="${D%_$RUN_TAG}/$(basename "$STEM")"
+            for x in "$OLD.cur" "$OLD.sym"; do [ -s "$x" ] && { [ "$DRY_RUN_SUBMIT" = 1 ] || cp "$x" "$D/init.sym"; INITARG="INIT_SYM=$D/init.sym "; echo "     init from $x"; break; }; done
+        fi
         lat="LATTICE=j1j2 LX=$L LY=$L J2=$J2 COMPLEX=1 ALPHA=$A"
         pre="export PATH=\$HOME/.juliaup/bin:\$PATH OPENBLAS_NUM_THREADS=$CPU_L OMP_NUM_THREADS=1; cd $D"
-        train="$pre; $lat E_REF=$E S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L ${PG_CHARS:+PG_CHARS=$PG_CHARS }RESUME=1 OUT=$STEM"
+        train="$pre; $lat E_REF=$E S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L ${PG_CHARS:+PG_CHARS=$PG_CHARS }ELOC_CLIP=${ELOC_CLIP:-5} ${INITARG}RESUME=1 OUT=$STEM"
         train+=" $JL --project=$JULIAENV -t $CPU_L $PKG/train_projected.jl"
         chk="$pre; $lat STEM=$STEM N_SAMPLES=100000 S2_SAMPLES=20000 E_REF=$E REF_NAME=$REFNAME"
         chk+=" $JL --project=$JULIAENV -t $CPU_L $PKG/check_projected.jl > $D/check.txt 2>&1;"
@@ -84,5 +91,5 @@ for L in $SIZES; do
     done
 done
 echo
-echo "Progress:  tail -3 $BASE_DIR/*/c${A}l${LAM}/rbm_*.log.csv      (iter,E,err,varE,acc,S2; E total, Pauli units)"
-echo "Summary:   grep -h '^ROW\|ΔE\|S²' $BASE_DIR/*/c${A}l${LAM}/check.txt"
+echo "Progress:  tail -3 $BASE_DIR/*/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}/rbm_*.log.csv      (iter,E,err,varE,acc,S2; E total, Pauli units)"
+echo "Summary:   grep -h '^ROW\|ΔE\|S²' $BASE_DIR/*/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}/check.txt"

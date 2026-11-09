@@ -2,13 +2,15 @@
 # Shared stages of the projected-state dynamics scripts (sourced by submit_j1j2_projected_dynamics.sh and
 # submit_bilayer_projected_dynamics.sh). Not run directly.
 #
-#   prop      one job per (run, channel): pp_propagate_save.jl writes W(t) after every step to <run>/W/ and a DONE marker.
+#   prop      one job per (run, channel): pp_propagate_save.jl writes W(t) after every step and a DONE marker, to
+#             /N/scratch/$USER/PP-NQS/<run>/W (W_ROOT overrides), or to <run>/W if that already exists.
 #             It does not need the trained state, so it can run while the training is still going.
 #   contract  array of sample chunks: pp_nqs_fused.jl with W_DIR reads each saved W(t) and only contracts.
 #             Submitted only for states whose training is finished (<stem>.done), unless EXTRA_DEP is given; waits for
 #             the propagation job when it is queued on the same machine, otherwise needs the DONE marker (Slate is shared,
 #             so propagation on Quartz and contraction on Big Red 200 work: run STAGE=contract after the marker appears).
-#   post      combine the chunks; then delete the saved W(t) files unless KEEP_W=1 (they are tens of GB per run).
+#   post      combine the chunks into results/ (Slate). The saved W(t) stay on scratch (purged after 30 days); DELETE_W=1
+#             deletes them after a successful combine.
 STAGE="${STAGE:-prop contract}"
 has_stage() { case " $STAGE " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 queued_id() { [ "$DRY_RUN_SUBMIT" = 1 ] && return 0; squeue -h -u "$USER" -n "$1" -o %i 2>/dev/null | head -n 1; }
@@ -23,7 +25,14 @@ maxterms_for() { local g=${1%G} n=$2 b=1200; [ "$n" -le 256 ] && b=450; [ "$n" -
 submit_dyn_run() {
     local L=$1 CUT=$2 W=$3 TMAX=$4 D=$5 STEM=$6 TAG=$7 LATENV=$8 PCPU=$9 PMEM=${10} PTT=${11} MAXT=${12}
     local NCH=${13} NS=${14} CPU=${15} MEM=${16} TT=${17} A=${18} CX=${19}
-    local WD="$D/dyn_cut${CUT}_w${W}"; local R="$WD/results" WDIR="$WD/W"
+    local WD="$D/dyn_cut${CUT}_w${W}"; local R="$WD/results"
+    # Saved W(t) go to scratch (tens of GB per run; Slate quota is 800 GB): W_ROOT/<run path below /N/slate/$USER/PP-NQS>/W.
+    # A run that already has <run>/W (a folder, or a symlink left by moving it to scratch) keeps using it.
+    local WROOT="${W_ROOT:-/N/scratch/$USER/PP-NQS}" rel="${WD#/N/slate/$USER/PP-NQS/}" WDIR
+    local oldWD="${WD/_${RUN_TAG:-@none@}\/dyn_//dyn_}"            # RUN_TAG runs reuse the untagged run's W(t) (state-independent)
+    if [ -e "$WD/W" ]; then WDIR="$WD/W"
+    elif [ -n "${RUN_TAG:-}" ] && [ "$oldWD" != "$WD" ] && [ -e "$oldWD/W" ]; then WDIR="$oldWD/W"
+    else WDIR="$WROOT/${rel#/}/W"; fi
     [ "$DRY_RUN_SUBMIT" = 1 ] || mkdir -p "$R" "$WD/logs" "$WDIR"
     local ARR="${ARRAY:-1-$NCH}" pre="export PATH=\$HOME/.juliaup/bin:\$PATH OMP_NUM_THREADS=1"
     echo; echo "---- $TAG: $CUT + w$W, t ≤ $TMAX"
@@ -73,10 +82,12 @@ submit_dyn_run() {
     done
     if has_stage contract && [ ${#cjobs[@]} -gt 0 ]; then
         local post="export PATH=\$HOME/.juliaup/bin:\$PATH"
-        for obs in $OBSERVABLES; do post+="; $JL --project=$JULIAENV $NQS_CLUSTER_DIR/combine_nqs_corr.jl $R ${obs}_${TAG}"; done
-        [ "${KEEP_W:-0}" = 1 ] || post+="; rm -f $WDIR/W_*_t*.bin"
+        for obs in $OBSERVABLES; do post+=" && $JL --project=$JULIAENV $NQS_CLUSTER_DIR/combine_nqs_corr.jl $R ${obs}_${TAG}"; done
+        # W(t) is kept (it lives on scratch, purged after 30 days): post runs afterany, so it also runs when chunks failed,
+        # and deleting W then would force a new propagation. DELETE_W=1 restores the old delete after a successful combine.
+        [ "${DELETE_W:-0}" = 1 ] && post+=" && rm -f $WDIR/W_*_t*.bin"
         local pp; pp=$(submit sbatch --parsable --dependency=afterany:"$(IFS=:; echo "${cjobs[*]}")" -J "po_$TAG" -A "$ACCOUNT" -p "$PART" \
                     -N1 -n1 -c2 --mem=16G -t 02:00:00 -o "$WD/logs/post_%j.out" --wrap="$post")
-        echo "[post] combine$([ "${KEEP_W:-0}" = 1 ] || echo ' + delete saved W(t)') -> $pp"
+        echo "[post] combine$([ "${DELETE_W:-0}" = 1 ] && echo ' + delete saved W(t)') -> $pp"
     fi
 }

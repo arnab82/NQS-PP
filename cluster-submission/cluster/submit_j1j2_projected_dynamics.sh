@@ -34,7 +34,7 @@ ACCOUNT="${ACCOUNT:-r01859}"; PART="${PART:-general}"
 JULIAENV="${JULIAENV:-$PKG/env}"; export JULIAENV
 [ -n "${BASE_DIR:-}" ] && [ -z "${J1J2_BASE_DIR:-}" ] && echo "note: ignoring BASE_DIR=$BASE_DIR (set J1J2_BASE_DIR to change this script's folder)" >&2
 BASE_DIR="${J1J2_BASE_DIR:-/N/slate/$USER/PP-NQS/j1j2-projected}"   # own variable: a BASE_DIR exported for another system is ignored
-RUNS="${RUNS:-6:1e-6:8:0.4 8:1e-6:8:0.4 10:1e-6:6:0.4 12:1e-6:6:0.4 10:2e-6:8:0.4 12:2e-6:8:0.4}"
+RUNS="${RUNS:-6:1e-6:8:0.4 8:1e-6:8:0.4 10:2e-6:8:0.4 12:2e-6:8:0.4}"   # w8 only (2026-11-09: w6 dropped, see 6×6/8×8 cutoff study)
 J2S="${J2S:-0.5 0.2}"; A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"; OBSERVABLES="${OBSERVABLES:-xtx ztz}"
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"
 if julia +1.11 --version >/dev/null 2>&1; then JL="julia +1.11"; else JL="julia"; fi
@@ -58,9 +58,9 @@ for run in $RUNS; do
     PTT="${PROP_TIME:-$PTT}"; NCH="${N_CHUNKS:-$NCH}"; NS="${N_SAMPLES:-$NS}"; CPU="${CHUNK_CPUS:-$CPU}"
     MEM="${CHUNK_MEM:-$MEM}"; TT="${TASK_TIME:-$TT}"
     for J2 in $J2S; do
-        D="$BASE_DIR/${L}x${L}_J2${J2}/c${A}l${LAM}"; STEM="$D/rbm_j1j2_${L}x${L}_J2_${J2}_proj_a${A}_l${LAM}"
+        D="$BASE_DIR/${L}x${L}_J2${J2}/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}"; STEM="$D/rbm_j1j2_${L}x${L}_J2_${J2}_proj_a${A}_l${LAM}"
         submit_dyn_run "$L" "$CUT" "$W" "$TMAX" "$D" "$STEM" "${L}x${L}_J2${J2}_cut${CUT}_w${W}_a${A}" \
             "LATTICE=j1j2 LX=$L LY=$L J2=$J2" "$PCPU" "$PMEM" "$PTT" "$MAXT" "$NCH" "$NS" "$CPU" "$MEM" "$TT" "$A" 1 "jc_${L}_${J2}"
     done
 done
-echo; echo "Propagation: tail -n 2 $BASE_DIR/*/c${A}l${LAM}/dyn_*/W/propagate_*.csv ; finished: ls $BASE_DIR/*/c${A}l${LAM}/dyn_*/W/DONE_*"
+echo; echo "Propagation: tail -n 2 $BASE_DIR/*/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}/dyn_*/W/propagate_*.csv ; finished: ls $BASE_DIR/*/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}/dyn_*/W/DONE_*"

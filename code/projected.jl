@@ -19,6 +19,7 @@ so a two-flip ratio is a product of M factors of 3 complex multiplications (log 
 identity gives the all-pairs S² sum in (N/2)² · M multiply-adds per g instead of (N/2)² · M log-cosh pairs.
 Used by train_projected.jl (training) and estimate_corr_projected (contraction, slow generic path).
 =#
+using Statistics: median
 
 "State-independent tables for the fast ratios: e^{−2W} and e^{+2W}. Rebuild after every parameter update."
 struct PTab{T}
@@ -239,9 +240,10 @@ end
 
 "One minSR step for the projected, translation-symmetric RBM. Returns (E, σE, varE, acc, ⟨S²⟩ or NaN). s2_lambda > 0:
 minimise ⟨H⟩ + λ⟨S²⟩ (S² on s2_subset random samples if > 0)."
+const NCLIP = Ref(0); const ECLIP = Ref(NaN); const VCLIP = Ref(NaN)   # last psr_step! with ELOC_CLIP: clipped count, mean, variance
 function psr_step!(r::RBM{T}, sym::SymRBM, perms, bonds, Js; nsamples = 2000, η = 0.01, diag_shift = 1e-3,
                    nchains = max(16, Threads.nthreads()), nburn = 30, thin = 2, rng = Random.default_rng(), max_step = 0.05,
-                   s2_lambda = 0.0, s2_subset = 0, measure_s2 = false, sr_mode = :auto) where {T}
+                   s2_lambda = 0.0, s2_subset = 0, measure_s2 = false, sr_mode = :auto, eloc_clip = 0.0) where {T}
     tab = ptables(r)
     σs, acc = psample(r, perms, nsamples; nchains = nchains, nburn = nburn, thin = thin, rng = rng, tab = tab)
     Ns = size(σs, 2); P = length(sym.p)
@@ -259,9 +261,16 @@ function psr_step!(r::RBM{T}, sym::SymRBM, perms, bonds, Js; nsamples = 2000, η
     all(isfinite, E) || throw(DomainError(:local_energy, "non-finite projected local energies; reject this RBM step"))
     all(isfinite, O) || throw(DomainError(:log_derivatives, "non-finite projected log derivatives; reject this RBM step"))
     want_s2 && !all(isfinite, S2) && throw(DomainError(:s2_local, "non-finite projected S² values; reject this RBM step"))
+    Eraw = E                              # reported energy and variance: always the unclipped estimator
+    if eloc_clip > 0                      # ELOC_CLIP = k (NetKet convention): |E_loc − median| capped at k · mean|E_loc − median|
+        med = median(real.(E)) + im * median(imag.(E)); dev = abs.(E .- med); lim = eloc_clip * max(sum(dev) / Ns, 1e-12)
+        NCLIP[] = count(>(lim), dev)
+        NCLIP[] > 0 && (E = [d > lim ? med + (e - med) * (lim / d) : e for (e, d) in zip(E, dev)])
+        ECLIP[] = real(sum(E) / Ns); VCLIP[] = sum(abs2, E .- sum(E) / Ns) / Ns
+    end
     S2m = want_s2 ? sum(S2[insub]) / m : zero(ComplexF64)
     G = s2_lambda != 0 ? E .+ (s2_lambda * Ns / m) .* (insub .* (S2 .- S2m)) : E      # force of ⟨H⟩ + λ⟨S²⟩; E reported bare
-    Ē = sum(E) / Ns; Ḡ = sum(G) / Ns; Oc = O .- sum(O; dims = 2) ./ Ns
+    Ē = sum(Eraw) / Ns; Ḡ = sum(G) / Ns; Oc = O .- sum(O; dims = 2) ./ Ns
     # minSR solves an Ns × Ns system; when Ns > P the identical update (push-through identity
     # O†(OO† + εI)⁻¹ = (O†O + εI)⁻¹O†, same ε) comes from the P × P SR matrix: Ns² → P² memory, Ns³ → P³ time
     if sr_mode === :sr || (sr_mode === :auto && Ns > P)
@@ -276,7 +285,7 @@ function psr_step!(r::RBM{T}, sym::SymRBM, perms, bonds, Js; nsamples = 2000, η
     nst = norm(step); nst > max_step && (step .*= max_step / nst)      # trust region: no single wild update
     sym.p .-= step
     expand!(r, sym)
-    varE = sum(abs2, E .- Ē) / Ns
+    varE = sum(abs2, Eraw .- Ē) / Ns
     return real(Ē), sqrt(varE / Ns), varE, acc, want_s2 ? real(S2m) : NaN
 end
 

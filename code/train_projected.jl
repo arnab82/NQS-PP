@@ -8,7 +8,12 @@ PG_CHARS selects the point-group irrep (ψ = Σ_g χ(g) ψ_RBM(g·σ)): unset = 
 "scan" = train every 1D irrep for SCAN_ITERS (100) and keep the lowest energy; or explicit "1,1,-1,...".
 INIT_SYM=<stem>.sym starts from previously trained filters (warm start along a coupling path; this matters near level
 crossings, e.g. 18-site J1–J2 honeycomb at J2/J1 = 0.3, where a cold start settles in the nearly degenerate excited
-singlet of the same symmetry).
+singlet of the same symmetry). For the square lattices (LATTICE=square / j1j2) the file may come from a smaller even
+L′ ≤ L: the filters are embedded by minimum-image displacement (INIT_L = L′ is inferred from the file size).
+ELOC_CLIP=k (default 0 = off; 5 is the NetKet value) caps |E_loc − median| at k · mean|E_loc − median| for the minSR
+force (samples close to a zero of the complex RBM give rare huge local energies). The revert guards and the choice of the
+best parameters then use the capped mean, so one spike neither reverts a good step nor becomes the saved state; the
+logged and printed E is always the unclipped estimator. Any step with |E| above the physical bound 3 Σ|J| is reverted.
 The choice is written to <stem>.irrep and picked up by pp_nqs_fused.jl (PROJECTED=1) when PG_CHARS is not set.
 RESUME=1 continues an interrupted run (walltime) from <stem>.cur/<stem>.resume, written at every checkpoint, with the
 same iteration schedule; a finished run leaves <stem>.done and a resumed job then exits at once, so the same command
@@ -20,6 +25,29 @@ prints the exact energy and fidelity of the projected state against Lanczos ED.
 =#
 include(joinpath(@__DIR__, "cluster", "pp_nqs_lib.jl")); include(joinpath(@__DIR__, "projected.jl"))
 using Printf, Dates
+
+"""
+    embed_square_filters(p0, sym, l) -> filters for l
+
+Filters trained on a smaller even L′×L′ square / J1–J2 lattice (one site per cell), placed on L×L by minimum-image
+displacement from the origin cell; displacements that do not exist on L′ stay zero. F = length(sym.p) ÷ N filters.
+"""
+function embed_square_filters(p0, sym, l)
+    (l.m == 1 && l.Lcell[1] == l.Lcell[2]) || error("INIT_SYM from a different lattice size: only square / j1j2 L×L")
+    L = l.Lcell[1]; F = length(sym.p) ÷ l.N; Np = length(p0) ÷ F; Lp = isqrt(Np)
+    (Lp * Lp == Np && F * Np == length(p0)) || error("INIT_SYM has $(length(p0)) weights: not $F filters of an L′×L′ lattice")
+    (Lp <= L && iseven(Lp) && iseven(L)) || error("INIT_SYM is $(Lp)×$(Lp); need an even L′ ≤ L = $L")
+    src = startswith(l.name, "square") ? square(Lp) : startswith(l.name, "J1J2") ? j1j2_square(Lp) :
+          error("INIT_SYM embedding is implemented for LATTICE=square and j1j2 only")
+    dst = Dict((c[1] - 1, c[2] - 1) => q for (q, c) in enumerate(l.cell))
+    p = zeros(eltype(sym.p), length(sym.p))
+    for f in 1:F, s in 1:Np
+        dx, dy = src.cell[s][1] - 1, src.cell[s][2] - 1
+        dx > Lp ÷ 2 && (dx -= Lp); dy > Lp ÷ 2 && (dy -= Lp)
+        p[(f - 1) * l.N + dst[(mod(dx, L), mod(dy, L))]] = p0[(f - 1) * Np + s]
+    end
+    return p
+end
 
 recoverable(err) = err isa DomainError || err isa LinearAlgebra.PosDefException ||
                    err isa LinearAlgebra.SingularException || err isa LinearAlgebra.LAPACKException
@@ -78,12 +106,22 @@ sym = SymRBM(l, α * l.m; σ0 = σinit, rng = rng, T = T); r = rbm_for(l, α * l
 it0 = 0
 if resume                                 # continue: current parameters, best so far, iteration, η scale, revert count
     rs = split(read(out * ".resume", String)); it0 = parse(Int, rs[1])
-    pc = Vector{T}(undef, length(sym.p)); read!(out * ".cur", pc); sym.p .= pc; expand!(r, sym)
+    pc = Vector{T}(undef, length(sym.p)); nb = length(pc) * sizeof(T)
+    src = filesize(out * ".cur") == nb ? out * ".cur" : filesize(out * ".sym") == nb ? out * ".sym" :
+          error("$out.cur ($(filesize(out * ".cur")) B) and .sym are both truncated (expected $nb B): restart without RESUME")
+    src == out * ".cur" || @printf("WARNING: %s.cur is truncated (%d B, expected %d): resuming from the best parameters (.sym)\n", out, filesize(out * ".cur"), nb)
+    read!(src, pc); sym.p .= pc; expand!(r, sym)
     rng = Xoshiro(env_int("SEED", 1) + it0)
     @printf("RESUME from iteration %d (η scale %s, best E/N %s)\n", it0, rs[2], rs[3])
 elseif haskey(ENV, "INIT_SYM")            # warm start (e.g. from a neighbouring coupling): continue a ground-state branch
-    p0 = Vector{T}(undef, length(sym.p)); read!(ENV["INIT_SYM"], p0); sym.p .= p0; expand!(r, sym)
-    println("warm start from ", ENV["INIT_SYM"])
+    nin = filesize(ENV["INIT_SYM"]) ÷ sizeof(T)
+    if nin == length(sym.p)
+        p0 = Vector{T}(undef, nin); read!(ENV["INIT_SYM"], p0); sym.p .= p0
+    else                                  # square lattice, smaller even L′: embed by minimum-image displacement
+        p0 = Vector{T}(undef, nin); read!(ENV["INIT_SYM"], p0); sym.p .= embed_square_filters(p0, sym, l)
+    end
+    expand!(r, sym)
+    println("warm start from ", ENV["INIT_SYM"], nin == length(sym.p) ? "" : " (embedded from a smaller lattice)")
 end
 @printf("STARTED %s | %s, N = %d | point-group-projected symmetric RBM α = %d (%s), %d params, |G| = %d, initial σ0 = %.4f\n",
         Dates.format(now(), "HH:MM:SS"), l.name, l.N, α, T, length(sym.p), length(perms), σinit)
@@ -116,7 +154,7 @@ for it in it0+1:iters
     η = ηscale * η0 * (fr < 0.3 ? 1.0 : fr < 0.7 ? 0.4 : 0.15)
     result = try
         psr_step!(r, sym, perms, l.bonds, l.J; nsamples = fr < 0.6 ? ns : 2ns, η = η, rng = rng,
-                  max_step = env_float("MAX_STEP", 0.05), diag_shift = dshift,
+                  max_step = env_float("MAX_STEP", 0.05), diag_shift = dshift, eloc_clip = env_float("ELOC_CLIP", 0.0),
                   s2_lambda = s2λ, s2_subset = s2sub, measure_s2 = s2λ != 0 || it == 1 || it % 10 == 0, sr_mode = srmode)
     catch err
         recoverable(err) || rethrow()
@@ -130,6 +168,9 @@ for it in it0+1:iters
         continue
     end
     E, dE, varE, acc, S2 = result
+    Eraw = E                                                # logged value; guards below use the capped mean (ELOC_CLIP)
+    clip = env_float("ELOC_CLIP", 0.0) > 0
+    clip && (E = ECLIP[]; varE = VCLIP[])
     # collapse guard: energies are measured on the parameters before this step; if they are far above the best so far
     # (or sampling froze), go back to the best parameters and halve the learning rate
     # spike guard (VAR_SPIKE, default 10; 6 also caught heavy-tailed var(E) noise at 6–16× the median): a step whose var(E) or ⟨S²⟩ jumps far above the recent median is also a bad
@@ -137,16 +178,17 @@ for it in it0+1:iters
     vmed = length(vhist) >= 10 ? sort(vhist)[cld(length(vhist), 2)] : Inf
     smed = length(shist) >= 5 ? sort(shist)[cld(length(shist), 2)] : Inf
     vspike = varE > spikef * vmed
-    sspike = isfinite(S2) && S2 > max(0.05, spikef * smed)
+    sspike = isfinite(S2) && (S2 > max(0.05, spikef * smed) || S2 < -0.5)     # exact ⟨S²⟩ ≥ 0: a negative estimate is noise
     eanchor = isfinite(eref) ? eref : (isfinite(best[1]) ? best[1] / l.N : NaN)
     inwin = isfinite(eanchor) && abs(E / l.N - eanchor) <= ewin * abs(eanchor)
-    sjump = inwin && isfinite(S2) && !isempty(shist) && shist[end] < 1 && S2 >= s2jump
+    sref = length(shist) >= 5 ? smed : (isempty(shist) ? NaN : shist[end])  # recent typical ⟨S²⟩, not one (possibly noisy) value
+    sjump = inwin && isfinite(S2) && isfinite(sref) && 0 <= sref < 1 && S2 >= s2jump
     sspike |= sjump
-    if !all(isfinite, (E, dE, varE, acc)) || !all(isfinite, sym.p) || acc < 0.02 || E < Elow ||
+    if !all(isfinite, (E, dE, varE, acc)) || !all(isfinite, sym.p) || acc < 0.02 || E < Elow || E > -Elow ||
        (isfinite(best[1]) && E > best[1] + max(10dE, 0.02 * abs(best[1]))) || vspike || sspike
         global nrev += 1; global consec += 1; sym.p .= good; expand!(r, sym); global prev = copy(good)
         global ηscale = max(ηfloor, ηscale / 2); global dshift = min(0.1, 2dshift)
-        sjump && @printf("%5d  S² jump %.3f → %.3f with E/N %.6f within %.3g %% of %.6f\n", it, shist[end], S2, E / l.N, 100ewin, eanchor)
+        sjump && @printf("%5d  S² jump %.3f → %.3f with E/N %.6f within %.3g %% of %.6f\n", it, sref, S2, E / l.N, 100ewin, eanchor)
         @printf("%5d  REVERT (E = %.4f, acc %.3f, var/N %.4f vs median %.4f, S² %.4f vs median %.4f): back to last good parameters, η scale %.3f, diag shift %.1e (%d in a row, %d total)\n",
                 it, E, acc, varE / l.N, vmed / l.N, S2, smed, ηscale, dshift, consec, nrev); flush(stdout)
         consec > maxcons && error("projected training: $maxcons reverts in a row: lower ETA or raise DIAG_SHIFT / VAR_SPIKE")
@@ -158,7 +200,7 @@ for it in it0+1:iters
     isfinite(S2) && (push!(shist, S2); length(shist) > 10 && popfirst!(shist))
     E < best[1] && (global best = (E, copy(prev)))       # prev = the parameters these samples came from
     global prev = copy(sym.p)
-    println(io, join((it, E, dE, varE, acc, S2), ",")); flush(io)
+    println(io, join((it, Eraw, dE, varE, acc, S2), ",")); flush(io)
     if it % env_int("CHECKPOINT_EVERY", 25) == 0             # best parameters so far, usable before the run ends
         rb = deepcopy(r); sb = SymRBM(sym.idx, copy(best[2])); expand!(rb, sb)
         atomic_write(out * ".bin", getparams(rb)); atomic_write(out * ".sym", sb.p)
@@ -168,7 +210,8 @@ for it in it0+1:iters
             mv(out * ".resume.tmp", out * ".resume"; force = true)
         end
     end
-    (it == 1 || it % 10 == 0) && (@printf("%5d  E/N = %.6f ± %.6f (S·S %.6f)  var/N %.4f  acc %.2f  S² %.4f  %.1fs\n", it, E / l.N, dE / l.N, E / 4l.N, varE / l.N, acc, S2, time() - t0); flush(stdout))
+    (it == 1 || it % 10 == 0) && (@printf("%5d  E/N = %.6f ± %.6f (S·S %.6f)  var/N %.4f  acc %.2f  S² %.4f  %.1fs%s\n", it, Eraw / l.N, dE / l.N, Eraw / 4l.N, varE / l.N, acc, S2, time() - t0,
+                                          clip ? @sprintf("  clipped %d (capped E/N %.6f)", NCLIP[], E / l.N) : ""); flush(stdout))
 end
 close(io)
 isfinite(best[1]) && all(isfinite, best[2]) || error("projected training produced no finite RBM; lower ETA or raise DIAG_SHIFT")

@@ -253,7 +253,8 @@ one ratio per flip group (only S^z-conserving F, Σ_{q∈F} σ_q = 0), then one 
 prune_sz = false keeps every flip group (models without S^z conservation, e.g. the transverse-field Ising model).
 """
 function corr_all_j_zz!(acc::Vector{ComplexF64}, r::RBM{T}, σ, θ, groups::Vector{FlipGroupPP},
-                        θF::Vector{T}; prune_sz::Bool = true) where {T}
+                        θF::Vector{T}; prune_sz::Bool = true, jas::Union{Nothing,AbstractMatrix} = nothing,
+                        hJ::Union{Nothing,AbstractVector} = nothing) where {T}
     N = length(σ); M = length(θ)
     lc0 = zero(T)
     @inbounds for h in 1:M
@@ -290,9 +291,10 @@ function corr_all_j_zz!(acc::Vector{ComplexF64}, r::RBM{T}, σ, θ, groups::Vect
                 end
             end
             lcF = zero(T)
-            for h in 1:M
-                lcF += lncosh(θF[h])
+            for k in 1:M
+                lcF += lncosh(θF[k])
             end
+            jas === nothing || (Δa += jastrow_logratio(jas, σ, F, hJ))
             ρ = sg * exp(Δa + lcF - lc0)
         end
         Aρ = A * ρ
@@ -307,27 +309,58 @@ function corr_all_j_zz!(acc::Vector{ComplexF64}, r::RBM{T}, σ, θ, groups::Vect
 end
 
 """
+    jastrow_logratio(V, σ, F, h = nothing) -> Δ log J
+
+Two-body Jastrow J(σ) = exp(½ Σ_{i≠j} V_ij σ_i σ_j) (V symmetric, V_ii = 0). Flipping the set F changes the sign of
+every pair with exactly one site in F, so Δ log J = −2 Σ_{q∈F} σ_q (h_q − Σ_{q'∈F} V_qq' σ_q') with h = V σ.
+h = nothing computes h_q on the fly (O(N) per flipped site; used for single flips in the sampler).
+"""
+function jastrow_logratio(V::AbstractMatrix, σ, F, h::Union{Nothing,AbstractVector} = nothing)
+    Δ = 0.0
+    @inbounds for q in F
+        hq = 0.0
+        if h === nothing
+            @simd for j in eachindex(σ)
+                hq += V[j, q] * σ[j]
+            end
+        else
+            hq = h[q]
+        end
+        for q2 in F
+            hq -= V[q2, q] * σ[q2]
+        end
+        Δ -= 2 * σ[q] * hq
+    end
+    return Δ
+end
+
+"""
     estimate_corr_all_j(r, σs, groups) -> (mean::Vector{ComplexF64}, sd_re, sd_im)
 
 Threaded over samples; returns the per-site mean and per-sample standard deviations of the
 real and imaginary parts (error of the mean = sd/√Ns).
+jas = V (N×N) multiplies ψ by the two-body Jastrow exp(½ σᵀVσ) (TFIM; only the :zz channel).
 """
 function estimate_corr_all_j(r::RBM{T}, σs::AbstractMatrix, groups::Vector{FlipGroupPP};
-                             tab::FlipTables{T} = FlipTables(r), channel::Symbol = :xx, prune_sz::Bool = true) where {T}
+                             tab::FlipTables{T} = FlipTables(r), channel::Symbol = :xx, prune_sz::Bool = true,
+                             jas::Union{Nothing,AbstractMatrix} = nothing) where {T}
     channel in (:xx, :yy, :zz) || error("channel must be :xx (X_c(t) X_j), :yy (Y_c(t) Y_j) or :zz (Z_c(t) Z_j)")
     prune_sz || channel === :zz || error("prune_sz = false is only implemented for the :zz channel")
+    jas === nothing || channel === :zz || error("the Jastrow factor is only implemented for the :zz channel")
     N, Ns = size(σs); M = length(r.b)
     nt = Threads.nthreads()
     S1 = [zeros(ComplexF64, N) for _ in 1:nt]
     S2r = [zeros(N) for _ in 1:nt]; S2i = [zeros(N) for _ in 1:nt]
     bufs = [zeros(T, M) for _ in 1:nt]; taus = [zeros(T, M) for _ in 1:nt]
     accs = [zeros(ComplexF64, N) for _ in 1:nt]
+    hs = [zeros(N) for _ in 1:nt]
     Threads.@threads :static for s in 1:Ns
         tid = Threads.threadid()
         σ = σs[:, s]; θ = theta(r, σ)
         acc = accs[tid]; fill!(acc, 0)
+        hJ = jas === nothing ? nothing : mul!(hs[tid], jas, σ)
         channel !== :zz ? corr_all_j!(acc, r, tab, σ, θ, groups, bufs[tid], taus[tid]; ychan = channel === :yy) :
-                          corr_all_j_zz!(acc, r, σ, θ, groups, bufs[tid]; prune_sz = prune_sz)
+                          corr_all_j_zz!(acc, r, σ, θ, groups, bufs[tid]; prune_sz = prune_sz, jas = jas, hJ = hJ)
         all(isfinite, acc) || error("non-finite local correlation estimator; the RBM is numerically unstable and must be retrained")
         S1[tid] .+= acc; S2r[tid] .+= real.(acc) .^ 2; S2i[tid] .+= imag.(acc) .^ 2
     end

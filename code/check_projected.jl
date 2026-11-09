@@ -21,5 +21,14 @@ end
         basename(stem), length(perms), α, T, n, acc, time() - t0, mean(el) / l.N, std(el) / sqrt(n) / l.N, var(el) / l.N, mean(s2), std(s2) / sqrt(n2), n2)
 eref = env_float("E_REF", NaN)
 isfinite(eref) && @printf("  ref E/N = %.6f (%s)  ΔE/|E| = %+.3f %%\n", eref, env_str("REF_NAME", "reference"), 100 * (mean(el) / l.N - eref) / abs(eref))
+# robust estimates: a few samples near zeros of ψ give huge |E_loc| (heavy tail); if these differ from the plain mean,
+# the state is fine on most of the distribution and the plain mean is tail dominated (trust the robust ones and var/N of the bulk)
+let med = median(el), mad = mean(abs.(el .- med)), lim = 5mad, keep = abs.(el .- med) .<= lim
+    nb = 20; bl = [mean(el[k:nb:end]) for k in 1:nb]
+    @printf("  robust: E/N clipped at 5·mean|E−median| = %.6f (%d of %d samples beyond), median-of-means(20) = %.6f, var/N of the kept samples = %.4f\n",
+            mean(clamp.(el, med - lim, med + lim)) / l.N, count(!, keep), n, median(bl) / l.N, var(el[keep]) / l.N)
+    isfinite(eref) && @printf("  robust ΔE/|E| = %+.3f %% (clipped), %+.3f %% (median of means)\n",
+                              100 * (mean(clamp.(el, med - lim, med + lim)) / l.N - eref) / abs(eref), 100 * (median(bl) / l.N - eref) / abs(eref))
+end
 @printf("ROW,%s,%d,%d,%.7f,%.7f,%.5e,%.5f,%.5f,%d,%.7f\n", l.name, l.N, α, mean(el) / l.N, std(el) / sqrt(n) / l.N, var(el) / l.N,
         mean(s2), std(s2) / sqrt(n2), n2, eref)
