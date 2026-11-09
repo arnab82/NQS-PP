@@ -122,9 +122,24 @@ kagome(Lx, Ly; J = 1.0, prior = :none) =
 Triangular lattice Lx×Ly (one site per cell): a1 = (1, 0), a2 = (1/2, √3/2), bonds along a1, a2 and a1 − a2.
 Not bipartite (120° order); no Marshall prior (A all false): the sign is learned by a complex RBM.
 """
-triangular(Lx, Ly; J = 1.0) =
-    build_lattice("triangular $(Lx)x$(Ly) J=$J", Lx, Ly, 1, [(0.0, 0.0)], (1.0, 0.0), (0.5, sqrt(3) / 2),
-                  [(1, 1, 1, 0, J), (1, 1, 0, 1, J), (1, 1, 1, -1, J)], (s, i, j) -> false)
+triangular(Lx, Ly; J = 1.0, prior = :none) =
+    build_lattice("triangular $(Lx)x$(Ly) J=$J" * (prior === :none ? "" : " prior=$prior"), Lx, Ly, 1, [(0.0, 0.0)], (1.0, 0.0),
+                  (0.5, sqrt(3) / 2), [(1, 1, 1, 0, J), (1, 1, 0, 1, J), (1, 1, 1, -1, J)], (s, i, j) -> false)
+
+"""
+    phase_prior(l) -> Vector{ComplexF64} or nothing
+
+Visible-bias phase prior for a lattice built with `prior = :p120` (triangular, PRIOR=120): the coplanar 120° state
+rotated into the S^z basis, ψ ∝ exp(i Σ_q φ_q n↓_q) with φ_q = (2π/3)·((i − j) mod 3) (Huse & Elser 1988). The three
+sublattices differ across every bond (a1: +1, a2: −1, a1 − a2: +2), so Lx and Ly must be multiples of 3. In the
+S^z = 0 sector the factor is translation invariant up to a constant; the point-group projection includes the mirrors,
+so the chirality (sign of φ) does not matter. As a visible bias: a_q = −i φ_q/2 (constant dropped).
+"""
+function phase_prior(l)
+    occursin("prior=p120", l.name) || return nothing
+    (l.Lcell[1] % 3 == 0 && l.Lcell[2] % 3 == 0) || error("PRIOR=120 needs Lx, Ly divisible by 3 (got $(l.Lcell))")
+    return [-im * (2π / 3) * mod(c[1] - c[2], 3) / 2 for c in l.cell]
+end
 
 """
 J1–J2 honeycomb: a1 = (√3, 0), a2 = (√3/2, 3/2), basis A = (0, 0), B = (0, 1). J1 between A and B (three nearest
@@ -315,7 +330,7 @@ function lattice_from_env()
     name == "trimer_lieb" ? trimer_lieb(Lx, Ly; J1 = J1, J2 = J2) :
     name == "trimer_hexagon" ? trimer_hexagon(Lx, Ly; J1 = J1, J2 = J2) :
     name == "j1j2" ? (Lx == Ly || error("j1j2 needs LX == LY"); j1j2_square(Lx; J1 = J1, J2 = J2)) :
-    name == "triangular" ? triangular(Lx, Ly; J = J1) :
+    name == "triangular" ? triangular(Lx, Ly; J = J1, prior = env_str("PRIOR", "none") == "120" ? :p120 : :none) :
     name == "honeycomb_j1j2" ? honeycomb_j1j2(Lx, Ly; J1 = J1, J2 = J2, prior = Symbol(env_str("PRIOR", "neel"))) :
     name == "kagome" ? kagome(Lx, Ly; J = J1, prior = Symbol(env_str("PRIOR", "none"))) :
     name == "shastry_sutherland" ? shastry_sutherland(Lx, Ly; J = J1, Jp = J2,          # PRIOR=auto: dimer below J′/J = 0.7

@@ -420,9 +420,21 @@ function SymRBM(coords::Vector{Tuple{Int,Int}}, Lx::Int, Ly::Int, α::Int; σ0 =
     return SymRBM(idx, randp(rng, α * N, σ0, T))
 end
 
-"Write the shared weights into the dense RBM evaluator (biases zero)."
+"""
+Fixed visible-bias prior (complex RBMs): a_q set by `expand!` instead of zero, e.g. the 120° three-sublattice phase
+of the triangular lattice, ψ ∝ exp(i Σ_q φ_q n↓_q) ⇔ a_q = −i φ_q/2 (`phase_prior` in lattices.jl). It is not trained;
+it is saved with the dense parameters (.bin), so every consumer of the .bin applies it.
+"""
+const VPRIOR = Ref{Union{Nothing,Vector{ComplexF64}}}(nothing)
+
+"Write the shared weights into the dense RBM evaluator (hidden biases zero; visible biases zero or VPRIOR)."
 function expand!(r::RBM{T}, s::SymRBM{T}) where {T}
     fill!(r.a, 0); fill!(r.b, 0)
+    if VPRIOR[] !== nothing
+        T <: Complex || error("a phase prior (VPRIOR) needs a complex RBM (COMPLEX=1)")
+        length(VPRIOR[]) == length(r.a) || error("VPRIOR has $(length(VPRIOR[])) sites, the RBM $(length(r.a))")
+        r.a .= VPRIOR[]
+    end
     @inbounds for q in axes(s.idx, 2), h in axes(s.idx, 1)
         r.W[h, q] = s.p[s.idx[h, q]]
     end

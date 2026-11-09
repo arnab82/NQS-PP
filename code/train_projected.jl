@@ -57,6 +57,7 @@ function atomic_write(path, values)
 end
 
 l = lattice_from_env(); l === nothing && error("set LATTICE")
+VPRIOR[] = phase_prior(l)                # PRIOR=120 (triangular): fixed 120° phase in the visible biases
 α = env_int("ALPHA", 4); T = env_bool("COMPLEX", true) ? ComplexF64 : Float64
 iters = env_int("ITERS", 800); ns = env_int("N_SAMPLES", 2000); η0 = env_float("ETA", 0.01)
 out = env_str("OUT", "rbm_projected"); rng = Xoshiro(env_int("SEED", 1))

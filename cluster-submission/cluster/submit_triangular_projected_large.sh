@@ -1,7 +1,11 @@
 #!/bin/bash
 #
 # Triangular Heisenberg (J = 1), singlet ground states on L×L clusters with L even and divisible by 3 (K and M points both
-# on the k-grid: L = 6, 12): C6v-projected complex RBM, α = 8, spin penalty λ = 4, cold start, no sign prior.
+# on the k-grid: L = 6, 12): C6v-projected complex RBM, α = 8, spin penalty λ = 4, cold start.
+# 2026-11-09: PRIOR=120 (default) puts the 120° three-sublattice phase (Huse & Elser 1988) into fixed visible biases,
+# a_q = −i φ_q/2, φ_q = (2π/3)((i − j) mod 3); the RBM learns corrections on top (needs L divisible by 3). Without it the
+# 6×6 state stalled at +10.1 % vs the 36-site exact energy. PRIOR=none restores the old ansatz. ELOC_CLIP (default 5).
+# Output folder c<α>l<λ>_<RUN_TAG>, RUN_TAG default p120 (none: the old folder).
 # 4×4 laptop test (vs exact diagonalization −2.1388787): projected complex α = 4 → +0.10 %, fidelity 0.9984,
 # ⟨S²⟩ 0.004, bands within 0.013 J of the exact-state bands (NQS/data/triangular_s2/4x4/README.md).
 # Intended for Quartz.
@@ -26,7 +30,8 @@ ACCOUNT="${ACCOUNT:-r01859}"; PART="${PART:-general}"
 JULIAENV="${JULIAENV:-$PKG/env}"; export JULIAENV
 case "${BASE_DIR:-}" in *triangular*) : "${TRIANGULAR_BASE_DIR:=$BASE_DIR}" ;; esac
 BASE_DIR="${TRIANGULAR_BASE_DIR:-/N/slate/$USER/PP-NQS/triangular-projected}"   # own variable: a BASE_DIR exported for another system is ignored
-SIZES="${SIZES:-6 12}"; A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"
+SIZES="${SIZES:-6 12}"; A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"; PRIOR="${PRIOR:-120}"
+RUN_TAG="${RUN_TAG-$([ "$PRIOR" = none ] || echo "p$PRIOR")}"; export RUN_TAG
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"
 if julia +1.11 --version >/dev/null 2>&1; then JL="julia +1.11"; else JL="julia"; fi
 submit() { echo "+ $*" >&2; if [ "$DRY_RUN_SUBMIT" = 1 ]; then echo "DRY_RUN_JOBID"; else "$@" | tail -n 1; fi; }
@@ -41,16 +46,17 @@ for L in $SIZES; do
     CPU_L="${TRAIN_CPUS:-$c}"; MEM_L="${TRAIN_MEM:-$m}"; TT="${TRAIN_TIME:-$tt}"; SEG="${SEGMENTS:-$sg}"
     NS_L="${NS:-$ns}"; S2_L="${S2SUB:-$s2}"; IT_L="${ITERS:-$it}"
     read -r E REFNAME <<< "$(eref "$L")"
-    D="$BASE_DIR/triangular_${L}x${L}/c${A}l${LAM}"; [ "$DRY_RUN_SUBMIT" = 1 ] || mkdir -p "$D/logs"
+    [ "$PRIOR" = none ] || [ $((L % 3)) -eq 0 ] || { echo "PRIOR=$PRIOR needs L divisible by 3 (L = $L)"; exit 1; }
+    D="$BASE_DIR/triangular_${L}x${L}/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}"; [ "$DRY_RUN_SUBMIT" = 1 ] || mkdir -p "$D/logs"
     STEM="$D/rbm_triangular_${L}x${L}_proj_a${A}_l${LAM}"
-    lat="LATTICE=triangular LX=$L LY=$L COMPLEX=1 ALPHA=$A"
+    lat="LATTICE=triangular LX=$L LY=$L COMPLEX=1 ALPHA=$A PRIOR=$PRIOR"
     pre="export PATH=\$HOME/.juliaup/bin:\$PATH OPENBLAS_NUM_THREADS=$CPU_L OMP_NUM_THREADS=1; cd $D"
-    train="$pre; $lat E_REF=$E S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L RESUME=1 OUT=$STEM"
+    train="$pre; $lat E_REF=$E S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L ELOC_CLIP=${ELOC_CLIP:-5} RESUME=1 OUT=$STEM"
     train+=" $JL --project=$JULIAENV -t $CPU_L $PKG/train_projected.jl"
     chk="$pre; $lat STEM=$STEM N_SAMPLES=100000 S2_SAMPLES=20000 E_REF=$E REF_NAME=$REFNAME"
     chk+=" $JL --project=$JULIAENV -t $CPU_L $PKG/check_projected.jl > $D/check.txt 2>&1;"
     chk+=" [ -f $STEM.done ] || echo 'WARNING: training not finished; checked the best parameters so far' >> $D/check.txt"
-    echo; echo "---- triangular ${L}x${L}: projected α=$A λ=$LAM complex, $NS_L samples (×2 late), S² subset $S2_L, $IT_L its,"
+    echo; echo "---- triangular ${L}x${L}: projected α=$A λ=$LAM complex, prior $PRIOR, $NS_L samples (×2 late), S² subset $S2_L, $IT_L its,"
     echo "     $CPU_L CPUs, $MEM_L, $SEG × $TT; ref $E ($REFNAME)"
     dep=""; jobs=""
     for k in $(seq 1 "$SEG"); do
@@ -63,5 +69,5 @@ for L in $SIZES; do
     echo "[train]$jobs   [check] $cj"
 done
 echo
-echo "Progress:  tail -3 $BASE_DIR/*/c${A}l${LAM}/rbm_*.log.csv      (iter,E,err,varE,acc,S2; E total, Pauli units)"
-echo "Summary:   grep -h '^ROW\|ΔE\|S²' $BASE_DIR/*/c${A}l${LAM}/check.txt"
+echo "Progress:  tail -3 $BASE_DIR/*/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}/rbm_*.log.csv      (iter,E,err,varE,acc,S2; E total, Pauli units)"
+echo "Summary:   grep -h '^ROW\|ΔE\|S²\|robust' $BASE_DIR/*/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}/check.txt"

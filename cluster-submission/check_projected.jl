@@ -4,7 +4,7 @@
 #   LATTICE=j1j2 LX=6 LY=6 J2=0.5 ALPHA=8 COMPLEX=1 STEM=<out stem> N_SAMPLES=8000 S2_SAMPLES=2000 [E_REF=-2.015240] julia -t 8 check_projected.jl
 include(joinpath(@__DIR__, "cluster", "pp_nqs_lib.jl")); include(joinpath(@__DIR__, "projected.jl"))
 using Printf, Statistics
-l = lattice_from_env(); α = env_int("ALPHA", 8); T = env_bool("COMPLEX", false) ? ComplexF64 : Float64; stem = ENV["STEM"]
+l = lattice_from_env(); VPRIOR[] = phase_prior(l); α = env_int("ALPHA", 8); T = env_bool("COMPLEX", false) ? ComplexF64 : Float64; stem = ENV["STEM"]
 isfile(stem * ".irrep") && (ENV["PG_CHARS"] = strip(read(stem * ".irrep", String)))
 perms = best_point_group(l); sym = SymRBM(l, α * l.m; T = T); read!(stem * ".sym", sym.p); r = rbm_for(l, α * l.m; T = T); expand!(r, sym)
 tab = ptables(r)
