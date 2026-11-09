@@ -28,7 +28,8 @@ NQS_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export NQS_CLUS
 PKG="$(cd "$NQS_CLUSTER_DIR/.." && pwd)"
 ACCOUNT="${ACCOUNT:-r01859}"; PART="${PART:-general}"
 JULIAENV="${JULIAENV:-$PKG/env}"; export JULIAENV
-BASE_DIR="${BASE_DIR:-/N/slate/$USER/PP-NQS/bilayer-projected}"
+[ -n "${BASE_DIR:-}" ] && [ -z "${BILAYER_BASE_DIR:-}" ] && echo "note: ignoring BASE_DIR=$BASE_DIR (set BILAYER_BASE_DIR to change this script's folder)" >&2
+BASE_DIR="${BILAYER_BASE_DIR:-/N/slate/$USER/PP-NQS/bilayer-projected}"   # own variable: a BASE_DIR exported for another system is ignored
 RUNS="${RUNS:-6:1e-6:8:0.4 8:1e-6:8:0.4 10:1e-6:8:0.35 12:5e-6:8:0.4}"
 JP="${JPERP:-1}"; A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"; CX="${COMPLEX:-1}"; OBSERVABLES="${OBSERVABLES:-xtx ztz}"
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"
@@ -52,6 +53,6 @@ for run in $RUNS; do
     MEM="${CHUNK_MEM:-$MEM}"; TT="${TASK_TIME:-$TT}"
     D="$BASE_DIR/bilayer_${L}x${L}_Jp${JP}/c${A}l${LAM}"; STEM="$D/rbm_bilayer_${L}x${L}_Jp${JP}_proj_a${A}_l${LAM}"
     submit_dyn_run "$L" "$CUT" "$W" "$TMAX" "$D" "$STEM" "bilayer_${L}x${L}_Jp${JP}_cut${CUT}_w${W}_a${A}" \
-        "LATTICE=bilayer LX=$L LY=$L JPERP=$JP" "$PCPU" "$PMEM" "$PTT" "$MAXT" "$NCH" "$NS" "$CPU" "$MEM" "$TT" "$A" "$CX"
+        "LATTICE=bilayer LX=$L LY=$L JPERP=$JP" "$PCPU" "$PMEM" "$PTT" "$MAXT" "$NCH" "$NS" "$CPU" "$MEM" "$TT" "$A" "$CX" "bc_${L}"
 done
 echo; echo "Propagation: tail -n 2 $BASE_DIR/*/c${A}l${LAM}/dyn_*/W/propagate_*.csv ; finished: ls $BASE_DIR/*/c${A}l${LAM}/dyn_*/W/DONE_*"

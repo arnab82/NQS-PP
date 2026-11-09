@@ -32,7 +32,8 @@ NQS_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export NQS_CLUS
 PKG="$(cd "$NQS_CLUSTER_DIR/.." && pwd)"
 ACCOUNT="${ACCOUNT:-r01859}"; PART="${PART:-general}"
 JULIAENV="${JULIAENV:-$PKG/env}"; export JULIAENV
-BASE_DIR="${BASE_DIR:-/N/slate/$USER/PP-NQS/j1j2-projected}"
+[ -n "${BASE_DIR:-}" ] && [ -z "${J1J2_BASE_DIR:-}" ] && echo "note: ignoring BASE_DIR=$BASE_DIR (set J1J2_BASE_DIR to change this script's folder)" >&2
+BASE_DIR="${J1J2_BASE_DIR:-/N/slate/$USER/PP-NQS/j1j2-projected}"   # own variable: a BASE_DIR exported for another system is ignored
 RUNS="${RUNS:-6:1e-6:8:0.4 8:1e-6:8:0.4 10:1e-6:6:0.4 12:1e-6:6:0.4 10:2e-6:8:0.4 12:2e-6:8:0.4}"
 J2S="${J2S:-0.5 0.2}"; A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"; OBSERVABLES="${OBSERVABLES:-xtx ztz}"
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"
@@ -59,7 +60,7 @@ for run in $RUNS; do
     for J2 in $J2S; do
         D="$BASE_DIR/${L}x${L}_J2${J2}/c${A}l${LAM}"; STEM="$D/rbm_j1j2_${L}x${L}_J2_${J2}_proj_a${A}_l${LAM}"
         submit_dyn_run "$L" "$CUT" "$W" "$TMAX" "$D" "$STEM" "${L}x${L}_J2${J2}_cut${CUT}_w${W}_a${A}" \
-            "LATTICE=j1j2 LX=$L LY=$L J2=$J2" "$PCPU" "$PMEM" "$PTT" "$MAXT" "$NCH" "$NS" "$CPU" "$MEM" "$TT" "$A" 1
+            "LATTICE=j1j2 LX=$L LY=$L J2=$J2" "$PCPU" "$PMEM" "$PTT" "$MAXT" "$NCH" "$NS" "$CPU" "$MEM" "$TT" "$A" 1 "jc_${L}_${J2}"
     done
 done
 echo; echo "Propagation: tail -n 2 $BASE_DIR/*/c${A}l${LAM}/dyn_*/W/propagate_*.csv ; finished: ls $BASE_DIR/*/c${A}l${LAM}/dyn_*/W/DONE_*"

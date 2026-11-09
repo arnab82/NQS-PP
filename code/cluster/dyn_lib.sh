@@ -14,7 +14,8 @@ has_stage() { case " $STAGE " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 queued_id() { [ "$DRY_RUN_SUBMIT" = 1 ] && return 0; squeue -h -u "$USER" -n "$1" -o %i 2>/dev/null | head -n 1; }
 
 # submit_dyn_run <L> <cut> <w> <tmax> <run dir D> <state stem> <tag> <lattice env> \
-#                <prop cpus> <prop mem> <prop time> <max terms> <chunks> <samples> <cpus> <mem> <time> <alpha> <complex>
+#                <prop cpus> <prop mem> <prop time> <max terms> <chunks> <samples> <cpus> <mem> <time> <alpha> <complex> \
+#                [<name of the training's check job>]   (the contract stage chains to it automatically while training runs)
 # MAX_TERMS for a memory request (GB) on N qubits, from measured RSS per term (230–300 B for N ≤ 128,
 # ~420 B for N ≤ 256, ~1160 B for N ≤ 512), with 15 % margin
 maxterms_for() { local g=${1%G} n=$2 b=1200; [ "$n" -le 256 ] && b=450; [ "$n" -le 128 ] && b=300; echo $(( g * 850000000 / b )); }
@@ -40,8 +41,15 @@ submit_dyn_run() {
             fi
         fi
         if has_stage contract; then
-            if [ ! -f "$STEM.done" ] && [ -z "${EXTRA_DEP:-}" ] && [ "$DRY_RUN_SUBMIT" != 1 ]; then
-                echo "[contract $obs] skipped: the state is not finished ($STEM.done missing); rerun with STAGE=contract later"; continue
+            if [ "$DRY_RUN_SUBMIT" != 1 ] && [ -n "$(queued_id "pc_$label")" ]; then         # rerunning is safe
+                echo "[contract $obs] already queued: $(queued_id "pc_$label") (not submitted again)"; continue
+            fi
+            local xdep="${EXTRA_DEP:-}" cid
+            if [ ! -f "$STEM.done" ] && [ -z "$xdep" ] && [ -n "${20:-}" ]; then          # training running: chain to its check
+                cid=$(queued_id "${20}"); [ -n "$cid" ] && xdep="afterok:$cid"
+            fi
+            if [ ! -f "$STEM.done" ] && [ -z "$xdep" ] && [ "$DRY_RUN_SUBMIT" != 1 ]; then
+                echo "[contract $obs] skipped: the state is not finished ($STEM.done missing) and no check job ${20:-} is queued; rerun later"; continue
             fi
             dep=""
             if [ ! -f "$WDIR/DONE_$label" ]; then
@@ -53,7 +61,7 @@ submit_dyn_run() {
                     echo "[contract $obs] skipped: no finished or queued propagation for $label (run STAGE=prop first, on the 500 GB machine)"; continue
                 fi
             fi
-            [ -n "${EXTRA_DEP:-}" ] && dep="${dep:+$dep,}$EXTRA_DEP"
+            [ -n "$xdep" ] && dep="${dep:+$dep,}$xdep"
             cj=$(export $LATENV NX="$L" ALPHA="$A" COMPLEX="$CX" PROJECTED=1 PROJ_FAST=1 RBM_FILE="$STEM.bin" REQUIRE_FILE="$STEM.done" \
                         OBSERVABLE="$obs" SOURCE_SITE=1 PAULI_CUTOFF="$CUT" WEIGHT_TRUNCATION="$W" T_MAX="$TMAX" DT=0.05 \
                         N_SAMPLES="$NS" SAMPLE_N_CHUNKS="$NCH" RESAMPLE=1 NCHAINS="$CPU" MAX_TERMS=0 W_DIR="$WDIR" W_LABEL="$label" \

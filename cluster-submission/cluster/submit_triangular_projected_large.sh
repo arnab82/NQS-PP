@@ -15,7 +15,7 @@
 # Roth, Szabó & MacDonald, PRB 108, 054410 (2023), Table III (−0.5604 in Capriotti et al. 1999); the standard
 # C6v 36-site torus — confirm against the cluster of Bernu et al. 1994 before quoting ΔE. 12×12: none.
 #
-#   export ACCOUNT=<account> PART=general            # BASE_DIR defaults to /N/slate/$USER/PP-NQS/triangular-projected
+#   export ACCOUNT=<account> PART=general            # TRIANGULAR_BASE_DIR (not BASE_DIR) defaults to /N/slate/$USER/PP-NQS/triangular-projected
 #   DRY_RUN_SUBMIT=1 ./submit_triangular_projected_large.sh
 #   ./submit_triangular_projected_large.sh
 # Optional: SIZES (6 12), ALPHA, LAMBDA, ITERS, NS, S2SUB, SEGMENTS, TRAIN_TIME, TRAIN_CPUS, TRAIN_MEM.
@@ -24,7 +24,8 @@ NQS_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export NQS_CLUS
 PKG="$(cd "$NQS_CLUSTER_DIR/.." && pwd)"
 ACCOUNT="${ACCOUNT:-r01859}"; PART="${PART:-general}"
 JULIAENV="${JULIAENV:-$PKG/env}"; export JULIAENV
-BASE_DIR="${BASE_DIR:-/N/slate/$USER/PP-NQS/triangular-projected}"
+case "${BASE_DIR:-}" in *triangular*) : "${TRIANGULAR_BASE_DIR:=$BASE_DIR}" ;; esac
+BASE_DIR="${TRIANGULAR_BASE_DIR:-/N/slate/$USER/PP-NQS/triangular-projected}"   # own variable: a BASE_DIR exported for another system is ignored
 SIZES="${SIZES:-6 12}"; A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"
 if julia +1.11 --version >/dev/null 2>&1; then JL="julia +1.11"; else JL="julia"; fi

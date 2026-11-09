@@ -18,7 +18,7 @@
 # References, E/N in Pauli units (4 × S·S): our SSE QMC (NQS/bilayer_analysis/sse_bilayer.jl)
 #   4×4 −3.2228056   8×8 −3.1545192   10×10 −3.1499052   12×12 −3.1481056   6×6: run sse_bilayer.jl 6 1.0 (pass E_REF6=…)
 #
-#   export ACCOUNT=<account> PART=general            # BASE_DIR defaults to /N/slate/$USER/PP-NQS/bilayer-projected
+#   export ACCOUNT=<account> PART=general            # BILAYER_BASE_DIR (not BASE_DIR) defaults to /N/slate/$USER/PP-NQS/bilayer-projected
 #   DRY_RUN_SUBMIT=1 ./submit_bilayer_projected_large.sh
 #   ./submit_bilayer_projected_large.sh               # L = 6 8 10 12
 #   SIZES="6 8" E_REF6=-3.18xxxx ./submit_bilayer_projected_large.sh
@@ -29,7 +29,8 @@ NQS_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export NQS_CLUS
 PKG="$(cd "$NQS_CLUSTER_DIR/.." && pwd)"
 ACCOUNT="${ACCOUNT:-r01859}"; PART="${PART:-general}"
 JULIAENV="${JULIAENV:-$PKG/env}"; export JULIAENV
-BASE_DIR="${BASE_DIR:-/N/slate/$USER/PP-NQS/bilayer-projected}"
+[ -n "${BASE_DIR:-}" ] && [ -z "${BILAYER_BASE_DIR:-}" ] && echo "note: ignoring BASE_DIR=$BASE_DIR (set BILAYER_BASE_DIR to change this script's folder)" >&2
+BASE_DIR="${BILAYER_BASE_DIR:-/N/slate/$USER/PP-NQS/bilayer-projected}"   # own variable: a BASE_DIR exported for another system is ignored
 SIZES="${SIZES:-6 8 10 12}"; JP="${JPERP:-1}"
 A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"; CX="${COMPLEX:-1}"
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"

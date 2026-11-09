@@ -29,7 +29,7 @@
 #                              (Roth, Szabó & MacDonald, arXiv:2211.07749: −0.497437 S·S, ⟨S²⟩ = 0.038)
 #   others          none (variance and ⟨S²⟩ only)
 #
-#   export ACCOUNT=<account> PART=general            # BASE_DIR defaults to /N/slate/$USER/PP-NQS/j1j2-projected
+#   export ACCOUNT=<account> PART=general            # J1J2_BASE_DIR (not BASE_DIR) defaults to /N/slate/$USER/PP-NQS/j1j2-projected
 #   DRY_RUN_SUBMIT=1 ./submit_j1j2_projected_large.sh
 #   ./submit_j1j2_projected_large.sh                  # L = 6 8 10 12, J2 = 0.5 0.2  (8 trainings)
 #   SIZES="6 8" J2S=0.5 ./submit_j1j2_projected_large.sh
@@ -41,7 +41,8 @@ NQS_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export NQS_CLUS
 PKG="$(cd "$NQS_CLUSTER_DIR/.." && pwd)"
 ACCOUNT="${ACCOUNT:-r01859}"; PART="${PART:-general}"
 JULIAENV="${JULIAENV:-$PKG/env}"; export JULIAENV
-BASE_DIR="${BASE_DIR:-/N/slate/$USER/PP-NQS/j1j2-projected}"
+[ -n "${BASE_DIR:-}" ] && [ -z "${J1J2_BASE_DIR:-}" ] && echo "note: ignoring BASE_DIR=$BASE_DIR (set J1J2_BASE_DIR to change this script's folder)" >&2
+BASE_DIR="${J1J2_BASE_DIR:-/N/slate/$USER/PP-NQS/j1j2-projected}"   # own variable: a BASE_DIR exported for another system is ignored
 SIZES="${SIZES:-6 8 10 12}"; J2S="${J2S:-0.5 0.2}"
 A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"

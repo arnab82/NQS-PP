@@ -37,6 +37,10 @@ if env_bool("RESUME", false) && isfile(out * ".done")
     println("already finished: ", out, ".done exists"); exit(0)
 end
 resume && isfile(out * ".irrep") && (ENV["PG_CHARS"] = strip(read(out * ".irrep", String)))   # keep the irrep chosen at start
+# initial weight scale: the |G| point-group terms of ψ_P start with phases spread ∝ σ0² N^(3/2); at σ0 = 0.02 this is
+# 9.6 rad on the 12×12 bilayer (random phases → the projected sum cancels, Metropolis acceptance 0.01–0.08). Default
+# σ0 = 0.02·min(1, 64/N) keeps the spread ≈ 0.3 rad at every size (acceptance > 0.9 at the start). Fresh starts only.
+σinit = env_float("SIGMA0", 0.02 * min(1.0, 64 / l.N))
 perms = best_point_group(l)              # full point group of the cluster (C4v square, C6v kagome, ...)
 if env_str("PG_CHARS", "") == "auto"     # small clusters: take the irrep of the exact ground state
     E0x, ψx = exact_ground_state(l); PG_CHARS[] = round.(ground_state_chars(ψx, perms, l.N))
@@ -47,7 +51,7 @@ if env_str("PG_CHARS", "") == "scan"     # large clusters: try every 1D irrep br
     @printf("irrep scan: %d one-dimensional irreps, %d iterations each\n", length(irr), nscan)
     for χ in irr
         PG_CHARS[] = χ
-        sy = SymRBM(l, α * l.m; σ0 = env_float("SIGMA0", 0.02), rng = Xoshiro(env_int("SEED", 1)), T = T); rr = rbm_for(l, α * l.m; T = T); expand!(rr, sy)
+        sy = SymRBM(l, α * l.m; σ0 = σinit, rng = Xoshiro(env_int("SEED", 1)), T = T); rr = rbm_for(l, α * l.m; T = T); expand!(rr, sy)
         Es = Float64[]
         for it in 1:nscan
             snap = copy(sy.p)
@@ -70,7 +74,7 @@ end
 ENV["PG_CHARS"] = join(Int.(pchars(length(perms))), ",")
 open(f -> println(f, ENV["PG_CHARS"]), out * ".irrep", "w")              # read by pp_nqs_fused.jl
 @printf("irrep characters: %s\n", join(Int.(pchars(length(perms))), " "))
-sym = SymRBM(l, α * l.m; σ0 = env_float("SIGMA0", 0.02), rng = rng, T = T); r = rbm_for(l, α * l.m; T = T); expand!(r, sym)
+sym = SymRBM(l, α * l.m; σ0 = σinit, rng = rng, T = T); r = rbm_for(l, α * l.m; T = T); expand!(r, sym)
 it0 = 0
 if resume                                 # continue: current parameters, best so far, iteration, η scale, revert count
     rs = split(read(out * ".resume", String)); it0 = parse(Int, rs[1])
@@ -81,8 +85,8 @@ elseif haskey(ENV, "INIT_SYM")            # warm start (e.g. from a neighbouring
     p0 = Vector{T}(undef, length(sym.p)); read!(ENV["INIT_SYM"], p0); sym.p .= p0; expand!(r, sym)
     println("warm start from ", ENV["INIT_SYM"])
 end
-@printf("STARTED %s | %s, N = %d | point-group-projected symmetric RBM α = %d (%s), %d params, |G| = %d\n",
-        Dates.format(now(), "HH:MM:SS"), l.name, l.N, α, T, length(sym.p), length(perms))
+@printf("STARTED %s | %s, N = %d | point-group-projected symmetric RBM α = %d (%s), %d params, |G| = %d, initial σ0 = %.4f\n",
+        Dates.format(now(), "HH:MM:SS"), l.name, l.N, α, T, length(sym.p), length(perms), σinit)
 io = resume ? open(out * ".log.csv", "a") : open(out * ".log.csv", "w"); resume || println(io, "iter,E,err,varE,acc,S2")
 s2λ = env_float("S2_LAMBDA", 0.0); s2sub = env_int("S2_SUBSET", 0)
 s2λ != 0 && @printf("spin penalty: minimising ⟨H⟩ + %.4g ⟨S²_tot⟩ (S2_SUBSET = %d)\n", s2λ, s2sub)

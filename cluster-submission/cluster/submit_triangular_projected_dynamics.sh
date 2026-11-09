@@ -20,7 +20,8 @@ NQS_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export NQS_CLUS
 PKG="$(cd "$NQS_CLUSTER_DIR/.." && pwd)"
 ACCOUNT="${ACCOUNT:-r01859}"; PART="${PART:-general}"
 JULIAENV="${JULIAENV:-$PKG/env}"; export JULIAENV
-BASE_DIR="${BASE_DIR:-/N/slate/$USER/PP-NQS/triangular-projected}"
+case "${BASE_DIR:-}" in *triangular*) : "${TRIANGULAR_BASE_DIR:=$BASE_DIR}" ;; esac
+BASE_DIR="${TRIANGULAR_BASE_DIR:-/N/slate/$USER/PP-NQS/triangular-projected}"   # own variable: a BASE_DIR exported for another system is ignored
 RUNS="${RUNS:-6:1e-6:8:0.4 12:1e-6:6:0.4 12:2e-6:8:0.4}"
 A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"; OBSERVABLES="${OBSERVABLES:-xtx ztz}"
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"
@@ -44,6 +45,6 @@ for run in $RUNS; do
     MEM="${CHUNK_MEM:-$MEM}"; TT="${TASK_TIME:-$TT}"
     D="$BASE_DIR/triangular_${L}x${L}/c${A}l${LAM}"; STEM="$D/rbm_triangular_${L}x${L}_proj_a${A}_l${LAM}"
     submit_dyn_run "$L" "$CUT" "$W" "$TMAX" "$D" "$STEM" "triangular_${L}x${L}_cut${CUT}_w${W}_a${A}" \
-        "LATTICE=triangular LX=$L LY=$L" "$PCPU" "$PMEM" "$PTT" "$MAXT" "$NCH" "$NS" "$CPU" "$MEM" "$TT" "$A" 1
+        "LATTICE=triangular LX=$L LY=$L" "$PCPU" "$PMEM" "$PTT" "$MAXT" "$NCH" "$NS" "$CPU" "$MEM" "$TT" "$A" 1 "tc_${L}"
 done
 echo; echo "Propagation: tail -n 2 $BASE_DIR/*/c${A}l${LAM}/dyn_*/W/propagate_*.csv ; finished: ls $BASE_DIR/*/c${A}l${LAM}/dyn_*/W/DONE_*"

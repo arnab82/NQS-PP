@@ -1,6 +1,6 @@
 # Status: literature values and our results, per system and lattice size
 
-Last updated: 2026-11-08 (evening). Update this file as results come in and push it with the results.
+Last updated: 2026-11-08 (night). Update this file as results come in and push it with the results.
 
 **Trainer fix (2026-11-08).** The first cluster trainings of J1–J2 at 6×6 (J2 = 0.5), 8×8 and 10×10 stopped early. After a
 revert, the trainer credited the next energy to the wrong parameters, so later reverts returned to a bad state; the
@@ -31,8 +31,10 @@ How to fill in a cell: E/N as ΔE/|E| against the named reference, ⟨S²⟩, va
 |---|---|---|---|
 | 4 | exact (our Lanczos) | done | done: PP-NQS vs exact dynamics and PP-DMRG (`local_4x4_checks/data/square_heisenberg/`) |
 | 6 | exact −0.678872 (Schulz, Ziman & Poilblanc 1996, J2 = 0 row) | done: real α = 8, λ = 4 → 8: +0.12 %, ⟨S²⟩ 0.024 | done: 1e-6 + w8, zone boundary flat ≈ 2.48 J (rank 2, finite size); w6 window drift removed |
-| 8 | QMC finite-L energies in Sandvik 1997 | complex α = 8: +0.16 % vs Sandvik 1997, ⟨S²⟩ 0.058 (λ = 8 polish running) | running: cutoff study (w8 / w6 / w4 / no cap) and error study; pending tasks partly moved to Big Red 200 |
-| 10, 12, 16 | — | running (singlet band campaign) | running |
+| 8 | E/N −0.673487(4), S(π,π) 3.7939(2), C(L/2,L/2) 0.045867(5) (Sandvik 1997, SSE QMC, Table II) | complex α = 8: +0.16 % vs Sandvik 1997, ⟨S²⟩ 0.058 (λ = 8 polish running). Old α = 4: +0.28(18) % (from C(1,0)), ⟨S²⟩ 0.53(5), rotation-averaged S(π,π) 3.82 | running: cutoff study (w8 / w6 / w4 / no cap) and error study. **Old α = 4, w6, 4 × 20k (done):** ω(π,0) = 2.12(5) J (rank 2) vs 2.18(1) series; (π/2,π/2) 2.60(1) J, not resolved (series 2.385) |
+| 10 | E/N −0.671549(4), S(π,π) 5.3124(3), C(L/2,L/2) 0.042851(6) (Sandvik 1997) | singlet campaign running. Old α = 4: +0.17 %, ⟨S²⟩ 1.21(13), rotation-averaged S(π,π) 5.37 | **old α = 4, w6, 4 × 20k (done):** ω(π,0) = 2.23(8) J (rank 2); (π/2,π/2) not on the grid |
+| 12 | E/N −0.670685(5), S(π,π) 7.0780(7), C(L/2,L/2) 0.040873(9) (Sandvik 1997) | singlet campaign running. Old α = 4: +0.16 %, ⟨S²⟩ 1.62(19), rotation-averaged S(π,π) 7.22 | **old α = 4, w6, 4 × 20k (done):** ω(π,0) = 2.14(3) J (rank 2); (π/2,π/2) two poles of equal weight, 2.29 and 2.91 J |
+| 16 | E/N −0.669976(7) (Sandvik 1997) | running (singlet band campaign) | running |
 | ∞ | E/N −0.669437(5), m = 0.3070(3) (Sandvik 1997); ω(π,0) = 2.18(1) J, ω(π/2,π/2) = 2.385(1) J (Zheng, Oitmaa & Hamer 2005, series); ≈ 2.15 / 2.39 J (Sandvik & Singh 2001, QMC); S(k,ω) (Shao et al. 2017, QMC + SAC) | — | compare by the finite-size trend 6 → 8 → 10/12 |
 
 ## 2. Square bilayer, J⊥/J = 1
@@ -79,6 +81,19 @@ K is on the k-grid only for L divisible by 3, and M only for even L, so we use L
 | 10 | −0.497629(1) RBM + pair product (Nomura & Imada 2021); −0.497437(7), ⟨S²⟩ 0.038, GCNN (Roth et al. 2023); −0.49718(1) VMC + 1 Lanczos step (Hu et al. 2013) | running (restarted after the trainer fix; first attempt stopped at +2.36 % vs Nomura & Imada) | 1e-6 + w6 done; 2e-6 + w8 running |
 | 12 | — | running | propagation running |
 | ∞ | ≈ −0.4968 (Gong et al. 2014, DMRG); S(k,ω) (Ferrari & Becca 2018) | — | — |
+
+**Old α = 4 square-Heisenberg runs (8–12), analysed 2026-11-08.** These states are not singlets: ⟨S²⟩ grows with L,
+and they order in the xy plane (S^zz(π,π) ≈ 2.6 at every L, while S^xx(π,π) grows). Only the rotation average
+C_iso = (2C^xx + C^zz)/3 is physical. That average matches Sandvik 1997 to within 0–4 % in S(π,π) and C(L/2,L/2). At
+M, the ω ≈ 0.07–0.18 J weight scales as 1/N, i.e. the finite-size tower of states. The figures are in
+`PP-Dynamics/NQS-PP-results/analysis_2026-11-08/heisenberg/`.
+
+## Extra: 2D TFIM at g = 3.044 (not one of the five systems)
+
+| L | Literature | Our ground state | Our dynamics / bands |
+|---|---|---|---|
+| 8–24 | CNN E, var, S(0), Γ gap (Mendes-Santos, Schmitt & Heyl 2023, Zenodo data) | done: E/N below the CNN at every common L, var/N 6–9× smaller | done: Γ rank 1, t ≤ 0.5 |
+| 30 | — | α = 4, 2000 iterations: E/N −3.233961, on the 1/L³ trend; **S(0) = 25.1(2), only 78 % of the critical scaling A·L^(1−η) (32.1)**: long-range correlations not converged | done (24 × 20k, w6, t ≤ 0.5): single-mode band, X 6.92(3), (π/2,π/2) 6.54(1), M 9.77(2), v ≈ 3.5. The Γ pole 0.207(6) is not usable: z = 1 predicts about 0.146, and the small S(0) inflates the sum-rule centroid to 0.218 |
 
 ## Where the direct comparisons are
 
