@@ -36,6 +36,8 @@ submit_dyn_run() {
     else WDIR="$WROOT/${rel#/}/W"; fi
     [ "$DRY_RUN_SUBMIT" = 1 ] || mkdir -p "$R" "$WD/logs" "$WDIR"
     local ARR="${ARRAY:-1-$NCH}" pre="export PATH=\$HOME/.juliaup/bin:\$PATH OMP_NUM_THREADS=1"
+    # extra chunks (ARRAY=25-72 …) need SAMPLE_N_CHUNKS ≥ the highest task id (it is only a bound; seeds come from the id)
+    local amax; amax=$(echo "${ARR%%%*}" | tr -c '0-9' ' ' | tr ' ' '\n' | sort -n | tail -1); [ "${amax:-0}" -gt "$NCH" ] && NCH=$amax
     echo; echo "---- $TAG: $CUT + w$W, t ≤ $TMAX"
     local cjobs=() obs label pj cj dep
     for obs in $OBSERVABLES; do

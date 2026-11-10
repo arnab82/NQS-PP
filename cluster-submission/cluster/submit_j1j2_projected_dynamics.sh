@@ -25,7 +25,7 @@
 #   export ACCOUNT=<account> PART=general
 #   Quartz (500 GB):       STAGE=prop ./submit_j1j2_projected_dynamics.sh
 #   after training + propagation, Big Red 200 or Quartz:   STAGE=contract ./submit_j1j2_projected_dynamics.sh
-#   ARRAY=25-48 KEEP_W=1 STAGE=contract RUNS="6:1e-6:8:0.4" ...   more chunks later (needs the W(t) files kept)
+#   ARRAY=25-48 STAGE=contract RUNS="6:1e-6:8:0.4" ...   more chunks later (W(t) kept on scratch; SAMPLE_N_CHUNKS follows ARRAY)
 # Output: $BASE_DIR/<L>x<L>_J2<J2>/c8l4/dyn_cut<cut>_w<w>/{W,results,logs}/; results/*_combined.csv after post.
 # 2026-11-10, RBM × pair-product states (train with PP=1, folder c8l4_pp) to t = 0.6, w8 and w10. W(t) labels do not contain
 # t_max and propagation is not resumed, so use REUSE_W=0 (fresh W(t) in the pp folder, not the untagged run's t ≤ 0.4 files).
