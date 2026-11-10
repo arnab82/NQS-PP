@@ -27,6 +27,10 @@
 #   after training + propagation, Big Red 200 or Quartz:   STAGE=contract ./submit_j1j2_projected_dynamics.sh
 #   ARRAY=25-48 KEEP_W=1 STAGE=contract RUNS="6:1e-6:8:0.4" ...   more chunks later (needs the W(t) files kept)
 # Output: $BASE_DIR/<L>x<L>_J2<J2>/c8l4/dyn_cut<cut>_w<w>/{W,results,logs}/; results/*_combined.csv after post.
+# 2026-11-10, RBM × pair-product states (train with PP=1, folder c8l4_pp) to t = 0.6, w8 and w10. W(t) labels do not contain
+# t_max and propagation is not resumed, so use REUSE_W=0 (fresh W(t) in the pp folder, not the untagged run's t ≤ 0.4 files).
+# Stage prop now (state-independent); the contraction refuses pair-product states until it supports det F (ALLOW_PP=1 overrides).
+#   REUSE_W=0 RUN_TAG=pp J2S=0.5 RUNS="6:1e-6:8:0.6 6:1e-6:10:0.6 8:1e-6:8:0.6 8:1e-6:10:0.6" PROP_MEM=480G STAGE=prop ./submit_j1j2_projected_dynamics.sh
 set -euo pipefail
 NQS_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export NQS_CLUSTER_DIR
 PKG="$(cd "$NQS_CLUSTER_DIR/.." && pwd)"
@@ -45,6 +49,8 @@ cfg() {
     case "$1" in
         6:*:8)  echo "64 220G 72:00:00 620000000  24 2000 64 200G 24:00:00" ;;
         8:*:8)  echo "64 480G 96:00:00 1800000000 24 500  64 200G 24:00:00" ;;
+        6:*:10) echo "64 480G 96:00:00 1800000000 24 2000 64 200G 24:00:00" ;;      # w10: as far as 480 GB allows
+        8:*:10) echo "64 480G 96:00:00 1800000000 24 500  64 200G 24:00:00" ;;
         10:*:6) echo "64 128G 48:00:00 320000000  24 500  64 128G 24:00:00" ;;
         12:*:6) echo "64 128G 48:00:00 320000000  24 250  64 128G 24:00:00" ;;
         *:*:8)  echo "64 480G 96:00:00 1800000000 24 250  64 200G 24:00:00" ;;

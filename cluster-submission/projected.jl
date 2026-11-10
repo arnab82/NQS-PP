@@ -317,7 +317,10 @@ function psr_step!(r::RBM{T}, sym::SymRBM, perms, bonds, Js; nsamples = 2000, η
     all(isfinite, step) || throw(DomainError(:minsr_step, "non-finite projected minSR update; reject this RBM step"))
     nst = norm(step); nst > max_step && (step .*= max_step / nst)      # trust region: no single wild update
     sym.p .-= @view step[1:Pr]
-    PPF[] === nothing || (PPF[].φ .-= @view step[Pr+1:P])
+    if PPF[] !== nothing
+        PPF[].φ .-= @view step[Pr+1:P]
+        PP_SINGLET[] && symmetrize_singlet!(PPF[])      # keep f(x,y) = f(y,x): the pair product stays an exact singlet
+    end
     expand!(r, sym)
     varE = sum(abs2, Eraw .- Ē) / Ns
     return real(Ē), sqrt(varE / Ns), varE, acc, want_s2 ? real(S2m) : NaN
@@ -493,7 +496,8 @@ end
 end
 
 "XX channel at the target sites js (any order): out[k] += ⟨σ|W X_{js[k]}|ψ⟩/ψ(σ) (plain RBM at σ with ρ = ρ(θ))."
-function corr_sites_xx!(out, r::RBM{T}, tab::FlipTables{T}, ptab::PTab{T}, σ, θ, ρ, groups, js, τ, θF) where {T}
+function corr_sites_xx!(out, r::RBM{T}, tab::FlipTables{T}, ptab::PTab{T}, σ, θ, ρ, groups, js, τ, θF; ppc = nothing) where {T}
+    # ppc = (pp, ps, Q, Pm, fl): RBM × pair product, the term of flip set F ⊕ j is multiplied by det F′/det F (pp_ratio_flip)
     M = length(ρ); Ch = tab.Ch; Sh = tab.Sh
     @inbounds for grp in groups
         F = grp.flips
@@ -550,14 +554,19 @@ function corr_sites_xx!(out, r::RBM{T}, tab::FlipTables{T}, ptab::PTab{T}, σ, �
                 P = exp(lc)
             end
             sg = r.A[j] ? -sgnF : sgnF
-            out[k] += A * (sg * exp(baseF - 2 * r.a[j] * s) * P)
+            if ppc === nothing
+                out[k] += A * (sg * exp(baseF - 2 * r.a[j] * s) * P)
+            else
+                fl = ppc.fl; empty!(fl); for q in F; q == j || push!(fl, q); end; jinF || push!(fl, j)
+                out[k] += A * (sg * exp(baseF - 2 * r.a[j] * s) * P) * pp_ratio_flip(ppc.pp, ppc.ps, ppc.Q, ppc.Pm, σ, fl, ppc.ws)
+            end
         end
     end
     return out
 end
 
 "ZZ channel at the target sites js: out[k] += ⟨σ|W Z_{js[k]}|ψ⟩/ψ(σ)."
-function corr_sites_zz!(out, r::RBM{T}, ptab::PTab{T}, σ, ρ, groups, js, τ) where {T}
+function corr_sites_zz!(out, r::RBM{T}, ptab::PTab{T}, σ, ρ, groups, js, τ; ppc = nothing) where {T}
     @inbounds for grp in groups
         F = grp.flips
         m = 0.0
@@ -574,6 +583,7 @@ function corr_sites_zz!(out, r::RBM{T}, ptab::PTab{T}, σ, ρ, groups, js, τ) w
                 Δa -= 2 * r.a[q] * σ[q]; r.A[q] && (sg = -sg)
             end
             ρF = sg * exp(Δa + flip_logratio!(τ, ρ, ptab, σ, F, false))
+            ppc === nothing || (ρF *= pp_ratio_flip(ppc.pp, ppc.ps, ppc.Q, ppc.Pm, σ, F, ppc.ws))
         end
         Aρ = A * ρF
         for (k, j) in enumerate(js)
@@ -595,8 +605,9 @@ the other sites of each orbit. Cost per sample and group: |G| × (M·|F| table p
 |G| × (2M log-cosh/tanh + N·M) for the generic path.
 """
 function estimate_corr_projected_fast(r::RBM{T}, perms, σs::AbstractMatrix, groups; tab = FlipTables(r), channel::Symbol = :xx,
-                                      c::Int = 1) where {T}
-    PPF[] === nothing || error("the PP-NQS contraction does not support the pair-product factor yet")
+                                      c::Int = 1, weights = nothing) where {T}
+    # weights: optional per-configuration weights (exact tests: all S^z = 0 configurations with |ψ|²); default = plain mean
+    # RBM × pair product: every flip-group term is multiplied by det F′/det F (pp_ratio_flip, validated against pp_ratio_general)
     channel in (:xx, :zz) || error("fast projected contraction: channel must be :xx or :zz")
     N, Ns = size(σs); M = length(r.b); G = length(perms)
     reps, rep, nstab = site_orbits(perms, c, N); R = length(reps)
@@ -607,6 +618,7 @@ function estimate_corr_projected_fast(r::RBM{T}, perms, σs::AbstractMatrix, gro
     S1 = [zeros(ComplexF64, R) for _ in 1:nt]; S2r = [zeros(R) for _ in 1:nt]; S2i = [zeros(R) for _ in 1:nt]
     taus = [zeros(T, M) for _ in 1:nt]; θFs = [zeros(T, M) for _ in 1:nt]; ρs = [zeros(T, M) for _ in 1:nt]
     accg = [zeros(ComplexF64, R) for _ in 1:nt]; acc = [zeros(ComplexF64, R) for _ in 1:nt]
+    fls = [Int[] for _ in 1:nt]; pws = [PPWork(N) for _ in 1:nt]                 # pair-product workspaces
     Threads.@threads :static for s in 1:Ns
         tid = Threads.threadid()
         st = pstate(r, perms, σs[:, s]); w = pweights(st)
@@ -614,15 +626,22 @@ function estimate_corr_projected_fast(r::RBM{T}, perms, σs::AbstractMatrix, gro
         a = acc[tid]; fill!(a, 0)
         for k in 1:G
             ag = accg[tid]; fill!(ag, 0); ρ = ρs[tid]; ρ .= ρof.(st.θ[k])
-            channel === :xx ? corr_sites_xx!(ag, r, tab, ptab, st.gσ[k], st.θ[k], ρ, ggroups[k], gjs[k], taus[tid], θFs[tid]) :
-                              corr_sites_zz!(ag, r, ptab, st.gσ[k], ρ, ggroups[k], gjs[k], taus[tid])
+            ppc = nothing
+            if PPF[] !== nothing
+                w[k] == 0 && continue                                     # this g-term has no pair-product amplitude
+                Q, Pm, _ = pp_tables(PPF[], st.pp[k]); ppc = (pp = PPF[], ps = st.pp[k], Q = Q, Pm = Pm, fl = fls[tid], ws = pws[tid])
+            end
+            channel === :xx ? corr_sites_xx!(ag, r, tab, ptab, st.gσ[k], st.θ[k], ρ, ggroups[k], gjs[k], taus[tid], θFs[tid]; ppc = ppc) :
+                              corr_sites_zz!(ag, r, ptab, st.gσ[k], ρ, ggroups[k], gjs[k], taus[tid]; ppc = ppc)
             a .+= w[k] .* ag
         end
         all(isfinite, a) || error("non-finite projected correlation estimator; the RBM is numerically unstable and must be retrained")
-        S1[tid] .+= a; S2r[tid] .+= real.(a) .^ 2; S2i[tid] .+= imag.(a) .^ 2
+        ws = weights === nothing ? 1.0 : weights[s]
+        S1[tid] .+= ws .* a; S2r[tid] .+= ws .* real.(a) .^ 2; S2i[tid] .+= ws .* imag.(a) .^ 2
     end
-    μr = sum(S1) ./ Ns
-    sdr = sqrt.(max.(sum(S2r) ./ Ns .- real.(μr) .^ 2, 0.0)); sdi = sqrt.(max.(sum(S2i) ./ Ns .- imag.(μr) .^ 2, 0.0))
+    Wn = weights === nothing ? Ns : sum(weights)
+    μr = sum(S1) ./ Wn
+    sdr = sqrt.(max.(sum(S2r) ./ Wn .- real.(μr) .^ 2, 0.0)); sdi = sqrt.(max.(sum(S2i) ./ Wn .- imag.(μr) .^ 2, 0.0))
     idx = [searchsortedfirst(reps, rep[j]) for j in 1:N]
     return μr[idx], sdr[idx], sdi[idx]
 end

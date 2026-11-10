@@ -35,7 +35,14 @@ while IFS= read -r w; do
     if [ "$active" = 0 ]; then
         echo "folder  $rel ($size) -> scratch"
         run mkdir -p "$dest" || continue
-        if run rsync -a --remove-source-files "$w"/ "$dest"/; then
+        # 2026-11-09 bug fix: per-file links left by an earlier pass (Slate W/f -> scratch W/f) must NOT be rsynced: rsync -a
+        # copies them as links over the real scratch files, which then point to themselves (bilayer 8×8 lost t0–t6 this way).
+        # Their targets are already on scratch, so the links are simply removed first.
+        while IFS= read -r l; do
+            [ "$(readlink "$l")" = "$dest/$(basename "$l")" ] && [ -f "$dest/$(basename "$l")" ] && [ ! -L "$dest/$(basename "$l")" ] &&
+                run rm -f "$l" || { echo "  WARNING: unexpected link $l -> $(readlink "$l"); folder left as it is"; continue 2; }
+        done < <(find "$w" -maxdepth 1 -type l 2>/dev/null)
+        if run rsync -a --no-links --remove-source-files "$w"/ "$dest"/; then
             run find "$w" -depth -type d -empty -delete
             if [ -e "$w" ]; then echo "  WARNING: $w not empty after rsync; left as it is"; continue; fi
             run ln -s "$dest" "$w"; moved=$((moved + 1))

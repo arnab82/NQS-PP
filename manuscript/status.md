@@ -1,6 +1,51 @@
 # Status: literature values and our results, per system and lattice size
 
-Last updated: 2026-11-09. Update this file as results come in and push it with the results.
+Last updated: 2026-11-09 (evening). Update this file as results come in and push it with the results.
+
+**Code changes (2026-11-09, evening).**
+
+- **RBM × pair product in the dynamics.** `code/pairproduct.jl` has `pp_ratio_flip`: the ratio det F′/det F for any
+  S^z-conserving flip set, from a rank-2a matrix-determinant-lemma update of the stored F⁻¹ with exact fermion-ordering
+  signs. An allocation-free version uses the `PPWork` workspace. It agrees with the direct `pp_ratio_general` to 5e-13
+  (6×6, 8×8).
+  - Both fast projected kernels (`corr_sites_xx!`, `corr_sites_zz!` in `code/projected.jl`) multiply every flip-group
+    term by this ratio.
+  - `code/cluster/pp_nqs_fused.jl` loads `<stem>.pp` and switches the Marshall prior off when `<stem>.ppmeta` says
+    `MARSHALL=0`. Only the fast projected path is supported.
+  - `test/test_pp_contraction_4x4.jl`: the per-configuration kernel estimate equals a brute-force sum over the same
+    W(t) on the exact state vector to 1e-14 (xx and zz, t = 0.05 and 0.1, up to 485k strings, with and without the
+    pair product).
+  - Cost per sample: 1.37× the plain RBM on 6×6, 1.48× on 8×8.
+  - `estimate_corr_projected_fast` takes optional per-configuration weights, for exact tests.
+- **Training.** `INIT_PP` warm-starts the pair-product parameters together with `INIT_SYM`. `PP_SINGLET=1` keeps
+  f(x,y) = f(y,x) through training, so the pair product is an exact singlet. It is **off by default**: 4×4 J2 = 0.5
+  gave +5.2 % vs +0.68 % unconstrained (`failed_approaches/plaquette_frame/README.md`).
+- **Submit scripts.**
+  - `submit_j1j2_projected_large.sh`: `PP=1` (folder `c8l4_pp`, `MARSHALL=0`) and `INIT_FROM=<stem>` (warm start from
+    another coupling, e.g. J2 = 0.45 → 0.5).
+  - `submit_j1j2_projected_dynamics.sh`: settings for w10, and the t = 0.6 recipe.
+  - `dyn_lib.sh`: `REUSE_W=0` makes a run propagate its own W(t) instead of reusing the untagged run's. W labels do
+    not contain t_max, and propagation is not resumable.
+- **`move_w_to_scratch.sh` bug fix** (see the incident below).
+- **Hand-off.** `cluster-submission/RUN_J1J2_PAIRPRODUCT.md` and `cluster-submission/smoke_test/test_pp_contraction_4x4.jl`.
+- **New helper.** `code/dump_projected.jl` writes the exact state vector of a trained projected (× pair-product) state
+  for N ≤ 20.
+- **Failed approach kept for the record.** The RBM in the vDBF plaquette frame (Shrikhande et al., PRX Quantum 7,
+  043022 (2026)) is in `failed_approaches/plaquette_frame/`, with the evidence.
+
+**Incident: lost W(t) (found 2026-11-09).** `move_w_to_scratch.sh` first moved finished steps of running propagations
+one file at a time, leaving per-file links on Slate. Later it moved the whole folder with `rsync -a`, which copied
+those links over the real scratch files, so they became links to themselves. Five runs lost their early steps:
+- bilayer 8×8 (1e-6 + w8, t0–t6);
+- bilayer 12×12 (5e-6 + w8);
+- J1–J2 8×8 and 10×10 at J2 = 0.5 (c8l4);
+- triangular 6×6 (c8l4).
+
+All 20 bilayer 8×8 contraction chunks had failed on it, and the combine wrote empty files. The mover now deletes
+per-file links before a folder move and uses `--no-links`; this was tested on a simulated folder. The broken files were
+removed, and bilayer 8×8, bilayer 12×12 and triangular 6×6 were re-propagated. The J1–J2 c8l4 W(t) belonged to failed
+states and is not needed. Check for the same problem with
+`find /N/scratch/$USER/PP-NQS -type l -name 'W_*.bin'`, which should print nothing.
 
 **Code changes (2026-11-09).**
 
@@ -58,9 +103,9 @@ How to fill in a cell: E/N as ΔE/|E| against the named reference, ⟨S²⟩, va
 |---|---|---|---|
 | 4 | our SSE −0.8057014(80) | done: C4v-projected real α = 8: +0.052 %, ⟨S²⟩ 0.013; complex α = 8 ≈ SSE energy, ⟨S²⟩ ≈ 0 | — |
 | 6 | our SSE: running (Quartz) | done: projected complex α = 8, λ = 4: E/N −0.791371, ⟨S²⟩ 0.033 | propagation running (1e-6 + w8, 220G: reaches t ≈ 0.35) |
-| 8 | our SSE −0.7886298(75) | running: **+0.13 %** vs our SSE, ⟨S²⟩ 0.081 (check of the best state so far) | propagation running (1e-6 + w8, 220G: t ≈ 0.3) |
-| 10 | our SSE −0.7874763 | restart: segments crashed on a checkpoint truncated by the disk quota (best state at iteration 275: +2.3 %, ⟨S²⟩ 0.82); resumes from `.sym` with the fixed trainer | propagation running (1e-6 + w8, 220G: t ≈ 0.3) |
-| 12 | our SSE −0.7870264 | restart with lighter sampling (8000 samples, ⟨S²⟩ on 2000): 47 iterations took 13.5 h | propagation running (5e-6 + w8, t ≤ 0.4) |
+| 8 | our SSE −0.7886298(75) | **done** (2000 iterations): **+0.110 %** vs our SSE (robust +0.110 / +0.108 %), ⟨S²⟩ 0.097, var/N 0.10 | first W(t) lost (incident above); re-propagation (1e-6 + w8, t ≤ 0.4) on Quartz (480 GB), contraction chained |
+| 10 | our SSE −0.7874763 | running: iteration 554, **+0.113 %**, S² 0.21 (its `check.txt`, +2.3 %, is from the earlier state) | propagation running (1e-6 + w8); contraction chained |
+| 12 | our SSE −0.7870264 | running: iteration 183, +13 %, S² 3.2 (early; look again around iteration 500–600) | 5e-6 + w8 W(t) lost (incident above); re-propagation on Big Red 200, contraction chained to it and to the training check |
 | ∞ / QMC sizes | critical point J⊥/J = 2.52181(3) (Wang, Beach & Sandvik 2006); QMC + MaxEnt S(k,ω) at J⊥/J = 1 and 2, bond-operator and spin-wave theory (Lohöfer et al. 2015) | — | compare k_z = 0, π bands with Lohöfer et al. at J⊥/J = 1 |
 
 ## 3. Triangular Heisenberg
@@ -70,9 +115,9 @@ K is on the k-grid only for L divisible by 3, and M only for even L, so we use L
 | L | Literature | Our ground state | Our dynamics / bands |
 |---|---|---|---|
 | 4 | exact −0.5347197 (our Lanczos) | done: C6v-projected complex α = 4: +0.10 %, ⟨S²⟩ 0.004, fidelity 0.998. Plain α = 8 without projection: +3.04 %, fidelity 0.394 | done: within 0.013 J of the exact-state bands at all k; lowest lines 0.92 J (M), 1.04 J (¾K), 2.05 J (½M) |
-| 6 (36 sites) | exact −0.5603734 (as quoted in Roth, Szabó & MacDonald 2023, Table III; −0.5604 in Capriotti et al. 1999); GCNN −0.560313(3), ⟨S²⟩ 0.0022 (Roth et al.); exact spectra (Bernu et al. 1994). To verify: same 36-site cluster as our 6×6 | done but **not good enough**: E/N −0.503632, **+10.1 %** vs exact, ⟨S²⟩ 0.31, var/N 0.70. **120° phase prior** (`PRIOR=120`, 2026-11-09; local energy exact to 4 × 10⁻¹⁴ with the prior): local α = 4, 300 iterations: +7.9 % with the prior vs +23.5 % without, but ⟨S²⟩ ≈ 3.9 and a plateau that λ = 8 does not move. Cluster test at α = 8, 2000 iterations (`c8l4_p120`) next | propagation queued (1e-6 + w8, 220G); contraction chained |
+| 6 (36 sites) | exact −0.5603734 (as quoted in Roth, Szabó & MacDonald 2023, Table III; −0.5604 in Capriotti et al. 1999); GCNN −0.560313(3), ⟨S²⟩ 0.0022 (Roth et al.); exact spectra (Bernu et al. 1994). To verify: same 36-site cluster as our 6×6 | done but **not good enough**: E/N −0.503632, **+10.1 %** vs exact, ⟨S²⟩ 0.31, var/N 0.70. **120° phase prior** (`PRIOR=120`, 2026-11-09; local energy exact to 4 × 10⁻¹⁴ with the prior): local α = 4, 300 iterations: +7.9 % with the prior vs +23.5 % without, but ⟨S²⟩ ≈ 3.9 and a plateau that λ = 8 does not move. Cluster run at α = 8 with the prior (`c8l4_p120`) submitted 2026-11-09 on Big Red 200 | old (untagged) W(t) lost (incident above); fresh propagation in `c8l4_p120` (`REUSE_W=0`, 240 GB), contraction chained to it and to the check `tc_6` |
 | 108 sites | GCNN −0.55315(3) (Roth et al.) | — | — |
-| 12 (144 sites) | within the QMC sizes behind Capriotti's extrapolation (up to 144 sites) | stopped: E/N −0.204 at iteration 310 (barely learning), then deadlocked on a noisy ⟨S²⟩ (fixed in the trainer). Waits for the 6×6 ansatz fix | propagation queued (1e-6 + w6; 2e-6 + w8 at 220G); contraction chained |
+| 12 (144 sites) | within the QMC sizes behind Capriotti's extrapolation (up to 144 sites) | earlier run stopped (E/N −0.204 at iteration 310, then a noisy-⟨S²⟩ deadlock, fixed). `c8l4_p120` run submitted 2026-11-09 on Big Red 200 (32 CPUs, 4 × 96 h) | 1e-6 + w6 done; 2e-6 + w8 running |
 | ∞ | −0.5458(1), m = 0.205(10) (Capriotti, Trumper & Sorella 1999); m = 0.205(15) (White & Chernyshev 2007); roton minima at M (Zheng et al. 2006, series); magnon decay (Chernyshev & Zhitomirsky 2009); S(k,ω) from VMC (Ferrari & Becca 2019) and MPS (Verresen et al. 2019; Drescher et al. 2023) | — | — |
 
 ## 4. J1–J2 square, J2 = 0.2
@@ -81,7 +126,7 @@ K is on the k-grid only for L divisible by 3, and M only for even L, so we use L
 |---|---|---|---|
 | 4 | exact −0.619874 (Schulz et al. 1996) | done (earlier complex RBM) | done: exact vs PP-NQS bands (`local_4x4_checks/data/j1j2_J2_0.2/`) |
 | 6 | exact −0.599046 (Schulz et al.; same in Choo, Neupert & Carleo 2019); CNN −0.59895(1) (Choo et al.) | **done**: projected complex α = 8, λ = 4: E/N −0.598736(21), **+0.052 %** vs exact, ⟨S²⟩ 0.011(2) (independent check, 100k samples) | propagation done (1e-6 + w8, t ≤ 0.4); contraction submitted |
-| 8 | — | **done**: E/N −0.593210(28), ⟨S²⟩ 0.052(5), var/N 0.079 (independent check, 100k samples) | propagation running (1e-6 + w8, 220G on Big Red 200) |
+| 8 | — | **done**: E/N −0.593210(28), ⟨S²⟩ 0.052(5), var/N 0.079 (independent check, 100k samples) | **done, under-sampled**: 18 × 500 = 9k samples. M = 0.18 J (same as the old α = 4 state); X = 1.28 ± 0.25 J vs 1.63 ± 0.05 J for the old α = 4 state at 80k samples (1.4σ; the X fit drifts by 1.2 J with the window). The C4v-projected map is symmetric over the full zone, and the magnon lies 0.4–0.6 J above bare LSW except near X. 48 more chunks queued (Big Red 200) |
 | 10, 12 | — | 10: running, iteration 2203; best state so far E/N −0.591906, ⟨S²⟩ 0.070. 12: running, iteration 884, ⟨S²⟩ 0.15 | 10: propagation done (1e-6 + w6; 2e-6 + w8 to t = 0.4, 139M strings, 37 GB); 12: w6 done, 2e-6 + w8 running |
 | 40 sites | exact diagonalization (Richter & Schulenburg 2010); not an L×L cluster | — | — |
 | ∞ | series (Sushkov, Oitmaa & Zheng 2001); VMC S(k,ω) (Ferrari & Becca 2018) | — | — |
@@ -91,8 +136,8 @@ K is on the k-grid only for L divisible by 3, and M only for even L, so we use L
 | L | Literature | Our ground state | Our dynamics / bands |
 |---|---|---|---|
 | 4 | exact −0.528620 (Schulz et al. 1996) | done: C4v-projected complex α = 4: +0.28 %, fidelity 0.990, ⟨S²⟩ 0.007. Plain α = 8: +0.72 % | done: within 0.01 J of the exact-state bands except the broad (π/2, 0) |
-| 6 | exact −0.503810 (Schulz et al.); CNN −0.50185(1) (Choo et al. 2019) | training ended at E/N −0.498188 (+1.1 %, ⟨S²⟩ 0.054), but the saved state **fails** the check (+6.6 %, var/N 68, ⟨S²⟩ 1.0 ± 1.3: heavy-tailed local energies). Continued from the last checkpoint with ELOC_CLIP (`c8l4_v2`) | propagation running (1e-6 + w8) |
-| 8 | VMC + 1 Lanczos step −0.49855(1) (Hu, Becca, Parola & Sorella 2013) | training ended at E/N −0.489853 (⟨S²⟩ 0.12); the saved state fails the check (var/N 15.6, ⟨S²⟩ 0.60). Continued with ELOC_CLIP (`c8l4_v2`) | propagation running (1e-6 + w8) |
+| 6 | exact −0.503810 (Schulz et al.); CNN −0.50185(1) (Choo et al. 2019); exact Lanczos S(q,ω): Ferrari & Becca 2018, Suppl. Fig. 5 (read off the figure: 0.78 J and 1.33 J at (π,0), 0.50 J at (π,π), 1.45 J at (2π/3,π/3)) | **RBM × pair product (C4v, α = 8, λ = 4, no Marshall prior, `c8l4_pp`): E/N −0.502952, +0.170 % vs exact, ⟨S²⟩ 0.0030, var/N 0.039, robust +0.172 / +0.179 % — passes.** C4v only (`c8l4`): fails (+6.6 %, var/N 68, ⟨S²⟩ 1.0). C4v only at α = 32 (`c32l4_a32`) running for comparison | `c8l4` (failed state) dynamics unusable: C(r = 1, t = 0.2) = −12 ± 12. Old α = 4 state (⟨S²⟩ 0.49): X = 0.74 ± 0.13 J vs Lanczos 0.78 J, but at M 54 % of the weight sits at ω < 0 (spin contamination). Pair-product state: 1e-6 + w8 / w10 propagation to t ≤ 0.6 queued (Quartz, 480 GB); contraction next |
+| 8 | VMC + 1 Lanczos step −0.49855(1) (Hu, Becca, Parola & Sorella 2013) | C4v only (`c8l4`) fails the check (var/N 15.6, ⟨S²⟩ 0.60). **RBM × pair product (`c8l4_pp`) training on Big Red 200** (2 × 24 h); C4v only at α = 16 (`c16l4_a16`) for comparison | old α = 4 state (⟨S²⟩ 0.82): 52 % of the weight at ω < 0 at M; elsewhere the extraction converges. Pair-product state: w8 / w10 to t ≤ 0.6 queued (Quartz) |
 | 10 | −0.497629(1) RBM + pair product (Nomura & Imada 2021); −0.497437(7), ⟨S²⟩ 0.038, GCNN (Roth et al. 2023); −0.49718(1) VMC + 1 Lanczos step (Hu et al. 2013) | iteration 2285: E/N −0.487855, +1.96 % vs Nomura & Imada, ⟨S²⟩ 0.24; continued with ELOC_CLIP (`c8l4_v2`). If the v2 runs stay at +1–2 %: α = 16 or a better sign prior | 1e-6 + w6 done; 2e-6 + w8 running |
 | 12 | — | iteration 836, ⟨S²⟩ 0.38; continued with ELOC_CLIP (`c8l4_v2`) | propagation running |
 | ∞ | ≈ −0.4968 (Gong et al. 2014, DMRG); S(k,ω) (Ferrari & Becca 2018) | — | — |
@@ -124,5 +169,6 @@ M, the ω ≈ 0.07–0.18 J weight scales as 1/N, i.e. the finite-size tower of 
 - The 36-site triangular cluster of Bernu et al. 1994 against our 6×6 rhombus.
 - The journal reference of Zheng, Oitmaa & Hamer 2005 (arXiv cond-mat/0412184).
 - The 6×6 bilayer SSE energy, to be added to `submit_bilayer_projected_large.sh` (`E_REF6`).
-- J1–J2 J2 = 0.5: whether the `c8l4_v2` states pass the robust check, or the ansatz (α, sign prior) is the limit.
+- J1–J2 J2 = 0.5: 8×8 RBM × pair product against Hu et al. 2013. Then 6×6 bands against the Lanczos peaks of Ferrari & Becca, with no weight at ω < 0 and the four extraction methods agreeing at M. Then 10×10 and 12×12 with the pair product.
+- Acceptance protocol for every new state, from the 4×4 tests: ΔE, ⟨S²⟩, var/N, robust energies, **and** bands against the exact state at t ≤ 0.35. At that window, errors in the state are amplified: C4v α = 4 (+0.28 %) misses M by 0.12 J, while the pair-product state (+0.68 %) is within 0.02 J.
 - Triangular: a better ansatz on 6×6 before 12×12.

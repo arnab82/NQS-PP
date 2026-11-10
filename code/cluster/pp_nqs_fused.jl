@@ -83,6 +83,7 @@ function main()
     cutoff = env_float("PAULI_CUTOFF", 1e-6); wmax = env_int("WEIGHT_TRUNCATION", 6)
     tmax = env_float("T_MAX", 0.4); dt = env_float("DT", 0.05)
     rbm_file = env_str("RBM_FILE", ""); isfile(rbm_file) || error("RBM_FILE not found: '$rbm_file'")
+    ppfile = replace(rbm_file, r"\.bin$" => ".pp"); haspp = isfile(ppfile)    # RBM × pair product (train_projected.jl PP=1)
     α = env_int("ALPHA", 4)
     ns = env_int("N_SAMPLES", 20000); seed0 = env_int("SEED", 1)
     nS = env_int("SAMPLE_N_CHUNKS", 1); chunk = env_int("TASK_ID", env_int("SLURM_ARRAY_TASK_ID", 1))
@@ -151,6 +152,13 @@ function main()
         end
         get(ENV, "PG_CHARS", "") in ("scan", "auto") && error("PG_CHARS=$(ENV["PG_CHARS"]) but no .irrep file next to $(rbm_file): train with train_projected.jl first")
         println("point group |G| = $(length(perms)), irrep characters ", get(ENV, "PG_CHARS", "all +1"))
+    end
+    if haspp           # det F factor: supported by the fast projected contraction only (test/test_pp_contraction_4x4.jl)
+        (projected && projfast) || error("$ppfile exists: the pair-product factor needs PROJECTED=1 PROJ_FAST=1")
+        Main.PPF[] = Base.invokelatest(load_pp!, Base.invokelatest(PairProduct, lat), ppfile)
+        metaf = replace(rbm_file, r"\.bin$" => ".ppmeta")
+        isfile(metaf) && occursin("MARSHALL=0", read(metaf, String)) && (r.A .= false)     # trained without the Marshall prior
+        println("pair-product factor loaded from $ppfile", all(!, r.A) ? " (no Marshall prior)" : "")
     end
     drawσ(seed) = projected ? Base.invokelatest(psample, r, perms, ns; nchains = env_int("NCHAINS", 64), nburn = env_int("NBURN", 100),
                                                 thin = env_int("THIN", 2), rng = Xoshiro(seed)) :

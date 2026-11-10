@@ -29,7 +29,9 @@ literature values: `manuscript/status.md` (updated as results come in).
 | `paper/` | literature for the five systems: notes with reference numbers, BibTeX, PDFs (`fetch_pdfs.py`, not committed) |
 | `local_4x4_checks/` | 4×4 checks of every system against exact results: `data/`, `figures/` |
 | `example/` | end-to-end 4×4 triangular example (train → check → exact dynamics → bands) |
-| `test/` | validation suite: fast kernels, SR = minSR, propagate-once = live, fast = generic contraction, package sync |
+| `test/` | validation suite: fast kernels, SR = minSR, propagate-once = live, fast = generic contraction, pair-product kernels and contraction (`test_pp_contraction_4x4.jl`), package sync |
+| `benchmarks/` | NetKet vs our code, same ansatz (`benchmarks/netket/`) |
+| `failed_approaches/` | approaches that did not work, kept with their evidence (e.g. the RBM in the vDBF plaquette frame) |
 
 ## Quick start
 

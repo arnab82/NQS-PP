@@ -8,3 +8,5 @@ echo "== 3. SR = minSR";                $J "$H/test/test_sr_minsr.jl" 2>&1 | gre
 echo "== 4. save/load = live";          bash "$H/test/test_save_load.sh"
 echo "== 5. fast = generic contraction"; bash "$H/test/test_fast_contraction.sh"
 echo "== 6. lattices";                  $J "$H/code/cluster/test_lattices.jl" 2>&1 | grep -v WARNING | tail -3
+echo "== 7. pair-product kernels";       $J "$H/test/test_pairproduct_kernels.jl" 2>&1 | grep -v WARNING
+echo "== 8. pair-product contraction";   $J "$H/test/test_pp_contraction_4x4.jl" 2>&1 | grep -v WARNING | tail -1

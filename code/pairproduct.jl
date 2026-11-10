@@ -31,8 +31,10 @@ end
 
 """Pair-product factor in use (nothing = plain RBM). Set by train_projected.jl (PP=1) or by loading <stem>.pp."""
 const PPF = Ref{Union{Nothing,PairProduct}}(nothing)
+"""true: training projects every update onto f(x,y) = f(y,x) (projected pair product = total-spin singlet)."""
+const PP_SINGLET = Ref(false)
 
-function PairProduct(l; Δ0 = 1.0, δs = 0.0, noise = 0.05, seed = 7)
+function PairProduct(l; Δ0 = 1.0, δs = 0.0, noise = 0.05, seed = 7, singlet = true)
     N = l.N; m = l.m; Lx, Ly = l.Lcell; nc = Lx * Ly
     disp = Matrix{Int32}(undef, N, N)
     for y in 1:N, x in 1:N
@@ -56,7 +58,24 @@ function PairProduct(l; Δ0 = 1.0, δs = 0.0, noise = 0.05, seed = 7)
     # a real, lattice-symmetric φ makes F exactly singular on many configurations of small clusters (32 % on 4×4);
     # a small complex perturbation removes these accidental zeros (training refines φ anyway)
     rng = Random.Xoshiro(seed); φ .+= noise .* complex.(randn(rng, length(φ)), randn(rng, length(φ)))
-    return PairProduct(N, disp, φ)
+    pp=PairProduct(N,disp,φ)
+    singlet && symmetrize_singlet!(pp)
+    return pp
+end
+
+"Enforce f(x,y)=f(y,x), which makes the projected pair product a total-spin singlet."
+function symmetrize_singlet!(pp::PairProduct)
+    rev=zeros(Int,length(pp.φ))
+    for x in 1:pp.N, y in 1:pp.N
+        c=pp.disp[x,y]; r=pp.disp[y,x]
+        rev[c]==0 || rev[c]==r || error("inconsistent reverse displacement class")
+        rev[c]=r
+    end
+    for c in eachindex(pp.φ)
+        r=rev[c]; r==0 && continue
+        z=(pp.φ[c]+pp.φ[r])/2; pp.φ[c]=z; pp.φ[r]=z
+    end
+    pp
 end
 
 mutable struct PPState
@@ -144,6 +163,163 @@ function pp_ratio_general(pp::PairProduct, ps::PPState, s, Fl)
     s2 = copy(s); for q in Fl; s2[q] = -s2[q]; end
     ps2 = pp_init(pp, s2)
     return exp(ps2.logdet - ps.logdet)
+end
+
+"""
+    pp_ratio_flip(pp, ps, Q, Pm, s, Fl) -> ψ_PP(σ ⊕ Fl) / ψ_PP(σ)   (physical ratio, fermion-ordering sign included)
+
+General S^z-conserving flip set Fl (a ups → down, a downs → up) in O(a² n + a³ + N) from F⁻¹ and the tables Q, Pm
+(pp_tables). Rows α = positions of the flipped ups are replaced by the new ups B, columns β = positions of the flipped
+downs by the new downs A: F' = F + E_α R + C E_βᵀ, so det F'/det F = det(I + Vᵀ F⁻¹ U) (2a × 2a, matrix determinant
+lemma), with R F⁻¹ = Q[B, :] − E_αᵀ and F⁻¹C[:, j] = Pm[:, A_j] − e_{β_j} + Σ_i F⁻¹[:, α_i] Δ_ij. Then the row/column
+sorting parities and the change of s(σ) (pairs "down before up") give the sign. Same value as pp_ratio_general.
+Returns 0 for a flip set that changes S^z (the pair product has no amplitude there).
+"""
+function pp_ratio_flip(pp::PairProduct, ps::PPState, Q, Pm, s, Fl)
+    A = Int[]; B = Int[]
+    for q in Fl; s[q] > 0 ? push!(A, q) : push!(B, q); end
+    length(A) == length(B) || return zero(ComplexF64)
+    a = length(A); a == 0 && return one(ComplexF64)
+    sort!(A); sort!(B)
+    Fi = ps.Finv; n = length(ps.up); up = ps.up; dn = ps.dn
+    α = [ps.rowof[q] for q in A]; β = [ps.colof[q] for q in B]
+    K = zeros(ComplexF64, 2a, 2a)
+    Δ = [ppf(pp, B[i], A[j]) - ppf(pp, up[α[i]], A[j]) - ppf(pp, B[i], dn[β[j]]) + ppf(pp, up[α[i]], dn[β[j]]) for i in 1:a, j in 1:a]
+    @inbounds for i in 1:a, j in 1:a
+        K[i, j] = Q[B[i], α[j]]                                           # I + R F⁻¹ E_α
+        K[a+i, j] = Fi[β[i], α[j]]                                        # E_βᵀ F⁻¹ E_α
+        k22 = Pm[β[i], A[j]]                                              # I + E_βᵀ F⁻¹ C
+        for l in 1:a; k22 += Fi[β[i], α[l]] * Δ[l, j]; end
+        K[a+i, a+j] = k22
+        # R F⁻¹ C = Q[B_i, :] · C[:, j] − C[α_i, j], C[k, j] = f(U'_k, A_j) − f(U'_k, dn_βj) (U' = rows after replacement)
+        k12 = zero(ComplexF64)
+        for k in 1:n
+            ii = findfirst(==(k), α); u = ii === nothing ? up[k] : B[ii]
+            k12 += Q[B[i], k] * (ppf(pp, u, A[j]) - ppf(pp, u, dn[β[j]]))
+        end
+        K[i, a+j] = k12 - (ppf(pp, B[i], A[j]) - ppf(pp, B[i], dn[β[j]]))
+    end
+    r = det(K)
+    # sorting parities of the in-place row list (up with α_i → B_i) and column list (dn with β_j → A_j)
+    function parity(lst, pos, new)
+        inv = 0; L = copy(lst); for (p, v) in zip(pos, new); L[p] = v; end
+        for (ii, p) in enumerate(pos)
+            v = L[p]
+            for q in eachindex(L)
+                q == p && continue
+                if q in pos
+                    q > p && ((L[q] < v) && (inv += 1))                   # each replaced pair once
+                else
+                    (q < p && L[q] > v || q > p && L[q] < v) && (inv += 1)
+                end
+            end
+        end
+        isodd(inv) ? -1 : 1
+    end
+    sg = parity(up, α, B) * parity(dn, β, A)
+    # s(σ') / s(σ): parity change of X = #(down before up) pairs
+    X = 0; X2 = 0; nd = 0; nd2 = 0
+    for q in eachindex(s)
+        s2 = (q in A || q in B) ? -s[q] : s[q]
+        s[q] < 0 ? (nd += 1) : (X += nd)
+        s2 < 0 ? (nd2 += 1) : (X2 += nd2)
+    end
+    isodd(X2 - X) && (sg = -sg)
+    return sg * r
+end
+
+"""Reusable workspace for pp_ratio_flip (one per thread / per g-term): no allocations in the contraction kernels."""
+struct PPWork
+    A::Vector{Int}; B::Vector{Int}; α::Vector{Int}; β::Vector{Int}; rowsite::Vector{Int}; colsite::Vector{Int}
+    flip::Vector{Bool}; K::Matrix{ComplexF64}; Δ::Matrix{ComplexF64}
+end
+PPWork(N::Int; amax::Int = 12) = PPWork(Int[], Int[], Int[], Int[], zeros(Int, N), zeros(Int, N), falses(N) |> collect,
+                                        zeros(ComplexF64, 2amax, 2amax), zeros(ComplexF64, amax, amax))
+
+"in-place determinant of the leading m × m block of K (partial pivoting; K is overwritten)"
+function smalldet!(K, m)
+    d = one(ComplexF64)
+    @inbounds for c in 1:m
+        p = c; mx = abs(K[c, c])
+        for r in c+1:m; (v = abs(K[r, c])) > mx && (mx = v; p = r); end
+        mx == 0 && return zero(ComplexF64)
+        if p != c
+            for k in c:m; K[c, k], K[p, k] = K[p, k], K[c, k]; end
+            d = -d
+        end
+        piv = K[c, c]; d *= piv
+        for r in c+1:m
+            f = K[r, c] / piv
+            f == 0 && continue
+            for k in c+1:m; K[r, k] -= f * K[c, k]; end
+        end
+    end
+    d
+end
+
+"""
+    pp_ratio_flip(pp, ps, Q, Pm, s, Fl, ws::PPWork)   -- allocation-free version of pp_ratio_flip (same value)
+"""
+function pp_ratio_flip(pp::PairProduct, ps::PPState, Q, Pm, s, Fl, ws::PPWork)
+    A = ws.A; B = ws.B; empty!(A); empty!(B)
+    @inbounds for q in Fl; s[q] > 0 ? push!(A, q) : push!(B, q); end
+    length(A) == length(B) || return zero(ComplexF64)
+    a = length(A); a == 0 && return one(ComplexF64)
+    2a <= size(ws.K, 1) || return pp_ratio_flip(pp, ps, Q, Pm, s, Fl)            # very large flip sets: allocating path
+    sort!(A); sort!(B)
+    Fi = ps.Finv; n = length(ps.up); up = ps.up; dn = ps.dn
+    α = ws.α; β = ws.β; resize!(α, a); resize!(β, a)
+    @inbounds for i in 1:a; α[i] = ps.rowof[A[i]]; β[i] = ps.colof[B[i]]; end
+    rs = ws.rowsite; cs = ws.colsite
+    @inbounds for k in 1:n; rs[k] = up[k]; cs[k] = dn[k]; end
+    @inbounds for i in 1:a; rs[α[i]] = B[i]; cs[β[i]] = A[i]; end                 # in-place row / column lists after the flip
+    K = ws.K; Δ = ws.Δ
+    @inbounds for i in 1:a, j in 1:a
+        Δ[i, j] = ppf(pp, B[i], A[j]) - ppf(pp, up[α[i]], A[j]) - ppf(pp, B[i], dn[β[j]]) + ppf(pp, up[α[i]], dn[β[j]])
+    end
+    @inbounds for i in 1:a, j in 1:a
+        K[i, j] = Q[B[i], α[j]]
+        K[a+i, j] = Fi[β[i], α[j]]
+        k22 = Pm[β[i], A[j]]
+        for l in 1:a; k22 += Fi[β[i], α[l]] * Δ[l, j]; end
+        K[a+i, a+j] = k22
+        k12 = zero(ComplexF64); Aj = A[j]; Dj = dn[β[j]]
+        for k in 1:n
+            u = rs[k]; k12 += Q[B[i], k] * (ppf(pp, u, Aj) - ppf(pp, u, Dj))
+        end
+        K[i, a+j] = k12 - (ppf(pp, B[i], Aj) - ppf(pp, B[i], Dj))
+    end
+    r = smalldet!(K, 2a)
+    # sorting parities of the in-place lists (inversions involving replaced positions; pairs of replaced positions once)
+    sg = 1
+    for (lst, pos) in ((rs, α), (cs, β))
+        inv = 0
+        @inbounds for p in pos
+            v = lst[p]
+            for q in 1:n
+                q == p && continue
+                inpos = false; for pp_ in pos; pp_ == q && (inpos = true; break); end
+                if inpos
+                    q > p && lst[q] < v && (inv += 1)
+                else
+                    (q < p && lst[q] > v || q > p && lst[q] < v) && (inv += 1)
+                end
+            end
+        end
+        isodd(inv) && (sg = -sg)
+    end
+    # s(σ') / s(σ): change of X = #(down before up) pairs
+    fl = ws.flip
+    @inbounds for q in A; fl[q] = true; end; @inbounds for q in B; fl[q] = true; end
+    X = 0; X2 = 0; nd = 0; nd2 = 0
+    @inbounds for q in eachindex(s)
+        s2 = fl[q] ? -s[q] : s[q]
+        s[q] < 0 ? (nd += 1) : (X += nd)
+        s2 < 0 ? (nd2 += 1) : (X2 += nd2)
+    end
+    @inbounds for q in A; fl[q] = false; end; @inbounds for q in B; fl[q] = false; end
+    isodd(X2 - X) && (sg = -sg)
+    return sg * r
 end
 
 """

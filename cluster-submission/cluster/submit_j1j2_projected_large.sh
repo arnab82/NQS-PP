@@ -37,6 +37,11 @@
 #   SIZES=12 TRAIN_CPUS=128 ./submit_j1j2_projected_large.sh               # override resources (e.g. if 128 CPUs are free)
 # 2026-11-09: ELOC_CLIP (default 5, local-energy clipping; 0 = off), RUN_TAG=<t> (output folder c<α>l<λ>_<t>; the old run
 #   is left untouched), INIT_FROM_OLD=1 (with RUN_TAG: start from the untagged run's last checkpoint .cur, else its .sym).
+# PP=1: RBM × pair product (Nomura & Imada 2021; MARSHALL=0 by default, PP_DELTA/PP_DS/PP_NOISE passed through); its
+#   folder gets the tag "pp" unless RUN_TAG is set. INIT_FROM=<stem>: warm start from another run's <stem>.sym (+ <stem>.pp
+#   with PP=1), e.g. J2 = 0.45 -> 0.5 on the same L (use with one size and one J2). Example (8×8):
+#     SIZES=8 J2S=0.45 PP=1 ./submit_j1j2_projected_large.sh
+#     SIZES=8 J2S=0.5  PP=1 RUN_TAG=pp_from045 INIT_FROM=$J1J2_BASE_DIR/8x8_J20.45/c8l4_pp/rbm_j1j2_8x8_J2_0.45_proj_a8_l4 ./submit_j1j2_projected_large.sh
 # Optional: ALPHA, LAMBDA, ITERS, NS, S2SUB, SEGMENTS, TRAIN_TIME, PG_CHARS (default A1; "scan" tries all 1D irreps).
 # Output: $BASE_DIR/<L>x<L>_J2<J2>/c<α>l<λ>/ (rbm_*.sym/.bin/.irrep/.log.csv, logs/, check.txt). Send back the folder.
 set -euo pipefail
@@ -48,6 +53,8 @@ JULIAENV="${JULIAENV:-$PKG/env}"; export JULIAENV
 BASE_DIR="${J1J2_BASE_DIR:-/N/slate/$USER/PP-NQS/j1j2-projected}"   # own variable: a BASE_DIR exported for another system is ignored
 SIZES="${SIZES:-6 8 10 12}"; J2S="${J2S:-0.5 0.2}"
 A="${ALPHA:-8}"; LAM="${LAMBDA:-4}"
+PPENV=""; if [ "${PP:-0}" = 1 ]; then RUN_TAG="${RUN_TAG:-pp}"
+    PPENV="PP=1 MARSHALL=${MARSHALL:-0} PP_DELTA=${PP_DELTA:-1.0} PP_DS=${PP_DS:-0.0} PP_NOISE=${PP_NOISE:-0.05} "; fi
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"
 if julia +1.11 --version >/dev/null 2>&1; then JL="julia +1.11"; else JL="julia"; fi
 submit() { echo "+ $*" >&2; if [ "$DRY_RUN_SUBMIT" = 1 ]; then echo "DRY_RUN_JOBID"; else "$@" | tail -n 1; fi; }
@@ -72,9 +79,16 @@ for L in $SIZES; do
             # .cur is used only if it has the size of .sym (a full disk can truncate it)
             for x in "$OLD.cur" "$OLD.sym"; do [ -s "$x" ] && [ "$(stat -L -c %s "$x" 2>/dev/null || stat -L -f %z "$x")" = "$(stat -L -c %s "$OLD.sym" 2>/dev/null || stat -L -f %z "$OLD.sym")" ] && { [ "$DRY_RUN_SUBMIT" = 1 ] || cp "$x" "$D/init.sym"; INITARG="INIT_SYM=$D/init.sym "; echo "     init from $x"; break; }; done
         fi
+        if [ -n "${INIT_FROM:-}" ]; then                                  # explicit warm start (other coupling / run)
+            [ -s "$INIT_FROM.sym" ] || { echo "INIT_FROM: $INIT_FROM.sym not found" >&2; exit 1; }
+            [ "$DRY_RUN_SUBMIT" = 1 ] || cp "$INIT_FROM.sym" "$D/init.sym"; INITARG="INIT_SYM=$D/init.sym "
+            if [ "${PP:-0}" = 1 ] && [ -s "$INIT_FROM.pp" ]; then
+                [ "$DRY_RUN_SUBMIT" = 1 ] || cp "$INIT_FROM.pp" "$D/init.pp"; INITARG+="INIT_PP=$D/init.pp "; fi
+            echo "     init from $INIT_FROM"
+        fi
         lat="LATTICE=j1j2 LX=$L LY=$L J2=$J2 COMPLEX=1 ALPHA=$A"
         pre="export PATH=\$HOME/.juliaup/bin:\$PATH OPENBLAS_NUM_THREADS=$CPU_L OMP_NUM_THREADS=1; cd $D"
-        train="$pre; $lat E_REF=$E S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L ${PG_CHARS:+PG_CHARS=$PG_CHARS }ELOC_CLIP=${ELOC_CLIP:-5} ${INITARG}RESUME=1 OUT=$STEM"
+        train="$pre; $lat E_REF=$E S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L ${PG_CHARS:+PG_CHARS=$PG_CHARS }ELOC_CLIP=${ELOC_CLIP:-5} ${PPENV}${INITARG}RESUME=1 OUT=$STEM"
         train+=" $JL --project=$JULIAENV -t $CPU_L $PKG/train_projected.jl"
         chk="$pre; $lat STEM=$STEM N_SAMPLES=100000 S2_SAMPLES=20000 E_REF=$E REF_NAME=$REFNAME"
         chk+=" $JL --project=$JULIAENV -t $CPU_L $PKG/check_projected.jl > $D/check.txt 2>&1;"

@@ -113,9 +113,11 @@ sym = SymRBM(l, α * l.m; σ0 = σinit, rng = rng, T = T); r = rbm_for(l, α * l
 usepp = env_bool("PP", false)
 if usepp
     T <: Complex || error("PP=1 needs COMPLEX=1")
-    PPF[] = PairProduct(l; Δ0 = env_float("PP_DELTA", 1.0), δs = env_float("PP_DS", 0.0), noise = env_float("PP_NOISE", 0.05))
+    PP_SINGLET[] = env_bool("PP_SINGLET", false)         # 1: singlet pairing f(x,y) = f(y,x) kept through training (4×4 J2 = 0.5: +5.2 % vs +0.68 % free; off)
+    PPF[] = PairProduct(l; Δ0 = env_float("PP_DELTA", 1.0), δs = env_float("PP_DS", 0.0), noise = env_float("PP_NOISE", 0.05),
+                        singlet = PP_SINGLET[])
     env_bool("MARSHALL", true) || (r.A .= false)
-    open(f -> println(f, "MARSHALL=", env_bool("MARSHALL", true) ? 1 : 0), out * ".ppmeta", "w")
+    open(f -> (println(f, "MARSHALL=", env_bool("MARSHALL", true) ? 1 : 0); println(f, "SINGLET=", PP_SINGLET[] ? 1 : 0)), out * ".ppmeta", "w")
     @printf("pair product: %d complex parameters (d-wave start, Δ0 = %.2f, δs = %.2f), Marshall prior %s\n", length(PPF[].φ),
             env_float("PP_DELTA", 1.0), env_float("PP_DS", 0.0), env_bool("MARSHALL", true) ? "on" : "off")
 end
@@ -147,6 +149,9 @@ elseif haskey(ENV, "INIT_SYM")            # warm start (e.g. from a neighbouring
     end
     expand!(r, sym)
     println("warm start from ", ENV["INIT_SYM"], nin == length(sym.p) ? "" : " (embedded from a smaller lattice)")
+    if PPF[] !== nothing && haskey(ENV, "INIT_PP")   # pair-product warm start (same lattice only, e.g. J2 = 0.45 → 0.5)
+        load_pp!(PPF[], ENV["INIT_PP"]); println("pair product warm start from ", ENV["INIT_PP"])
+    end
 end
 @printf("STARTED %s | %s, N = %d | point-group-projected symmetric RBM α = %d (%s), %d params, |G| = %d, initial σ0 = %.4f\n",
         Dates.format(now(), "HH:MM:SS"), l.name, l.N, α, T, length(sym.p), length(perms), σinit)

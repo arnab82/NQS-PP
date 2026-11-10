@@ -30,8 +30,9 @@ submit_dyn_run() {
     # A run that already has <run>/W (a folder, or a symlink left by moving it to scratch) keeps using it.
     local WROOT="${W_ROOT:-/N/scratch/$USER/PP-NQS}" rel="${WD#/N/slate/$USER/PP-NQS/}" WDIR
     local oldWD="${WD/_${RUN_TAG:-@none@}\/dyn_//dyn_}"            # RUN_TAG runs reuse the untagged run's W(t) (state-independent)
+    # REUSE_W=0: do not reuse it (e.g. a longer t_max: W labels do not contain t_max and propagation is not resumed)
     if [ -e "$WD/W" ]; then WDIR="$WD/W"
-    elif [ -n "${RUN_TAG:-}" ] && [ "$oldWD" != "$WD" ] && [ -e "$oldWD/W" ]; then WDIR="$oldWD/W"
+    elif [ "${REUSE_W:-1}" = 1 ] && [ -n "${RUN_TAG:-}" ] && [ "$oldWD" != "$WD" ] && [ -e "$oldWD/W" ]; then WDIR="$oldWD/W"
     else WDIR="$WROOT/${rel#/}/W"; fi
     [ "$DRY_RUN_SUBMIT" = 1 ] || mkdir -p "$R" "$WD/logs" "$WDIR"
     local ARR="${ARRAY:-1-$NCH}" pre="export PATH=\$HOME/.juliaup/bin:\$PATH OMP_NUM_THREADS=1"
