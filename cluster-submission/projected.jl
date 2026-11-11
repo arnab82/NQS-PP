@@ -41,6 +41,63 @@ struct PState{T}
     pp::Vector{PPState}             # pair-product factor of g·σ (empty without PPF[])
 end
 
+"""
+Long-range two-body Jastrow factor J(σ) = exp(½ Σ_{i≠j} v(d_ij) σ_i σ_j), one complex parameter per minimum-image distance (complex: holomorphic like the RBM, so the
+complex SR step applies unchanged; Im v is a distance-dependent phase)
+class d_ij (distances equal to 1e-6). J is invariant under every lattice symmetry (it depends on distances only), so
+ψ_P(σ) = J(σ) Σ_g χ(g) ψ(g·σ): it adds log J(σ) to every g-term and multiplies every ratio by J(σ')/J(σ). Exchange
+ratios are O(1) with h = Vσ cached: Δ log J = −2σ_i h_i − 2σ_j h_j + 4 V_ij σ_i σ_j. Set by train_projected.jl (JASTROW=1)
+or by loading <stem>.jas.
+"""
+mutable struct ProjJastrow
+    cls::Matrix{Int32}          # distance class of (i, j), 0 on the diagonal
+    v::Vector{ComplexF64}       # one parameter per class
+    V::Matrix{ComplexF64}          # v[cls], synced by jas_sync!
+    dist::Vector{Float64}       # class distances (for printing)
+end
+const JASF = Ref{Union{Nothing,ProjJastrow}}(nothing)
+function ProjJastrow(l; v0 = 0.0)
+    N = l.N; A1 = l.Lcell[1] .* l.a1; A2 = l.Lcell[2] .* l.a2
+    d = zeros(N, N)
+    for i in 1:N, j in 1:N
+        i == j && continue
+        dx0 = l.pos[j] .- l.pos[i]
+        d[i, j] = minimum(hypot((dx0 .+ n1 .* A1 .+ n2 .* A2)...) for n1 in -1:1, n2 in -1:1)
+    end
+    ds = sort(unique(round.(d[d .> 0]; digits = 6)))
+    cls = zeros(Int32, N, N)
+    for i in 1:N, j in 1:N
+        i == j || (cls[i, j] = searchsortedfirst(ds, round(d[i, j]; digits = 6)))
+    end
+    J = ProjJastrow(cls, fill(complex(v0), length(ds)), zeros(ComplexF64, N, N), ds); jas_sync!(J)
+end
+jas_sync!(J::ProjJastrow) = (for i in eachindex(J.cls); c = J.cls[i]; J.V[i] = c == 0 ? 0.0im : J.v[c]; end; J)
+jas_log(J::ProjJastrow, σ) = 0.5 * dot(σ, J.V * σ)
+"Δ log J for flipping the sites F of σ (any set): −2 Σ_{q∈F} σ_q (h_q − Σ_{q'∈F} V_qq' σ_q'), h = Vσ."
+function jas_flip(J::ProjJastrow, σ, F)
+    Δ = 0.0im
+    for q in F
+        hq = 0.0im
+        @inbounds for k in eachindex(σ); hq += J.V[k, q] * σ[k]; end
+        for q2 in F; hq -= J.V[q2, q] * σ[q2]; end
+        Δ -= 2 * σ[q] * hq
+    end
+    Δ
+end
+"∂ log J / ∂v_c = Σ_{i<j, cls = c} σ_i σ_j, added into O."
+function jas_logderivs!(O, J::ProjJastrow, σ)
+    N = length(σ)
+    @inbounds for i in 1:N, j in i+1:N; O[J.cls[i, j]] += σ[i] * σ[j]; end
+    O
+end
+save_jas(path, J::ProjJastrow) = (open(path * ".tmp", "w") do f; write(f, J.v); end; mv(path * ".tmp", path; force = true))
+function load_jas!(J::ProjJastrow, path)
+    if filesize(path) == sizeof(J.v); read!(path, J.v)
+    elseif filesize(path) == sizeof(J.v) ÷ 2; x = zeros(length(J.v)); read!(path, x); J.v .= x   # real (older runs)
+    else error("$path: $(filesize(path)) bytes, expected $(sizeof(J.v))") end
+    jas_sync!(J)
+end
+
 "Point group of an L×L square with PBC as site permutations perm[g][q] = g(q) (sites in cell order of square lattices)."
 function square_point_group(l)
     L = l.Lcell[1]; @assert l.Lcell[1] == l.Lcell[2] && l.m == 1
@@ -81,8 +138,32 @@ function ground_state_chars(ψ, perms, N)
     [sum(ψ[i + 1] * conj(ψ[index_of(apply(p, config_of(i, N))) + 1]) for i in 0:length(ψ)-1) / sum(abs2, ψ) for p in perms] .|> real
 end
 
+# Spin-parity projection (Nomura & Imada, PRX 11, 031034 (2021)): ψ_P(σ) = Σ_g χ(g) [ψ(gσ) + p ψ(−gσ)], p = ±1
+# (even / odd total S). Implemented as |G| extra terms whose configuration is −gσ: TERM_SIGN[] = [1…1, −1…−1] with the
+# permutation list duplicated and characters [χ; pχ]. Flipping sites F of σ flips g(F) in −gσ as well, so ratios,
+# updates, local energies, S² and log-derivatives need no change. The contraction kernels evaluate term k as
+# ⟨U_k σ| U_k (W O) U_k† |ψ⟩; the global flip conjugates X → X, Y → −Y, Z → −Z, so relabel() multiplies each Pauli
+# string of a flipped term by (−1)^(number of z bits) and the Z_j observable gets a further −1. Empty = no flipped terms.
+const TERM_SIGN = Ref{Vector{Float64}}(Float64[])
+@inline tsign(k) = (ts = TERM_SIGN[]; isempty(ts) ? 1.0 : ts[k])
+"""
+    with_spin_parity(perms, sp) -> perms′
+
+sp = 0: unchanged (TERM_SIGN cleared). sp = ±1: duplicated permutations, TERM_SIGN = [+1…, −1…], PG_CHARS[] = [χ; sp·χ]
+(χ = the current point-group characters). Call after the irrep is fixed.
+"""
+function with_spin_parity(perms, sp)
+    sp == 0 && (TERM_SIGN[] = Float64[]; return perms)
+    sp in (1, -1) || error("spin parity must be 0, 1 or -1, got $sp")
+    G = length(perms); χ = pchars(G); length(χ) == G || error("with_spin_parity: characters for |G| = $G expected")
+    PG_CHARS[] = vcat(χ, sp .* χ); TERM_SIGN[] = vcat(ones(G), -ones(G))
+    return vcat(perms, perms)
+end
+"Spin parity saved with a trained state (<stem>.spinparity), 0 if none; applies it to perms."
+load_spin_parity(perms, stem) = with_spin_parity(perms, isfile(stem * ".spinparity") ? parse(Int, strip(read(stem * ".spinparity", String))) : 0)
+
 function pstate(r::RBM{T}, perms, σ, tab::Union{Nothing,PTab{T}} = nothing) where {T}
-    gσ = [apply(p, σ) for p in perms]
+    gσ = [tsign(k) == 1.0 ? apply(p, σ) : -apply(p, σ) for (k, p) in enumerate(perms)]
     θ = [theta(r, s) for s in gσ]
     χ = pchars(length(perms)); length(χ) == length(perms) || error("PG_CHARS has $(length(χ)) entries, |G| = $(length(perms))")
     L = [logamp(r, s, t) + (χ[k] < 0 ? im * π : 0.0) + log(abs(χ[k]) + 1e-300) for (k, (s, t)) in enumerate(zip(gσ, θ))]
@@ -91,18 +172,21 @@ function pstate(r::RBM{T}, perms, σ, tab::Union{Nothing,PTab{T}} = nothing) whe
     if PPF[] !== nothing
         pps = [pp_init(PPF[], s) for s in gσ]; L .+= [ps.logdet for ps in pps]
     end
+    JASF[] === nothing || (L .+= jas_log(JASF[], σ))         # Jastrow: the same for every g
     return PState{T}(gσ, θ, L, ρ, tab, pps)
 end
 
 "log ψ_P(σ) (complex)."
 function plog(st::PState)
     Lm = maximum(real, st.L)
+    isfinite(Lm) || return complex(-Inf)                  # every term zero (all singular): ψ_P(σ) = 0, not NaN
     return Lm + log(sum(exp(l - Lm) for l in st.L))
 end
 
 "Weights w_g = ψ_RBM(g·σ)/ψ_P(σ)."
 function pweights(st::PState)
     lp = plog(st)
+    isfinite(real(lp)) || return zeros(ComplexF64, length(st.L))
     return [exp(l - lp) for l in st.L]
 end
 
@@ -125,46 +209,90 @@ function flogratio(r::RBM{T}, tab::PTab{T}, s, ρ, i, j) where {T}
     return Δ
 end
 
+# Singular pair-product terms: when det F = 0 for a term's configuration (exact zeros of the pairing function, e.g. the
+# d-wave start, or chance), pp_init returns a placeholder (log det = −Inf, no row/column maps). The term has zero
+# amplitude, but after a move it may not, so it is never updated by ratios: its new amplitude is computed directly
+# (term_logamp) and pflip! rebuilds it. More of these occur with the spin-parity terms (Big Red smoke test, 2026-11-11).
+@inline ppsing(ps) = !isfinite(real(ps.logdet))
+"Full log amplitude of term k at configuration s (= its g·σ), with the pair product: used for singular terms."
+function term_logamp(r::RBM, s, k, ld)
+    χ = pchars(length(PG_CHARS[]) > 0 ? length(PG_CHARS[]) : k)
+    θ = theta(r, s); L = logamp(r, s, θ) + ld
+    isempty(PG_CHARS[]) || (L += (χ[k] < 0 ? im * π : 0.0) + log(abs(χ[k]) + 1e-300))
+    JASF[] === nothing || (L += jas_log(JASF[], s))
+    return L
+end
+"Contribution exp(L_k(σ ⊕ F) − lp) of a singular term k (gF: the flipped sites in its frame)."
+function singular_term(r::RBM, st::PState, k, gF, lp)
+    s2 = copy(st.gσ[k]); for q in gF; s2[q] = -s2[q]; end
+    ld = pp_init(PPF[], s2).logdet
+    isfinite(real(ld)) || return zero(ComplexF64)
+    return exp(term_logamp(r, s2, k, ld) - lp)
+end
+
 "ψ_P(σ ⊕ F)/ψ_P(σ)."
 function pratio(r::RBM, perms, st::PState, F)
     if st.tab !== nothing && length(F) == 2
         lp = plog(st); acc = zero(ComplexF64)
+        accs = zero(ComplexF64)                                   # singular terms: absolute, Jastrow included
         for (k, p) in enumerate(perms)
+            if !isempty(st.pp) && ppsing(st.pp[k])
+                accs += singular_term(r, st, k, (p[F[1]], p[F[2]]), lp); continue
+            end
             t = exp(st.L[k] - lp + flogratio(r, st.tab, st.gσ[k], st.ρ[k], p[F[1]], p[F[2]]))
             isempty(st.pp) || (t *= pp_ratio(PPF[], st.pp[k], p[F[1]], p[F[2]])[1])
             acc += t
         end
-        return acc
+        JASF[] === nothing || (acc *= exp(jas_flip(JASF[], st.gσ[1], (perms[1][F[1]], perms[1][F[2]]))))
+        return acc + accs
     end
-    w = pweights(st); acc = zero(ComplexF64)
+    w = pweights(st); acc = zero(ComplexF64); accs = zero(ComplexF64); lp = plog(st)
     for (k, p) in enumerate(perms)
-        gF = [p[q] for q in F]; t = w[k] * ratio(r, st.gσ[k], st.θ[k], gF)
+        gF = [p[q] for q in F]
+        if !isempty(st.pp) && ppsing(st.pp[k])
+            accs += singular_term(r, st, k, gF, lp); continue
+        end
+        t = w[k] * ratio(r, st.gσ[k], st.θ[k], gF)
         isempty(st.pp) || (t *= pp_ratio_general(PPF[], st.pp[k], st.gσ[k], gF))
         acc += t
     end
-    return acc
+    JASF[] === nothing || (acc *= exp(jas_flip(JASF[], st.gσ[1], [perms[1][q] for q in F])))
+    return acc + accs
 end
 
 "Apply the flips F (sites of σ) to the cached state."
 function pflip!(r::RBM, perms, st::PState, F)
     fast = st.tab !== nothing && length(F) == 2
+    ΔJ = JASF[] === nothing ? 0.0 : jas_flip(JASF[], st.gσ[1], [perms[1][q] for q in F])
     for (k, p) in enumerate(perms)
         gF = fast ? (p[F[1]], p[F[2]]) : [p[q] for q in F]          # tuple: no allocation on the hot path
+        if !isempty(st.pp) && (ppsing(st.pp[k]) || length(F) != 2 ||
+                               (rq = pp_ratio(PPF[], st.pp[k], gF[1], gF[2]); abs(rq[1]) < 1e-12))
+            flip!(r, st.gσ[k], st.θ[k], gF)                      # singular before or after: rebuild this term
+            st.pp[k] = pp_init(PPF[], st.gσ[k])
+            st.L[k] = term_logamp(r, st.gσ[k], k, st.pp[k].logdet)
+            fast && (st.ρ[k] .= ρof.(st.θ[k]))
+            continue
+        end
         Δ = fast ? flogratio(r, st.tab, st.gσ[k], st.ρ[k], gF[1], gF[2]) : log(complex(ratio(r, st.gσ[k], st.θ[k], gF)))
-        if !isempty(st.pp) && length(F) == 2                     # exchange: rank-2 update of F⁻¹
-            rat, q = pp_ratio(PPF[], st.pp[k], gF[1], gF[2]); pp_apply!(PPF[], st.pp[k], gF[1], gF[2], rat, q); Δ += log(rat)
+        if !isempty(st.pp)                                        # exchange: rank-2 update of F⁻¹
+            rat, q = rq; pp_apply!(PPF[], st.pp[k], gF[1], gF[2], rat, q); Δ += log(rat)
         end
         flip!(r, st.gσ[k], st.θ[k], gF)
-        if !isempty(st.pp) && length(F) != 2
-            old = st.pp[k].logdet; st.pp[k] = pp_init(PPF[], st.gσ[k]); Δ += st.pp[k].logdet - old
-        end
-        st.L[k] += Δ
+        st.L[k] += Δ + ΔJ
         fast && (st.ρ[k] .= ρof.(st.θ[k]))
     end
     return st
 end
 
-"Metropolis (exchange moves) on |ψ_P|², chains threaded. Returns N × nsamples configurations."
+# Bond moves: with probability BOND_MOVE_P[] a proposal swaps the two spins of a uniformly chosen bond of
+# SAMPLER_BONDS[] (rejected unless antiparallel) instead of a random up–down pair anywhere. Both proposals are
+# symmetric, so their mixture keeps detailed balance. They matter near dimer / plaquette states, where a random
+# exchange almost always creates a parallel dimer (amplitude ≈ 0): Shastry–Sutherland 6×6 at J′/J = 0.63 trained with
+# acceptance 0.07. Set by train_projected.jl / check_projected.jl (BOND_MOVES=p, bonds of the lattice); 0 = off.
+const SAMPLER_BONDS = Ref{Vector{Tuple{Int,Int}}}(Tuple{Int,Int}[])
+const BOND_MOVE_P = Ref(0.0)
+"Metropolis (exchange moves, optionally bond moves) on |ψ_P|², chains threaded. Returns N × nsamples configurations."
 function psample(r::RBM, perms, nsamples::Int; nchains = max(16, Threads.nthreads()), nburn = 50, thin = 1,
                  rng = Random.default_rng(), tab = ptables(r))
     N = nvisible(r); per = cld(nsamples, nchains)
@@ -179,12 +307,21 @@ function psample(r::RBM, perms, nsamples::Int; nchains = max(16, Threads.nthread
             σ = random_sector_config(N, crng); st = pstate(r, perms, σ, tab); tries += 1
         end
         ups = findall(>(0), σ); dns = findall(<(0), σ)
+        pos = zeros(Int, N); for (k, q) in enumerate(ups); pos[q] = k; end; for (k, q) in enumerate(dns); pos[q] = k; end
+        pb = BOND_MOVE_P[]; bonds = SAMPLER_BONDS[]; (pb > 0 && isempty(bonds)) && error("BOND_MOVE_P > 0 but SAMPLER_BONDS is empty")
         for s in 1:(nburn + per * thin)
             for _ in 1:N
-                iu = rand(crng, eachindex(ups)); id = rand(crng, eachindex(dns)); F = (ups[iu], dns[id])
+                if pb > 0 && rand(crng) < pb
+                    a, b = bonds[rand(crng, eachindex(bonds))]
+                    σ[a] == σ[b] && continue                               # parallel bond: rejected proposal
+                    iu, id = σ[a] > 0 ? (pos[a], pos[b]) : (pos[b], pos[a])
+                else
+                    iu = rand(crng, eachindex(ups)); id = rand(crng, eachindex(dns))
+                end
+                F = (ups[iu], dns[id])
                 if rand(crng) < abs2(pratio(r, perms, st, F))
                     pflip!(r, perms, st, F); σ[F[1]] = -σ[F[1]]; σ[F[2]] = -σ[F[2]]
-                    ups[iu], dns[id] = F[2], F[1]; acc[c] += 1
+                    ups[iu], dns[id] = F[2], F[1]; pos[F[2]] = iu; pos[F[1]] = id; acc[c] += 1
                 end
             end
             if s > nburn && (s - nburn) % thin == 0
@@ -197,8 +334,9 @@ end
 
 function plocal_energy(r::RBM, perms, st::PState, σ, bonds, Js)
     e = zero(ComplexF64)
-    if !isempty(st.pp) && st.tab !== nothing                     # pair product: O(1) exchange ratios from per-g tables
+    if !isempty(st.pp) && st.tab !== nothing && !any(ppsing, st.pp)   # pair product: O(1) exchange ratios from per-g tables
         tabs = [pp_tables(PPF[], ps) for ps in st.pp]; lp = plog(st)
+        hJ = JASF[] === nothing ? nothing : JASF[].V * σ
         for k in eachindex(bonds)
             a, b = bonds[k]; J = Js[k]
             σ[a] == σ[b] && (e += J; continue)
@@ -208,6 +346,7 @@ function plocal_energy(r::RBM, perms, st::PState, σ, bonds, Js)
                 acc += exp(st.L[g] - lp + flogratio(r, st.tab, st.gσ[g], st.ρ[g], p[a], p[b])) *
                        pp_ratio_tab(PPF[], st.pp[g], Q, Pm, T, p[a], p[b])
             end
+            hJ === nothing || (acc *= exp(-2σ[a] * hJ[a] - 2σ[b] * hJ[b] + 4JASF[].V[a, b] * σ[a] * σ[b]))
             e += -J + 2J * acc
         end
         return e
@@ -226,11 +365,12 @@ Same identity as s2_local for the plain RBM: S²_loc = N/2 + Σ_{i up, j down} �
 """
 function ps2_local(r::RBM{T}, perms, st::PState, σ) where {T}
     s = complex(length(σ) / 2)
-    if st.tab !== nothing                        # fast path: per g, all (up, down) pairs of g·σ (g is a bijection)
+    if st.tab !== nothing && (isempty(st.pp) || !any(ppsing, st.pp))   # fast path: per g, all (up, down) pairs of g·σ
         lp = plog(st); M = length(r.b); α = zeros(T, M); β = zeros(T, M); em, ep = st.tab.em, st.tab.ep
         for k in eachindex(st.L)
             gs = st.gσ[k]; ρ = st.ρ[k]; acc = zero(ComplexF64)
             pt = isempty(st.pp) ? nothing : pp_tables(PPF[], st.pp[k])
+            hJ = JASF[] === nothing ? nothing : JASF[].V * gs
             for i in eachindex(gs)
                 gs[i] > 0 || continue
                 @inbounds for h in 1:M
@@ -247,6 +387,7 @@ function ps2_local(r::RBM{T}, perms, st::PState, σ) where {T}
                         end
                         Δ += log(complex(p)); h0 += 64
                     end
+                    hJ === nothing || (Δ += -2gs[i] * hJ[i] - 2gs[j] * hJ[j] + 4JASF[].V[i, j] * gs[i] * gs[j])
                     acc += pt === nothing ? exp(Δ) : exp(Δ) * pp_ratio_tab(PPF[], st.pp[k], pt[1], pt[2], pt[3], i, j)
                 end
             end
@@ -266,10 +407,14 @@ function plogderivs!(O, sym::SymRBM, st::PState, buf)
     fill!(O, 0); w = pweights(st); Pr = length(sym.p); Or = view(O, 1:Pr); bufr = view(buf, 1:Pr)
     for k in eachindex(st.L)
         sym_logderivs!(bufr, sym, st.gσ[k], st.θ[k]); Or .+= w[k] .* bufr
-        isempty(st.pp) || pp_logderivs!(view(O, Pr+1:length(O)), PPF[], st.pp[k], w[k])   # pair-product parameters
+        isempty(st.pp) || pp_logderivs!(view(O, Pr+1:Pr+npp()), PPF[], st.pp[k], w[k])   # pair-product parameters
     end
+    JASF[] === nothing || jas_logderivs!(view(O, Pr+npp()+1:length(O)), JASF[], st.gσ[1])   # Jastrow (same for every g)
     return O
 end
+
+npp() = PPF[] === nothing ? 0 : length(PPF[].φ)
+njas() = JASF[] === nothing ? 0 : length(JASF[].v)
 
 "One minSR step for the projected, translation-symmetric RBM. Returns (E, σE, varE, acc, ⟨S²⟩ or NaN). s2_lambda > 0:
 minimise ⟨H⟩ + λ⟨S²⟩ (S² on s2_subset random samples if > 0)."
@@ -279,7 +424,7 @@ function psr_step!(r::RBM{T}, sym::SymRBM, perms, bonds, Js; nsamples = 2000, η
                    s2_lambda = 0.0, s2_subset = 0, measure_s2 = false, sr_mode = :auto, eloc_clip = 0.0) where {T}
     tab = ptables(r)
     σs, acc = psample(r, perms, nsamples; nchains = nchains, nburn = nburn, thin = thin, rng = rng, tab = tab)
-    Ns = size(σs, 2); Pr = length(sym.p); P = Pr + (PPF[] === nothing ? 0 : length(PPF[].φ))
+    Ns = size(σs, 2); Pr = length(sym.p); P = Pr + npp() + njas()
     E = Vector{ComplexF64}(undef, Ns); O = Matrix{ComplexF64}(undef, P, Ns)
     want_s2 = s2_lambda != 0 || measure_s2
     m = want_s2 && 0 < s2_subset < Ns ? s2_subset : Ns          # exact S² on m random samples, penalty reweighted by Ns/m
@@ -318,9 +463,10 @@ function psr_step!(r::RBM{T}, sym::SymRBM, perms, bonds, Js; nsamples = 2000, η
     nst = norm(step); nst > max_step && (step .*= max_step / nst)      # trust region: no single wild update
     sym.p .-= @view step[1:Pr]
     if PPF[] !== nothing
-        PPF[].φ .-= @view step[Pr+1:P]
+        PPF[].φ .-= @view step[Pr+1:Pr+npp()]
         PP_SINGLET[] && symmetrize_singlet!(PPF[])      # keep f(x,y) = f(y,x): the pair product stays an exact singlet
     end
+    JASF[] === nothing || (JASF[].v .-= @view step[Pr+npp()+1:P]; jas_sync!(JASF[]))   # Jastrow
     expand!(r, sym)
     varE = sum(abs2, Eraw .- Ē) / Ns
     return real(Ē), sqrt(varE / Ns), varE, acc, want_s2 ? real(S2m) : NaN
@@ -342,12 +488,14 @@ end
 # The Pauli strings are relabelled by g (flip and Z sites q → g(q)); the coefficients and the phase
 # factor are unchanged, so the kernel on (g·σ, θ_g) with the relabelled groups returns the g-term at g(j).
 # ==========================================
-relabel(groups, p) = [FlipGroupPP(Int16[p[q] for q in grp.flips], Int16[p[q] for q in grp.zsites], grp.zoff, grp.ct) for grp in groups]
+relabel(groups, p, sgn = 1.0) = [FlipGroupPP(Int16[p[q] for q in grp.flips], Int16[p[q] for q in grp.zsites], grp.zoff,
+    sgn == 1.0 ? grp.ct : [grp.ct[e] * (isodd(grp.zoff[e + 1] - grp.zoff[e]) ? -1 : 1) for e in eachindex(grp.ct)]) for grp in groups]   # sgn = −1: spin-flipped term
 
 function estimate_corr_projected(r::RBM{T}, perms, σs::AbstractMatrix, groups; tab = FlipTables(r), channel::Symbol = :xx) where {T}
     PPF[] === nothing || error("the PP-NQS contraction does not support the pair-product factor yet")
+    JASF[] === nothing || error("the generic projected contraction does not support the Jastrow factor (use PROJ_FAST=1)")
     N, Ns = size(σs); M = length(r.b); G = length(perms)
-    ggroups = [relabel(groups, p) for p in perms]
+    ggroups = [relabel(groups, p, tsign(k)) for (k, p) in enumerate(perms)]
     nt = Threads.nthreads()
     S1 = [zeros(ComplexF64, N) for _ in 1:nt]; S2r = [zeros(N) for _ in 1:nt]; S2i = [zeros(N) for _ in 1:nt]
     bufs = [zeros(T, M) for _ in 1:nt]; taus = [zeros(T, M) for _ in 1:nt]
@@ -361,8 +509,9 @@ function estimate_corr_projected(r::RBM{T}, perms, σs::AbstractMatrix, groups; 
             ag = accg[tid]; fill!(ag, 0)
             channel === :xx ? corr_all_j!(ag, r, tab, st.gσ[k], st.θ[k], ggroups[k], bufs[tid], taus[tid]) :
                               corr_all_j_zz!(ag, r, st.gσ[k], st.θ[k], ggroups[k], bufs[tid])
+            zs = channel === :zz ? tsign(k) : 1.0                    # flipped term: Z_j → −Z_j
             for j in 1:N
-                a[j] += w[k] * ag[p[j]]
+                a[j] += zs * w[k] * ag[p[j]]
             end
         end
         all(isfinite, a) || error("non-finite projected correlation estimator; the RBM is numerically unstable and must be retrained")
@@ -379,10 +528,10 @@ end
     lattice_point_group(l; center = l.pos[1]) -> Vector{Vector{Int}}
 
 All rotations (multiples of 60° and 90°) and reflections about `center` (default: site 1) that map the
-periodic cluster onto itself with its bonds preserved, as site permutations perm[g][q] = g(q). Positions are
+periodic cluster onto itself with its bonds and their couplings preserved, as site permutations perm[g][q] = g(q). Positions are
 compared modulo the cluster's periodic translation vectors Lx·a1, Ly·a2. Works for any lattice of lattices.jl.
 """
-function lattice_point_group(l; center = l.pos[1], tol = 1e-6)
+function lattice_point_group(l; center = l.pos[1], tol = 1e-6, taus = ((0.0, 0.0),))
     A1 = l.Lcell[1] .* l.a1; A2 = l.Lcell[2] .* l.a2
     det = A1[1] * A2[2] - A1[2] * A2[1]
     function wrap(p)                                   # fractional coordinates in [0,1) of the periodic cluster
@@ -391,11 +540,11 @@ function lattice_point_group(l; center = l.pos[1], tol = 1e-6)
     end
     key(p) = (round.(wrap(p), digits = 4) .% 1.0)
     site = Dict(key(l.pos[q] .- center) => q for q in 1:l.N)
-    bondset = Set(l.bonds)
+    bondJ = Dict(zip(l.bonds, l.J))                    # a symmetry must map every bond onto a bond with the same coupling
     perms = Vector{Vector{Int}}()
-    for θ in (0:5) .* (π / 3) ∪ (0:3) .* (π / 2), refl in (false, true)
+    for θ in (0:5) .* (π / 3) ∪ (0:3) .* (π / 2), refl in (false, true), τ in taus
         c, s = cos(θ), sin(θ)
-        op(p) = (x = refl ? (p[1], -p[2]) : p; (c * x[1] - s * x[2], s * x[1] + c * x[2]))
+        op(p) = (x = refl ? (p[1], -p[2]) : p; (c * x[1] - s * x[2] + τ[1], s * x[1] + c * x[2] + τ[2]))
         perm = Int[]
         ok = true
         for q in 1:l.N
@@ -404,13 +553,17 @@ function lattice_point_group(l; center = l.pos[1], tol = 1e-6)
             push!(perm, site[k])
         end
         ok && sort(perm) == 1:l.N || continue
-        all(minmax(perm[a], perm[b]) in bondset for (a, b) in l.bonds) || continue
+        all(abs(get(bondJ, minmax(perm[a], perm[b]), NaN) - Jb) < 1e-12 for ((a, b), Jb) in bondJ) || continue
         perm in perms || push!(perms, perm)
     end
     return perms
 end
 
-"Largest point group over candidate centers u·a1 + v·a2 (u, v on a 1/6 grid of the unit cell) relative to site 1."
+"Canonical representative of g modulo cell translations: t∘g with the smallest (t∘g)(1) over the translations t."
+canonical_coset(l, g) = (k = argmin([t[g[1]] for t in l.trans]); [l.trans[k][g[q]] for q in eachindex(g)])
+"True if the coset representatives G are closed under composition modulo cell translations."
+closed_group(l, G) = (S = Set(G); all(canonical_coset(l, [a[b[q]] for q in eachindex(b)]) in S for a in G, b in G))
+"Largest point group over candidate centers u·a1 + v·a2 (u, v on a 1/6 grid of the unit cell, then 1/12) relative to site 1."
 function best_point_group(l)
     startswith(lowercase(l.name),"bilayer") && l.Lcell[1]==l.Lcell[2] && return bilayer_square_point_group(l)
     best = lattice_point_group(l)
@@ -418,6 +571,23 @@ function best_point_group(l)
         c = l.pos[1] .+ (u / 6) .* l.a1 .+ (v / 6) .* l.a2
         g = lattice_point_group(l; center = c)
         length(g) > length(best) && (best = g)
+    end
+    for u in 0:11, v in 0:11                 # then the remaining 1/12 points (Shastry–Sutherland: C4 at the empty plaquette,
+        (iseven(u) && iseven(v)) && continue # a quarter of the 2×2 cell); taken only if strictly larger, so lattices whose
+        c = l.pos[1] .+ (u / 12) .* l.a1 .+ (v / 12) .* l.a2      # group the 1/6 grid already finds are unchanged
+        g = lattice_point_group(l; center = c)
+        length(g) > length(best) && (best = g)
+    end
+    # nonsymmorphic operations (glides / screws: a point operation followed by half a cell translation, e.g. the
+    # Shastry–Sutherland p4g glides). They close only up to cell translations, under which the translation-symmetric
+    # RBM is invariant, so each is stored as its canonical coset representative (the cell translation t minimising
+    # (t∘g)(1)); the set is used only if it is closed under composition and strictly larger.
+    get(ENV, "PG_GLIDES", "1") == "0" && return best   # PG_GLIDES=0: point operations only (states trained before 2026-11-10)
+    taus = Tuple((u / 2) .* l.a1 .+ (v / 2) .* l.a2 for u in 0:1 for v in 0:1)
+    for u in 0:11, v in 0:11
+        c = l.pos[1] .+ (u / 12) .* l.a1 .+ (v / 12) .* l.a2
+        g = unique(canonical_coset.(Ref(l), lattice_point_group(l; center = c, taus = taus)))
+        length(g) > length(best) && closed_group(l, g) && (best = g)
     end
     return best
 end
@@ -432,9 +602,11 @@ All homomorphisms χ: G → {±1} (the one-dimensional irreps with real characte
 assignments to the group elements and checking χ(g∘h) = χ(g)χ(h) on the site permutations. |G| ≤ 12 here.
 The first entry is always the trivial irrep A1 (all +1).
 """
-function one_d_irreps(perms)
+function one_d_irreps(perms; l = nothing)
     G = length(perms); idx = Dict(p => k for (k, p) in enumerate(perms))
-    comp = [idx[[perms[a][q] for q in perms[b]]] for a in 1:G, b in 1:G]      # (g_a ∘ g_b)(q) = g_a(g_b(q))
+    cmp(x) = haskey(idx, x) ? idx[x] : (l === nothing ? error("one_d_irreps: composition not in the set; pass l for a coset (glide) group") :
+                                         idx[canonical_coset(l, x)])
+    comp = [cmp([perms[a][q] for q in perms[b]]) for a in 1:G, b in 1:G]      # (g_a ∘ g_b)(q) = g_a(g_b(q)), modulo cell translations
     out = Vector{Vector{Float64}}()
     for mask in 0:(1 << G) - 1
         χ = [((mask >> (k - 1)) & 1) == 1 ? -1.0 : 1.0 for k in 1:G]
@@ -497,6 +669,7 @@ end
 
 "XX channel at the target sites js (any order): out[k] += ⟨σ|W X_{js[k]}|ψ⟩/ψ(σ) (plain RBM at σ with ρ = ρ(θ))."
 function corr_sites_xx!(out, r::RBM{T}, tab::FlipTables{T}, ptab::PTab{T}, σ, θ, ρ, groups, js, τ, θF; ppc = nothing) where {T}
+    jfl = Int[]
     # ppc = (pp, ps, Q, Pm, fl): RBM × pair product, the term of flip set F ⊕ j is multiplied by det F′/det F (pp_ratio_flip)
     M = length(ρ); Ch = tab.Ch; Sh = tab.Sh
     @inbounds for grp in groups
@@ -554,11 +727,14 @@ function corr_sites_xx!(out, r::RBM{T}, tab::FlipTables{T}, ptab::PTab{T}, σ, �
                 P = exp(lc)
             end
             sg = r.A[j] ? -sgnF : sgnF
-            if ppc === nothing
+            if ppc === nothing && JASF[] === nothing
                 out[k] += A * (sg * exp(baseF - 2 * r.a[j] * s) * P)
             else
-                fl = ppc.fl; empty!(fl); for q in F; q == j || push!(fl, q); end; jinF || push!(fl, j)
-                out[k] += A * (sg * exp(baseF - 2 * r.a[j] * s) * P) * pp_ratio_flip(ppc.pp, ppc.ps, ppc.Q, ppc.Pm, σ, fl, ppc.ws)
+                fl = jfl; empty!(fl); for q in F; q == j || push!(fl, q); end; jinF || push!(fl, j)
+                t = A * (sg * exp(baseF - 2 * r.a[j] * s) * P)
+                ppc === nothing || (t *= pp_ratio_flip(ppc.pp, ppc.ps, ppc.Q, ppc.Pm, σ, fl, ppc.ws))
+                JASF[] === nothing || (t *= exp(jas_flip(JASF[], σ, fl)))       # Jastrow (symmetric: g-frame is fine)
+                out[k] += t
             end
         end
     end
@@ -584,6 +760,7 @@ function corr_sites_zz!(out, r::RBM{T}, ptab::PTab{T}, σ, ρ, groups, js, τ; p
             end
             ρF = sg * exp(Δa + flip_logratio!(τ, ρ, ptab, σ, F, false))
             ppc === nothing || (ρF *= pp_ratio_flip(ppc.pp, ppc.ps, ppc.Q, ppc.Pm, σ, F, ppc.ws))
+            JASF[] === nothing || (ρF *= exp(jas_flip(JASF[], σ, F)))
         end
         Aρ = A * ρF
         for (k, j) in enumerate(js)
@@ -612,7 +789,7 @@ function estimate_corr_projected_fast(r::RBM{T}, perms, σs::AbstractMatrix, gro
     N, Ns = size(σs); M = length(r.b); G = length(perms)
     reps, rep, nstab = site_orbits(perms, c, N); R = length(reps)
     ptab = ptables(r)
-    ggroups = [relabel(groups, p) for p in perms]
+    ggroups = [relabel(groups, p, tsign(k)) for (k, p) in enumerate(perms)]
     gjs = [[p[j] for j in reps] for p in perms]                   # target sites of the g-term: g(rep)
     nt = Threads.nthreads()
     S1 = [zeros(ComplexF64, R) for _ in 1:nt]; S2r = [zeros(R) for _ in 1:nt]; S2i = [zeros(R) for _ in 1:nt]
@@ -633,7 +810,7 @@ function estimate_corr_projected_fast(r::RBM{T}, perms, σs::AbstractMatrix, gro
             end
             channel === :xx ? corr_sites_xx!(ag, r, tab, ptab, st.gσ[k], st.θ[k], ρ, ggroups[k], gjs[k], taus[tid], θFs[tid]; ppc = ppc) :
                               corr_sites_zz!(ag, r, ptab, st.gσ[k], ρ, ggroups[k], gjs[k], taus[tid]; ppc = ppc)
-            a .+= w[k] .* ag
+            a .+= ((channel === :zz ? tsign(k) : 1.0) * w[k]) .* ag            # flipped term: Z_j → −Z_j
         end
         all(isfinite, a) || error("non-finite projected correlation estimator; the RBM is numerically unstable and must be retrained")
         ws = weights === nothing ? 1.0 : weights[s]

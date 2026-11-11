@@ -76,13 +76,18 @@ resume && isfile(out * ".irrep") && (ENV["PG_CHARS"] = strip(read(out * ".irrep"
 # 9.6 rad on the 12×12 bilayer (random phases → the projected sum cancels, Metropolis acceptance 0.01–0.08). Default
 # σ0 = 0.02·min(1, 64/N) keeps the spread ≈ 0.3 rad at every size (acceptance > 0.9 at the start). Fresh starts only.
 σinit = env_float("SIGMA0", 0.02 * min(1.0, 64 / l.N))
+SAMPLER_BONDS[] = l.bonds; BOND_MOVE_P[] = env_float("BOND_MOVES", 0.0)   # bond moves in psample (0 = off)
 perms = best_point_group(l)              # full point group of the cluster (C4v square, C6v kagome, ...)
 if env_str("PG_CHARS", "") == "auto"     # small clusters: take the irrep of the exact ground state
     E0x, ψx = exact_ground_state(l); PG_CHARS[] = round.(ground_state_chars(ψx, perms, l.N))
     ENV["PG_CHARS"] = join(Int.(PG_CHARS[]), ",")
 end
+if (mk = match(r"^irrep(\d+)$", env_str("PG_CHARS", ""))) !== nothing   # PG_CHARS=irrep<k>: the k-th 1D irrep of one_d_irreps
+    irr = one_d_irreps(perms; l = l); k = parse(Int, mk.captures[1]); 1 <= k <= length(irr) || error("PG_CHARS=irrep$k: only $(length(irr)) 1D irreps")
+    PG_CHARS[] = irr[k]; ENV["PG_CHARS"] = join(Int.(PG_CHARS[]), ",")
+end
 if env_str("PG_CHARS", "") == "scan"     # large clusters: try every 1D irrep briefly, keep the lowest energy
-    irr = one_d_irreps(perms); nscan = env_int("SCAN_ITERS", 100); res = Float64[]
+    irr = one_d_irreps(perms; l = l); nscan = env_int("SCAN_ITERS", 100); res = Float64[]
     @printf("irrep scan: %d one-dimensional irreps, %d iterations each\n", length(irr), nscan)
     for χ in irr
         PG_CHARS[] = χ
@@ -109,6 +114,13 @@ end
 ENV["PG_CHARS"] = join(Int.(pchars(length(perms))), ",")
 open(f -> println(f, ENV["PG_CHARS"]), out * ".irrep", "w")              # read by pp_nqs_fused.jl
 @printf("irrep characters: %s\n", join(Int.(pchars(length(perms))), " "))
+spar = env_int("SPIN_PARITY", 0)                # ±1: spin-parity projection ψ(gσ) ± ψ(−gσ) (Nomura & Imada 2021); 0 = off
+if spar != 0
+    perms = with_spin_parity(perms, spar); open(f -> println(f, spar), out * ".spinparity", "w")
+    @printf("spin-parity projection p = %+d: %d terms\n", spar, length(perms))
+else
+    rm(out * ".spinparity"; force = true)
+end
 sym = SymRBM(l, α * l.m; σ0 = σinit, rng = rng, T = T); r = rbm_for(l, α * l.m; T = T); expand!(r, sym)
 usepp = env_bool("PP", false)
 if usepp
@@ -121,10 +133,17 @@ if usepp
     @printf("pair product: %d complex parameters (d-wave start, Δ0 = %.2f, δs = %.2f), Marshall prior %s\n", length(PPF[].φ),
             env_float("PP_DELTA", 1.0), env_float("PP_DS", 0.0), env_bool("MARSHALL", true) ? "on" : "off")
 end
+# JASTROW=1: long-range two-body Jastrow factor (projected.jl ProjJastrow), one real parameter per distance class
+if env_bool("JASTROW", false)
+    JASF[] = ProjJastrow(l; v0 = env_float("JAS_V0", 0.0))
+    @printf("Jastrow factor: %d distance classes (d = %s)\n", length(JASF[].v), join(round.(JASF[].dist; digits = 3), ", "))
+end
 Pr = length(sym.p)
-getP() = PPF[] === nothing ? copy(sym.p) : vcat(sym.p, PPF[].φ)          # all trained parameters
+getP() = vcat(sym.p, PPF[] === nothing ? similar(sym.p, 0) : PPF[].φ, JASF[] === nothing ? similar(sym.p, 0) : eltype(sym.p) <: Real ? real.(JASF[].v) : JASF[].v)   # all trained parameters
 function setP!(v)
-    sym.p .= @view v[1:Pr]; PPF[] === nothing || (PPF[].φ .= @view v[Pr+1:end]); expand!(r, sym)
+    sym.p .= @view v[1:Pr]; PPF[] === nothing || (PPF[].φ .= @view v[Pr+1:Pr+npp()])
+    JASF[] === nothing || (JASF[].v .= @view v[Pr+npp()+1:end]; jas_sync!(JASF[]))
+    expand!(r, sym)
 end
 it0 = 0
 if resume                                 # continue: current parameters, best so far, iteration, η scale, revert count
@@ -137,6 +156,10 @@ if resume                                 # continue: current parameters, best s
     if PPF[] !== nothing
         ppsrc = src == out * ".cur" && isfile(out * ".ppcur") ? out * ".ppcur" : out * ".pp"
         load_pp!(PPF[], ppsrc)
+    end
+    if JASF[] !== nothing
+        jsrc = src == out * ".cur" && isfile(out * ".jascur") ? out * ".jascur" : out * ".jas"
+        isfile(jsrc) && load_jas!(JASF[], jsrc)
     end
     rng = Xoshiro(env_int("SEED", 1) + it0)
     @printf("RESUME from iteration %d (η scale %s, best E/N %s)\n", it0, rs[2], rs[3])
@@ -152,6 +175,30 @@ elseif haskey(ENV, "INIT_SYM")            # warm start (e.g. from a neighbouring
     if PPF[] !== nothing && haskey(ENV, "INIT_PP")   # pair-product warm start (same lattice only, e.g. J2 = 0.45 → 0.5)
         load_pp!(PPF[], ENV["INIT_PP"]); println("pair product warm start from ", ENV["INIT_PP"])
     end
+    if JASF[] !== nothing && haskey(ENV, "INIT_JAS")
+        load_jas!(JASF[], ENV["INIT_JAS"]); println("Jastrow warm start from ", ENV["INIT_JAS"])
+    end
+end
+if env_bool("INIT_DIMER", false) && !resume          # Shastry–Sutherland: start from the exact dimer-singlet product
+    T <: Complex || error("INIT_DIMER needs COMPLEX=1")
+    # the dimer product is a 1D irrep of the point group, not always A1: a C4 rotation reverses the singlet orientation
+    # of some dimers, a factor −1 each (16 sites: 4 dimers, A1; 36 sites: 9, χ(C4) = −1). Its characters, read off the
+    # g-terms of the exact product on a valid configuration (one site of each dimer up), become the projection irrep.
+    ex = SymRBM(sym.idx, copy(sym.p)); dimer_init!(ex, l; Jdimer = env_float("J1", 1.0), ε = 0.0, noise = 0.0)
+    rx = rbm_for(l, α * l.m; T = T); expand!(rx, ex)
+    σv = zeros(l.N); for (k, (a, b)) in enumerate(l.bonds); abs(l.J[k] - env_float("J1", 1.0)) < 1e-12 && (σv[a] = 1; σv[b] = -1); end
+    all(!iszero, σv) || error("INIT_DIMER: dimers do not cover the lattice")
+    Lg = pstate(rx, perms, σv).L; χd = [real(exp(Lg[k] - Lg[1])) for k in eachindex(Lg)]
+    all(x -> abs(abs(x) - 1) < 1e-6, χd) || error("INIT_DIMER: g-terms of the dimer product are not ±1: $χd")
+    χd = round.(χd)
+    if env_bool("INIT_DIMER_KEEP_IRREP", false)          # e.g. a warm start in another sector (0.72 plaquette)
+        println("INIT_DIMER: keeping PG_CHARS = ", ENV["PG_CHARS"], " (dimer product: ", join(Int.(χd), " "), ")")
+    else
+        PG_CHARS[] = χd; ENV["PG_CHARS"] = join(Int.(χd), ","); open(f -> println(f, ENV["PG_CHARS"]), out * ".irrep", "w")
+        println("INIT_DIMER: projection irrep set to the dimer product's characters ", join(Int.(χd), " "))
+    end
+    dimer_init!(sym, l; Jdimer = env_float("J1", 1.0), ε = env_float("INIT_DIMER_EPS", 1e-3), noise = env_float("INIT_DIMER_NOISE", 1.0))
+    expand!(r, sym); println("dimer-product start (filters 1, 2; other filters × ", env_float("INIT_DIMER_NOISE", 1.0), ")")
 end
 @printf("STARTED %s | %s, N = %d | point-group-projected symmetric RBM α = %d (%s), %d params, |G| = %d, initial σ0 = %.4f\n",
         Dates.format(now(), "HH:MM:SS"), l.name, l.N, α, T, length(sym.p), length(perms), σinit)
@@ -178,14 +225,25 @@ eref = env_float("E_REF", NaN); s2jump = env_float("S2_JUMP", 4.0); ewin = env_f
 @printf("S² jump rule: revert if ⟨S²⟩ goes from < 1 to ≥ %.3g while E/N is within %.3g %% of %s\n", s2jump, 100ewin,
         isfinite(eref) ? @sprintf("E_REF = %.6f", eref) : "the best sampled energy")
 ηfloor = env_float("ETA_FLOOR", 1 / 32)          # reverts halve η down to this floor; accepted steps recover it (×1.05)
+# delayed spin penalty: λ⟨S²⟩ stays off (⟨S²⟩ only measured every 10 iterations) until the best sampled E/N is within
+# S2_START_EWIN (e.g. 0.02 = 2 %) of E_REF, or until iteration S2_START_IT; then it stays on
+s2start_ewin = env_float("S2_START_EWIN", NaN); s2start_it = env_int("S2_START_IT", 0)
+s2on = s2λ == 0 || (!isfinite(s2start_ewin) && s2start_it == 0)
+s2on || @printf("spin penalty delayed: on at %s\n", join(filter(!isempty, [isfinite(s2start_ewin) && isfinite(eref) ? @sprintf("E/N within %.3g %% of E_REF", 100s2start_ewin) : "",
+                                                                          s2start_it > 0 ? "iteration $s2start_it" : ""]), " or "))
 Elow = -3 * sum(abs, l.J)
 for it in it0+1:iters
     t0 = time(); fr = it / iters
+    if !s2on && ((s2start_it > 0 && it >= s2start_it) ||
+                 (isfinite(s2start_ewin) && isfinite(eref) && isfinite(best[1]) && (best[1] / l.N - eref) / abs(eref) < s2start_ewin))
+        global s2on = true; @printf("%5d  spin penalty switched on (λ = %.3g)\n", it, s2λ); flush(stdout)
+    end
+    λit = s2on ? s2λ : 0.0
     η = ηscale * η0 * (fr < 0.3 ? 1.0 : fr < 0.7 ? 0.4 : 0.15)
     result = try
         psr_step!(r, sym, perms, l.bonds, l.J; nsamples = fr < 0.6 ? ns : 2ns, η = η, rng = rng,
                   max_step = env_float("MAX_STEP", 0.05), diag_shift = dshift, eloc_clip = env_float("ELOC_CLIP", 0.0),
-                  s2_lambda = s2λ, s2_subset = s2sub, measure_s2 = s2λ != 0 || it == 1 || it % 10 == 0, sr_mode = srmode)
+                  s2_lambda = λit, s2_subset = s2sub, measure_s2 = λit != 0 || it == 1 || it % 10 == 0, sr_mode = srmode)
     catch err
         recoverable(err) || rethrow()
         nothing
@@ -234,9 +292,11 @@ for it in it0+1:iters
     if it % env_int("CHECKPOINT_EVERY", 25) == 0             # best parameters so far, usable before the run ends
         rb = deepcopy(r); sb = SymRBM(sym.idx, best[2][1:Pr]); expand!(rb, sb)
         atomic_write(out * ".bin", getparams(rb)); atomic_write(out * ".sym", sb.p)
-        PPF[] === nothing || atomic_write(out * ".pp", best[2][Pr+1:end])
+        PPF[] === nothing || atomic_write(out * ".pp", best[2][Pr+1:Pr+npp()])
+        JASF[] === nothing || atomic_write(out * ".jas", ComplexF64.(best[2][Pr+npp()+1:end]))
         if isfinite(best[1])                                   # resume point: current parameters + bookkeeping
             atomic_write(out * ".cur", sym.p); PPF[] === nothing || atomic_write(out * ".ppcur", PPF[].φ)
+            JASF[] === nothing || atomic_write(out * ".jascur", JASF[].v)
             open(out * ".resume.tmp", "w") do f; println(f, it, " ", ηscale, " ", best[1] / l.N, " ", nrev, " ", dshift); end
             mv(out * ".resume.tmp", out * ".resume"; force = true)
         end
@@ -250,6 +310,7 @@ setP!(best[2])                                            # keep the best-energy
 @printf("best sampled E/N = %.6f (S·S %.6f); %d reverts\n", best[1] / l.N, best[1] / 4l.N, nrev)
 atomic_write(out * ".bin", getparams(r)); atomic_write(out * ".sym", sym.p)
 PPF[] === nothing || atomic_write(out * ".pp", PPF[].φ)
+JASF[] === nothing || atomic_write(out * ".jas", JASF[].v)
 open(f -> println(f, iters), out * ".done", "w")
 if l.N <= 20
     E0, ψ = exact_ground_state(l); v = prbm_vector(r, perms); E = real(dot(v, hmul_lattice(v, l)))

@@ -6,3 +6,7 @@ example/output/
 nqs_results/
 __pycache__/
 benchmarks/netket/.venv/
+*.aux
+*.out
+manuscript/*.log
+*.bak

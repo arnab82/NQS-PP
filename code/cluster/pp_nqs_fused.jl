@@ -151,6 +151,9 @@ function main()
             ENV["PG_CHARS"] = strip(read(irrf[1], String))
         end
         get(ENV, "PG_CHARS", "") in ("scan", "auto") && error("PG_CHARS=$(ENV["PG_CHARS"]) but no .irrep file next to $(rbm_file): train with train_projected.jl first")
+        perms = Base.invokelatest(load_spin_parity, perms, replace(rbm_file, r"\.bin$" => ""))   # <stem>.spinparity (train_projected.jl SPIN_PARITY)
+        Main.SAMPLER_BONDS[] = lat.bonds; Main.BOND_MOVE_P[] = env_float("BOND_MOVES", 0.0)   # bond moves in psample (0 = off; Shastry–Sutherland: 0.5)
+        Main.TERM_SIGN[] |> isempty || println("spin-parity projection: ", length(perms), " terms")
         println("point group |G| = $(length(perms)), irrep characters ", get(ENV, "PG_CHARS", "all +1"))
     end
     if haspp           # det F factor: supported by the fast projected contraction only (test/test_pp_contraction_4x4.jl)
@@ -159,6 +162,12 @@ function main()
         metaf = replace(rbm_file, r"\.bin$" => ".ppmeta")
         isfile(metaf) && occursin("MARSHALL=0", read(metaf, String)) && (r.A .= false)     # trained without the Marshall prior
         println("pair-product factor loaded from $ppfile", all(!, r.A) ? " (no Marshall prior)" : "")
+    end
+    jasfile = replace(rbm_file, r"\.bin$" => ".jas")
+    if isfile(jasfile)  # long-range Jastrow (train_projected.jl JASTROW=1): fast projected contraction only
+        (projected && projfast) || error("$jasfile exists: the Jastrow factor needs PROJECTED=1 PROJ_FAST=1")
+        Main.JASF[] = Base.invokelatest(load_jas!, Base.invokelatest(ProjJastrow, lat), jasfile)
+        println("Jastrow factor loaded from $jasfile")
     end
     drawσ(seed) = projected ? Base.invokelatest(psample, r, perms, ns; nchains = env_int("NCHAINS", 64), nburn = env_int("NBURN", 100),
                                                 thin = env_int("THIN", 2), rng = Xoshiro(seed)) :

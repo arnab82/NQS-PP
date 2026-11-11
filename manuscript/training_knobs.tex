@@ -1,0 +1,104 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.6cm,landscape]{geometry}
+\usepackage{booktabs,array,longtable,xcolor,amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\used}{\textcolor{green!45!black}{\textbf{changed}}}
+\newcommand{\dflt}{\textcolor{gray}{default}}
+\newcommand{\todo}{\textcolor{red!70!black}{\textbf{to try}}}
+\title{Training a point-group-projected RBM (\,$\times$ pair product): what limits it, and the controls we have}
+\author{PP-NQS working notes (\texttt{code/train\_projected.jl}), 2026-11-10}
+\date{}
+\begin{document}
+\maketitle
+\noindent An RBM that stalls above the exact energy is limited by one of three things: the \textbf{ansatz} cannot
+represent the state, the \textbf{optimiser} is stuck or throttled, or the \textbf{estimates} are too noisy. Each
+control below is an environment variable of \texttt{train\_projected.jl} (the cluster submit scripts pass them
+through). Status column: \used\ = we have changed it from the default in at least one run; \dflt\ = always at
+its default so far; \todo\ = queued next. Energies are relative to a labelled reference (exact where available).
+Acceptance bar for every state: $\Delta E<1\,\%$, $\langle S^2\rangle<0.05$, $\mathrm{var}/N\approx0$ (here $\lesssim0.05$),
+plain and robust energies agreeing, and on $4\times4$ bands vs the exact state at $t\le0.35$.
+
+\section*{1. Ansatz: can it represent the ground state?}
+\begin{longtable}{L{2.7cm} L{6.0cm} L{2.0cm} L{3.4cm} L{9.6cm}}
+\toprule
+knob & what it does & default & status & evidence so far \\
+\midrule
+\texttt{ALPHA} & hidden units per site ($M=\alpha N$; translation-symmetric filters) & 4 & \used\ (4, 8; controls 16, 32) &
+$J_2=0.5$, C$_{4v}$ only: 6$\times$6 $\alpha=32$ +0.92\,\% (clean), 8$\times$8 $\alpha=16$ fails (+13\,\%) --- more hidden units alone do not fix
+$J_2=0.5$. Triangular 6$\times$6 with pair product: $\alpha=4$ stalls at +8.24\,\%; $\alpha=8$ running (+26\,\% at iteration 300, descending). \\
+\texttt{PP}=1 & multiplies by a pair product $s(\sigma)\det F$, $F_{kl}=f(R_k-r_l)$ (Nomura \& Imada 2021) & off & \used &
+$J_2=0.5$ 6$\times$6: +0.170\,\%, $\langle S^2\rangle=0.003$ (C$_{4v}$ only: fails). Triangular 6$\times$6: +8.2\,\% (cluster C$_{6v}$ +
+120$^\circ$ prior, no pair product: +7.1\,\%) --- no gain yet. \\
+\texttt{PP\_DELTA}, \texttt{PP\_DS}, \texttt{PP\_NOISE} & starting pairing $f$: d-wave amplitude, s-wave shift, complex noise & 1, 0, 0.05 & \dflt\ / \todo\ &
+the default start is a square-lattice d-wave formula; on the triangular lattice it may be a poor start. Next: s-wave
+(\texttt{PP\_DELTA=0 PP\_DS=1}). \\
+\texttt{PP\_SINGLET} & keeps $f(x,y)=f(y,x)$: exact-singlet pair product & off & \used\ (tested) &
+4$\times$4 $J_2=0.5$: +5.2\,\% vs +0.68\,\% unconstrained, worse $\langle S^2\rangle$ (0.15 vs 0.03), minSR failures: left off. \\
+\texttt{PRIOR} & fixed sign / phase in the visible biases: Marshall (\texttt{neel}) or 120$^\circ$ three-sublattice (\texttt{120}) & auto & \used &
+triangular 6$\times$6 (C$_{6v}$, no pair product): +10.1\,\% $\to$ +7.1\,\% with the 120$^\circ$ prior. With the pair product the prior hurts
+(+20.8\,\% at iteration 330 vs +10.4\,\% without). \\
+\texttt{MARSHALL} & Marshall sign prior on/off (bipartite lattices) & on & \used\ (off with \texttt{PP=1}) &
+the pair product carries its own fermionic sign; Marshall off. \\
+\texttt{PG\_CHARS} & symmetry sector of the projection $\psi_P=\sum_g\chi(g)\psi(g\sigma)$; \texttt{scan} tries every 1D irrep & A$_1$ (all +1) & \todo\ (running) &
+never tested at 6$\times$6 triangular: if the ground state is not A$_1$, every run plateaus. Scan running (80 iterations per irrep). \\
+\texttt{COMPLEX} & complex parameters (needed for learned phases) & on & \dflt & frustrated systems need it. \\
+\bottomrule
+\end{longtable}
+
+\section*{2. Optimiser: is it stuck or throttled?}
+\begin{longtable}{L{2.7cm} L{6.0cm} L{2.0cm} L{3.4cm} L{9.6cm}}
+\toprule
+knob & what it does & default & status & evidence so far \\
+\midrule
+\texttt{ETA}, \texttt{ITERS} & learning rate; schedule $\times1$ for the first 30\,\% of \texttt{ITERS}, $\times0.4$ to 70\,\%, $\times0.15$ after &
+0.01, 800 & \used\ (\texttt{ITERS} 600--3000) & triangular $\alpha=4$ plateaued at iteration $\approx$340 of 600, just after the first drop; a warm start
+with a fresh schedule (full rate) did not move it ($+8.1\,\%$), so the schedule is not the limit there. \\
+\texttt{MAX\_STEP} & trust region: caps the norm of one update & 0.05 & \dflt\ / \todo &
+the same cap for $\alpha=8$ (twice the parameters) may slow it; try 0.1 if it stalls. \\
+\texttt{DIAG\_SHIFT} & SR regularisation $\varepsilon$ in $(S+\varepsilon)^{-1}$ & $10^{-3}$ & \dflt & raised automatically after a revert (up to 0.1). \\
+\texttt{SR\_MODE} & SR ($P\times P$) or minSR ($N_s\times N_s$); same update & auto & \dflt & auto picks the cheaper solve. \\
+\texttt{S2\_LAMBDA}, \texttt{S2\_START\_EWIN}, \texttt{S2\_START\_IT} & spin penalty $\lambda\langle S^2\rangle$; optionally off until $E$ is within a fraction of
+\texttt{E\_REF} or until an iteration & 0 (4 in production), off, 0 & \used\ (delayed penalty: new) &
+triangular warm start with the penalty removed: $+8.0\,\%$ (from $+8.24\,\%$) while $\langle S^2\rangle$ rose to 0.1--0.24 --- the penalty is
+not the limit. A cold start with the delayed penalty was stopped early for CPU. \\
+\texttt{S2\_JUMP}, \texttt{VAR\_SPIKE}, \texttt{ETA\_FLOOR}, \texttt{MAX\_CONSEC\_REVERTS} & revert rules for spikes in $\langle S^2\rangle$, variance and energy &
+4, 10, 1/32, 30 & \dflt & protect against blow-ups (fixed the earlier deadlocks); no reverts in the triangular runs. \\
+\texttt{SIGMA0}, \texttt{SEED} & initial weight scale; random start & $0.02\min(1,64/N)$, 1 & \dflt & another seed can escape a bad basin. \\
+\texttt{INIT\_SYM}, \texttt{INIT\_PP}, \texttt{INIT\_FROM} & warm start (same lattice; \texttt{INIT\_SYM} also embeds a smaller even $L$ for square) & --- & \used &
+embedding 6$\times$6 $\to$ 10$\times$10 did not work physically (cold starts instead); triangular warm starts from the $\alpha=4$ plateau used to
+test samples and the penalty. \\
+\bottomrule
+\end{longtable}
+
+\section*{3. Noise: are the estimates good enough?}
+\begin{longtable}{L{2.7cm} L{6.0cm} L{2.0cm} L{3.4cm} L{9.6cm}}
+\toprule
+knob & what it does & default & status & evidence so far \\
+\midrule
+\texttt{N\_SAMPLES} & Monte Carlo samples per iteration (doubled after 60\,\% of \texttt{ITERS}) & 2000 & \used\ (3000--16000) &
+triangular warm start with $4\times$ samples (12\,000): no change ($+8.1$--$8.3\,\%$, var$/N$ 0.24) --- noise is not the limit there. \\
+\texttt{S2\_SUBSET} & samples used for the all-pairs $\langle S^2\rangle$ estimator ($\propto N^2$ per sample) & all & \used\ (500--8000) &
+dominates the cost on large lattices (bilayer 12$\times$12: $\approx$90\,\% of 470\,s/iteration); 500 is enough for the penalty gradient,
+the check measures $\langle S^2\rangle$ on 20\,000. \\
+\texttt{ELOC\_CLIP} & caps $|E_{\rm loc}-\mathrm{median}|$ at $k\times$ mean absolute deviation in the force & 0 (5 in production) & \used &
+needed where local energies are heavy-tailed (the failed $J_2=0.5$ C$_{4v}$ states: var$/N$ 15--68); the logged energy is unclipped. \\
+\bottomrule
+\end{longtable}
+
+\section*{Where the triangular 6$\times$6 stands (36 sites, exact $E/N=-2.2414936$ Pauli)}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+run & $\Delta E$ & $\langle S^2\rangle$ & conclusion \\
+\midrule
+cluster: C$_{6v}$, $\alpha=8$, 120$^\circ$ prior & +7.1\,\% & 0.45 & fails \\
+local: pair product, $\alpha=4$, no prior (600 it., stopped at 425) & +8.24\,\% (plateau) & 0.01--0.06 & ansatz-limited \\
+local: pair product + 120$^\circ$ prior, $\alpha=4$ (stopped at 330) & +20.8\,\% & 0.06 & prior hurts with the pair product \\
+other machine: warm start, $4\times$ samples & +8.1\,\% & 0.01--0.05 & not noise-limited \\
+other machine: warm start, penalty off & +8.0\,\% & 0.1--0.24 & not penalty-limited \\
+local: pair product, $\alpha=8$ & running (+26\,\% at it.\ 300) & 0.17 & expressivity test \\
+local: cold, delayed penalty & stopped (iteration $\approx$70) & --- & superseded by the warm penalty-off test \\
+local: irrep scan & running & --- & symmetry-sector test \\
+\bottomrule
+\end{tabular}
+\end{document}

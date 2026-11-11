@@ -9,11 +9,12 @@ using Printf
 l = lattice_from_env(); l.N <= 20 || error("exact vector only for N ≤ 20")
 VPRIOR[] = phase_prior(l); α = env_int("ALPHA", 4); T = env_bool("COMPLEX", false) ? ComplexF64 : Float64; stem = ENV["STEM"]
 isfile(stem * ".irrep") && (ENV["PG_CHARS"] = strip(read(stem * ".irrep", String)))
-perms = best_point_group(l); sym = SymRBM(l, α * l.m; T = T); read!(stem * ".sym", sym.p); r = rbm_for(l, α * l.m; T = T)
+perms = load_spin_parity(best_point_group(l), stem); sym = SymRBM(l, α * l.m; T = T); read!(stem * ".sym", sym.p); r = rbm_for(l, α * l.m; T = T)
 if isfile(stem * ".pp")
     PPF[] = load_pp!(PairProduct(l), stem * ".pp")
     isfile(stem * ".ppmeta") && occursin("MARSHALL=0", read(stem * ".ppmeta", String)) && (r.A .= false)
 end
+isfile(stem * ".jas") && (JASF[] = load_jas!(ProjJastrow(l), stem * ".jas"))
 expand!(r, sym)
 v = prbm_vector(r, perms); E0, ψ0 = exact_ground_state(l); E = real(dot(v, hmul_lattice(v, l)))
 open(ARGS[1], "w") do f

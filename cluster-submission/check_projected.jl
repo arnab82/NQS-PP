@@ -6,15 +6,17 @@ include(joinpath(@__DIR__, "cluster", "pp_nqs_lib.jl")); include(joinpath(@__DIR
 using Printf, Statistics
 l = lattice_from_env(); VPRIOR[] = phase_prior(l); α = env_int("ALPHA", 8); T = env_bool("COMPLEX", false) ? ComplexF64 : Float64; stem = ENV["STEM"]
 isfile(stem * ".irrep") && (ENV["PG_CHARS"] = strip(read(stem * ".irrep", String)))
-perms = best_point_group(l); sym = SymRBM(l, α * l.m; T = T); read!(stem * ".sym", sym.p); r = rbm_for(l, α * l.m; T = T)
+SAMPLER_BONDS[] = l.bonds; BOND_MOVE_P[] = env_float("BOND_MOVES", 0.0)   # bond moves in psample (0 = off)
+perms = load_spin_parity(best_point_group(l), stem); sym = SymRBM(l, α * l.m; T = T); read!(stem * ".sym", sym.p); r = rbm_for(l, α * l.m; T = T)
 if isfile(stem * ".pp")                    # RBM × pair product (train_projected.jl PP=1)
     PPF[] = load_pp!(PairProduct(l), stem * ".pp")
     isfile(stem * ".ppmeta") && occursin("MARSHALL=0", read(stem * ".ppmeta", String)) && (r.A .= false)
     println("pair-product factor loaded from $(stem).pp", r.A == falses(length(r.A)) ? " (no Marshall prior)" : "")
 end
+isfile(stem * ".jas") && (JASF[] = load_jas!(ProjJastrow(l), stem * ".jas"); println("Jastrow factor loaded from $(stem).jas ($(length(JASF[].v)) classes)"))
 expand!(r, sym)
 tab = ptables(r)
-σs, acc = psample(r, perms, env_int("N_SAMPLES", 8000); nchains = max(32, Threads.nthreads()), nburn = 200, thin = 2,
+σs, acc = psample(r, perms, env_int("N_SAMPLES", 8000); nchains = env_int("NCHAINS", max(32, Threads.nthreads())), nburn = env_int("NBURN", 200), thin = env_int("THIN", 2),
                   rng = Xoshiro(env_int("SEED", 7)), tab = tab)
 n = size(σs, 2); n2 = min(n, env_int("S2_SAMPLES", 2000)); el = zeros(n); s2 = zeros(n2)
 s2idx = round.(Int, range(1, n; length = n2)); s2at = zeros(Int, n); s2at[s2idx] .= 1:n2

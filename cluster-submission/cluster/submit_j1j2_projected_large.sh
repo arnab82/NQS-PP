@@ -43,6 +43,11 @@
 #     SIZES=8 J2S=0.45 PP=1 ./submit_j1j2_projected_large.sh
 #     SIZES=8 J2S=0.5  PP=1 RUN_TAG=pp_from045 INIT_FROM=$J1J2_BASE_DIR/8x8_J20.45/c8l4_pp/rbm_j1j2_8x8_J2_0.45_proj_a8_l4 ./submit_j1j2_projected_large.sh
 # Optional: ALPHA, LAMBDA, ITERS, NS, S2SUB, SEGMENTS, TRAIN_TIME, PG_CHARS (default A1; "scan" tries all 1D irreps).
+# 2026-11-10: SPIN_PARITY=1 adds the spin-parity projection ψ(gσ) + ψ(−gσ) (Nomura & Imada, PRX 11, 031034 (2021)); it
+# matters with PP=1 (the RBM alone is already flip-symmetric). 4×4 J2 = 0.5, RBM × pair product, 400 iterations:
+# +0.68 % → +0.32 % vs exact, about 1.6× the cost per iteration. Use a new RUN_TAG (e.g. RUN_TAG=pp_sp) so it does not
+# resume a run trained without it; INIT_FROM=<stem> warm-starts from such a run. The state saves <stem>.spinparity,
+# which the contraction (pp_nqs_fused.jl) reads, so the dynamics scripts need no change.
 # Output: $BASE_DIR/<L>x<L>_J2<J2>/c<α>l<λ>/ (rbm_*.sym/.bin/.irrep/.log.csv, logs/, check.txt). Send back the folder.
 set -euo pipefail
 NQS_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export NQS_CLUSTER_DIR
@@ -88,7 +93,7 @@ for L in $SIZES; do
         fi
         lat="LATTICE=j1j2 LX=$L LY=$L J2=$J2 COMPLEX=1 ALPHA=$A"
         pre="export PATH=\$HOME/.juliaup/bin:\$PATH OPENBLAS_NUM_THREADS=$CPU_L OMP_NUM_THREADS=1; cd $D"
-        train="$pre; $lat E_REF=$E S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L ${PG_CHARS:+PG_CHARS=$PG_CHARS }ELOC_CLIP=${ELOC_CLIP:-5} ${PPENV}${INITARG}RESUME=1 OUT=$STEM"
+        train="$pre; $lat E_REF=$E S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L ${PG_CHARS:+PG_CHARS=$PG_CHARS }ELOC_CLIP=${ELOC_CLIP:-5} ${PPENV}${INITARG}${SPIN_PARITY:+SPIN_PARITY=$SPIN_PARITY }RESUME=1 OUT=$STEM"
         train+=" $JL --project=$JULIAENV -t $CPU_L $PKG/train_projected.jl"
         chk="$pre; $lat STEM=$STEM N_SAMPLES=100000 S2_SAMPLES=20000 E_REF=$E REF_NAME=$REFNAME"
         chk+=" $JL --project=$JULIAENV -t $CPU_L $PKG/check_projected.jl > $D/check.txt 2>&1;"

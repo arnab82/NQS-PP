@@ -130,12 +130,24 @@ function pp_ratio(pp::PairProduct, ps::PPState, i, j)
         ck = k == a ? ppf(pp, d, u) : ppf(pp, ps.up[k], u)
         s1 += Fi[b, k] * ck; s2 += (q[k] - (k == a)) * ck
     end
-    return -qa * (s1 - Fi[b, a] * s2 / qa), q          # − : reordering sign × change of s(σ)
+    return -qa * s1 + Fi[b, a] * s2, q                 # = −qa (s1 − F⁻¹_ba s2 / qa), without dividing by qa (qa = 0 is
+                                                       # common for d-wave pairing); − : reordering sign × change of s(σ)
+end
+
+"Exchange u (up) ↔ d (down) by a full refactorisation (placeholder state if the new F is singular)."
+function pp_rebuild_exchange!(pp::PairProduct, ps::PPState, u, d)
+    s = zeros(Int, pp.N); s[ps.up] .= 1; s[ps.dn] .= -1; s[u] = -1; s[d] = 1
+    fr = pp_init(pp, s)
+    ps.up, ps.dn, ps.rowof, ps.colof, ps.Finv, ps.logdet, ps.nupd = fr.up, fr.dn, fr.rowof, fr.colof, fr.Finv, fr.logdet, 0
+    return ps
 end
 
 "Apply the exchange (u up, d down) to ps after pp_ratio (Sherman–Morrison row then column update)."
 function pp_apply!(pp::PairProduct, ps::PPState, i, j, ratio, q)
     u, d = ppud(ps, i, j); a = ps.rowof[u]; b = ps.colof[d]; n = length(ps.up); Fi = ps.Finv; qa = q[a]
+    # the two-step update passes through F with only the row replaced, which is singular when qa = 0 even if the final
+    # F′ is not (d-wave pairing): rebuild from scratch then (O(n³), rare)
+    abs(qa) < 1e-8 * max(1.0, maximum(abs, q)) && return pp_rebuild_exchange!(pp, ps, u, d)
     col = Fi[:, a]                                   # F⁻¹ e_a
     @inbounds for k in 1:n, l in 1:n
         Fi[l, k] -= col[l] * (q[k] - (k == a)) / qa
@@ -143,6 +155,10 @@ function pp_apply!(pp::PairProduct, ps::PPState, i, j, ratio, q)
     ps.up[a] = d; ps.rowof[d] = a; ps.rowof[u] = 0
     c = [ppf(pp, ps.up[k], u) for k in 1:n]          # new column b (down now at u), rows already updated
     w = Fi * c; r2 = w[b]                            # F₁⁻¹ c
+    if abs(r2) < 1e-8 * max(1.0, maximum(abs, w))   # ill-conditioned column step: rebuild (rows already moved: undo)
+        ps.up[a] = u; ps.rowof[u] = a; ps.rowof[d] = 0
+        return pp_rebuild_exchange!(pp, ps, u, d)
+    end
     rowb = Fi[b, :]
     @inbounds for k in 1:n, l in 1:n
         Fi[l, k] -= (w[l] - (l == b)) * rowb[k] / r2
@@ -340,7 +356,7 @@ end
     qa = Q[d, a]; fdu = ppf(pp, d, u); fuu = ppf(pp, u, u)
     s1 = Pm[b, u] + Fi[b, a] * (fdu - fuu)
     s2 = T[d, u] + qa * (fdu - fuu) - fdu
-    return -qa * (s1 - Fi[b, a] * s2 / qa)
+    return -qa * s1 + Fi[b, a] * s2                   # no division by qa (see pp_ratio)
 end
 
 "∂ log det F / ∂φ_c = Σ_{k,l: d(R_k, r_l) = c} F⁻¹_{lk}, added (× w) into O."

@@ -127,6 +127,22 @@ triangular(Lx, Ly; J = 1.0, prior = :none) =
                   (0.5, sqrt(3) / 2), [(1, 1, 1, 0, J), (1, 1, 0, 1, J), (1, 1, 1, -1, J)], (s, i, j) -> false)
 
 """
+Anisotropic triangular lattice Lx×Ly: J along a1 and a2, J′ (`Jp`) along a1 − a2 (same geometry as `triangular`).
+J′ = 0 is the square lattice (bonds a1, a2: bipartite, Marshall sign exact), J′ = J the isotropic triangular lattice,
+J′ → ∞ decoupled chains along a1 − a2. `prior = :neel` (default): Marshall sublattice A = (i + j) even, a sign prior
+that is exact at J′ = 0 and kept fixed along a coupling path J′ = 0 → 1 (the a1 − a2 bonds join equal sublattices);
+needs even Lx, Ly. `prior = :chain`: A = i even, the Marshall sign of the decoupled chains along a1 − a2 (exact at
+J = 0, J′ = 1), for the path J = 0 → 1 from the chain side (the a2 bonds join equal sublattices); needs even Lx. The point group is the one that preserves the couplings: C2v-like (|G| = 4) for J′ ≠ J, C6v at J′ = J.
+"""
+function triangular_aniso(Lx, Ly; J = 1.0, Jp = 1.0, prior = :neel)
+    prior === :neel && (iseven(Lx) && iseven(Ly) || error("triangular_aniso PRIOR=neel needs even Lx, Ly (got $Lx×$Ly)"))
+    prior === :chain && (iseven(Lx) || error("triangular_aniso PRIOR=chain needs even Lx (got $Lx)"))
+    build_lattice("triangular_aniso $(Lx)x$(Ly) J=$J Jp=$Jp prior=$prior", Lx, Ly, 1, [(0.0, 0.0)], (1.0, 0.0), (0.5, sqrt(3) / 2),
+                  [(1, 1, 1, 0, J), (1, 1, 0, 1, J), (1, 1, 1, -1, Jp)],
+                  prior === :neel ? ((s, i, j) -> iseven(i + j)) : prior === :chain ? ((s, i, j) -> iseven(i)) : ((s, i, j) -> false))
+end
+
+"""
     phase_prior(l) -> Vector{ComplexF64} or nothing
 
 Visible-bias phase prior for a lattice built with `prior = :p120` (triangular, PRIOR=120): the coplanar 120° state
@@ -302,6 +318,32 @@ function SymRBM(l::Lattice, F::Int; σ0 = 0.05, rng = Random.default_rng(), T::T
     return SymRBM(idx, randp(rng, F * N, σ0, T))
 end
 
+"""
+    dimer_init!(sym, l; Jdimer = 1.0, ε = 1e-3, noise = 1.0) -> sym
+
+Shastry–Sutherland (prior = :dimer): sets filters 1 and 2 of a SymRBM so that the projected state is the dimer-singlet
+product, exact for J′/J ≲ 0.675. With zero biases ψ(σ) = (−1)^{#↓ on A} Π_h 2cosh(Σ_q W_hq σ_q); a hidden unit with
+weight w on the two sites (a, b) of one dimer gives cosh(w(σ_a + σ_b)): 1 for antiparallel, cos(2|w|) for parallel at
+w = i|w|. w = i(π/4)(1 − ε) suppresses parallel dimers by sin(πε/2) (ε = 0 would give exact zeros and divergent
+tanh in the gradient). The dimer prior puts one site of every dimer in A, which gives the singlet signs. Filter 1
+covers the dimer through site 1, filter 2 the dimer through site 2 (the two orientations); translations generate one
+hidden unit per dimer. The other filters are multiplied by `noise` (0: the exact product, up to ε; 1: unchanged small
+random filters, which keeps their gradients nonzero for training from this start). Dimer bonds: coupling `Jdimer`.
+"""
+function dimer_init!(sym, l::Lattice; Jdimer = 1.0, ε = 1e-3, noise = 1.0)
+    occursin("prior=dimer", l.name) || error("dimer_init! needs shastry_sutherland with PRIOR=dimer")
+    nd = count(J -> abs(J - Jdimer) < 1e-12, l.J); nd == l.N ÷ 2 || error("found $nd bonds with J = $Jdimer, expected N/2 dimers (J′ = J?)")
+    N = l.N; F = length(sym.p) ÷ N; F >= 2 || error("dimer_init! needs at least 2 filters")
+    sym.p .*= noise
+    w = im * (π / 4) * (1 - ε)
+    for (f, site) in ((1, 1), (2, 2))
+        k = findfirst(k -> abs(l.J[k] - Jdimer) < 1e-12 && site in l.bonds[k], eachindex(l.bonds))
+        a, b = l.bonds[k]; (l.A[a] ⊻ l.A[b]) || error("dimer ($a, $b) not split by the dimer prior")
+        sym.p[(f - 1) * N + 1:f * N] .= 0; sym.p[(f - 1) * N + a] = w; sym.p[(f - 1) * N + b] = w
+    end
+    return sym
+end
+
 "An RBM evaluator sized for SymRBM(l, F): M = F · (number of cells), Marshall sign from the lattice."
 rbm_for(l::Lattice, F::Int; T::Type = Float64) = RBM{T}(zeros(T, l.N), zeros(T, F * length(l.trans)), zeros(T, F * length(l.trans), l.N), copy(l.A))
 
@@ -330,6 +372,7 @@ function lattice_from_env()
     name == "trimer_lieb" ? trimer_lieb(Lx, Ly; J1 = J1, J2 = J2) :
     name == "trimer_hexagon" ? trimer_hexagon(Lx, Ly; J1 = J1, J2 = J2) :
     name == "j1j2" ? (Lx == Ly || error("j1j2 needs LX == LY"); j1j2_square(Lx; J1 = J1, J2 = J2)) :
+    name == "triangular_aniso" ? triangular_aniso(Lx, Ly; J = J1, Jp = env_float("JP", 1.0), prior = Symbol(env_str("PRIOR", "neel"))) :
     name == "triangular" ? triangular(Lx, Ly; J = J1, prior = env_str("PRIOR", "none") == "120" ? :p120 : :none) :
     name == "honeycomb_j1j2" ? honeycomb_j1j2(Lx, Ly; J1 = J1, J2 = J2, prior = Symbol(env_str("PRIOR", "neel"))) :
     name == "kagome" ? kagome(Lx, Ly; J = J1, prior = Symbol(env_str("PRIOR", "none"))) :

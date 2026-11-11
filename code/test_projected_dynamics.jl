@@ -19,7 +19,7 @@ N = l.N; dt = env_float("DT", 0.05)
 E0, ψ0 = exact_ground_state(l)
 # the state: C4v-projected (complex) RBM from train_projected.jl, as an exact vector (no sampling, no truncation)
 stem = ENV["STEM"]; isfile(stem * ".irrep") && (ENV["PG_CHARS"] = strip(read(stem * ".irrep", String)))
-perms = best_point_group(l); sym = SymRBM(l, env_int("ALPHA", 4) * l.m; T = ComplexF64); read!(stem * ".sym", sym.p)
+perms = load_spin_parity(best_point_group(l), stem); sym = SymRBM(l, env_int("ALPHA", 4) * l.m; T = ComplexF64); read!(stem * ".sym", sym.p)
 rr = rbm_for(l, env_int("ALPHA", 4) * l.m; T = ComplexF64); expand!(rr, sym); ψd = prbm_vector(rr, perms)
 @printf("projected RBM: E/N = %.8f (Pauli), fidelity with exact ground state %.5f\n",
         real(dot(ψd, hmul_lattice(ψd, l))) / N, abs2(dot(ψ0, ψd)))
