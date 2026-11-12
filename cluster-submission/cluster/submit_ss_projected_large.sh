@@ -24,7 +24,9 @@
 #   DRY_RUN_SUBMIT=1 SIZES="8 10" ./submit_ss_projected_large.sh
 #   SIZES="8 10" ./submit_ss_projected_large.sh
 # Optional: SIZES (8 10), JPS (0.63 0.72 0.80), ALPHA, LAMBDA, ITERS, NS, S2SUB, SEGMENTS, TRAIN_TIME, TRAIN_CPUS,
-# TRAIN_MEM, PG_CHARS (default irrep1; "scan" tries the four 1D irreps), BOND_MOVES (0.5).
+# TRAIN_MEM, PG_CHARS (default irrep1; "scan" tries the four 1D irreps), BOND_MOVES (0.5), RUN_TAG (folder c4l4_<tag>),
+# TRAIN_NCHAINS (16), TRAIN_NBURN (100): one chain per thread with 30 burn-in sweeps (the trainer default) left the
+# 64-CPU runs of 2026-11-11 at +2–4 % with ⟨S²⟩ 0.15–0.57; 16 chains is what the laptop runs used.
 set -euo pipefail
 NQS_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export NQS_CLUSTER_DIR
 PKG="$(cd "$NQS_CLUSTER_DIR/.." && pwd)"
@@ -49,7 +51,7 @@ for L in $SIZES; do
     NS_L="${NS:-$ns}"; S2_L="${S2SUB:-$s2}"; IT_L="${ITERS:-$it}"
     for JP in $JPS; do
         read -r E REFNAME <<< "$(eref "$L" "$JP")"
-        D="$BASE_DIR/ss_${L}x${L}_jp${JP}/c${A}l${LAM}"; [ "$DRY_RUN_SUBMIT" = 1 ] || mkdir -p "$D/logs"
+        D="$BASE_DIR/ss_${L}x${L}_jp${JP}/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}"; [ "$DRY_RUN_SUBMIT" = 1 ] || mkdir -p "$D/logs"
         STEM="$D/rbm_ss_${L}x${L}_jp${JP}_proj_a${A}_l${LAM}"
         pre="export PATH=\$HOME/.juliaup/bin:\$PATH OPENBLAS_NUM_THREADS=$CPU_L OMP_NUM_THREADS=1; cd $D"
         if [ "$JP" = 0.63 ]; then            # exact dimer product: written, not trained
@@ -58,7 +60,7 @@ for L in $SIZES; do
             SEGJ=1; TTJ=04:00:00
         else
             lat="LATTICE=shastry_sutherland LX=$C LY=$C J1=1 J2=$JP PRIOR=neel COMPLEX=1 ALPHA=$A BOND_MOVES=$BM"
-            train="$pre; $lat ${E:+E_REF=$E} S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L VAR_SPIKE=100 PG_CHARS=${PG_CHARS:-irrep1} RESUME=1 OUT=$STEM"
+            train="$pre; $lat ${E:+E_REF=$E} S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L VAR_SPIKE=100 PG_CHARS=${PG_CHARS:-irrep1} TRAIN_NCHAINS=${TRAIN_NCHAINS:-16} TRAIN_NBURN=${TRAIN_NBURN:-100} RESUME=1 OUT=$STEM"
             SEGJ=$SEG; TTJ=$TT
         fi
         [ "$E" = nan ] && train="${train/E_REF=nan /}"

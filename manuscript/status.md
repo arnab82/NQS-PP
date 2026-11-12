@@ -2,6 +2,17 @@
 
 Last updated: 2026-11-11 (night). Update this file as results come in and push it with the results.
 
+**PP-QMC (2026-11-11).** For the sign-free models the saved W(t) is contracted with a valence-bond projector QMC
+ground state (`code/qmc/vb_pp_qmc.jl`, `code/cluster/pp_qmc_contract.jl`, `submit_pp_qmc.sh`).
+- Sampler: loop updates (Sandvik & Evertz 2010). 4×4, 40k samples: S(M) and E/N within ≈ 1σ of exact for m = 10–40 N.
+  The earlier single-bond Metropolis sampler gave correlated samples (S(M) 2 % low) and is no longer used.
+- Kernel `contract_vb_fast!`: closed form per string and configuration (O(Pauli weight) bit operations); equals the
+  loop-walking kernel to 2e-15 (`code/qmc/test_fast_kernel_4x4.jl`, now in `test/run_tests.sh`), 100–200× faster on
+  4×4. The first Big Red probe (old kernel, bilayer 6×6) needed 2220 s for t = 0.2 with 50 samples.
+- 4×4 vs the exact contraction of the same W(t), 8000 samples: max |Δ| 0.009–0.011, rms 0.67–0.92σ.
+- Bilayer 6×6×2 probe with the fast kernel: to rerun on Big Red (`PROBE=1 ./submit_pp_qmc.sh`).
+- Cost vs CAMPS-PP (8×8 square): ≈ 60 h (40 h DMRG + 20 h contraction) vs ≈ 1.5 h for PP-NQS (README, "Cost").
+
 **Changes 2026-11-10/11.**
 
 - **System 3 is now Shastry–Sutherland** (J′/J = 0.63 dimer, 0.72 plaquette, 0.80 Néel), replacing the triangular
@@ -137,10 +148,10 @@ How to fill in a cell: E/N as ΔE/|E| against the named reference, ⟨S²⟩, va
 | L | Literature | Our ground state | Our dynamics / bands |
 |---|---|---|---|
 | 4 | our SSE −0.8057014(80) | done: C4v-projected real α = 8: +0.052 %, ⟨S²⟩ 0.013; complex α = 8 ≈ SSE energy, ⟨S²⟩ ≈ 0 | — |
-| 6 | our SSE: running (Quartz) | done: projected complex α = 8, λ = 4: E/N −0.791371, ⟨S²⟩ 0.033 | **to resubmit**: the contraction failed in the lost-W incident (42 tasks, read errors) and was never resubmitted; old folder to set aside, fresh propagation + contraction on Quartz (commands of 2026-11-10) |
+| 6 | our SSE −0.7918724(60) (4 runs) | done: projected complex α = 8, λ = 4: E/N −0.791371, ⟨S²⟩ 0.033 | **done (1e-6 + w8, t ≤ 0.3):** vs Lohöfer et al. 2015 (QMC 2×20×20, digitized Fig. 3): C₊ gap at (π,π) 2.43 vs 2.34 J, C₊ (π,0) 2.91 vs 2.83 J, C₋ (π,0) 2.75 vs 2.87 J, C₋ (0,0,π) 2.42 vs 2.31 J; S(k) profiles close; S(Q)/N 0.06755(10) vs our SSE 0.06719(12). Figures `PP-Dynamics/NQS/bilayer_analysis/fig_bilayer_c8l4_6_*.png`. PP-QMC on the same W(t): probe pending |
 | 8 | our SSE −0.7886298(75) | **done** (2000 iterations): **+0.110 %** vs our SSE (robust +0.110 / +0.108 %), ⟨S²⟩ 0.097, var/N 0.10 | first W(t) lost (incident above); re-propagation (1e-6 + w8, t ≤ 0.4) on Quartz (480 GB), contraction chained |
 | 10 | our SSE −0.7874763 | running (Big Red, stage 1 of 3): iteration 1055, E/N −0.786583, **+0.113 %**, ⟨S²⟩ 0.22 (its `check.txt`, +2.3 %, is from an earlier state) | the 1e-6 + w8 propagation ran out of memory on Big Red after t = 0.30 (127 GB); the queued contraction (16 tasks) will use t ≤ 0.30. Re-propagation to t = 0.35 on Quartz (480 GB) **to submit** (deterministic: rewrites t ≤ 0.30 identically) |
-| 12 | our SSE −0.7870264 | running (Big Red, restarted with S² subset 500, 96 CPUs): iteration 521, E/N −0.775695, +1.44 %, ⟨S²⟩ 0.43 (early) | re-propagation (5e-6 + w8) running on Big Red (19 h on 2026-11-10); contraction (12 tasks) chained to it and to the training check |
+| 12 | our SSE −0.7870264 | **dropped (2026-11-11): the bilayer stops at 10×10.** Jobs already on Big Red are left running (possible later use), no new 12×12 runs; training had reached iteration 521 (+1.44 %, ⟨S²⟩ 0.43) | — |
 | ∞ / QMC sizes | critical point J⊥/J = 2.52181(3) (Wang, Beach & Sandvik 2006); QMC + MaxEnt S(k,ω) at J⊥/J = 1 and 2, bond-operator and spin-wave theory (Lohöfer et al. 2015) | — | compare k_z = 0, π bands with Lohöfer et al. at J⊥/J = 1 |
 
 ## 3. Shastry–Sutherland (dimer J = 1, nearest-neighbour J′)
@@ -178,7 +189,7 @@ the dimer start is a zero-gradient trap at 0.72 (it is an exact excited state th
 | 6 | exact −0.503810 (Schulz et al.); CNN −0.50185(1) (Choo et al. 2019); exact Lanczos S(q,ω): Ferrari & Becca 2018, Suppl. Fig. 5 (read off the figure: 0.78 J and 1.33 J at (π,0), 0.50 J at (π,π), 1.45 J at (2π/3,π/3)) | **RBM × pair product (C4v, α = 8, λ = 4, no Marshall prior, `c8l4_pp`): E/N −0.502952, +0.170 % vs exact, ⟨S²⟩ 0.0030, var/N 0.039, robust +0.172 / +0.179 % — passes.** C4v only (`c8l4`): fails (+6.6 %, var/N 68, ⟨S²⟩ 1.0). C4v only: α = 16 +0.95 %, α = 32 +0.92 % (both fail). **Spin parity**: warm start from the pair-product state, 600 iterations here, no gain so far (≈ +0.17 % both ways; the state is already a near-singlet); cold starts with and without on Big Red (`c8l4_pp_sp`) | `c8l4` (failed state) dynamics unusable: C(r = 1, t = 0.2) = −12 ± 12. Old α = 4 state (⟨S²⟩ 0.49): X = 0.74 ± 0.13 J vs Lanczos 0.78 J, but at M 54 % of the weight sits at ω < 0 (spin contamination). **Pair-product state** (Quartz, 2026-11-10): w8 propagation at t = 0.45 after 21.6 h (0.85 × 10⁹ strings, 172 GB, growth per step falling 2.1 → 1.3×), t = 0.6 expected 12 Nov; w10 at t = 0.35 (1.12 × 10⁹, 204 GB), likely stops near t ≈ 0.4–0.45 on memory; contraction (4 × 24 tasks) chained (afterany: uses whatever t was reached) |
 | 8 | −0.498886(1) RBM + pair product (Nomura & Imada 2021, Table I; −0.498460(6) with a 4×4 sublattice f); −0.49896348 (VarBench, Wu et al. 2024, lowest V-score); −0.49855(1) VMC + 1 Lanczos step (Hu, Becca, Parola & Sorella 2013) | C4v only fails (`c8l4`: var/N 15.6, ⟨S²⟩ 0.60; `c16l4_a16`: +13.4 %, ⟨S²⟩ 1.76). **RBM × pair product (`c8l4_pp`)**: stage 1 hit its 24 h limit at iteration 1437, E/N −0.487235 (**+2.3 %** vs Nomura & Imada), ⟨S²⟩ 0.10; stage 2 running, check `jc_8_0.5_pp` after it. With spin parity (`c8l4_pp_sp`): Big Red | old α = 4 state (⟨S²⟩ 0.82): 52 % of the weight at ω < 0 at M; elsewhere the extraction converges. Pair-product state: w8 propagation at t = 0.40 (0.72 × 10⁹, 104 GB, t = 0.6 ≈ 13 Nov), w10 at t = 0.30 (Quartz); contraction submitted by hand after the check |
 | 10 | −0.497629(1) RBM + pair product (Nomura & Imada 2021); −0.497437(7), ⟨S²⟩ 0.038, GCNN (Roth et al. 2023); −0.49718(1) VMC + 1 Lanczos step (Hu et al. 2013) | C4v only (`c8l4`): stopped at iteration 2309, +4.98 %, ⟨S²⟩ 0.98 (failed/cancelled; its contractions failed for want of a finished state). **RBM × pair product** with and without spin parity: Big Red (2026-11-11, 3 × 48 h) | 1e-6 + w6 done; 2e-6 + w8 from the earlier run |
-| 12 | — | C4v only: stopped at iteration 982, ⟨S²⟩ 0.43 (cancelled). Pair product: after 8×8 and 10×10 | — |
+| 12 | — | **dropped (2026-11-11): J2 = 0.5 stops at 10×10.** C4v-only run had stopped at iteration 982, ⟨S²⟩ 0.43 (cancelled) | — |
 | ∞ | ≈ −0.4968 (Gong et al. 2014, DMRG); S(k,ω) (Ferrari & Becca 2018) | — | — |
 
 **Old α = 4 square-Heisenberg runs (8–12), analysed 2026-11-08.** These states are not singlets: ⟨S²⟩ grows with L,

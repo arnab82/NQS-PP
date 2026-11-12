@@ -52,7 +52,7 @@ for run in $RUNS; do
     PTT="${PROP_TIME:-$PTT}"; NCH="${N_CHUNKS:-$NCH}"; NS="${N_SAMPLES:-$NS}"; CPU="${CHUNK_CPUS:-$CPU}"
     MEM="${CHUNK_MEM:-$MEM}"; TT="${TASK_TIME:-$TT}"
     PR=neel; [ "$JP" = 0.63 ] && PR=dimer
-    D="$BASE_DIR/ss_${L}x${L}_jp${JP}/c${A}l${LAM}"; STEM="$D/rbm_ss_${L}x${L}_jp${JP}_proj_a${A}_l${LAM}"
+    D="$BASE_DIR/ss_${L}x${L}_jp${JP}/c${A}l${LAM}${RUN_TAG:+_$RUN_TAG}"; STEM="$D/rbm_ss_${L}x${L}_jp${JP}_proj_a${A}_l${LAM}"
     LATENV="LATTICE=shastry_sutherland LX=$C LY=$C J1=1 J2=$JP PRIOR=$PR BOND_MOVES=$BM"
     if has_stage prop || has_stage contract; then
         submit_dyn_run "$L" "$CUT" "$W" "$TMAX" "$D" "$STEM" "ss_${L}x${L}_jp${JP}_cut${CUT}_w${W}_a${A}" \

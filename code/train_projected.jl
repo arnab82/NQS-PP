@@ -77,6 +77,11 @@ resume && isfile(out * ".irrep") && (ENV["PG_CHARS"] = strip(read(out * ".irrep"
 # σ0 = 0.02·min(1, 64/N) keeps the spread ≈ 0.3 rad at every size (acceptance > 0.9 at the start). Fresh starts only.
 σinit = env_float("SIGMA0", 0.02 * min(1.0, 64 / l.N))
 SAMPLER_BONDS[] = l.bonds; BOND_MOVE_P[] = env_float("BOND_MOVES", 0.0)   # bond moves in psample (0 = off)
+# Markov chains per training iteration (each restarts from a random configuration) and their burn-in sweeps. The default
+# (one chain per thread, 30 sweeps) leaves 64-thread cluster jobs with ~60 samples per chain, many before equilibration:
+# Shastry–Sutherland 0.72 / 0.80 trained there to +2–4 % and ⟨S²⟩ 0.15–0.57 vs +0.4 % locally with 16 chains (2026-11-11).
+const TRAIN_NCHAINS = env_int("TRAIN_NCHAINS", max(16, Threads.nthreads()))
+const TRAIN_NBURN = env_int("TRAIN_NBURN", 30)
 perms = best_point_group(l)              # full point group of the cluster (C4v square, C6v kagome, ...)
 if env_str("PG_CHARS", "") == "auto"     # small clusters: take the irrep of the exact ground state
     E0x, ψx = exact_ground_state(l); PG_CHARS[] = round.(ground_state_chars(ψx, perms, l.N))
@@ -242,6 +247,7 @@ for it in it0+1:iters
     η = ηscale * η0 * (fr < 0.3 ? 1.0 : fr < 0.7 ? 0.4 : 0.15)
     result = try
         psr_step!(r, sym, perms, l.bonds, l.J; nsamples = fr < 0.6 ? ns : 2ns, η = η, rng = rng,
+                  nchains = TRAIN_NCHAINS, nburn = TRAIN_NBURN,
                   max_step = env_float("MAX_STEP", 0.05), diag_shift = dshift, eloc_clip = env_float("ELOC_CLIP", 0.0),
                   s2_lambda = λit, s2_subset = s2sub, measure_s2 = λit != 0 || it == 1 || it % 10 == 0, sr_mode = srmode)
     catch err

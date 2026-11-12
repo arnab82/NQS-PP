@@ -7,6 +7,7 @@ cp "$C"/{nqs_core.jl,projected.jl,pairproduct.jl,train_projected.jl,check_projec
 cp "$C"/env/{Project.toml,Manifest.toml,setup_env.sh} "$P/env/"
 for f in "$C"/cluster/*; do cp "$f" "$P/cluster/"; done
 cp "$C/tools/sse_bilayer.jl" "$P/bilayer_tools/"
+mkdir -p "$P/qmc"; cp "$C"/qmc/{vb_pp_qmc.jl,test_fast_kernel_4x4.jl} "$P/qmc/"   # PP-QMC (cluster/pp_qmc_contract.jl includes ../qmc/)
 echo "synced code/ -> cluster-submission/"
 # package copy of the pair-product contraction test (paths relative to the package root)
 sed -e 's|joinpath(ROOT, "code", "cluster", |joinpath(ROOT, "cluster", |g' -e 's|joinpath(ROOT, "code", "projected.jl")|joinpath(ROOT, "projected.jl")|' \

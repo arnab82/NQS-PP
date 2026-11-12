@@ -30,7 +30,7 @@ end
 # single-site Paulis: 0 = I, 1 = X, 2 = Y, 3 = Z, from the (z, x) bits of a Hermitian Pauli string
 @inline pcode(z::Bool, x::Bool) = x ? (z ? 2 : 1) : (z ? 3 : 0)
 "Pauli code (0 I, 1 X, 2 Y, 3 Z) of site s in the string with bit masks x, z."
-@inline function site_code(x::UInt64, z::UInt64, s::Int)
+@inline function site_code(x::Unsigned, z::Unsigned, s::Int)
     xb = isodd(x >> (s - 1)); zb = isodd(z >> (s - 1))
     return xb ? (zb ? 2 : 1) : (zb ? 3 : 0)
 end
@@ -45,7 +45,7 @@ end
 @inline dimer_ev(α::Int, β::Int) = (α == 0 && β == 0) ? 1.0 : (α == β && α != 0 ? -1.0 : 0.0)
 
 "Product of the good-dimer expectation values, the index of the first bad dimer and the number of bad dimers."
-function dimer_scan(x::UInt64, z::UInt64, dimers)
+function dimer_scan(x::Unsigned, z::Unsigned, dimers)
     g = 1.0; bad = 0; nbad = 0
     for k in eachindex(dimers)
         p, q = dimers[k]
@@ -68,7 +68,7 @@ function contract_dimers(W, dimers, partner, N, μ)
     Threads.@threads for t in 1:nt
         Ct = Cs[t]
         for e in t:nt:W.n
-            x = UInt64(W.x[e]); z = UInt64(W.z[e]); cP = W.c[e]
+            x = W.x[e]; z = W.z[e]; cP = W.c[e]           # word type of the operator (UInt64, UInt128, …)
             g, bad, nbad = dimer_scan(x, z, dimers)
             nbad == 1 || continue
             sa, sb = dimers[bad]
@@ -85,7 +85,7 @@ end
 
 c = parse(Int, ARGS[1]); tmax = parse(Float64, ARGS[2]); out = ARGS[3]
 l = lattice_from_env(); l === nothing && error("set LATTICE")
-N = l.N; N <= 64 || error("dimer_pp_exact.jl: N ≤ 64 (UInt64 words)"); dt = env_float("DT", 0.05)
+N = l.N; dt = env_float("DT", 0.05)
 cutoff = env_float("PAULI_CUTOFF", 1e-5); wmax = env_int("WEIGHT_TRUNCATION", 0)
 tr = wmax > 0 ? CompositeTruncation([CoeffTruncation(cutoff), WeightTruncation(wmax)]) : CoeffTruncation(cutoff)
 J1 = env_float("J1", 1.0)
@@ -116,10 +116,18 @@ Ws = map((:x, :z)) do ch
     ch == :x ? (W0[PauliBasis{N,WT}(WT(0), WT(1) << (c - 1))] = 1.0) : (W0[PauliBasis{N,WT}(WT(1) << (c - 1), WT(0))] = 1.0)
     SparsePauliVector(W0; capacity_factor = 8.0)
 end
-@printf("%s: %d dimers, source %d, cutoff %.1e, weight %d, dt %.3f, t ≤ %.2f, %d threads\n", l.name, length(dimers), c, cutoff, wmax, dt, tmax, Threads.nthreads())
+maxterms = env_int("MAX_TERMS", 0)            # > 0: stop cleanly before a step whose projected size (current × last growth) exceeds it
+@printf("%s: %d dimers, source %d, cutoff %.1e, weight %d, dt %.3f, t ≤ %.2f, %d threads, max terms %d\n", l.name, length(dimers), c, cutoff, wmax, dt, tmax, Threads.nthreads(), maxterms)
+nprev = 1
 open(out, "w") do io
     println(io, "time,site,xx_re,xx_im,zz_re,zz_im,n_terms_x,n_terms_z")
     for step in 0:round(Int, tmax / dt)
+        ncur = maximum(W -> W === nothing ? 0 : W.n, Ws)
+        if step > 1 && maxterms > 0 && ncur * max(ncur / nprev, 1.0) > maxterms
+            @printf("STOPPED at t=%.2f: |W| = %d, next step projected %.3g > MAX_TERMS = %d (all steps so far are written)\n",
+                    (step - 1) * dt, ncur, ncur * ncur / nprev, maxterms); flush(stdout); break
+        end
+        global nprev = max(ncur, 1)
         t0 = time(); step > 0 && foreach(W -> W === nothing || strang_step!(W, H_terms, dt, tr), Ws); tp = time() - t0
         Cx = Ws[1] === nothing ? fill(complex(NaN), N) : contract_dimers(Ws[1], dimers, partner, N, 1)
         Cz = Ws[2] === nothing ? fill(complex(NaN), N) : contract_dimers(Ws[2], dimers, partner, N, 3)
