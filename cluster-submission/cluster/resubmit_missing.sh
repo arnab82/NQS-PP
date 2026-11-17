@@ -10,10 +10,12 @@
 #   APPLY=1 CANCEL="..." J2=0.5 RUN_TAG=pp_sp1112gf ./resubmit_missing.sh
 # Other settings are passed through to the submit script unchanged; give the same ones as the original submission
 # (e.g. DISCARD_BAD_CHAINS=1 N_SAMPLES=500 RUNS="8:1e-6:10:0.3"). Defaults below are the 16 Nov 2026 8x8 runs.
+# OFFSET=100: submit the missing tasks as k+100 (own seeds, own files) -- a second copy on another cluster that writes to
+# the same results folder without colliding with tasks 1..NTASK; whichever finishes first is used, the rest are extra samples.
 set -u
 cd "$(dirname "$0")"
 L="${L:-8}"; CUT="${CUT:-1e-6}"; W="${W:-10}"; T_END="${T_END:-0.3}"; NTASK="${NTASK:-24}"
-J2="${J2:?set J2}"; RUN_TAG="${RUN_TAG:?set RUN_TAG}"; CANCEL="${CANCEL:-}"
+J2="${J2:?set J2}"; RUN_TAG="${RUN_TAG:?set RUN_TAG}"; CANCEL="${CANCEL:-}"; OFFSET="${OFFSET:-0}"
 BASE_DIR="${BASE_DIR:-/N/slate/$USER/PP-NQS/j1j2-projected}"
 R="$BASE_DIR/${L}x${L}_J2${J2}/c8l4_${RUN_TAG}/dyn_cut${CUT}_w${W}/results"
 export DISCARD_BAD_CHAINS="${DISCARD_BAD_CHAINS:-1}" N_SAMPLES="${N_SAMPLES:-500}" RUNS="${RUNS:-${L}:${CUT}:${W}:${T_END}}"
@@ -30,10 +32,10 @@ for obs in xtx ztz; do
         else
             echo "  $obs task $k: no file"
         fi
-        m+=("$k")
+        m+=("$((k + OFFSET))")
     done
     MISS[$obs]=$(IFS=,; echo "${m[*]}")
-    echo "$obs: $(( NTASK - ${#m[@]} ))/$NTASK complete; to rerun: ${MISS[$obs]:-none}"
+    echo "$obs: $(( NTASK - ${#m[@]} ))/$NTASK complete; to submit (task ids, offset $OFFSET): ${MISS[$obs]:-none}"
 done
 run() { echo "+ $*"; [ "${APPLY:-0}" = 1 ] && eval "$@"; }
 [ -n "$CANCEL" ] && run scancel $CANCEL
