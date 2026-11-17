@@ -11,7 +11,7 @@ run_case() {   # lat L J2 alpha iters wdir wlabel ns
   local lat=$1 L=$2 j2=$3 a=$4 it=$5 wd=$6 wl=$7 ns=$8; local st=states/${lat}${L}_a$a
   [ -f $st.done ] || LATTICE=$lat LX=$L LY=$L J2=$j2 ALPHA=$a COMPLEX=1 ITERS=$it N_SAMPLES=2000 SEED=1 OUT=$st \
     julia -t 8 --project=$E /Users/arnab/arnab/workspace/NQS-PP/scripts/train_projected.jl > $st.train.log 2>&1
-  STEM=$st LATTICE=$lat LX=$L LY=$L J2=$j2 N_SAMPLES=20000 S2_SAMPLES=2000 julia -t 8 --project=$E /Users/arnab/arnab/workspace/NQS-PP/scripts/check_projected.jl > $st.check.txt 2>&1
+  STEM=$st LATTICE=$lat LX=$L LY=$L J2=$j2 ALPHA=$a COMPLEX=1 N_SAMPLES=20000 S2_SAMPLES=2000 julia -t 8 --project=$E /Users/arnab/arnab/workspace/NQS-PP/scripts/check_projected.jl > $st.check.txt 2>&1
   for k in 1 2 3 4; do
     LATTICE=$lat LX=$L LY=$L NX=$L J2=$j2 ALPHA=$a COMPLEX=1 PROJECTED=1 PROJ_FAST=1 RBM_FILE=$st.bin OBSERVABLE=ztz \
       W_DIR=$wd W_LABEL=$wl T_MAX=0.3 N_SAMPLES=$ns NCHAINS=16 RESAMPLE=1 SEED=$((100 * k)) SAMPLE_N_CHUNKS=4 TASK_ID=$k \
