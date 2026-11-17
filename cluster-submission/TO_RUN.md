@@ -128,7 +128,7 @@ xtx 9038673, ztz 9038674, post 9038675. pp_nqs_fused.jl + deps updated on Big Re
 
 **2026-11-15, 8×8 J1–J2 J2 = 0.5 to t = 0.50 (w10, 1e-6), user request** (4×4 exact test: rank 2 on NQS data improves from
 0.12 J error at t ≤ 0.25 to 0.03 J at t ≤ 0.40):
-- Stage 1 (Quartz, queued, not yet started): split propagation from W(t = 0.40) (step 8), NPARTS = 6, 2 channels → 12 jobs
+- Stage 1 (Quartz; 2026-11-16 22:30: xtx 12907078–82 running 19–26 h, ztz 12907083–88 running 1–17 h, 1 of 12 `_t10` files written; job 12907077 presumably the finished part): split propagation from W(t = 0.40) (step 8), NPARTS = 6, 2 channels → 12 jobs
   `pps_{xtx,ztz}_8x8_05_p1..6` (480G, 96 h), parts written into the same scratch `W/` as `W_<label>_p<i>of6_t{9,10}.bin`.
 - Stage 2 (Big Red, only when 12 files `W_*_p*of6_t10.bin` exist): new tasks 101–220 × 100 samples to t = 0.5:
   `DISCARD_BAD_CHAINS=1 FORCE_SUBMIT=1 ARRAY=101-220 N_SAMPLES=100 TASK_TIME=48:00:00 CHUNK_MEM=200G STAGE=contract J2S=0.5 RUN_TAG=pp_sp1112gf RUNS="8:1e-6:10:0.5"`
@@ -138,7 +138,7 @@ xtx 9038673, ztz 9038674, post 9038675. pp_nqs_fused.jl + deps updated on Big Re
 **2026-11-16, Big Red — 8×8 J1–J2 J2 = 0.5 and 0.45 contraction with bad-region chains discarded** (`DISCARD_BAD_CHAINS=1`,
 margin 0.5 per site above the median chain). States copied from the Mac (md5 verified on Big Red): J2 = 0.5 →
 `8x8_J20.5/c8l4_pp_sp1112gf` (12 Nov state, spin parity 1); J2 = 0.45 → `8x8_J20.45/c8l4_pp_sp1114gf` (14 Nov snapshot,
-no spin parity). W linked from scratch. w10 1e-6, t ≤ 0.3, 24 × 500 samples per channel. Job IDs: (pending).
+no spin parity). W linked from scratch. w10 1e-6, t ≤ 0.3, 24 × 500 samples per channel. Job IDs (Big Red squeue 2026-11-16 ~23:00, all PD on Priority): contraction arrays J2 = 0.5: 9064552 (xtx)/9064553 (ztz), post 9064554 (confirmed: tasks 1–24 each have their own JobId, i.e. they started and were requeued); J2 = 0.45: 9064563/9064564, post 9064565. 41 (0.5) and 35 (0.45) task CSVs already on disk, last written 19:33 — tasks probably requeued after the Slurm outage. Also queued: PP-QMC square 9068701/9068702 (post 9068703), DMRG 8×8 9067634–36, older 9060128_25/9060129, 9050941–43, 9038675, 9036342, 10×10 8962889–94.
 These supersede the unfiltered c8l4_pp_sp1112 / c8l4_pp_sp contractions for the paper.
 
 ## Handed off (10×10 package, not run by us)
