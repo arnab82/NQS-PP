@@ -182,6 +182,25 @@ $t\le0.5$ (shaded); lines: rank-1 model continued to $t=2$. (a) Real, (b) imagin
 dashed: the path of \cref{fig:tfim}.}
 \label{fig:tfim-fullbz}
 \end{figure}
+\Cref{fig:tfim-spec} collects the 30$\times$30 spectrum: one pole carries the weight at every momentum (ranks 1--3 coincide), $S^{zz}(\mathbf k)$
+falls by a factor 50 from $\Gamma$ to M, and the time--momentum map shows the data ($t\le0.5$) continuing smoothly into the one-pole model.
+\Cref{fig:tfim-heat} shows the same spectrum for $L=8$--30, all on $t\le0.5$: the band is converged in $L$ away from $\Gamma$ (X 6.9, M 9.8\,$J$)
+and only the $\Gamma$ gap moves with size.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_spectrum.pdf}
+\caption{TFIM, $30\times30$, $g_c=3.044$, along $\Gamma$--X--M--$\Gamma$. (a) $S^{zz}(\mathbf k,\omega)$ from PSD-Prony rank 1 on $t\le0.5$, each $\mathbf k$
+normalised (Gaussian $\sigma=0.4\,J$); circles: pole, bars: jackknife over 8 blocks of 3 tasks. (b) Dominant pole from ranks 1, 2 and 3. (c) Static
+structure factor. (d) ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$: data for $t\le0.5$ (below the line), rank-1 model above.}
+\label{fig:tfim-spec}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_heatmaps.pdf}
+\caption{TFIM at $g_c$: $S^{zz}(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ for $L=8$--30, PSD-Prony rank 1 on $t\le0.5$, each $\mathbf k$
+normalised; circles: pole with jackknife error (8 blocks; 4 for $L\le16$).}
+\label{fig:tfim-heat}
+\end{figure*}
 
 \subsection{Square Heisenberg model}
 \paragraph{Ground state.} 6$\times$6: $+0.12\,\%$ vs the exact energy \cite{SchulzZimanPoilblanc1996}, $\langle S^2\rangle=0.024$; 8$\times$8:
