@@ -11,6 +11,7 @@ import protocol_bands as pb
 import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 PI = np.pi; WIN = os.environ.get("WIN", "1.2"); TWIN = pb.TCODE[WIN]
+BIL_POLES = "poles_t035"      # bilayer 8x8x2: t <= 0.35 (user 2026-11-16: at t <= 0.30 rank 2 splits the k_z = 0 X line; t <= 0.35 resolves one line)
 OUTF = ps.FIGROOT   # ps.save() puts each figure in its system folder (paper_style.FOLDER)
 ps.apply()
 
@@ -79,8 +80,20 @@ def fig_ss():
     fig, ax = plt.subplots(1, 3, figsize=(ps.WIDTH_2COL, 2.6), sharey=True, gridspec_kw=dict(wspace=0.08))
     for k, (jp, a) in enumerate(zip(("0.63", "0.72", "0.80"), ax)):
         name = f"ss_8_{jp}"; c = pb.SYS[name]; D = pd.read_csv(os.path.join(pb.OUT, f"{name}_lines.csv"))
-        im = heat(a, name, 8, c["nodes"], WIN, 2.0)
         pts, xs, ticks = pb.path_points(8, c["nodes"]); xs, v, e = D.x.values, D[f"w{WIN}"].values.copy(), D[f"sd{WIN}"].values
+        if jp == "0.63":
+            # dimer phase: the exact ground state is known (dimer product), so W(t) is contracted with it directly -- no NQS, no
+            # sampling (protocol_bands.dimer_lines -> out/ss_8_0.63_exact_signals.csv, rank 2 on t <= 0.30)
+            im = heat(a, f"{name}_exact", 8, c["nodes"], WIN, 2.0)
+            PX = pd.read_csv(os.path.join(pb.OUT, "poles", f"{name}_exact_tJ{WIN}_boot_r2.csv")); PX = PX[(PX.real == 0) & (PX.weight > 0)]
+            ex = np.array([np.nan if (np.isclose(kx % (2 * PI), 0, atol=1e-4) and np.isclose(ky % (2 * PI), 0, atol=1e-4)) else
+                           pb.lowest(PX[np.isclose(PX.kx % (2 * PI), kx % (2 * PI), atol=1e-4) & np.isclose(PX.ky % (2 * PI), ky % (2 * PI), atol=1e-4)])
+                           for kx, ky in zip(D.kx, D.ky)])
+            connect(a, xs, ex, color=ps.ON_REF)
+            a.plot(xs, ex, ps.MK["ref"], ms=5, mfc="white", mec=ps.ON_REF, mew=1.2, zorder=4, label="PP, exact dimer state (no sampling)")
+            a.set_title(rf"$J'/J={jp}$", fontsize=9); ps.kpath(a, ticks, c["labels"]); a.grid(False); ps.panel(a, "abc"[k]); a.set_ylim(0, 2.0)
+            continue
+        im = heat(a, name, 8, c["nodes"], WIN, 2.0)
         # soft mode: a pole with >= 20 % of the weight at |omega| <= 0.5 J that the omega > 0.05 J rule drops (M at J'/J = 0.72, 0.80:
         # 60-72 % of the weight at omega = -0.18 / -0.09 J, i.e. zero within the t <= 0.30 resolution). Drawn at omega = 0, open marker,
         # and the line through it; the next line is kept as a faint marker.
@@ -94,21 +107,20 @@ def fig_ss():
         connect(a, xs, vline)
         if soft.any():
             a.plot(xs[soft], v[soft], ps.MK["ours"], ms=3.5, mfc="none", mec=ps.OURS, mew=0.8, alpha=0.6, zorder=3,
-                   label="PP-NQS, next line above the soft mode")
+                   label="PP-NQS, next line")
             a.plot(xs[soft], 0 * xs[soft], ps.MK["ours"], ms=5, mfc="white", mec=ps.OURS, mew=1.2, zorder=5, clip_on=False,
-                   label=r"PP-NQS, soft mode ($|\omega|\lesssim0.2\,J$, unresolved)")
+                   label="PP-NQS, soft mode")
             v = np.where(soft, np.nan, v)
         a.errorbar(xs, v, e, fmt=ps.MK["ours"], color=ps.ON_OURS, ms=4.5, lw=0, elinewidth=1, mec="white", mew=0.5, label="PP-NQS, lowest line", zorder=3)
-        if "exact" in D and jp == "0.63":
-            a.plot(D.x, D.exact, ps.MK["ref"], ms=5, mfc="none", mec=ps.ON_REF, mew=1.2, label="exact dimer state, same W(t)", zorder=4)
         a.set_title(rf"$J'/J={jp}$", fontsize=9); ps.kpath(a, ticks, c["labels"]); a.grid(False); ps.panel(a, "abc"[k])
         a.set_ylim(0, 2.0)
     ax[0].set_ylabel(r"$\omega\,/\,J$")
     h, l = [], []
     for a in ax:
         hh, ll = a.get_legend_handles_labels(); [ (h.append(x), l.append(y)) for x, y in zip(hh, ll) if y not in l]
-    order = sorted(range(len(l)), key=lambda i: 0 if l[i].startswith("PP-NQS") else 1)
-    fig.legend([h[i] for i in order], [l[i] for i in order], loc="lower center", bbox_to_anchor=(0.45, 0.99), ncol=2, fontsize=6.6, labelcolor=ps.INK)
+    pri = ["PP, exact dimer state (no sampling)", "PP-NQS, lowest line", "PP-NQS, soft mode", "PP-NQS, next line"]
+    order = sorted(range(len(l)), key=lambda i: pri.index(l[i]) if l[i] in pri else 9)
+    fig.legend([h[i] for i in order], [l[i] for i in order], loc="lower center", bbox_to_anchor=(0.45, 0.99), ncol=4, fontsize=6.4, labelcolor=ps.INK)
     cb = fig.colorbar(im, ax=list(ax), pad=0.012, fraction=0.025); cb.set_label(r"$S(\mathbf{k},\omega)$ (arb. units)", fontsize=8)
     ps.save(fig, os.path.join(OUTF, "fig_ss_8x8")); plt.close(fig)
 
@@ -134,21 +146,27 @@ def fig_ssfss():
     a.set_title("(a) Néel correlations at $M=(\\pi,\\pi)$", loc="left", fontsize=9, pad=26)
     for jp in (0.63, 0.72, 0.80):
         col, mk = RAMP[jp]; q = T[np.isclose(T.jp, jp)]
-        nq = q[(q.src == "PP-NQS") & (q.L <= 8)].sort_values("L"); ex = q[q.src == "4×4 exact"]
+        ex = q[q.src == "4×4 exact"]
+        if jp == 0.63:      # dimer phase: W(t) contracted with the exact dimer product (no NQS, no sampling), rank 2 on t <= 0.30
+            Ls = np.array([6, 8, 10]); wx = []
+            for L_ in Ls:
+                P_ = pd.read_csv(os.path.join(pb.OUT, "poles", f"ss_{L_}_0.63_exact_tJ{WIN}_boot_r2.csv"))
+                wx.append(pb.lowest(P_[np.isclose(P_.kx, PI, atol=1e-4) & np.isclose(P_.ky, 0, atol=1e-4)]))
+            nq = pd.DataFrame(dict(L=Ls, wX=wx, wX_sd=np.nan)); lab_ = rf"$J'/J={jp:.2f}$ (exact dimer state)"
+        else:
+            nq = q[(q.src == "PP-NQS") & (q.L <= 8)].sort_values("L"); lab_ = rf"$J'/J={jp:.2f}$"
         xs_ = np.r_[1 / ex.L.values, 1 / nq.L.values]; ys_ = np.r_[ex.wX.values, nq.wX.values]; o = np.argsort(xs_)
         b.plot(xs_[o], ys_[o], "-", color=col, lw=1.3, zorder=2)
-        b.errorbar(1 / nq.L, nq.wX, nq.wX_sd, fmt=mk, color=col, ms=5, mec="white", mew=0.5, lw=0, elinewidth=1, label=rf"$J'/J={jp:.2f}$", zorder=3)
+        b.errorbar(1 / nq.L, nq.wX, nq.wX_sd, fmt=mk, color=col, ms=5, mec="white", mew=0.5, lw=0, elinewidth=1, label=lab_, zorder=3)
         b.plot(1 / ex.L, ex.wX, mk, ms=5.5, mfc="white", mec=col, mew=1.3, zorder=4)
-        if jp == 0.63:
-            b.axhline(np.nanmean(nq.wX_exact), color=ps.REF, ls="--", lw=1.0, label=r"exact dimer state, same $W(t)$ ($J'/J=0.63$)")
-    b.plot([], [], "o", mfc="white", mec=ps.INK2, label="open: 16 sites, exact diag.; filled: PP-NQS")
+    b.plot([], [], "o", mfc="white", mec=ps.INK2, label="open: 16 sites, exact diag.; filled: PP")
     b.set_ylabel(r"lowest line at X, $\omega\,/\,J$"); b.set_ylim(0.45, 1.85); sizes(b); b.legend(loc="upper left", fontsize=6.3, ncol=1)
     b.set_title(r"(b) lowest excitation at $X=(\pi,0)$", loc="left", fontsize=9, pad=26)
     ps.save(fig, os.path.join(OUTF, "fig_ss_fss")); plt.close(fig)
 
 # ------------------------------------------------------------------ bilayer 8×8×2 vs QMC (Lohöfer et al. 2015)
 def fig_bilayer(L=8):
-    BD = os.path.join(H, "..", "bilayer_analysis"); D = os.path.join(BD, f"c8l4_{L}x{L}"); P = os.path.join(D, "poles_t030" if WIN == "1.2" else "poles")
+    BD = os.path.join(H, "..", "bilayer_analysis"); D = os.path.join(BD, f"c8l4_{L}x{L}"); P = os.path.join(D, BIL_POLES)
     Q = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP/paper/2_square_bilayer/digitized/lohofer_2015_fig3_g1.csv")
     def pos(kx, ky):
         a_, b_ = sorted([abs(kx), abs(ky)], reverse=True)
@@ -438,7 +456,7 @@ def fig_square_heatmaps():
     ps.save(fig, os.path.join(OUTF, "fig_square_heatmaps")); plt.close(fig)
 
 def fig_bilayer_heatmaps(L=8):
-    D = os.path.join(H, "..", "bilayer_analysis", f"c8l4_{L}x{L}", "poles_t030")
+    D = os.path.join(H, "..", "bilayer_analysis", f"c8l4_{L}x{L}", BIL_POLES)
     fig, ax = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL, 2.8), sharey=True, gridspec_kw=dict(wspace=0.08))
     for a, ch, lab, lt in ((ax[0], "Cplus", r"$k_z=0$", "a"), (ax[1], "Cminus", r"$k_z=\pi$", "b")):
         P = pd.read_csv(os.path.join(D, f"bilayer_{L}_{ch}_boot_r2.csv"))

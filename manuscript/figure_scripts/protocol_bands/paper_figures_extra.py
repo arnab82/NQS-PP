@@ -139,7 +139,7 @@ def corr_panel(a, sig, pol, kx, ky, col, mk, lab, tfit=0.30, tend=1.0, off=0.0):
     a.axvspan(0, tfit, color="#eef6ec", zorder=0); a.axhline(0, color=ps.GRID, lw=0.8); a.set_xlim(0, tend); a.set_ylim(-1.15, 1.15)
     return True
 
-def corr_figure(name, rows, ncol, height):
+def corr_figure(name, rows, ncol, height, tfit=0.30):
     """rows: list of (row title, [(sig_df, pol_df, colour, marker, label), ...], [(kx, ky, k label), ...])"""
     nr = len(rows); fig, ax = plt.subplots(nr, ncol, figsize=(ps.WIDTH_2COL, height), sharex=True, sharey=True, squeeze=False,
                                            gridspec_kw=dict(hspace=0.35, wspace=0.08))
@@ -148,11 +148,11 @@ def corr_figure(name, rows, ncol, height):
             a = ax[i, j]
             if j >= len(ks): a.axis("off"); continue
             kx, ky, kl = ks[j]
-            for k_, (sig, pol, col, mk, lab) in enumerate(series): corr_panel(a, sig, pol, kx, ky, col, mk, lab, off=0.004 * k_)
+            for k_, (sig, pol, col, mk, lab) in enumerate(series): corr_panel(a, sig, pol, kx, ky, col, mk, lab, tfit=tfit, off=0.004 * k_)
             a.set_title(kl if not rt else f"{rt}: {kl}", fontsize=7.2, loc="left"); a.tick_params(labelsize=6.5)
         ax[i, 0].set_ylabel(r"Re $C(\mathbf{k},t)/C(\mathbf{k},0)$", fontsize=7)
     for a in ax.flat: a.set_xticks([0, 0.25, 0.5, 0.75, 1.0]); a.set_xticklabels(["0", "0.25", "0.5", "0.75", "1"])
-    fig.supxlabel(r"$t$   (shaded: fit window $t\leq0.30$; line: rank-2 PSD-Prony extension)", fontsize=7.5, y=0.0)
+    fig.supxlabel(rf"$t$   (shaded: fit window $t\leq{tfit:.2f}$; line: rank-2 PSD-Prony extension)", fontsize=7.5, y=0.0)
     h, l = ax[0, 0].get_legend_handles_labels(); order = sorted(range(len(l)), key=lambda i: (l[i].split(",")[0], "data" not in l[i]))
     fig.legend([h[i] for i in order], [l[i] for i in order], loc="lower center", ncol=4, fontsize=6.6, bbox_to_anchor=(0.5, 1.0 - 0.02))
     fig.subplots_adjust(top=0.84 if nr == 1 else 0.92, bottom=0.2 if nr == 1 else 0.1)
@@ -167,11 +167,11 @@ def fig_corr_square():
 
 def fig_corr_bilayer():
     D = os.path.join(H, "..", "bilayer_analysis", "c8l4_8x8")
-    sp, pp = pd.read_csv(f"{D}/bilayer_8_Cplus_signals.csv"), pd.read_csv(f"{D}/poles_t030/bilayer_8_Cplus_boot_r2.csv")
-    sm, pm = pd.read_csv(f"{D}/bilayer_8_Cminus_signals.csv"), pd.read_csv(f"{D}/poles_t030/bilayer_8_Cminus_boot_r2.csv")
+    sp, pp = pd.read_csv(f"{D}/bilayer_8_Cplus_signals.csv"), pd.read_csv(f"{D}/poles_t035/bilayer_8_Cplus_boot_r2.csv")
+    sm, pm = pd.read_csv(f"{D}/bilayer_8_Cminus_signals.csv"), pd.read_csv(f"{D}/poles_t035/bilayer_8_Cminus_boot_r2.csv")
     rows = [(r"$k_z=0$", [(sp, pp, ps.OURS, "o", "PP-NQS")], [(PI, 0, r"$(\pi,0)$"), (PI, PI / 2, r"$(\pi,\pi/2)$"), (PI, PI, r"$(\pi,\pi)$")]),
             (r"$k_z=\pi$", [(sm, pm, ps.OURS, "o", "PP-NQS")], [(0, 0, r"$(0,0)$"), (PI, 0, r"$(\pi,0)$"), (PI, PI, r"$(\pi,\pi)$")])]
-    corr_figure("fig_bilayer_correlations", rows, 3, 3.8)
+    corr_figure("fig_bilayer_correlations", rows, 3, 3.8, tfit=0.35)
 
 def fig_corr_ss():
     rows = []
