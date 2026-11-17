@@ -529,6 +529,60 @@ def fig_tfim_spectrum(L=30):
     ps.save(fig, "fig_tfim_spectrum")
 FIGS.update({"tfim_heat": fig_tfim_heatmaps, "tfim_spec": fig_tfim_spectrum})
 
+# ------------------------------------------------------------------ 8x8 square Heisenberg: cost of the ground state and of the contraction
+H8 = os.path.expanduser("~/arnab/workspace/PP-Dynamics/NQS-PP-results/heis8-singlet")
+DMRG8 = f"{CR}/incoming_20261117/dmrg_8x8_quartz/dmrg_8x8.csv"
+MPS8 = f"{CR}/incoming_20261117/dmrg_8x8_quartz/contract"            # MPS timing (Quartz job 12952865), when it exists
+E8_QMC = -0.673487                                                  # Sandvik 1997, S.S units
+
+def _nqs8_training():
+    """relative energy error vs core-hours for the 8x8 state of the bands (rbm_8x8_alpha8_c_s2_sym, 32 threads, two segments)"""
+    import re
+    d = pd.read_csv(f"{H8}/train/8x8/rbm_8x8_alpha8_c_s2_sym.bin.log.csv").drop_duplicates("iter", keep="last").sort_values("iter")
+    sec = {}
+    for f in ("train_12713825.out", "train_12720201.out"):
+        for l in open(f"{H8}/train/8x8/logs/{f}"):
+            m = re.match(r"^\s+(\d+)\s+-?[\d.]+\s.*\s([\d.]+)\s*$", l)
+            if m: sec[int(m.group(1))] = float(m.group(2))
+    s = pd.Series(sec).reindex(range(1, int(d.iter.max()) + 1)).interpolate().bfill()
+    ch = s.cumsum() * 32 / 3600
+    rel = ((d.E / 64 / 4 - E8_QMC) / abs(E8_QMC)).values; its = d.iter.values
+    return ch.reindex(its).values, rel, pd.Series(rel).rolling(15, min_periods=1, center=True).median().values
+
+def fig_cost_8x8():
+    """(a) ground state: relative energy error vs core-hours, DMRG (D = 200-2000, 64 cores) and NQS training (32 threads);
+    (b) contraction: core-seconds per sample at each time step for the stored W(t), PP-NQS (RBM, measured) and PP-MPS (D = 2000,
+    when the timing run exists)."""
+    fig, (a, b) = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL, 2.7), gridspec_kw=dict(wspace=0.32))
+    ch, rel, sm = _nqs8_training(); ok = rel > 0
+    a.loglog(ch[ok], rel[ok] * 100, color=ps.OURS, lw=0.5, alpha=0.3)
+    a.loglog(ch[ok], sm[ok] * 100, color=ps.OURS, lw=1.4, label="NQS training (complex $\\alpha=8$)")
+    D = pd.read_csv(DMRG8); D["ch"] = D.cum_s * 64 / 3600
+    a.loglog(D.ch, D.dE_rel_vs_Sandvik1997 * 100, ps.MK["ref2"] + "-", color=ps.REF, mfc="white", ms=4.5, lw=1.1, label="DMRG, $D=200$-2000")
+    for _, r in D.iterrows(): a.annotate(f"{int(r.D)}", (r.ch, r.dE_rel_vs_Sandvik1997 * 100), xytext=(4, 3), textcoords="offset points", fontsize=5.8, color=ps.INK2)
+    a.axhline(D.dE_rel_vs_Sandvik1997.iloc[-1] * 100, color=ps.LIT, ls=":", lw=0.9)
+    a.scatter([45], [0.465], s=30, facecolor="white", edgecolor=ps.OURS, zorder=5)
+    a.annotate("NQS at the DMRG\nenergy: 45 core-h", (45, 0.465), xytext=(-8, -24), textcoords="offset points", fontsize=6.2, ha="right", color=ps.INK)
+    a.scatter([378], [0.16], marker="*", s=60, color=ps.OURS, zorder=5)
+    a.annotate("NQS final: +0.16 %\n378 core-h", (378, 0.16), xytext=(0, 12), textcoords="offset points", fontsize=6.2, ha="center", va="bottom", color=ps.INK)
+    a.set_xlabel("core-hours"); a.set_ylabel(r"$(E-E_{\rm QMC})/|E_{\rm QMC}|$ (%)"); a.set_xlim(2, 600); a.set_ylim(0.1, 30)
+    a.legend(fontsize=6.3, loc="upper right"); ps.panel(a, "a")
+    import glob
+    for ch_, mk, col in (("xtx", "o", ps.OURS), ("ztz", "s", ps.ALT)):
+        T = pd.concat([pd.read_csv(f) for f in glob.glob(f"{H8}/cutoff/8x8/results/timing_{ch_}_8x8_cut1e-6_w8_a8_s*.csv") if os.path.getsize(f) > 50])
+        T["t"] = T.t.round(3); T = T[T.t > 0].drop_duplicates(["t", "samples", "contract_s"])
+        g = T.groupby("t").apply(lambda q: (q.contract_s * q.threads / q.samples).median())
+        b.semilogy(g.index, g.values, mk + "-", color=col, ms=4, mec="white", mew=0.4, lw=1.1, label=f"PP-NQS (RBM), {ch_}")
+    mf = sorted(glob.glob(f"{MPS8}/*_timing.csv"))
+    if mf:
+        M = pd.read_csv(mf[0]); M = M[M.stage.str.startswith("contract_t")]
+        b.semilogy(M.stage.str.replace("contract_t", "").astype(int) * 0.05, M.seconds * 64, ps.MK["ref"] + "-", color=ps.REF, mfc="white", ms=4.5, lw=1.1, label="PP-MPS ($D=2000$)")
+    else:
+        b.text(0.97, 0.06, "PP-MPS ($D=2000$): Quartz timing run pending", transform=b.transAxes, ha="right", fontsize=6.3, color=ps.INK2)
+    b.set_xlabel(r"$t$"); b.set_ylabel("core-seconds per sample, per time step"); b.legend(fontsize=6.3, loc="upper left"); ps.panel(b, "b")
+    ps.save(fig, "fig_cost_8x8")
+FIGS.update({"cost8": fig_cost_8x8})
+
 if __name__ == "__main__":
     for n_ in sys.argv[1:] or list(FIGS):
         FIGS[n_](); print("wrote", n_)

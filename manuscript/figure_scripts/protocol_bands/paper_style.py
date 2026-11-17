@@ -41,7 +41,7 @@ def kpath(ax, ticks, labels, vlines=True):
     if vlines:
         for t in ticks[1:-1]: ax.axvline(t, color=GRID, lw=0.8, zorder=0)
 
-FIGROOT = __import__("os").path.expanduser("~/arnab/workspace/NQS-PP/manuscript/figures")
+FIGROOT = __import__("os").path.expanduser("~/arnab/workspace/NQS-PP-study/manuscript/figures")
 FOLDER = {"fig_square_8x8": "Heisenberg", "fig_bilayer_8x8": "bilayer-heis", "fig_j1j2_6x6": "J1J2", "fig_j1j2_8x8_J2_0.2": "J1J2",
           "fig_tfim": "TFIM", "fig_ss_8x8": "Shastry-Sutherland", "fig_ss_fss": "Shastry-Sutherland", "fig_extraction": "appendix",
           "fig_psd_vs_pencil": "appendix", "fig_window_norm": "appendix", "fig_tdvp_vs_ppnqs": "appendix", "fig_mps_vs_nqs": "appendix",
@@ -51,7 +51,7 @@ FOLDER = {"fig_square_8x8": "Heisenberg", "fig_bilayer_8x8": "bilayer-heis", "fi
           "fig_j1j2_correlations": "J1J2", "fig_tfim_correlations": "TFIM", "fig_tfim_benchmark": "TFIM",
           "fig_tfim_truncation": "appendix", "fig_tfim_4x4": "appendix", "fig_tfim_realspace": "TFIM",
           "fig_tfim_window": "appendix", "fig_tfim_training": "appendix", "fig_square_fullbz": "Heisenberg",
-          "fig_bilayer_fullbz": "bilayer-heis", "fig_j1j2_fullbz": "J1J2", "fig_ss_fullbz": "Shastry-Sutherland", "fig_tfim_fullbz": "TFIM", "fig_tfim_heatmaps": "TFIM", "fig_tfim_spectrum": "TFIM"}
+          "fig_bilayer_fullbz": "bilayer-heis", "fig_j1j2_fullbz": "J1J2", "fig_ss_fullbz": "Shastry-Sutherland", "fig_tfim_fullbz": "TFIM", "fig_tfim_heatmaps": "TFIM", "fig_tfim_spectrum": "TFIM", "fig_cost_8x8": "appendix"}
 def outpath(name):
     """figures/<system folder>/<name> (folders as in the Overleaf project: Heisenberg, bilayer-heis, J1J2, TFIM, Shastry-Sutherland, appendix)"""
     import os; d = os.path.join(FIGROOT, FOLDER.get(name, "other")); os.makedirs(d, exist_ok=True); return os.path.join(d, name)
