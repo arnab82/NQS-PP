@@ -1,6 +1,5 @@
 # SR (P × P) and minSR (N_s × N_s) give the same projected-RBM update (push-through identity); difference ~1e-12.
-const NQS = joinpath(@__DIR__, "..", "code")
-include(joinpath(NQS, "cluster", "pp_nqs_lib.jl")); include(joinpath(NQS, "projected.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 using Printf
 for L in (4, 6)
 ENV["LATTICE"]="j1j2"; ENV["LX"]=string(L); ENV["LY"]=string(L); ENV["J2"]="0.5"

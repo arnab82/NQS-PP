@@ -1,3 +1,0 @@
-α=4: E/N = -2.1367102 (Pauli) vs exact -2.1388787, rel err +0.101 %, var/N = 0.0619, ⟨S²⟩ = 3.98e-03, fidelity 0.99842
-α=8: E/N = -2.1346171 (Pauli) vs exact -2.1388787, rel err +0.199 %, var/N = 0.1178, ⟨S²⟩ = 8.07e-03, fidelity 0.99670
-plain α=8 (rbm_tri_4x4_plain_a8_l4.bin): E/N = -2.0738323 (Pauli) vs exact -2.1388787, rel err +3.041 %, var/N = 0.7714, ⟨S²⟩ = 6.53e-02, fidelity 0.39417

@@ -1,4 +1,0 @@
-/Users/arnab/arnab/workspace/PP-Dynamics/NQS/data/tfim/4x4/exact_4x4_g3.044.csv: L = 4, 21 times, t ≤ 0.5
-wrote /Users/arnab/arnab/workspace/PP-Dynamics/NQS/data/tfim/4x4/b_exact_4x4_g3.044_{poles,extq,r}.csv
-/Users/arnab/arnab/workspace/PP-Dynamics/NQS/data/tfim/4x4/nqs_corr_tfim4_t1_s1.csv: L = 4, 21 times, t ≤ 0.5
-wrote /Users/arnab/arnab/workspace/PP-Dynamics/NQS/data/tfim/4x4/b_nqs_corr_tfim4_t1_s1_{poles,extq,r}.csv

@@ -6,9 +6,9 @@
 # updates, exact ⟨H⟩ and ⟨S²⟩ from the local estimators over all S^z = 0 configurations, log-derivatives by finite
 # differences, and the fast contraction kernel (XX and ZZ channels) per configuration against brute force on the same W.
 const ROOT = joinpath(@__DIR__, "..")
-include(joinpath(ROOT, "code", "cluster", "pp_nqs_lib.jl")); include(joinpath(ROOT, "code", "projected.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 using PauliOperators, Printf, LinearAlgebra, Random
-include(joinpath(ROOT, "code", "cluster", "lattices_pauli.jl"))
+
 
 function check(name, env, sp; pp = false, ppnoise = 0.3)
     for (k, v) in env; ENV[k] = v; end

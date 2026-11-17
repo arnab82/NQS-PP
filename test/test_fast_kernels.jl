@@ -1,6 +1,5 @@
 # Fast projected-RBM kernels (table ratios, all-pairs S², chain updates) against the log-cosh reference path; errors ~1e-13.
-const NQS = joinpath(@__DIR__, "..", "code")
-include(joinpath(NQS, "cluster", "pp_nqs_lib.jl")); include(joinpath(NQS, "projected.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 using Printf
 for L in (4, 8)
     ENV["LATTICE"]="j1j2"; ENV["LX"]=string(L); ENV["LY"]=string(L); ENV["J2"]="0.5"

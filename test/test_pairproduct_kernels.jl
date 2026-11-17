@@ -1,7 +1,7 @@
 const ROOT=joinpath(@__DIR__,"..")
-include(joinpath(ROOT,"code","nqs_core.jl"))
-include(joinpath(ROOT,"code","cluster","lattices.jl"))
-include(joinpath(ROOT,"code","pairproduct.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
+
+
 using Test, LinearAlgebra, Random, Printf
 
 function s2mul_test(v,N)

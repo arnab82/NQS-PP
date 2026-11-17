@@ -3,9 +3,9 @@
 # evaluation: fast and general ratios, cached updates (pflip!), exact ⟨H⟩ and ⟨S²⟩ from the local estimators over all
 # S^z = 0 configurations, Jastrow log-derivatives by finite differences, and the fast contraction kernel per configuration.
 const ROOT = joinpath(@__DIR__, "..")
-include(joinpath(ROOT, "code", "cluster", "pp_nqs_lib.jl")); include(joinpath(ROOT, "code", "projected.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 using PauliOperators, Printf, LinearAlgebra, Random
-include(joinpath(ROOT, "code", "cluster", "lattices_pauli.jl"))
+
 function main()
     ENV["LATTICE"] = "triangular"; ENV["LX"] = "4"; ENV["LY"] = "4"; ENV["PRIOR"] = "none"
     l = lattice_from_env(); N = l.N; perms = best_point_group(l); rng = Xoshiro(3)

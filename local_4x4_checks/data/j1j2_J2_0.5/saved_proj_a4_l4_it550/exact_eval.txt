@@ -1,2 +1,0 @@
-exact: E/N = -2.108475 (Pauli; S·S -0.527119)  exact Lanczos -2.114481  rel err +0.2840 %
-       var(E)/N = 0.0911   fidelity |⟨ψ0|ψ⟩|² = 0.99031   ⟨S²_tot⟩ = 0.00694

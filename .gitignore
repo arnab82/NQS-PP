@@ -1,12 +1,6 @@
 .DS_Store
-paper/**/pdfs/
-*.ckpt
-*.tmp
-example/output/
-nqs_results/
-__pycache__/
-benchmarks/netket/.venv/
-*.aux
-*.out
-manuscript/*.log
+Manifest.toml
 *.bak
+*.tmp
+__pycache__/
+/test/out/

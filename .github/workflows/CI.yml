@@ -1,0 +1,47 @@
+# PauliNQS continuous integration: precompile the package and run the validation suite (test/runtests.jl, ~10-15 min)
+# on every push to main and every pull request. PAULINQS_FULL_TESTS=1 (manual run) adds the slower checks.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Run the full test set (PAULINQS_FULL_TESTS=1)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Julia ${{ matrix.julia }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        julia: ["1.11"]
+        os: [ubuntu-latest]
+    env:
+      NTHREADS: "4"
+      PAULINQS_FULL_TESTS: ${{ github.event.inputs.full == 'true' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.julia }}
+      - uses: julia-actions/cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python dependencies (used by the shell tests)
+        run: pip install numpy pandas
+      - name: Instantiate and precompile
+        run: julia --project -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(); using PauliNQS'
+      - name: Test suite
+        run: julia --project -e 'using Pkg; Pkg.test()'

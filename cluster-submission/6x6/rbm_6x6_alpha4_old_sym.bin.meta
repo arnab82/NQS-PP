@@ -1,7 +1,0 @@
-NX=6
-NY=6
-ALPHA=4
-COMPLEX=0
-SYMMETRIC=1
-S2_LAMBDA=0 (old, unpenalised)
-NOTE=E/N -2.7099 (training log), S2 0.095 from C(Gamma,0)

@@ -4,9 +4,9 @@
 # call after a 200-sweep start) must agree within 4 batch-σ. Also: the chains really continue (stored = last sample of
 # each chain), persist = false leaves PCHAIN untouched, and a stored set of the wrong size is replaced.
 const ROOT = joinpath(@__DIR__, "..")
-include(joinpath(ROOT, "code", "cluster", "pp_nqs_lib.jl")); include(joinpath(ROOT, "code", "projected.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 using PauliOperators, Printf, LinearAlgebra, Random, Statistics
-include(joinpath(ROOT, "code", "cluster", "lattices_pauli.jl"))
+
 
 for (k, v) in ("LATTICE" => "j1j2", "LX" => "4", "LY" => "4", "J2" => "0.5"); ENV[k] = v; end
 l = lattice_from_env(); N = l.N; rng = Xoshiro(11)

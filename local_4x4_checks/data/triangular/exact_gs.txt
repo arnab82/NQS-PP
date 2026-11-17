@@ -1,3 +1,0 @@
-triangular 4x4 J=1.0: E0 = -34.2220596701, E0/N = -2.1388787294 (Pauli) = -0.5347196823 (S·S), ⟨S²⟩ = 9.87e-14
-point group |G| = 12, characters of the ground state: 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0
-translation characters (T_a1, T_a2): 1.0 1.0  (1 1 = momentum Γ)

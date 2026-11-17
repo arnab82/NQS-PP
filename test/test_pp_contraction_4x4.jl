@@ -6,9 +6,9 @@
 # with ψ = prbm_vector (exact projected RBM × det F). Identical W on both sides: agreement to rounding, any truncation.
 # Run with and without the pair product.   julia --project=code/env -t 4 test/test_pp_contraction_4x4.jl
 const ROOT = joinpath(@__DIR__, "..")
-include(joinpath(ROOT, "code", "cluster", "pp_nqs_lib.jl")); include(joinpath(ROOT, "code", "projected.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 using PauliOperators, Printf, LinearAlgebra, Random
-include(joinpath(ROOT, "code", "cluster", "lattices_pauli.jl"))
+
 function spv_groups_any(W, N)
     g = Dict{Vector{Int16},FlipGroupPP}(); o = one(eltype(W.x))
     @inbounds for e in 1:W.n
