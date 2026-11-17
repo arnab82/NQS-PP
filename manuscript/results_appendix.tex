@@ -152,6 +152,35 @@ at $t=0.35$ and 0.40 it is \tov[: norm sweep to $t=0.40$]. Over the other system
 a median of 0.02--0.15\,$J$ from $t\le0.25$ to $t\le0.30$, mostly downward and within the bootstrap errors; the largest spreads are the
 8$\times$8 Shastry--Sutherland model at $J'/J=0.80$ and $J_1$--$J_2$ at $J_2=0.2$, where several momenta carry two lines.
 
+
+%==============================================================================
+\section{Transverse-field Ising model: checks}
+\label{app:tfim}
+\paragraph{4$\times$4 against exact dynamics.} On 16 sites the trained RBM is $+0.0008\,\%$ above the exact energy, and the PP-NQS
+correlators (80\,000 samples, $t\le0.5$) agree with the exact dynamics of the exact ground state to a largest deviation of 0.023
+(\cref{fig:app-tfim4}a). The dominant lines at X and M, 7.13 and 9.92\,$J$, are within 0.5\,\% of the exact signal (7.09, 9.89\,$J$); the
+$\Gamma$ line from rank 1 on $t\le0.5$ is 1.137\,$J$ against the exact gap 1.097\,$J$, 3.7\,\% high, because at $t\le0.5\ll1/\Delta$ rank 1 still
+contains the small weight above the gap.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_4x4.pdf}
+\caption{TFIM, 4$\times$4, $g_c$: (a) ${\rm Re}\,C_j(t)$ at the source, a nearest and a next-nearest neighbour, PP-NQS (points) and exact
+dynamics of the exact ground state (lines). (b) Dominant line along $\Gamma$--X--M--$\Gamma$ from $t\le0.5$: exact signal (rank 3), PP-NQS
+rank 1 and rank 2; dotted: exact gap.}
+\label{fig:app-tfim4}
+\end{figure}
+\paragraph{$\Gamma$ gap and the fit window.} At $\Gamma$ the window is short compared with $1/\Delta$ ($\approx5$ at 30$\times$30), so the gap
+is read from the curvature of a slowly varying signal. On 30$\times$30 ranks 1--3 agree within the jackknife errors at every window from
+$t\le0.20$ to 0.50 (0.173--0.185\,$J$, \cref{fig:app-tfim-win}a); at $t\le0.5$ the errors are smallest, and rank 1 gives 0.183(5)\,$J$.
+$\Delta\cdot L$ is flat in the window within errors for every size (\cref{fig:app-tfim-win}b), at 4.6--5.1 for $L=8$--24 at $t\le0.5$ against 4.37 for the CNN on
+$L\le12$; at 30$\times$30 it is 5.5, an upper bound (\cref{fig:tfim}).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_window.pdf}
+\caption{TFIM $\Gamma$ gap against the fit window. (a) 30$\times$30, PSD-Prony rank 1--3, jackknife errors over 24 tasks. (b) $\Delta(\Gamma)\cdot L$
+(rank 1) for $L=8$--30; dashed: the CNN value on $L\le12$ \cite{MendesSantos2023}.}
+\label{fig:app-tfim-win}
+\end{figure}
 \paragraph{Weight cap, TFIM.}\label{app:tfim-trunc} The weight cap is converged by contracting the same samples with $W(t)$ at two caps.
 On the 20$\times$20 TFIM at $g_c$ (cutoff $10^{-6}$, $t\le0.5$) the band from $w\le6$ and $w\le8$ agrees to $|\Delta\omega|\le0.01\,J$ over a
 band of width 9.5\,$J$, with a systematic $+0.005\,J$ near the zone boundary (\cref{fig:app-tfim-trunc}); the $\Gamma$ gap changes by
@@ -163,6 +192,17 @@ $5\times10^{-4}\,J$.
 (a) Band, rank 1 on $t\le0.5$. (b) Paired difference $\omega_{w6}-\omega_{w8}$, jackknife errors over tasks.}
 \label{fig:app-tfim-trunc}
 \end{figure}
+\paragraph{Training.} The TFIM states (RBM, $\alpha=4$, translation symmetry, no spin penalty, so no $\langle S^2\rangle$) converge in 200--400
+iterations at every size (\cref{fig:app-tfim-train}); from $L=8$ on the energy ends below the CNN and the variance 7--9$\times$ below it. On
+4$\times$4 the CNN has the lower variance.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_training.pdf}
+\caption{TFIM training, $L=4$--24. Top: energy per site relative to the exact energy (4$\times$4), the CNN \cite{MendesSantos2023} ($L=8$, 12,
+20, 24), or the final value (16$\times$16), in units of $10^{-4}$; bottom: variance per site; dashed: CNN variance. Faint: every
+iteration; solid: running median over 25 iterations.}
+\label{fig:app-tfim-train}
+\end{figure*}
 
 %==============================================================================
 \section{NQS ground states: training and convergence}

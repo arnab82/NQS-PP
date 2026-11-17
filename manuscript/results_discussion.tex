@@ -164,6 +164,24 @@ continued beyond the window.}
 $|S(\Gamma,t)|/S(\Gamma,0)$ for $L=8$--30 (shaded: $\pm2\,\%$), a check of the truncated operator on the uniform mode.}
 \label{fig:tfim-bench}
 \end{figure*}
+In real space (\cref{fig:tfim-rs}) the autocorrelation $C(0,t)$ crosses zero at $t\approx0.27$ and the longest-range correlation,
+$(L/2,L/2)$, is constant over the window. Over the full zone (\cref{fig:tfim-fullbz}) the line
+rises isotropically from the $\Gamma$ gap, the cone of the critical point, to 9.7\,$J$ at M, and $S^{zz}(\mathbf k)$ is concentrated at
+$\Gamma$. The 4$\times$4 test against exact dynamics, the window dependence of the $\Gamma$ gap and the training are in \cref{app:tfim}.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_realspace.pdf}
+\caption{TFIM, $30\times30$, $g_c$: $C(\mathbf r,t)=\langle Z_0(t)Z_{\mathbf r}\rangle$ at five separations (the largest $\times10$); points: PP-NQS,
+$t\le0.5$ (shaded); lines: rank-1 model continued to $t=2$. (a) Real, (b) imaginary part.}
+\label{fig:tfim-rs}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_fullbz.pdf}
+\caption{TFIM, $30\times30$, $g_c$, full Brillouin zone: (a) dominant line of the rank-2 poles ($t\le0.5$), (b) $S^{zz}(\mathbf k)$ (log scale);
+dashed: the path of \cref{fig:tfim}.}
+\label{fig:tfim-fullbz}
+\end{figure}
 
 \subsection{Square Heisenberg model}
 \paragraph{Ground state.} 6$\times$6: $+0.12\,\%$ vs the exact energy \cite{SchulzZimanPoilblanc1996}, $\langle S^2\rangle=0.024$; 8$\times$8:
@@ -225,6 +243,15 @@ infinite lattice \cite{ZhengOitmaaHamer2005}.}
 samples; at $1/L=0$: series expansion \cite{ZhengOitmaaHamer2005}.}
 \label{fig:square-fss}
 \end{figure}
+\Cref{fig:square-fullbz} shows the 10$\times$10 line on every momentum of the zone: the tower-of-states minimum at M, a flat
+zone boundary at 2.3--2.6\,$J$, and a linear rise from $\Gamma$; the momenta next to $\Gamma$, where $S(\mathbf k)$ is smallest, are not resolved
+with 6000 samples.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_fullbz.pdf}
+\caption{Square Heisenberg model, 10$\times$10, full Brillouin zone ($t\le0.30$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Open circle: $\Gamma$, Goldstone mode, not measured.}
+\label{fig:square-fullbz}
+\end{figure}
 
 \subsection{Square bilayer, $J_\perp=J$}
 \paragraph{Ground state.} C$_{4v}$-projected complex $\alpha=8$ with the spin penalty, from a cold start: 6$\times$6 $+0.063\,\%$, 8$\times$8
@@ -271,6 +298,14 @@ $k_z=0$: $\omega=0$, not measured).}
 shaded: fit window $t\le0.35$; lines: rank-2 model continued to $t=1$.}
 \label{fig:bilayer-corr}
 \end{figure*}
+Over the full zone (\cref{fig:bilayer-fullbz}) the $k_z=\pi$ channel is gapless only at M and the $k_z=0$ channel only at
+$\Gamma$; the optical band is flat at 2.6--3.0\,$J$ away from these points.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_fullbz.pdf}
+\caption{Square bilayer, $8\times8\times2$, full Brillouin zone in both channels ($t\le0.35$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{fig:bilayer-fullbz}
+\end{figure}
 
 \subsection{Shastry--Sutherland model}
 \paragraph{Ground states.} In the dimer phase ($J'/J=0.63$) the ground state is the exact dimer product at every size
@@ -317,6 +352,17 @@ The same soft mode appears at M on 10$\times$10 (59--62\,\% of the weight at $|\
 continued to $t=1$.}
 \label{fig:ss-corr}
 \end{figure*}
+The full zone at 10$\times$10 (\cref{fig:ss-fullbz}) separates the three couplings: at 0.63 the exact dimer state gives one flat
+line, 0.61--0.64\,$J$, at every momentum; at 0.72 and 0.80 the line is dispersive, 0.7--1.3\,$J$, with the soft mode at M, and $S(\mathbf k)$
+moves its weight from the zone edge (0.63) to M. The momenta around $\Gamma$, where $S(\mathbf k)$ is small, are not resolved at 0.72
+and 0.80 with the 10$\times$10 sample count.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_fullbz.pdf}
+\caption{Shastry--Sutherland model, 10$\times$10, full Brillouin zone ($t\le0.30$): (a, d) $J'/J=0.63$, $W(t)$ contracted with the exact
+dimer state (no sampling); (b, e) 0.72 and (c, f) 0.80, PP-NQS. All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Grey: $\Gamma$, and M at 0.63, where $S(\mathbf k)=0$.}
+\label{fig:ss-fullbz}
+\end{figure*}
 
 \subsection{$J_1$--$J_2$ model, $J_2=0.2$}
 \paragraph{Ground state.} 6$\times$6 $+0.052\,\%$ vs exact \cite{SchulzZimanPoilblanc1996}, $\langle S^2\rangle=0.011$; 8$\times$8
@@ -325,13 +371,19 @@ $E/N=-0.593210(28)$, $\langle S^2\rangle=0.052$. The learned sign is the Marshal
 $(\pi,2\pi/3)$ 1.42(3)\,$J$, $(2\pi/3,2\pi/3)$ 1.95(3)\,$J$. 8$\times$8: $(\pi,3\pi/4)$ 1.26(2)\,$J$, $(3\pi/4,3\pi/4)$ 1.64(3)\,$J$,
 $(\pi/2,\pi/2)$ 2.06(24) / 2.17(13)\,$J$; at X the two windows give 0.76(57) and 1.26(25)\,$J$ and the line is not resolved with the
 present samples. The band lies between the VMC dispersions of Ferrari and Becca at $J_2=0$ and 0.3 \cite{FerrariBecca2018}
-(\cref{fig:j1j2,fig:j1j2-8}).
+(\cref{fig:j1j2,fig:j1j2-8}); \cref{fig:j1j2-fullbz} gives the 8$\times$8 line on the full zone.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{J1J2/fig_j1j2_8x8_J2_0.2.pdf}
 \caption{$J_1$--$J_2$ model, 8$\times$8, $J_2=0.2$: $S(\mathbf k,\omega)$ and PP-NQS lowest lines ($t\le0.30$), with the VMC
 dispersions at $J_2=0$ and 0.3 \cite{FerrariBecca2018}.}
 \label{fig:j1j2-8}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_fullbz.pdf}
+\caption{$J_1$--$J_2$ model, 8$\times$8, $J_2=0.2$, full Brillouin zone ($t\le0.30$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Open circle: $\Gamma$, not measured.}
+\label{fig:j1j2-fullbz}
 \end{figure}
 
 \subsection{$J_1$--$J_2$ model, $J_2=0.5$}
