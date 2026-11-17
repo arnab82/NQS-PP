@@ -11,6 +11,7 @@
 # Defaults: bilayer 6×6×2, J⊥ = 1, the 1e-6 + w8 run of submit_bilayer_projected_dynamics.sh. Override:
 #   LATENV="LATTICE=bilayer LX=8 LY=8 JPERP=1" RUNDIR=<…/dyn_cut1e-6_w8> TAG=bilayer_8x8_Jp1_cut1e-6_w8_a8
 # Optional: N_CHUNKS (4), N_SAMPLES (2000), CPUS (64), MEM (64G), TIME (12:00:00), T_MAX (0.4), QMC_M (20 N), W_DIR.
+# ARRAY_XTX / ARRAY_ZTZ: task list per channel instead of 1-N_CHUNKS (e.g. resubmitting only missing chunks); "none" skips it.
 # Output: $RUNDIR/qmc_results/nqs_corr_<obs>_<TAG>_vbqmc_t1_s<k>.csv and …_vbqmc_combined.csv (method vb_qmc).
 set -euo pipefail
 NQS_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; PKG="$(cd "$NQS_CLUSTER_DIR/.." && pwd)"
@@ -35,10 +36,12 @@ jobs=()
 for obs in xtx ztz; do
     lab="${obs}_${TAG}"
     [ -f "$W_DIR/W_${lab}_t0.bin" ] || [ "$DRY_RUN_SUBMIT" = 1 ] || continue
-    j=$(submit sbatch --parsable -J "qc_${obs}_${TAG}" -A "$ACCOUNT" -p "$PART" --array=1-"$NCH" -N1 -n1 -c"$CPU" --mem="$MEM" -t "$TT" \
+    case "$obs" in xtx) ARR="${ARRAY_XTX:-1-$NCH}" ;; ztz) ARR="${ARRAY_ZTZ:-1-$NCH}" ;; esac
+    [ "$ARR" = none ] && { echo "[$obs] skipped (ARRAY none)"; continue; }
+    j=$(submit sbatch --parsable -J "qc_${obs}_${TAG}" -A "$ACCOUNT" -p "$PART" --array="$ARR" -N1 -n1 -c"$CPU" --mem="$MEM" -t "$TT" \
             -o "$RUNDIR/logs/qmc_${obs}_%A_%a.out" \
             --wrap="export PATH=\$HOME/.juliaup/bin:\$PATH OMP_NUM_THREADS=1; export $LATENV W_DIR=$W_DIR W_LABEL=$lab OBSERVABLE=$obs SOURCE_SITE=1 N_SAMPLES=$NS SAMPLE_CHUNK=\$SLURM_ARRAY_TASK_ID T_MAX=$TMAX ${QMC_M:+QMC_M=$QMC_M }; $JL --project=$JULIAENV -t $CPU $NQS_CLUSTER_DIR/pp_qmc_contract.jl $R/nqs_corr_${lab}_vbqmc_t1_s\$SLURM_ARRAY_TASK_ID.csv")
-    echo "[$obs] $NCH chunks × $NS samples, $CPU CPUs $MEM $TT -> $j"; jobs+=("$j")
+    echo "[$obs] tasks $ARR × $NS samples, $CPU CPUs $MEM $TT -> $j"; jobs+=("$j")
 done
 if [ "${#jobs[@]}" -gt 0 ] && [ "$PROBE" != 1 ]; then
     post="export PATH=\$HOME/.juliaup/bin:\$PATH"
