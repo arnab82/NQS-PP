@@ -58,7 +58,8 @@ complex RBM ($\times$ pair product at $J_2\ge0.45$), accepted on an independent 
 $\langle S^2\rangle$). $W(t)$ is propagated with cutoff $\varepsilon=10^{-6}$ and weight cap $w=8$ ($w=10$ for $J_2\ge0.45$), contracted in
 independent array tasks, combined into $C_{\rm iso}$, and fitted by rank-2 PSD-Prony on the longest window $t\le t_{\max}$ at which
 the truncated operator keeps at least 98\,\% of its norm; a longer signal improves the rank-2 fit (\cref{sec:extract}). Every operator
-in this work passes at $t_{\max}=0.30$, which is the window of the figures below; windows up to $t=0.40$--0.50, where the data exist,
+in this work passes at $t_{\max}=0.30$, which is the window of the figures below except the bilayer, where the signals reach $t=0.35$ and
+the longer window is needed to resolve the zone-boundary line (\cref{fig:bilayer}); windows up to $t=0.40$--0.50, where the data exist,
 are added system by system once their norm is verified \tov[: norm sweep to $t=0.50$]. For every band we check the sensitivity to the
 window (a shorter window, $t\le0.25$) and to the extraction method (rank 3, symmetric matrix pencil). We report the lowest line only,
 with errors from a bootstrap over tasks, and show a momentum only where $S(\mathbf k)$ is resolved.
@@ -207,30 +208,37 @@ samples; at $1/L=0$: series expansion \cite{ZhengOitmaaHamer2005}.}
 \paragraph{Ground state.} C$_{4v}$-projected complex $\alpha=8$ with the spin penalty, from a cold start: 6$\times$6 $+0.063\,\%$, 8$\times$8
 $+0.110\,\%$ vs our SSE QMC, $\langle S^2\rangle=0.033$ and 0.097. The older $\alpha=4$ states had similar energies but
 $\langle S^2\rangle=1.41$.
-\paragraph{Acoustic and optical bands.} \Cref{fig:bilayer} compares the 8$\times$8 lines ($t\le0.25$) with QMC + maximum entropy on
-2$\times$20$\times$20 sites \cite{Lohofer2015}: $(\pi,\pi,0)$ 2.63(31) vs 2.34\,$J$; $(\pi,0,0)$ 2.81(43) vs 2.80\,$J$; $(\pi,0,\pi)$
-3.10(43) vs 2.87\,$J$; $(0,0,\pi)$ 2.39(34) vs 2.31\,$J$. The Goldstone mode at $(\pi,\pi,\pi)$ falls from 0.60(30) at $t\le0.25$ to
-0.08(14)\,$J$ at $t\le0.30$ (QMC $\approx0.04\,J$); the two windows agree within 1.6$\sigma$ at every other momentum. At 6$\times$6
-($t\le0.30$) the same comparison gives 2.43, 2.91, 2.75 and 2.42\,$J$ against 2.34, 2.83, 2.87 and 2.31\,$J$.
+\paragraph{Acoustic and optical bands.} The bilayer signals exist to $t=0.35$, and the bands use that window (\cref{fig:bilayer}).
+At $t\le0.30$ the rank-2 fit splits the $k_z=0$ line at X into two poles, 1.98 and 3.37\,$J$, that lie within one Fourier resolution
+($\pi/t_{\max}\approx2.6\,J$), change from one bootstrap replica to the next (1.3--3.0\,$J$) and are not supported by the data: rank 1
+fits as well within the noise ($p=0.09$ for the second pole). Every method that does not split, rank 1 and filter diagonalization in a
+window around the line at $t\le0.30$, and rank 2, rank 3 and the symmetric pencil at $t\le0.35$, gives one line at 2.85--2.98\,$J$; at
+$t\le0.35$ rank 2 puts 99\,\% of the weight at 2.94\,$J$. The longer record resolves the line, as the 4$\times$4 test predicts
+(\cref{app:window}). The retained norm of the bilayer operator is 98.27\,\% at $t=0.30$ \tov[: norm at $t=0.35$].
+Against QMC with maximum-entropy continuation on 2$\times$20$\times$20 sites \cite{Lohofer2015} the 8$\times$8 lines at $t\le0.35$ are:
+$(\pi,0,0)$ 2.94(25) vs 2.80\,$J$; $(\pi,\pi,0)$ 2.56(9) vs 2.34\,$J$; $(\pi,0,\pi)$ 2.84(8) vs 2.87\,$J$; $(0,0,\pi)$ 2.47(28) vs
+2.31\,$J$; and the Goldstone mode at $(\pi,\pi,\pi)$ is at 0.09(1)\,$J$ (QMC $\approx0.04\,J$). Both channels follow the QMC dispersion
+along the whole path, including the dip at $(\pi,\pi,0)$, where linear spin waves are 0.3\,$J$ low. At 6$\times$6 ($t\le0.30$) the same
+comparison gives 2.91, 2.43, 2.75 and 2.42\,$J$ against 2.83, 2.34, 2.87 and 2.31\,$J$.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_8x8.pdf}
 \caption{Square bilayer, $8\times8\times2$, $J_\perp=J$. (a, b) Lowest line along $\Gamma$--X--M--$\Gamma$ in the $k_z=0$ and $k_z=\pi$
-channels: PP-NQS (circles, rank-2 PSD-Prony on $t\le0.30$, bootstrap errors over tasks; open circles at $\Gamma$ of the $k_z=0$
+channels: PP-NQS (circles, rank-2 PSD-Prony on $t\le0.35$, bootstrap errors over tasks; open circles at $\Gamma$ of the $k_z=0$
 channel: Goldstone mode, not measured) against QMC with maximum-entropy continuation on $2\times20\times20$ sites (diamonds)
 \cite{Lohofer2015}; dashed: linear spin waves. (c, d) Static structure factor normalised as in Ref.~\cite{Lohofer2015}.}
 \label{fig:bilayer}
 \end{figure*}
-\Cref{fig:bilayer-heat} shows the full spectrum of both channels. The $k_z=\pi$ channel has its Goldstone mode at M, 0.08\,$J$, and an
-optical band at 2.0--3.0\,$J$; the $k_z=0$ channel rises from $\Gamma$ to 2.5--3.0\,$J$ at the zone boundary. With 0.3--0.4\,$J$ errors on
-individual lines at this sample count, single momenta can jump between two lines of similar weight (e.g.\ $k_z=0$ at X, where the line
-moves from 2.81 at $t\le0.25$ to 1.98\,$J$ at $t\le0.30$ while most weight stays near 3.3\,$J$); the signals themselves are shown in
+\Cref{fig:bilayer-heat} shows the full spectrum of both channels. The $k_z=\pi$ channel has its Goldstone mode at M, 0.09\,$J$, and an
+optical band at 2.5--2.9\,$J$; the $k_z=0$ channel rises from $\Gamma$ to 2.6--3.0\,$J$ at the zone boundary, with one patch per momentum.
+The exception is $(\pi,3\pi/4,\pi)$ next to the Goldstone mode, where the weight is shared by 1.03 and 2.05\,$J$ at $t\le0.35$ (one line at
+1.52\,$J$ at $t\le0.30$; QMC 1.1--1.6\,$J$ along this part of the path); this momentum is unresolved. The signals are shown in
 \cref{fig:bilayer-corr}.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_8x8_heatmaps.pdf}
 \caption{Square bilayer, $8\times8\times2$: $S(\mathbf k,\omega)$ in the (a) $k_z=0$ and (b) $k_z=\pi$ channels, from the pooled rank-2
-poles ($t\le0.30$, $\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (connected along the path; open circles at $\Gamma$ of
+poles ($t\le0.35$, $\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (connected along the path; open circles at $\Gamma$ of
 $k_z=0$: $\omega=0$, not measured).}
 \label{fig:bilayer-heat}
 \end{figure*}
@@ -238,19 +246,19 @@ $k_z=0$: $\omega=0$, not measured).}
 \centering
 \includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_correlations.pdf}
 \caption{Square bilayer, $8\times8\times2$: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ in both channels; points: PP-NQS, bootstrap errors;
-shaded: fit window; lines: rank-2 model continued to $t=1$.}
+shaded: fit window $t\le0.35$; lines: rank-2 model continued to $t=1$.}
 \label{fig:bilayer-corr}
 \end{figure*}
 
 \subsection{Shastry--Sutherland model}
-\paragraph{Ground states.} The dimer phase ($J'/J=0.63$) has the exact ground state at every size, written into the RBM exactly
-(\cref{sec:dimer}); 0.72 and 0.80 are trained with p4g projection and bond moves: 16 sites within 0.08\,\% of exact, 6$\times$6 at 0.80
-0.38\,\% above our DMRG (bond dimension 1500), 8$\times$8 \tov[: check energies].
-\paragraph{Dimer phase: an exact test of the propagation.} At 0.63 the stored $W(t)$ is contracted both with the trained state and with
-the exact dimer product. The lowest lines are flat, 0.57--0.72\,$J$ (6$\times$6) and 0.51--0.89\,$J$ (8$\times$8), and agree with the
-exact-state contraction (0.61--0.63\,$J$) within 2.5$\sigma$; the largest deviation is 0.26\,$J$ at $(\pi,3\pi/4)$ on 8$\times$8 (\cref{fig:ss}). This line is the one-triplon level as seen at $t\le0.30$:
-the exact 16-site spectrum has its lowest triplet at 0.436\,$J$ with little weight, which the short window does not resolve, so the
-momenta with several lines of comparable weight are reported as unresolved.
+\paragraph{Ground states.} In the dimer phase ($J'/J=0.63$) the ground state is the exact dimer product at every size
+(\cref{sec:dimer}), so no network is needed: the stored $W(t)$ is contracted with it directly, without sampling. 0.72 and 0.80 are trained
+with p4g projection and bond moves: 16 sites within 0.08\,\% of exact, 6$\times$6 at 0.80 0.38\,\% above our DMRG (bond dimension 1500),
+8$\times$8 \tov[: check energies].
+\paragraph{Dimer phase.} With the exact state the only approximations are the truncation of $W(t)$ (retained norm 99.98\,\% at $t=0.30$ on
+8$\times$8) and the extraction. The lowest line is flat, 0.61--0.63\,$J$ over the whole path on 8$\times$8 (\cref{fig:ss}a). It is the
+one-triplon level as seen at $t\le0.30$: the exact 16-site spectrum has its lowest triplet at 0.436\,$J$ with little weight, which the
+short window does not resolve, so the momenta with several lines of comparable weight are reported as unresolved.
 \paragraph{Softening at M.} At 0.72 and 0.80 the line at M drops to zero within error at both sizes (0.72: $-0.01(9)$ and
 $-0.12(7)\,J$; 0.80: 0.10(6) and $-0.14(7)\,J$ at 6$\times$6 and 8$\times$8), while $S(M)/N$ is 0.20--0.23: a tower-of-states signal of
 N\'eel correlations, not a resolved gap. The X line rises with $J'$: 0.72(4)$\to$0.93(7)$\to$1.05(7)\,$J$ at 6$\times$6 for
@@ -261,9 +269,9 @@ strong as the 0.80 state; whether the plaquette phase survives at larger $L$ is 
 \centering
 \includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_8x8.pdf}
 \caption{Shastry--Sutherland model, 8$\times$8, at $J'/J=0.63$ (dimer phase), 0.72 and 0.80: $S(\mathbf q,\omega)$ on the site grid
-along $\Gamma$--X--M--$\Gamma$ (rank-2 PSD-Prony on $t\le0.30$, Gaussian broadening $\sigma=0.1\,J$, log scale) with the PP-NQS lowest
-lines (circles, bootstrap errors, connected along the path). (a) Open diamonds: the exact dimer product contracted with the same
-$W(t)$ and fitted the same way. (b, c) At M the dominant pole (60--72\,\% of the weight) lies at $|\omega|\lesssim0.2\,J$, zero within the
+along $\Gamma$--X--M--$\Gamma$ (rank-2 PSD-Prony on $t\le0.30$, Gaussian broadening $\sigma=0.1\,J$, log scale) with the lowest
+line, connected along the path. (a) $J'/J=0.63$: $W(t)$ contracted with the exact dimer-product ground state, no sampling (diamonds).
+(b, c) PP-NQS, bootstrap errors over tasks (circles). At M the dominant pole (60--72\,\% of the weight) lies at $|\omega|\lesssim0.2\,J$, zero within the
 resolution of the window: it is drawn at $\omega=0$ (large open circle), and the next line, at 0.95 and 1.08\,$J$, as a small open circle.}
 \label{fig:ss}
 \end{figure*}
@@ -271,8 +279,8 @@ resolution of the window: it is drawn at $\omega=0$ (large open circle), and the
 \centering
 \includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_fss.pdf}
 \caption{Shastry--Sutherland finite-size dependence. (a) $S(M)/N$ against $1/L$ for $J'/J=0.72$ and 0.80 (PP-NQS at $L=6$, 8, 10;
-open: exact 16-site values); at 0.63 $S(M)=0$. (b) Lowest line at X against $1/L$ ($L=6$, 8; open: exact 16 sites); dashed: the exact
-dimer state contracted with the same $W(t)$. The 10$\times$10 lines are omitted: 6400 samples are too few at 100 sites.}
+open: exact 16-site values); at 0.63 $S(M)=0$. (b) Lowest line at X against $1/L$ (open: exact 16 sites); $J'/J=0.72$, 0.80: PP-NQS
+at $L=6$, 8; $J'/J=0.63$: $W(t)$ contracted with the exact dimer state at $L=6$, 8, 10, no sampling (0.618\,$J$ at every size). The 10$\times$10 lines are omitted: 6400 samples are too few at 100 sites.}
 \label{fig:ssfss}
 \end{figure}
 \Cref{fig:ss-corr} shows the signals: in the dimer phase the decay is slow and identical at all momenta (a flat band); at 0.72 and 0.80
