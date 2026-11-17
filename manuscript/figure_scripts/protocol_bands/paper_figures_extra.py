@@ -220,6 +220,82 @@ def fig_fss_square():
     ps.save(fig, "fig_square_fss")
 FIGS["fss_square"] = fig_fss_square
 
+
+# ------------------------------------------------------------------ TFIM at g_c = 3.044: correlations, benchmark vs CNN, truncation
+TF = f"{CR}/TFIM"; TF30 = f"{TF}/PP-NQS-TFIM-rerun__tfim_30x30_g3.044/completed_raw_csv"
+TF20 = os.path.expanduser("~/arnab/workspace/PP-Dynamics/NQS-PP-results/analysis_2026-11-08/tfim")
+
+def fig_tfim_correlations():
+    """30x30: Re C(k,t)/C(k,0) at five momenta along the path; data t <= 0.5 (24 chunks x 20k samples) and the rank-2 PSD-Prony
+    model fitted on t <= 0.5, continued (tfim_30x30_g3.044_extq.csv: data = 1 rows are measured, data = 0 the model)."""
+    ex = pd.read_csv(f"{TF30}/tfim_30x30_g3.044_extq.csv"); L = 30; k = lambda m: 2 * PI * m / L
+    sel = [((0, 0), r"$\Gamma$"), ((5, 0), r"$(\pi/3,0)$"), ((15, 0), r"X $=(\pi,0)$"), ((7, 7), r"$(7\pi/15,7\pi/15)$"), ((15, 15), r"M $=(\pi,\pi)$")]
+    fig, ax = plt.subplots(1, 5, figsize=(ps.WIDTH_2COL, 2.0), sharey=True, gridspec_kw=dict(wspace=0.08))
+    for a, ((m, n), lab) in zip(ax, sel):
+        g = ex[np.isclose(ex.kx, k(m), atol=1e-4) & np.isclose(ex.ky, k(n), atol=1e-4)]
+        d = g[(g.data == 1) & (g["rank"] == 2)].sort_values("time"); c0 = d.Re.iloc[0]
+        e = pd.concat([d.tail(1), g[(g.data == 0) & (g["rank"] == 2)].sort_values("time")])     # line continues from the last data point
+        a.axvspan(0, 0.5, color="#eef6ec", zorder=0); a.axhline(0, color=ps.GRID, lw=0.8)
+        a.plot(e.time, e.Re / c0, "-", color=ps.OURS, lw=1.0, zorder=2, label="rank-2 extension")
+        a.plot(d.time, d.Re / c0, "o", ms=2.6, color=ps.OURS, mec="white", mew=0.3, zorder=3, label="PP-NQS, data")
+        a.set_xlim(0, 1.0); a.set_ylim(-1.15, 1.15); a.set_title(lab, fontsize=7.8, loc="left"); a.tick_params(labelsize=6.5)
+        a.set_xticks([0, 0.5, 1.0]); a.set_xticklabels(["0", "0.5", "1"])
+    ax[0].set_ylabel(r"Re $C(\mathbf{k},t)/C(\mathbf{k},0)$", fontsize=8)
+    h, l = ax[0].get_legend_handles_labels(); fig.legend(h[::-1], l[::-1], loc="lower center", bbox_to_anchor=(0.5, 0.97), ncol=2, fontsize=6.8)
+    fig.supxlabel(r"$t$   (shaded: fit window $t\leq0.5$)", fontsize=7.5, y=-0.08)
+    ps.save(fig, "fig_tfim_correlations")
+
+def _sgamma(globpat):
+    import glob
+    S = []
+    for f in sorted(glob.glob(globpat)):
+        d = pd.read_csv(f); d["time"] = d.time.round(6); S.append(d.groupby("time")[["Re", "Im"]].sum())
+    if not S: return None
+    mm = sum(S) / len(S); a = np.abs(mm.Re + 1j * mm.Im); return a / a.iloc[0]
+
+def fig_tfim_benchmark():
+    """(a) energy per site relative to the CNN of Mendes-Santos et al. 2023; (b) energy variance per site, ours vs CNN;
+    (c) |S(Gamma,t)|/S(Gamma,0) (conserved by the exact dynamics up to the gap phase) as a truncation check, all sizes."""
+    T = pd.read_csv(f"{TF}/analysis/tfim_summary.csv"); T = T[T.L >= 8]
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(ps.WIDTH_2COL, 2.4), gridspec_kw=dict(wspace=0.42))
+    q = T.dropna(subset=["E_lit"])
+    a.errorbar(q.L, (q.E - q.E_lit) * 1e5, q.dE * 1e5, fmt="o-", color=ps.OURS, ms=4.5, mec="white", mew=0.4, lw=1.1)
+    a.axhline(0, color=ps.REF, ls="--", lw=1.0, label="CNN [Mendes-Santos et al. 2023]")
+    a.set_xlabel(r"$L$"); a.set_ylabel(r"$(E_{\rm ours}-E_{\rm CNN})/N$  [$10^{-5}$]"); a.set_ylim(-6.5, 1.5); a.legend(loc="upper left", fontsize=6.0)
+    a.set_xticks([8, 12, 16, 20, 24]); ps.panel(a, "a")
+    b.semilogy(T.L, T["var"], "o-", color=ps.OURS, ms=4.5, mec="white", mew=0.4, lw=1.1, label="PP-NQS (RBM)")
+    b.semilogy(q.L, q.var_lit, ps.MK["ref"] + "--", color=ps.REF, mfc="white", ms=4.5, mew=1.1, lw=1.0, label="CNN [Mendes-Santos et al. 2023]")
+    b.set_xlabel(r"$L$"); b.set_ylabel(r"var$(E)/N$"); b.legend(loc="lower left", fontsize=6.0); b.set_ylim(1.5e-5, 1.5e-3); b.set_xticks([8, 12, 16, 20, 24]); ps.panel(b, "b")
+    U = f"{TF}/PP-NQS-TFIM-update-2026-11-07"
+    sets = [(r"$8\times8$", f"{U}/PP-NQS-TFIM-small-2026-11-06/tfim_8x8_g3.044/results/nqs_corr_*_t1_s*.csv", "#c9c2f4"),
+            (r"$16\times16$", f"{U}/PP-NQS-TFIM-small-2026-11-06/tfim_16x16_g3.044/results/nqs_corr_*_t1_s*.csv", "#9a8de8"),
+            (r"$20\times20$", f"{TF20}/L20/w6/nqs_corr_*_w6_a4_t1_s*.csv", "#6250d6"),
+            (r"$24\times24$", f"{U}/PP-NQS-TFIM-t1/tfim_24x24_g3.044/results/nqs_corr_*_t1_s*.csv", "#3f2fa8"),
+            (r"$30\times30$", f"{TF30}/nqs_corr_*_t1_s*.csv", "#1f1460")]
+    c.axhspan(0.98, 1.02, color=ps.GRID, alpha=0.6, lw=0)
+    for lab, gl, col in sets:
+        s = _sgamma(gl)
+        if s is not None: c.plot(s.index, s.values, "-", color=col, lw=1.1, label=lab)
+    c.set_xlim(0, 0.5); c.set_ylim(0.9, 1.06); c.set_xlabel(r"$t$"); c.set_ylabel(r"$|S(\Gamma,t)|/S(\Gamma,0)$")
+    c.legend(loc="lower left", fontsize=6.0, ncol=2); ps.panel(c, "c")
+    ps.save(fig, "fig_tfim_benchmark")
+
+def fig_tfim_truncation():
+    """20x20: the same samples contracted with W(t) at weight cap 6 and 8 (1e-6 cutoff): (a) the band (rank 1, t <= 0.5) for both,
+    (b) the paired difference omega(w6) - omega(w8) with jackknife errors over chunks (bands_L20.csv)."""
+    B = pd.read_csv(f"{TF20}/bands_L20.csv").sort_values("path_index")
+    fig, (a, b) = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL * 0.85, 2.4), gridspec_kw=dict(wspace=0.42))
+    x = B.path_index.values - 1; tk = [i for i, l in zip(x, B.path_label) if isinstance(l, str) and l.strip()]
+    tl = [l for l in B.path_label if isinstance(l, str) and l.strip()]
+    a.plot(x, B.w8_r1, "-", color=ps.OURS, lw=1.2, label=r"$w\leq8$"); a.plot(x, B.w6_8_r1, "o", ms=3, color=ps.ALT, mec="white", mew=0.3, label=r"$w\leq6$, same samples")
+    ps.kpath(a, tk, tl); a.set_ylabel(r"$\omega\,/\,J$ (rank 1, $t\leq0.5$)"); a.legend(loc="upper left", fontsize=6.5); ps.panel(a, "a")
+    b.errorbar(x, B.d_r1, B.d_r1_err, fmt="o", ms=3.5, color=ps.OURS, mec="white", mew=0.3, elinewidth=0.8)
+    b.axhline(0, color=ps.LIT, lw=0.8); ps.kpath(b, tk, tl); b.set_ylim(-0.02, 0.02)
+    b.set_ylabel(r"$\Delta\omega=\omega_{w6}-\omega_{w8}$ ($J$)", labelpad=1); ps.panel(b, "b")
+    ps.save(fig, "fig_tfim_truncation")
+
+FIGS.update({"tfim_corr": fig_tfim_correlations, "tfim_bench": fig_tfim_benchmark, "tfim_trunc": fig_tfim_truncation})
+
 if __name__ == "__main__":
     for n_ in sys.argv[1:] or list(FIGS):
         FIGS[n_](); print("wrote", n_)
