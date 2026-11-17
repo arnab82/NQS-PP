@@ -152,6 +152,18 @@ at $t=0.35$ and 0.40 it is \tov[: norm sweep to $t=0.40$]. Over the other system
 a median of 0.02--0.15\,$J$ from $t\le0.25$ to $t\le0.30$, mostly downward and within the bootstrap errors; the largest spreads are the
 8$\times$8 Shastry--Sutherland model at $J'/J=0.80$ and $J_1$--$J_2$ at $J_2=0.2$, where several momenta carry two lines.
 
+\paragraph{Weight cap, TFIM.}\label{app:tfim-trunc} The weight cap is converged by contracting the same samples with $W(t)$ at two caps.
+On the 20$\times$20 TFIM at $g_c$ (cutoff $10^{-6}$, $t\le0.5$) the band from $w\le6$ and $w\le8$ agrees to $|\Delta\omega|\le0.01\,J$ over a
+band of width 9.5\,$J$, with a systematic $+0.005\,J$ near the zone boundary (\cref{fig:app-tfim-trunc}); the $\Gamma$ gap changes by
+$5\times10^{-4}\,J$.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_truncation.pdf}
+\caption{Weight cap on the TFIM, 20$\times$20, $g_c=3.044$: the same 8 tasks contracted with $W(t)$ at $w\le6$ and $w\le8$ ($10^{-6}$ cutoff).
+(a) Band, rank 1 on $t\le0.5$. (b) Paired difference $\omega_{w6}-\omega_{w8}$, jackknife errors over tasks.}
+\label{fig:app-tfim-trunc}
+\end{figure}
+
 %==============================================================================
 \section{NQS ground states: training and convergence}
 \label{app:nqs}

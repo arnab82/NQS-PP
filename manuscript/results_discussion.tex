@@ -130,7 +130,7 @@ On 4$\times$4 clusters every system was trained from a cold start and its bands 
 ground state (\cref{tab:4x4}): the lowest lines agree within 0.007--0.024\,$J$ at $t\le1$; at $t\le0.30$ the errors grow to 0.016--0.08\,$J$,
 which sets the scale of the short-window error for a state 0.01--0.1\,\% above the exact energy. For the two-dimensional transverse-field
 Ising model at $g_c=3.044$, the benchmark of NQS dynamics at criticality \cite{MendesSantos2023}, our ground states lie below the CNN
-energies at $L=8$--24 with 4--9$\times$ smaller variance, and the $\Gamma$ gap at 24$\times$24 is 0.208(7) against their 0.212; at
+energies at $L=8$--24 with 7--9$\times$ smaller variance (\cref{fig:tfim-bench}), and the $\Gamma$ gap at 24$\times$24 is 0.208(7) against their 0.212; at
 30$\times$30 the gap is 0.183(5), an upper bound because $S^{zz}(\Gamma)$ reaches 90\,\% of its critical scaling (\cref{fig:tfim}).
 
 \begin{figure*}[t]
@@ -141,6 +141,28 @@ energies at $L=8$--24 with 4--9$\times$ smaller variance, and the $\Gamma$ gap a
 and the CNN of Mendes-Santos \emph{et al.} (diamonds) \cite{MendesSantos2023}; dashed: $A\,L^{1-\eta}$ with the 3D Ising $\eta$, $A$ from
 $L=8$ and 12. (c) $\Gamma$ gap times $L$ (constant for $z=1$): PP-NQS (rank 1, $t\le0.5$, jackknife errors) and the CNN.}
 \label{fig:tfim}
+\end{figure*}
+The energy per site lies $(2.5$--$5.1)\times10^{-5}$ below the CNN at every size where both exist, and the variance per site is
+$4\times10^{-5}$--$10^{-4}$ against $(2.6$--$7.4)\times10^{-4}$ (\cref{fig:tfim-bench}a,b). The time signals at 30$\times$30
+(\cref{fig:tfim-corr}) are single cosines over the window except at $\Gamma$, where $C(\Gamma,t)$ barely moves for $t\le0.5$, which is
+why the $\Gamma$ gap is read from rank 1 on the longest window. $|S(\Gamma,t)|/S(\Gamma,0)$, constant in the exact dynamics apart from the slow
+gap phase, stays within 4\,\% of 1 to $t=0.5$ at every size (\cref{fig:tfim-bench}c): the truncated operator keeps the uniform mode. With
+weight cap 6 instead of 8, on the same samples, the 20$\times$20 band moves by at most 0.01\,$J$ (\cref{app:tfim-trunc}).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_correlations.pdf}
+\caption{Transverse-field Ising model at $g_c=3.044$, $30\times30$: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at five momenta. Points: PP-NQS,
+24 tasks of $2\times10^4$ samples (statistical errors smaller than the symbols); shaded: fit window $t\le0.5$; line: rank-2 PSD-Prony model
+continued beyond the window.}
+\label{fig:tfim-corr}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_benchmark.pdf}
+\caption{TFIM at $g_c$: ground states and truncation. (a) Energy per site relative to the CNN of Mendes-Santos \emph{et al.}
+\cite{MendesSantos2023} (negative: ours lower). (b) Energy variance per site, PP-NQS (RBM, $\alpha=4$) and CNN \cite{MendesSantos2023}. (c)
+$|S(\Gamma,t)|/S(\Gamma,0)$ for $L=8$--30 (shaded: $\pm2\,\%$), a check of the truncated operator on the uniform mode.}
+\label{fig:tfim-bench}
 \end{figure*}
 
 \subsection{Square Heisenberg model}
