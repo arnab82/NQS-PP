@@ -457,9 +457,13 @@ task in production, with fresh samples at every time).
 \item \emph{Ground state on the torus.} The clusters are periodic in both directions. An MPS orders the sites along a line, so the
 periodic bonds become long-range in that order and the cut through the torus is twice as long as on a cylinder; the entanglement an MPS
 must carry, and with it $D$, grows accordingly, and $U(1)$ symmetry reduces the cost per $D$ but not the $D$ required. Already the
-6$\times$6 torus has an MPO bond dimension of 38. On 8$\times$8 the schedule $D=200$--2000 with six sweeps per stage takes
-\tov[: hours, cluster] for an energy \tov[: \% above Sandvik 1997], against \tov[: NQS training time and energy of the 8$\times$8
-state].
+6$\times$6 torus has an MPO bond dimension of 38. On 8$\times$8 the schedule $D=200$, 400, 800, 1200, 1600,
+2000 with six sweeps per stage (ITensors, $U(1)$) takes 3.9\,h on 64 cores, 252 core-hours, and ends $+0.46\,\%$ above the QMC energy
+\cite{Sandvik1997} (truncation error $1.4\times10^{-4}$; $+1.65$, 1.17, 0.80, 0.64, 0.54\,\% at the smaller $D$). The NQS used for the
+8$\times$8 bands (complex $\alpha=8$ with the spin penalty) reaches the same $+0.46\,\%$ after 108 iterations, 45 core-hours, about 5.6
+times less, and $+0.16\,\%$ (independent check, $\langle S^2\rangle=0.058$) after its full training, 378 core-hours, most of it spent on
+the last $0.04\,\%$ and on the total spin. Between $D=1200$ and 2000 the DMRG error falls roughly as $D^{-0.65}$, so $+0.16\,\%$
+would need $D\approx10^4$, at a cost growing as $D^3$.
 \end{itemize}
 Compressing the Pauli sum into an MPO instead requires clipping the operator before contraction ($\varepsilon_{\rm clip}=10^{-3}$ in
 CAMPS-PP \cite{CAMPSPP}), whereas the sampled estimator keeps every string.
