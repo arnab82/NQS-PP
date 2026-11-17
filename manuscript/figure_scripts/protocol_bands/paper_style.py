@@ -49,7 +49,9 @@ FOLDER = {"fig_square_8x8": "Heisenberg", "fig_bilayer_8x8": "bilayer-heis", "fi
           "fig_training": "appendix", "fig_var_energy": "appendix", "table_var_energy": "appendix", "fig_square_fss": "Heisenberg",
           "fig_square_correlations": "Heisenberg", "fig_bilayer_correlations": "bilayer-heis", "fig_ss_correlations": "Shastry-Sutherland",
           "fig_j1j2_correlations": "J1J2", "fig_tfim_correlations": "TFIM", "fig_tfim_benchmark": "TFIM",
-          "fig_tfim_truncation": "appendix"}
+          "fig_tfim_truncation": "appendix", "fig_tfim_4x4": "appendix", "fig_tfim_realspace": "TFIM",
+          "fig_tfim_window": "appendix", "fig_tfim_training": "appendix", "fig_square_fullbz": "Heisenberg",
+          "fig_bilayer_fullbz": "bilayer-heis", "fig_j1j2_fullbz": "J1J2", "fig_ss_fullbz": "Shastry-Sutherland", "fig_tfim_fullbz": "TFIM"}
 def outpath(name):
     """figures/<system folder>/<name> (folders as in the Overleaf project: Heisenberg, bilayer-heis, J1J2, TFIM, Shastry-Sutherland, appendix)"""
     import os; d = os.path.join(FIGROOT, FOLDER.get(name, "other")); os.makedirs(d, exist_ok=True); return os.path.join(d, name)

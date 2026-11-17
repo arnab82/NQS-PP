@@ -296,6 +296,167 @@ def fig_tfim_truncation():
 
 FIGS.update({"tfim_corr": fig_tfim_correlations, "tfim_bench": fig_tfim_benchmark, "tfim_trunc": fig_tfim_truncation})
 
+# ------------------------------------------------------------------ TFIM: 4x4 vs exact, 30x30 real space, Gamma gap vs window, training
+T4 = os.path.expanduser("~/arnab/workspace/NQS-PP/local_4x4_checks/data/tfim")
+GJK = "label,L,nch,tmax,rank,gap,gap_err,w_gap,dom,dom_err,resid,S0,S0_err,m1,m1_err".split(",")
+CNN_GAPL = 4.37      # CNN, L <= 12: Delta * L (z = 1), Mendes-Santos et al. 2023
+
+def fig_tfim_4x4():
+    """4x4, g_c: (a) C_j(t) for three sites, PP-NQS (80k samples) vs exact dynamics of the exact ground state; (b) dominant line on
+    Gamma-X-M-Gamma from t <= 0.5, PP-NQS rank 1 and 2 vs the exact signal (rank 3), ED gap."""
+    import re
+    ex = pd.read_csv(f"{T4}/exact_4x4_g3.044.csv"); nq = pd.read_csv(f"{T4}/nqs_corr_tfim4_t1_s1.csv")
+    gap = float(re.search(r"\u0394\(\u0393, Z\u2082-odd\) = ([0-9.]+)", open(f"{T4}/exact.log").read()).group(1))
+    pe = pd.read_csv(f"{T4}/b_exact_4x4_g3.044_poles.csv"); pn = pd.read_csv(f"{T4}/b_nqs_corr_tfim4_t1_s1_poles.csv")
+    def dom(p, kx, ky, rk):
+        g = p[np.isclose(p.kx, kx, atol=1e-4) & np.isclose(p.ky, ky, atol=1e-4) & (p["rank"] == rk) & (p.weight > 0)]
+        return g.sort_values("weight").omega.iloc[-1] if len(g) else np.nan
+    fig, (a, b) = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL * 0.9, 2.5), gridspec_kw=dict(wspace=0.3))
+    for site, col, lab in ((1, ps.OURS, "$j=c$"), (2, ps.ALT, "nearest neighbour"), (6, ps.LIT, "next-nearest")):
+        e = ex[(ex.site == site) & (ex.time <= 1.0)]; n = nq[(nq.site == site) & (nq.time <= 1.0)]
+        a.plot(e.time, e.Re, "-", color=ps.REF, lw=1.0, zorder=2)
+        a.plot(n.time, n.Re, "o", ms=2.6, color=col, mec="white", mew=0.2, zorder=3, label=lab)
+    a.plot([], [], "-", color=ps.REF, label="exact")
+    a.set_xlabel(r"$t$"); a.set_ylabel(r"Re $C_j(t)$"); a.legend(fontsize=6.3, loc="lower left"); ps.panel(a, "a")
+    pts = [(0, 0), (PI / 2, 0), (PI, 0), (PI, PI / 2), (PI, PI), (PI / 2, PI / 2), (0, 0)]; x = np.arange(len(pts))
+    b.plot(x, [dom(pe, kx, ky, 3) for kx, ky in pts], ps.MK["ref"] + "-", color=ps.REF, mfc="white", ms=5, lw=1.0, label="exact signal")
+    b.plot(x, [dom(pn, kx, ky, 1) for kx, ky in pts], "o-", color=ps.OURS, ms=4, mec="white", mew=0.4, lw=1.0, label="PP-NQS, rank 1")
+    b.plot(x, [dom(pn, kx, ky, 2) for kx, ky in pts], ps.MK["alt"], color=ps.ALT, ms=4, mec="white", mew=0.3, label="PP-NQS, rank 2")
+    b.axhline(gap, color=ps.LIT, ls=":", lw=1.0, label=rf"ED gap {gap:.3f}")
+    ps.kpath(b, list(x), ["Γ", "", "X", "", "M", "", "Γ"]); b.set_ylabel(r"dominant line, $\omega\,/\,J$"); b.legend(fontsize=6.3, loc="upper left")
+    ps.panel(b, "b"); ps.save(fig, "fig_tfim_4x4")
+
+def fig_tfim_realspace():
+    """30x30: C(r,t) = <Z_0(t) Z_r> at r = 0, (1,0), (1,1), (2,0), (L/2,L/2); data t <= 0.5 and the rank-1 model continued."""
+    d = pd.read_csv(f"{TF30}/tfim_30x30_g3.044_r.csv")
+    R = [("r=(0;0)", r"$r=0$", 1), ("r=(1;0)", r"$(1,0)$", 1), ("r=(1;1)", r"$(1,1)$", 1), ("r=(2;0)", r"$(2,0)$", 1), ("r=(L/2;L/2)", r"$(L/2,L/2)\times10$", 10)]
+    cols = [ps.OURS, ps.ALT, ps.REF, ps.LIT, "#2e2273"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL * 0.9, 2.5), gridspec_kw=dict(wspace=0.28))
+    for (r, lab, f), col in zip(R, cols):
+        q = d[d.r == r]; dd = q[q.source == "data"].sort_values("time"); m = q[(q.source == "rank 1") & (q.time <= 2.0)].sort_values("time")
+        for ax_, comp in ((a, "Re"), (b, "Im")):
+            ax_.plot(m.time, f * m[comp], "-", color=col, lw=0.9, zorder=2)
+            ax_.plot(dd.time, f * dd[comp], "o", ms=2.2, color=col, mew=0, zorder=3, label=lab if comp == "Re" else None)
+    for ax_, lab, lt in ((a, r"Re $C(\mathbf{r},t)$", "a"), (b, r"Im $C(\mathbf{r},t)$", "b")):
+        ax_.axvspan(0, 0.5, color="#eef6ec", zorder=0); ax_.axhline(0, color=ps.GRID, lw=0.8); ax_.set_xlim(0, 2); ax_.set_xlabel(r"$t$")
+        ax_.set_ylabel(lab); ps.panel(ax_, lt)
+    a.legend(fontsize=6.2, loc="upper right", ncol=1); ps.save(fig, "fig_tfim_realspace")
+
+def fig_tfim_window():
+    """Gamma gap vs fit window: (a) 30x30, rank 1/2/3, jackknife over 24 tasks, with the sum-rule centroid; (b) Delta*L vs t_max for
+    every size (rank 1), CNN z = 1 value."""
+    G = pd.concat([pd.read_csv(f"{TF}/analysis/gap_scan_jk.csv", names=GJK), pd.read_csv(f"{TF}/analysis/gap_scan_jk_L30_rerun.csv", names=GJK),
+                   pd.read_csv(f"{TF20}/gap_scan_jk_L20.csv", names=GJK)])
+    fig, (a, b) = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL * 0.9, 2.5), gridspec_kw=dict(wspace=0.3))
+    q = G[G.label == "rerun_30"]
+    for rk, col, mk, off in ((1, ps.OURS, "o", -0.004), (2, ps.ALT, "^", 0.0), (3, ps.LIT, "s", 0.004)):
+        r = q[q["rank"] == rk].sort_values("tmax")
+        a.errorbar(r.tmax + off, r.gap, r.gap_err, fmt=mk + "-", color=col, ms=3.5, mec="white", mew=0.3, lw=1.0, elinewidth=0.8, label=f"rank {rk}")
+    a.set_xlabel(r"fit window $t_{\max}$"); a.set_ylabel(r"$\Gamma$ gap, $\omega\,/\,J$"); a.set_title(r"$30\times30$", loc="left", fontsize=8.5)
+    a.legend(fontsize=6.3, loc="upper right"); ps.panel(a, "a")
+    sizes = [("new_8", 8, "#c9c2f4"), ("new_12", 12, "#a99ef0"), ("new_16", 16, "#8577e2"), ("L20_w6", 20, "#6250d6"), ("new_24_t1", 24, "#3f2fa8"), ("rerun_30", 30, "#1f1460")]
+    for lab, L, col in sizes:
+        r = G[(G.label == lab) & (G["rank"] == 1) & (G.tmax <= 0.5 + 1e-9)].sort_values("tmax")
+        b.errorbar(r.tmax, r.gap * L, r.gap_err * L, fmt="o-", color=col, ms=3, mec="white", mew=0.3, lw=1.0, elinewidth=0.7, label=rf"$L={L}$")
+    b.axhline(CNN_GAPL, color=ps.REF, ls="--", lw=1.0, label=r"CNN, $L\leq12$ [Mendes-Santos et al. 2023]")
+    b.set_xlabel(r"fit window $t_{\max}$"); b.set_ylabel(r"$\Delta(\Gamma)\cdot L$ (rank 1)"); b.legend(fontsize=5.8, ncol=2, loc="upper left")
+    b.set_ylim(3.5, 8.5); ps.panel(b, "b"); ps.save(fig, "fig_tfim_window")
+
+def fig_tfim_training():
+    """TFIM training (no spin penalty, so no <S^2> row): energy per site relative to the CNN (where available) and variance per site."""
+    U = f"{TF}/PP-NQS-TFIM-update-2026-11-07"
+    logs = [(4, f"{T4}/rbm_tfim_4x4_g3.044_alpha4.bin.log.csv"), (8, f"{U}/PP-NQS-TFIM-small-2026-11-06/tfim_8x8_g3.044/rbm_tfim_8x8_g3.044_alpha4.bin.log.csv"),
+            (12, f"{U}/PP-NQS-TFIM-small-2026-11-06/tfim_12x12_g3.044/rbm_tfim_12x12_g3.044_alpha4.bin.log.csv"),
+            (16, f"{U}/PP-NQS-TFIM-small-2026-11-06/tfim_16x16_g3.044/rbm_tfim_16x16_g3.044_alpha4.bin.log.csv"),
+            (20, os.path.expanduser("~/arnab/workspace/PP-Dynamics/NQS-PP-results/tfim_20x20_g3.044/rbm_tfim_20x20_g3.044_alpha4.bin.log.csv")),
+            (24, f"{U}/PP-NQS-TFIM-t1/tfim_24x24_g3.044/rbm_tfim_24x24_g3.044_alpha4.bin.log.csv")]
+    lit = pd.read_csv(f"{TF}/analysis/lit_tfim.csv").set_index("L")
+    fig, ax = plt.subplots(2, len(logs), figsize=(ps.WIDTH_2COL, 3.2), sharex="col", gridspec_kw=dict(hspace=0.12, wspace=0.55))
+    for j, (L, f) in enumerate(logs):
+        d = pd.read_csv(f).dropna(subset=["E", "varE"]).drop_duplicates("iter", keep="last").sort_values("iter"); N = L * L
+        sm = lambda s: s.rolling(25, min_periods=1, center=True).median(); e, v = d.E / N, d.varE / N
+        a, b = ax[0, j], ax[1, j]
+        if L == 4:      # exact diagonalization is available: compare with it, not with the CNN
+            import re
+            eref, rl = float(re.search(r"E0/N = (-?[0-9.]+)", open(f"{T4}/exact.log").read()).group(1)), "ED"
+        elif L in lit.index: eref, rl = lit.loc[L, "E"], "CNN"
+        else: eref, rl = e.iloc[-100:].median(), "final"
+        rel = (e - eref) * 1e4; a.plot(d.iter, rel, color=ps.OURS, lw=0.5, alpha=0.35); a.plot(d.iter, sm(rel), color=ps.OURS, lw=1.2)
+        a.axhline(0, color=ps.REF if rl != "final" else ps.LIT, ls="--", lw=0.9); a.set_ylim(-1, 6)
+        if L in lit.index: b.axhline(lit.loc[L, "var"], color=ps.REF, ls="--", lw=0.9)
+        a.text(0.97, 0.93, f"vs {rl}", transform=a.transAxes, ha="right", va="top", fontsize=6.3, color=ps.INK2)
+        b.semilogy(d.iter, v, color=ps.INK2, lw=0.5, alpha=0.4); b.semilogy(d.iter, sm(v), color=ps.INK2, lw=1.2)
+        a.set_title(rf"${L}\times{L}$", fontsize=8, loc="left"); b.set_xlabel("iteration", fontsize=7.5)
+        for a_ in (a, b): a_.tick_params(labelsize=6.2)
+    ax[0, 0].set_ylabel(r"$(E-E_{\rm ref})/N$ [$10^{-4}$]", fontsize=7.5); ax[1, 0].set_ylabel(r"var$(E)/N$", fontsize=7.5)
+    ps.save(fig, "fig_tfim_training")
+
+FIGS.update({"tfim_4x4": fig_tfim_4x4, "tfim_rs": fig_tfim_realspace, "tfim_win": fig_tfim_window, "tfim_train": fig_tfim_training})
+
+# ------------------------------------------------------------------ full Brillouin zone: lowest line and S(k) on every site-grid momentum
+from matplotlib.colors import LinearSegmentedColormap, LogNorm as _LogNorm
+FBZ = os.path.join(pb.OUT, "fullbz", "fullbz_lines.csv")
+VIOLET = LinearSegmentedColormap.from_list("paper_violet", ["#ffffff", "#e7e3fb", "#b9aff1", "#8577e2", "#6250d6", "#2e2273"])
+GAPLESS = {"square_10", "bilayer_8_Cplus", "j1j2_02_8"}            # Goldstone mode at Gamma (not measured, drawn at 0)
+NOGAMMA = {"ss_10_0.72", "ss_10_0.80", "ss_10_0.63_exact"}           # S(Gamma) = 0 in the singlet: no line
+
+def _grid(D, L, col):
+    """values on k = 2 pi (m, n)/L shifted to [-pi, pi] (the k = pi row/column repeated at -pi so the zone is symmetric)"""
+    ms = np.arange(-L // 2, L // 2 + 1); Z = np.full((len(ms), len(ms)), np.nan); lut = {}
+    for _, r in D.iterrows(): lut[(int(round(r.kx * L / (2 * PI))) % L, int(round(r.ky * L / (2 * PI))) % L)] = r[col]
+    for i, m in enumerate(ms):
+        for j, n in enumerate(ms): Z[j, i] = lut.get((m % L, n % L), np.nan)
+    k = 2 * PI * ms / L; e = np.r_[k - PI / L, k[-1] + PI / L]; return e, k, Z
+
+def bz_panel(ax, D, L, col, cmap, norm=None, hatch_sd=None, label="", vmin=None, vmax=None):
+    e, k, Z = _grid(D, L, col); ax.set_facecolor("#f2f1ee")
+    im = ax.pcolormesh(e, e, Z, cmap=cmap, norm=norm, vmin=None if norm else vmin, vmax=None if norm else vmax, shading="flat", rasterized=True)
+    if hatch_sd is not None:
+        _, _, SD = _grid(D, L, "sd"); bad = np.ma.masked_where(~(SD > hatch_sd), np.ones_like(SD))
+        ax.pcolor(e, e, bad, hatch="////", alpha=0, shading="flat")
+    ax.plot([0, PI, PI, 0], [0, 0, PI, 0], "--", color=ps.INK, lw=0.7)
+    for (x_, y_, t_) in ((0, 0, "Γ"), (PI, 0, "X"), (PI, PI, "M")): ax.text(x_ + 0.12, y_ + 0.12, t_, fontsize=6.5, color=ps.INK)
+    ax.set_xlim(-PI - PI / L, PI + PI / L); ax.set_ylim(-PI - PI / L, PI + PI / L); ax.set_aspect("equal"); ax.grid(False)
+    ax.set_xticks([-PI, 0, PI]); ax.set_xticklabels([r"$-\pi$", "0", r"$\pi$"]); ax.set_yticks([-PI, 0, PI]); ax.set_yticklabels([r"$-\pi$", "0", r"$\pi$"])
+    ax.tick_params(labelsize=6.5); ax.set_xlabel(r"$k_x$", fontsize=7.5, labelpad=1); ax.set_ylabel(r"$k_y$", fontsize=7.5, labelpad=0)
+    cb = plt.colorbar(im, ax=ax, fraction=0.046, pad=0.03); cb.ax.tick_params(labelsize=6); cb.set_label(label, fontsize=7)
+    return im
+
+def _prep(tag):
+    D = pd.read_csv(FBZ); D = D[D.tag == tag].copy(); g0 = np.isclose(D.kx % (2 * PI), 0, atol=1e-4) & np.isclose(D.ky % (2 * PI), 0, atol=1e-4)
+    if tag in GAPLESS: D.loc[g0, "omega"] = 0.0; D.loc[g0, "sd"] = 0.0
+    if tag in NOGAMMA: D.loc[g0, ["omega", "S"]] = np.nan
+    return D
+
+def _fullbz(name, tags, L, titles, hatch=0.3, wmax=None):
+    n = len(tags)
+    if n == 1:
+        fig, ax = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL * 0.78, 2.5), gridspec_kw=dict(wspace=0.75)); ax = np.array(ax).reshape(2, 1)
+    else:
+        fig, ax = plt.subplots(2, n, figsize=(ps.WIDTH_2COL if n > 2 else ps.WIDTH_2COL * 0.72, 4.5), gridspec_kw=dict(hspace=0.32, wspace=0.32))
+    for j, (tag, tt) in enumerate(zip(tags, titles)):
+        D = _prep(tag); last = (j == n - 1) or n == 1
+        bz_panel(ax[0, j], D, L, "omega", VIOLET, hatch_sd=hatch, label=r"lowest line, $\omega/J$" if last else "", vmin=0,
+                 vmax=wmax or np.nanpercentile(D.omega, 99))
+        S = D.S.clip(lower=1e-3); D["Sp"] = S
+        bz_panel(ax[1, j], D, L, "Sp", ps.SEQ, norm=_LogNorm(vmin=max(S.min(), S.max() * 1e-3), vmax=S.max()), label=r"$S(\mathbf{k})$" if last else "")
+        ax[0, j].set_title(tt, fontsize=7.8, loc="left", pad=8)
+        if tag in GAPLESS: ax[0, j].plot([0], [0], "o", ms=4, mfc="white", mec=ps.OURS, mew=1.0)
+        if j > 0 and n > 1:
+            for a_ in (ax[0, j], ax[1, j]): a_.set_ylabel("")
+    k = 0
+    for j in range(n):
+        for i_ in range(2): ps.panel(ax[i_, j], "abcdefgh"[k if n == 1 else i_ * n + j]); k += 1
+    ps.save(fig, name)
+
+def fig_fullbz_square(): _fullbz("fig_square_fullbz", ["square_10"], 10, [r"square $10\times10$, PP-NQS"])
+def fig_fullbz_bilayer(): _fullbz("fig_bilayer_fullbz", ["bilayer_8_Cplus", "bilayer_8_Cminus"], 8, [r"bilayer $8\times8\times2$, $k_z=0$", r"$k_z=\pi$"], wmax=3.2)
+def fig_fullbz_j1j2(): _fullbz("fig_j1j2_fullbz", ["j1j2_02_8"], 8, [r"$J_1$–$J_2$ $8\times8$, $J_2=0.2$"], wmax=2.6)
+def fig_fullbz_ss(): _fullbz("fig_ss_fullbz", ["ss_10_0.63_exact", "ss_10_0.72", "ss_10_0.80"], 10,
+                             [r"$J'/J=0.63$ (exact state)", r"$J'/J=0.72$", r"$J'/J=0.80$"], wmax=1.6)
+def fig_fullbz_tfim(): _fullbz("fig_tfim_fullbz", ["tfim_30"], 30, [r"TFIM $30\times30$, $g_c$"], hatch=None, wmax=10)
+FIGS.update({"bz_square": fig_fullbz_square, "bz_bilayer": fig_fullbz_bilayer, "bz_j1j2": fig_fullbz_j1j2, "bz_ss": fig_fullbz_ss, "bz_tfim": fig_fullbz_tfim})
+
 if __name__ == "__main__":
     for n_ in sys.argv[1:] or list(FIGS):
         FIGS[n_](); print("wrote", n_)
