@@ -176,10 +176,14 @@ At $T=0$, $C(\mathbf k,-t)=C(\mathbf k,t)^*$, so data on $[0,t_{\max}]$ extend t
 $C_{\rm iso}=(2C^{xx}+C^{zz})/3$ by a sum of undamped poles with non-negative weights (PSD-Prony \tov[: reference]) and use one
 protocol for every system (\cref{sec:extract}):
 \begin{enumerate}
-\item \emph{Short window, first line only.} Fit on $t\le0.25$ (6 points), check on $t\le0.30$; we report only the lowest line,
-the lowest rank-2 pole carrying $\ge20\,\%$ of the weight at $\omega>0.05\,J$. Higher lines are not resolved at this window.
-\item \emph{Norm rule.} A window is used only if the truncated operator keeps $\sum_S|c_S|^2\ge0.98$ (\cref{eq:norm}); every
-operator in this work passes at $t\le0.30$ (lowest: 0.983, bilayer).
+\item \emph{Longest admissible window, first line only.} A longer record sharpens the rank-2 fit, so each band is fitted on the
+longest window $t\le t_{\max}$ for which data exist and the norm rule holds; we report only the lowest line, the lowest rank-2 pole
+carrying $\ge20\,\%$ of the weight at $\omega>0.05\,J$. Higher lines are not resolved at these windows.
+\item \emph{Norm rule.} A window is used only if the truncated operator keeps $\sum_S|c_S|^2\ge0.98$ (\cref{eq:norm}). Every
+operator in this work passes at $t\le0.30$ (lowest: 0.983, bilayer); the 8$\times$8 $J_1$--$J_2$ operator at $J_2=0.5$ ($w10$) keeps
+0.996 at $t=0.30$ but only 0.911 at $t=0.45$ and 0.853 at $t=0.50$, so its longer record is not used.
+\item \emph{Three checks on every band}: the line against the window ($t_{\max}$ in steps of 0.05), against the fit (rank 2, rank 3
+and the symmetric matrix pencil on the same data), and the retained norm at each $t_{\max}$.
 \item \emph{Errors} by bootstrap over whole sample tasks; a momentum is shown only where $|S(\mathbf k)|$ exceeds $3\sigma$ and
 1\,\% of its maximum.
 \end{enumerate}
@@ -801,21 +805,24 @@ Rank 1 returns $\omega=m_1/m_0$, the first-moment centroid, which the sum rule c
 \begin{itemize}
 \item \textbf{Lowest line.} The lowest rank-2 pole with $\ge20\,\%$ of the weight at $\omega>0.05\,J$. At 10\,\% a noise pole was
 selected at X (8$\times$8, $J_2=0.2$).
-\item \textbf{Window.} Fit $t\le0.25$, check $t\le0.30$. Across all systems the median line shift between the two windows is
-0.02--0.15\,$J$ (rank 2), 0.01--0.02\,$J$ (rank 1, which is smooth but measures the centroid).
+\item \textbf{Window.} The longest window that passes the norm rule ($t\le0.30$ for most systems, $t\le0.35$ for the bilayer, $t\le0.5$
+for the TFIM). Between successive windows the line changes by a median of 0.02--0.15\,$J$ from $t\le0.25$ to $0.30$ over all systems,
+and by 0.01--0.02\,$J$ per step beyond $t\le0.30$ where longer data exist (8$\times$8 square to $t\le0.40$); rank 1, smooth in the
+window, measures the centroid.
 \item \textbf{Rank and window against exact dynamics} (4$\times$4 $J_1$--$J_2$, exact and PP-NQS signals on the same window grid):
 median errors of the lowest line over all momenta. On exact signals rank 2 is within 0.014\,$J$ ($J_2=0.2$) and 0.056\,$J$ ($J_2=0.5$)
 at $t\le0.25$. On PP-NQS signals (trained 4$\times$4 states) it is 0.066 and 0.124\,$J$ at $t\le0.25$, falling to 0.037\,$J$ ($J_2=0.2$,
 $t\le0.30$) and 0.028\,$J$ ($J_2=0.5$, $t\le0.40$): the short window amplifies the small errors of the state. Rank 1 is 0.08--0.18\,$J$
 above the lowest line at $t\le0.25$; rank 3 is no better than rank 2. The
-production window is therefore the shortest one at which every operator keeps its norm, and $t\le0.50$ is used where available
-(8$\times$8 $J_2=0.5$).
+production window is therefore the longest one at which the operator keeps its norm; extending it is limited by the truncation, not
+by the data (8$\times$8 $J_2=0.5$: data to $t=0.50$ by split propagation, norm 0.91 at $t=0.45$).
 \item \textbf{Damping.} Fitting decaying poles ($\gamma\ge0$) to the same data moves the line down by 0.4--0.9\,$J$: at a window of a
 few oscillation periods a width and a frequency cannot be separated. Undamped poles are the only model consistent with
 $C(-t)=C(t)^*$ (\cref{sec:th-extract}).
 \item \textbf{Other methods.} Rank 3, the symmetric matrix pencil and windowed filter diagonalization (Mandelshtam \& Taylor) on the
 same bootstrap replicas agree with rank 2 where the line carries most of the weight; where two lines share the weight (8$\times$8
-$J_2=0.5$ between M and X) they spread by up to 0.5\,$J$, and the momentum is reported as unresolved.
+$J_2=0.5$ between M and X) they spread by up to 0.5\,$J$, and the momentum is reported as unresolved. The bands use PSD-Prony
+rank 2 with rank 3 and the symmetric pencil as the super-resolution check; filter diagonalization serves only as an independent test.
 \end{itemize}
 
 %==============================================================================
@@ -832,7 +839,7 @@ ansatz & finite $\alpha$, symmetry and sign restrictions & var$(E)/N$, $\langle 
 optimisation & not at the best parameters & independent check on fresh samples; longer training \\
 Monte Carlo & finite, correlated samples; chains trapped in an unphysical region & independent tasks; jackknife; $N_s$ sweep; trapped chains discarded by an energy cut, seed-to-seed agreement \\
 propagation & $\delta t$, cutoff $\varepsilon$, weight cap $w$ & $w8\to w10$, $\varepsilon$ sweep; exact dimer contraction \\
-extraction & finite time window & window $0.25\to0.30$; rank 1/2/3, pencil, filter diagonalization; exact 4$\times$4 test; norm rule \\
+extraction & finite time window & successive windows to the longest one passing the norm rule; rank 2 vs rank 3 vs symmetric pencil; exact 4$\times$4 test \\
 \bottomrule
 \end{tabular}
 \caption{Error sources of a band energy and their controls.}\label{tab:budget}
@@ -948,7 +955,8 @@ contraction $\approx$4000\,s per late step per $10^4$ samples on 64 threads) and
 \subsection{What limits the method}
 \begin{itemize}
 \item \textbf{Time window.} $|W(t)|$ grows roughly exponentially; with $w=8$--10 at 6$\times$6 to 8$\times$8 one node reaches
-$t\approx0.35$--0.40 (split propagation: 0.50). The bands use $t\le0.25$ with a check at 0.30 (\cref{sec:extract}): only the lowest
+$t\approx0.35$--0.40, and split propagation 0.50, but the weight cap then removes several per cent of the norm (8$\times$8 $J_2=0.5$:
+91\,\% at $t=0.45$). The bands use the longest window passing the norm rule, $t\le0.30$--0.35 (\cref{sec:extract}): only the lowest
 line is resolved; lines closer than $\approx\pi/t_{\max}$ are not separated (second Lanczos peaks at $J_2=0.5$; multi-line momenta of
 the Shastry--Sutherland model).
 \item \textbf{Truncation bias} can masquerade as physics: at $J_2=0.5$, $w8$ shifts the $(\pi,\pi)$ line to 0.28\,$J$, $w10$ gives
