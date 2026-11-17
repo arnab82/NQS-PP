@@ -292,14 +292,28 @@ end
 # acceptance 0.07. Set by train_projected.jl / check_projected.jl (BOND_MOVES=p, bonds of the lattice); 0 = off.
 const SAMPLER_BONDS = Ref{Vector{Tuple{Int,Int}}}(Tuple{Int,Int}[])
 const BOND_MOVE_P = Ref(0.0)
-"Metropolis (exchange moves, optionally bond moves) on |ψ_P|², chains threaded. Returns N × nsamples configurations."
+# Persistent chains (PERSIST_CHAINS=1 in train_projected.jl): every chain continues from where it stopped in the previous
+# call instead of restarting from a random configuration. The chains then accumulate thousands of sweeps over the
+# training, so regions of |ψ|² that a short burn-in from random starts never reaches are sampled and trained on.
+# PCHAIN[] (N × nchains) holds the last configuration of every chain; empty = no stored chains yet.
+const PCHAIN = Ref(zeros(0, 0))
+"Metropolis (exchange moves, optionally bond moves) on |ψ_P|², chains threaded. Returns N × nsamples configurations.
+persist = true: start chain c from PCHAIN[][:, c] (if stored, same N × nchains, finite amplitude) with `nburn_persist`
+sweeps instead of `nburn`, and store every chain's last configuration back in PCHAIN[]."
 function psample(r::RBM, perms, nsamples::Int; nchains = max(16, Threads.nthreads()), nburn = 50, thin = 1,
-                 rng = Random.default_rng(), tab = ptables(r))
+                 rng = Random.default_rng(), tab = ptables(r), persist = false, nburn_persist = 10)
     N = nvisible(r); per = cld(nsamples, nchains)
     out = Matrix{Float64}(undef, N, per * nchains); seeds = rand(rng, UInt64, nchains); acc = zeros(Int, nchains)
+    have = persist && size(PCHAIN[]) == (N, nchains)
+    persist && !have && (PCHAIN[] = zeros(N, nchains))
+    burns = fill(nburn, nchains)
     Threads.@threads for c in 1:nchains
         crng = Xoshiro(seeds[c])
         σ = random_sector_config(N, crng); st = pstate(r, perms, σ, tab)
+        if have
+            σp = PCHAIN[][:, c]; stp = pstate(r, perms, σp, tab)
+            isfinite(real(plog(stp))) && ((σ, st) = (σp, stp); burns[c] = nburn_persist)
+        end
         # a nontrivial irrep makes ψ_P(σ) = 0 exactly on configurations fixed by some g with χ(g) = −1; a chain started
         # there never moves (all ratios NaN), so start only from configurations with a finite, nonzero amplitude
         tries = 0
@@ -309,7 +323,8 @@ function psample(r::RBM, perms, nsamples::Int; nchains = max(16, Threads.nthread
         ups = findall(>(0), σ); dns = findall(<(0), σ)
         pos = zeros(Int, N); for (k, q) in enumerate(ups); pos[q] = k; end; for (k, q) in enumerate(dns); pos[q] = k; end
         pb = BOND_MOVE_P[]; bonds = SAMPLER_BONDS[]; (pb > 0 && isempty(bonds)) && error("BOND_MOVE_P > 0 but SAMPLER_BONDS is empty")
-        for s in 1:(nburn + per * thin)
+        nb = burns[c]
+        for s in 1:(nb + per * thin)
             for _ in 1:N
                 if pb > 0 && rand(crng) < pb
                     a, b = bonds[rand(crng, eachindex(bonds))]
@@ -324,12 +339,31 @@ function psample(r::RBM, perms, nsamples::Int; nchains = max(16, Threads.nthread
                     ups[iu], dns[id] = F[2], F[1]; pos[F[2]] = iu; pos[F[1]] = id; acc[c] += 1
                 end
             end
-            if s > nburn && (s - nburn) % thin == 0
-                out[:, (c - 1) * per + (s - nburn) ÷ thin] .= σ
+            if s > nb && (s - nb) % thin == 0
+                out[:, (c - 1) * per + (s - nb) ÷ thin] .= σ
             end
         end
+        persist && (PCHAIN[][:, c] .= σ)
     end
-    return out[:, 1:nsamples], sum(acc) / (nchains * (nburn + per * thin) * N)
+    return out[:, 1:nsamples], sum(acc) / ((sum(burns) + nchains * per * thin) * N)
+end
+
+# Bad-region chain filter (2026-11-14). On frustrated 8×8 states |ψ|² can have two disconnected regions: a good one
+# (+1.6–1.9 % in energy, ⟨S²⟩ ≈ 0.1) and a spin-contaminated one (+5–8 %, ⟨S²⟩ ≈ 0.6–1). Metropolis chains never move
+# between them, so which region a chain samples depends on its random start (8×8 J1–J2 J2 = 0.45: 2 of 8 seeds, 0.5: 3 of 8).
+# chain_filter computes each chain's mean local energy and keeps only the chains within `de` per site (Pauli units, default 0.5: trapped chains sit ≈ 4 above) of the
+# median chain (or below an absolute `emax` per site if given). psample stores chain c in columns (c−1)·per+1 … c·per.
+"Columns of σs (psample output, `nchains` chains) whose chain passes the energy filter; returns (keep, chain_E_per_site, n_kept)."
+function chain_filter(r::RBM, perms, σs::AbstractMatrix, nchains::Int, bonds, Js; de = 0.5, emax = NaN, tab = ptables(r))
+    N, Ns = size(σs); per = cld(Ns, nchains); el = zeros(Ns)
+    Threads.@threads for s in 1:Ns
+        σ = σs[:, s]; el[s] = real(plocal_energy(r, perms, pstate(r, perms, σ, tab), σ, bonds, Js))
+    end
+    nc = cld(Ns, per); ec = [sum(@view el[(c - 1) * per + 1:min(c * per, Ns)]) / length((c - 1) * per + 1:min(c * per, Ns)) / N for c in 1:nc]
+    cut = isfinite(emax) ? emax : sort(ec)[cld(nc, 2)] + de
+    okc = ec .<= cut
+    keep = [okc[cld(s, per)] for s in 1:Ns]
+    return keep, ec, count(okc)
 end
 
 function plocal_energy(r::RBM, perms, st::PState, σ, bonds, Js)
@@ -419,11 +453,14 @@ njas() = JASF[] === nothing ? 0 : length(JASF[].v)
 "One minSR step for the projected, translation-symmetric RBM. Returns (E, σE, varE, acc, ⟨S²⟩ or NaN). s2_lambda > 0:
 minimise ⟨H⟩ + λ⟨S²⟩ (S² on s2_subset random samples if > 0)."
 const NCLIP = Ref(0); const ECLIP = Ref(NaN); const VCLIP = Ref(NaN)   # last psr_step! with ELOC_CLIP: clipped count, mean, variance
+const NDROP = Ref(0)                      # last psr_step! with chain_de > 0: chains dropped as trapped
 function psr_step!(r::RBM{T}, sym::SymRBM, perms, bonds, Js; nsamples = 2000, η = 0.01, diag_shift = 1e-3,
                    nchains = max(16, Threads.nthreads()), nburn = 30, thin = 2, rng = Random.default_rng(), max_step = 0.05,
-                   s2_lambda = 0.0, s2_subset = 0, measure_s2 = false, sr_mode = :auto, eloc_clip = 0.0) where {T}
+                   s2_lambda = 0.0, s2_subset = 0, measure_s2 = false, sr_mode = :auto, eloc_clip = 0.0,
+                   persist = false, nburn_persist = 10, chain_de = 0.0) where {T}
     tab = ptables(r)
-    σs, acc = psample(r, perms, nsamples; nchains = nchains, nburn = nburn, thin = thin, rng = rng, tab = tab)
+    σs, acc = psample(r, perms, nsamples; nchains = nchains, nburn = nburn, thin = thin, rng = rng, tab = tab,
+                      persist = persist, nburn_persist = nburn_persist)
     Ns = size(σs, 2); Pr = length(sym.p); P = Pr + npp() + njas()
     E = Vector{ComplexF64}(undef, Ns); O = Matrix{ComplexF64}(undef, P, Ns)
     want_s2 = s2_lambda != 0 || measure_s2
@@ -437,6 +474,27 @@ function psr_step!(r::RBM{T}, sym::SymRBM, perms, bonds, Js; nsamples = 2000, η
         plogderivs!(@view(O[:, s]), sym, st, zeros(ComplexF64, P))
     end
     all(isfinite, E) || throw(DomainError(:local_energy, "non-finite projected local energies; reject this RBM step"))
+    # Trapped chains (DISCARD_BAD_CHAINS in training): a chain whose mean local energy per site exceeds the median chain by
+    # more than chain_de sits in an unphysical region of |ψ|² that Metropolis does not leave; its samples are dropped before
+    # the SR solve (same rule as chain_filter in the checks and contractions), and a persistent chain is re-seeded from a
+    # kept chain so that it does not stay trapped. Otherwise one trapped chain shifts the whole step and the guard reverts it.
+    NDROP[] = 0
+    if chain_de > 0
+        N = size(σs, 1); per = cld(Ns, nchains); nc = cld(Ns, per)
+        rng_c(c) = (c - 1) * per + 1:min(c * per, Ns)
+        ec = [real(sum(@view E[rng_c(c)])) / length(rng_c(c)) / N for c in 1:nc]
+        cut = sort(ec)[cld(nc, 2)] + chain_de; okc = ec .<= cut
+        if !all(okc)
+            NDROP[] = count(!, okc)
+            keep = [okc[cld(s, per)] for s in 1:Ns]
+            E = E[keep]; O = O[:, keep]; S2 = S2[keep]; insub = insub[keep]; Ns = count(keep)
+            m = want_s2 ? max(count(insub), 1) : Ns
+            if persist && size(PCHAIN[], 2) == nc
+                good = findall(okc)
+                for c in findall(!, okc); PCHAIN[][:, c] .= PCHAIN[][:, good[mod1(c, length(good))]]; end
+            end
+        end
+    end
     all(isfinite, O) || throw(DomainError(:log_derivatives, "non-finite projected log derivatives; reject this RBM step"))
     want_s2 && !all(isfinite, S2) && throw(DomainError(:s2_local, "non-finite projected S² values; reject this RBM step"))
     Eraw = E                              # reported energy and variance: always the unclipped estimator

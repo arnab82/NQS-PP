@@ -80,8 +80,21 @@ SAMPLER_BONDS[] = l.bonds; BOND_MOVE_P[] = env_float("BOND_MOVES", 0.0)   # bond
 # Markov chains per training iteration (each restarts from a random configuration) and their burn-in sweeps. The default
 # (one chain per thread, 30 sweeps) leaves 64-thread cluster jobs with ~60 samples per chain, many before equilibration:
 # Shastry–Sutherland 0.72 / 0.80 trained there to +2–4 % and ⟨S²⟩ 0.15–0.57 vs +0.4 % locally with 16 chains (2026-11-11).
-const TRAIN_NCHAINS = env_int("TRAIN_NCHAINS", max(16, Threads.nthreads()))
-const TRAIN_NBURN = env_int("TRAIN_NBURN", 30)
+const TRAIN_NCHAINS = env_int("TRAIN_NCHAINS", 16)      # 2026-11-13: was max(16, nthreads) — see note above
+const TRAIN_NBURN = env_int("TRAIN_NBURN", 100)
+# PERSIST_CHAINS=1 (2026-11-14): chains continue across iterations (projected.jl PCHAIN) with PERSIST_NBURN (10) sweeps
+# per iteration; the first iteration of a segment burns PERSIST_BURN0 (2000) sweeps from random starts unless the chains
+# were saved (<stem>.chains, written at every checkpoint). Reason: 8×8 J1–J2 J2 = 0.5 states trained with fresh random
+# starts + 100 sweeps looked fine (+1.7 %, ⟨S²⟩ 0.15) but a 64-chain × 3000-sweep check put most of |ψ|² in a
+# spin-contaminated region (+14 %, ⟨S²⟩ 2.1) that training never sampled. With persistent chains the revert guards would
+# keep undoing steps whose samples reach such a region; so a guard that fires again on the parameters it just restored
+# (the spike is a property of the state, not of the step) re-anchors instead: the step is accepted, the var/⟨S²⟩
+# histories and the best energy restart from it (REANCHOR in the log). Hard failures (non-finite, |E| bound, acc < 0.02)
+# still revert.
+const PERSIST = env_bool("PERSIST_CHAINS", false)
+const PERSIST_NBURN = env_int("PERSIST_NBURN", 10); const PERSIST_BURN0 = env_int("PERSIST_BURN0", 2000)
+PERSIST && println("PERSISTENT CHAINS on: $(TRAIN_NCHAINS) chains, $(PERSIST_BURN0) sweeps from random starts, then $(PERSIST_NBURN) per iteration")
+env_str("DISCARD_BAD_CHAINS", "0") == "1" && println("TRAPPED-CHAIN FILTER on: chains with mean E_loc/N above the median chain + ", env_float("BAD_CHAIN_DE", 0.5), " are dropped before each SR step (persistent chains re-seeded)")
 perms = best_point_group(l)              # full point group of the cluster (C4v square, C6v kagome, ...)
 if env_str("PG_CHARS", "") == "auto"     # small clusters: take the irrep of the exact ground state
     E0x, ψx = exact_ground_state(l); PG_CHARS[] = round.(ground_state_chars(ψx, perms, l.N))
@@ -120,6 +133,18 @@ ENV["PG_CHARS"] = join(Int.(pchars(length(perms))), ",")
 open(f -> println(f, ENV["PG_CHARS"]), out * ".irrep", "w")              # read by pp_nqs_fused.jl
 @printf("irrep characters: %s\n", join(Int.(pchars(length(perms))), " "))
 spar = env_int("SPIN_PARITY", 0)                # ±1: spin-parity projection ψ(gσ) ± ψ(−gσ) (Nomura & Imada 2021); 0 = off
+# 2026-11-14: a resume must keep the projection the state was trained with. The 8×8 J2 = 0.5 `pp_sp` run was resumed
+# twice without SPIN_PARITY, so the trainer continued the plain 8-term ψ from parameters trained as the 16-term ψ and the
+# saved state ended at +14 % (⟨S²⟩ 2.1), while the 12 Nov copy (spin parity on) checks at +1.77 %. Now: on RESUME
+# without SPIN_PARITY the stored <stem>.spinparity is used; an explicit SPIN_PARITY that contradicts it is an error.
+if resume && isfile(out * ".spinparity")
+    sp_saved = parse(Int, strip(read(out * ".spinparity", String)))
+    if !haskey(ENV, "SPIN_PARITY")
+        spar = sp_saved; println("RESUME: spin parity $(spar) taken from $(out).spinparity")
+    elseif spar != sp_saved
+        error("SPIN_PARITY=$spar contradicts the saved state's $(out).spinparity = $sp_saved")
+    end
+end
 if spar != 0
     perms = with_spin_parity(perms, spar); open(f -> println(f, spar), out * ".spinparity", "w")
     @printf("spin-parity projection p = %+d: %d terms\n", spar, length(perms))
@@ -168,6 +193,10 @@ if resume                                 # continue: current parameters, best s
     end
     rng = Xoshiro(env_int("SEED", 1) + it0)
     @printf("RESUME from iteration %d (η scale %s, best E/N %s)\n", it0, rs[2], rs[3])
+    if PERSIST && isfile(out * ".chains") && filesize(out * ".chains") == l.N * TRAIN_NCHAINS
+        ch = Vector{Int8}(undef, l.N * TRAIN_NCHAINS); read!(out * ".chains", ch)
+        PCHAIN[] = Float64.(reshape(ch, l.N, TRAIN_NCHAINS)); println("persistent chains loaded from $(out).chains")
+    end
 elseif haskey(ENV, "INIT_SYM")            # warm start (e.g. from a neighbouring coupling): continue a ground-state branch
     nin = filesize(ENV["INIT_SYM"]) ÷ sizeof(T)
     if nin == length(sym.p)
@@ -214,6 +243,8 @@ s2λ != 0 && @printf("spin penalty: minimising ⟨H⟩ + %.4g ⟨S²_tot⟩ (S2_
 # (the revert target); best = lowest sampled E among passed checks (the saved output). Reverts restore `good` and reset
 # `prev` to it, so an energy is never attributed to parameters it was not measured on.
 best = (Inf, getP()); prev = getP(); good = getP(); ηscale = 1.0; nrev = 0; consec = 0
+const SAVE_STATE = env_str("SAVE_STATE", "good"); SAVE_STATE in ("good", "best") || error("SAVE_STATE=good|best")
+savep() = SAVE_STATE == "best" ? best[2] : good
 dshift0 = env_float("DIAG_SHIFT", 1e-3); dshift = dshift0      # SR diagonal shift: ×2 per revert (≤ 0.1), relaxes ×0.9
 maxcons = env_int("MAX_CONSEC_REVERTS", 30)                   # give up only after this many reverts in a row
 if resume                                 # start from the current parameters; revert counts are per segment
@@ -247,9 +278,11 @@ for it in it0+1:iters
     η = ηscale * η0 * (fr < 0.3 ? 1.0 : fr < 0.7 ? 0.4 : 0.15)
     result = try
         psr_step!(r, sym, perms, l.bonds, l.J; nsamples = fr < 0.6 ? ns : 2ns, η = η, rng = rng,
-                  nchains = TRAIN_NCHAINS, nburn = TRAIN_NBURN,
+                  nchains = TRAIN_NCHAINS, nburn = PERSIST ? PERSIST_BURN0 : TRAIN_NBURN,
+                  persist = PERSIST, nburn_persist = PERSIST_NBURN,
                   max_step = env_float("MAX_STEP", 0.05), diag_shift = dshift, eloc_clip = env_float("ELOC_CLIP", 0.0),
-                  s2_lambda = λit, s2_subset = s2sub, measure_s2 = λit != 0 || it == 1 || it % 10 == 0, sr_mode = srmode)
+                  s2_lambda = λit, s2_subset = s2sub, measure_s2 = λit != 0 || it == 1 || it % 10 == 0, sr_mode = srmode,
+                  chain_de = env_str("DISCARD_BAD_CHAINS", "0") == "1" ? env_float("BAD_CHAIN_DE", 0.5) : 0.0)
     catch err
         recoverable(err) || rethrow()
         nothing
@@ -278,8 +311,14 @@ for it in it0+1:iters
     sref = length(shist) >= 5 ? smed : (isempty(shist) ? NaN : shist[end])  # recent typical ⟨S²⟩, not one (possibly noisy) value
     sjump = inwin && isfinite(S2) && isfinite(sref) && 0 <= sref < 1 && S2 >= s2jump
     sspike |= sjump
-    if !all(isfinite, (E, dE, varE, acc)) || !all(isfinite, getP()) || acc < 0.02 || E < Elow || E > -Elow ||
-       (isfinite(best[1]) && E > best[1] + max(10dE, 0.02 * abs(best[1]))) || vspike || sspike
+    hard = !all(isfinite, (E, dE, varE, acc)) || !all(isfinite, getP()) || acc < 0.02 || E < Elow || E > -Elow
+    soft = (isfinite(best[1]) && E > best[1] + max(10dE, 0.02 * abs(best[1]))) || vspike || sspike
+    if PERSIST && !hard && soft && consec >= 1 && prev == good    # same parameters as the last (reverted) step: re-anchor
+        @printf("%5d  REANCHOR (E/N %.6f, var/N %.4f, S² %.4f measured again on the restored parameters): accepted; best and spike histories restart\n",
+                it, E / l.N, varE / l.N, S2); flush(stdout)
+        global best = (Inf, copy(prev)); empty!(vhist); empty!(shist); soft = false
+    end
+    if hard || soft
         global nrev += 1; global consec += 1; setP!(good); global prev = copy(good)
         global ηscale = max(ηfloor, ηscale / 2); global dshift = min(0.1, 2dshift)
         sjump && @printf("%5d  S² jump %.3f → %.3f with E/N %.6f within %.3g %% of %.6f\n", it, sref, S2, E / l.N, 100ewin, eanchor)
@@ -295,25 +334,39 @@ for it in it0+1:iters
     E < best[1] && (global best = (E, copy(prev)))       # prev = the parameters these samples came from
     global prev = getP()
     println(io, join((it, Eraw, dE, varE, acc, S2), ",")); flush(io)
-    if it % env_int("CHECKPOINT_EVERY", 25) == 0             # best parameters so far, usable before the run ends
-        rb = deepcopy(r); sb = SymRBM(sym.idx, best[2][1:Pr]); expand!(rb, sb)
-        atomic_write(out * ".bin", getparams(rb)); atomic_write(out * ".sym", sb.p)
-        PPF[] === nothing || atomic_write(out * ".pp", best[2][Pr+1:Pr+npp()])
-        JASF[] === nothing || atomic_write(out * ".jas", ComplexF64.(best[2][Pr+npp()+1:end]))
+    if it % env_int("CHECKPOINT_EVERY", 25) == 0             # saved state so far, usable before the run ends
+        # SAVE_STATE (2026-11-14): "good" (default) = the last accepted parameters, i.e. those whose samples were measured
+        # and passed every guard; "best" = the parameters with the lowest sampled energy (the old rule). The lowest of
+        # ~3000 noisy estimates is a biased pick, and on 8×8 J1–J2 J2 = 0.5 the saved "best" state checked at +14 %
+        # (⟨S²⟩ 2.1) while training reported −1.96 (+1.7 %). Both are written: <stem>.sym/.pp/.bin = SAVE_STATE,
+        # <stem>.best.sym/.best.pp = lowest sampled energy (for comparison).
+        for (stem, P) in ((out, savep()), (out * ".best", best[2]))
+            rb = deepcopy(r); sb = SymRBM(sym.idx, P[1:Pr]); expand!(rb, sb)
+            stem == out && atomic_write(stem * ".bin", getparams(rb)); atomic_write(stem * ".sym", sb.p)
+            PPF[] === nothing || atomic_write(stem * ".pp", P[Pr+1:Pr+npp()])
+            JASF[] === nothing || atomic_write(stem * ".jas", ComplexF64.(P[Pr+npp()+1:end]))
+        end
         if isfinite(best[1])                                   # resume point: current parameters + bookkeeping
             atomic_write(out * ".cur", sym.p); PPF[] === nothing || atomic_write(out * ".ppcur", PPF[].φ)
+            PERSIST && size(PCHAIN[], 1) == l.N && atomic_write(out * ".chains", Int8.(vec(PCHAIN[])))
             JASF[] === nothing || atomic_write(out * ".jascur", JASF[].v)
             open(out * ".resume.tmp", "w") do f; println(f, it, " ", ηscale, " ", best[1] / l.N, " ", nrev, " ", dshift); end
             mv(out * ".resume.tmp", out * ".resume"; force = true)
         end
     end
     (it == 1 || it % 10 == 0) && (@printf("%5d  E/N = %.6f ± %.6f (S·S %.6f)  var/N %.4f  acc %.2f  S² %.4f  %.1fs%s\n", it, Eraw / l.N, dE / l.N, Eraw / 4l.N, varE / l.N, acc, S2, time() - t0,
-                                          clip ? @sprintf("  clipped %d (capped E/N %.6f)", NCLIP[], E / l.N) : ""); flush(stdout))
+                                          (clip ? @sprintf("  clipped %d (capped E/N %.6f)", NCLIP[], E / l.N) : "") *
+                                          (NDROP[] > 0 ? @sprintf("  dropped %d trapped chain(s)", NDROP[]) : "")); flush(stdout))
 end
 close(io)
 isfinite(best[1]) && all(isfinite, best[2]) || error("projected training produced no finite RBM; lower ETA or raise DIAG_SHIFT")
-setP!(best[2])                                            # keep the best-energy parameters
-@printf("best sampled E/N = %.6f (S·S %.6f); %d reverts\n", best[1] / l.N, best[1] / 4l.N, nrev)
+begin                                                     # best (lowest sampled E) for comparison; saved state = SAVE_STATE
+    rb = deepcopy(r); sb = SymRBM(sym.idx, best[2][1:Pr]); expand!(rb, sb); atomic_write(out * ".best.sym", sb.p)
+    PPF[] === nothing || atomic_write(out * ".best.pp", best[2][Pr+1:Pr+npp()])
+end
+setP!(savep())
+@printf("best sampled E/N = %.6f (S·S %.6f); %d reverts; saved state: %s\n", best[1] / l.N, best[1] / 4l.N, nrev,
+        SAVE_STATE == "best" ? "lowest sampled energy" : "last accepted parameters")
 atomic_write(out * ".bin", getparams(r)); atomic_write(out * ".sym", sym.p)
 PPF[] === nothing || atomic_write(out * ".pp", PPF[].φ)
 JASF[] === nothing || atomic_write(out * ".jas", JASF[].v)

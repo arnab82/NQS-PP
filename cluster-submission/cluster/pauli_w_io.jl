@@ -65,3 +65,17 @@ function load_w_groups(path, N; block::Int = 1 << 24)
     end
     return collect(values(g)), n, t
 end
+
+"Part files W_<label>_p<i>of<k>_t<step>.bin of a split propagation (pp_propagate_save.jl NPARTS), all k present, else []."
+function w_part_files(dir, label, step)
+    pre = "W_" * label * "_p"; suf = "_t$(step).bin"; hits = Tuple{Int,Int,String}[]
+    for f in readdir(dir)
+        (startswith(f, pre) && endswith(f, suf)) || continue
+        m = match(r"^(\d+)of(\d+)$", f[length(pre)+1:end-length(suf)]); m === nothing && continue
+        push!(hits, (parse(Int, m[1]), parse(Int, m[2]), joinpath(dir, f)))
+    end
+    isempty(hits) && return String[]
+    k = hits[1][2]; all(h -> h[2] == k, hits) || error("$dir: mixed part counts for $label at step $step")
+    sort!(hits); [h[1] for h in hits] == collect(1:k) || error("$dir: parts of $label at step $step incomplete ($(length(hits)) of $k)")
+    return [h[3] for h in hits]
+end

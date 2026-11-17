@@ -20,5 +20,7 @@ for ch in (:x, :z)
     t1 = time(); Cold = contract_vb!(zeros(ComplexF64, N), Wr, S, l, 3); t2 = time()
     pre = vb_prep(l, S, WT); Cnew = contract_vb_fast!(zeros(ComplexF64, N), Wr, pre, l); t3 = time()
     Cnew = contract_vb_fast!(zeros(ComplexF64, N), Wr, pre, l); t4 = time()
-    @printf("%s |W| = %d  max|Δ| = %.2e  (max|C| %.3f)  old %.2f s  new %.3f s\n", ch, W.n, maximum(abs.(Cold .- Cnew)), maximum(abs.(Cold)), t2 - t1, t4 - t3)
+    d = maximum(abs.(Cold .- Cnew))
+    @printf("%s |W| = %d  max|Δ| = %.2e  (max|C| %.3f)  old %.2f s  new %.3f s -> %s\n", ch, W.n, d, maximum(abs.(Cold)), t2 - t1, t4 - t3,
+            d < 1e-10 ? "PASS" : "FAIL")
 end

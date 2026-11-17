@@ -1,0 +1,57 @@
+"""paper_style.py -- one visual style for every PP-NQS paper figure.
+
+Colour roles (categorical, fixed order, validated with the dataviz validator: all-pairs CVD ΔE ≥ 9.2, normal-vision ΔE ≥ 24
+on white; aqua sits below 3:1 contrast, so every series also has its own marker and a legend entry):
+    OURS  violet  #6250d6  PP-NQS (this work), circles
+    REF   green   #008300  reference: exact, QMC, PP-QMC, Lanczos, literature QMC, exact dimer; diamonds/squares
+    ALT   magenta #e87ba4  a third series (another size, another window, VMC), triangles
+    LIT   grey   #52514e  infinite-lattice / series values, dashed or dotted lines
+Current choice (user, 2026-11-16, second request): white background, heatmaps white → green (log), PP-NQS violet dots with a
+white rim, references black open markers / black lines; line plots violet = PP-NQS, green = reference, magenta = third
+series (magenta < 3:1 on white: own marker + legend). Correlation maps: PRGn (purple–white–green). The earlier magma style is
+kept in paper_style_magma.py.
+Text is always in ink colours, never in a series colour.
+"""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
+
+OURS, REF, ALT, LIT = "#6250d6", "#008300", "#e87ba4", "#52514e"      # violet / green / magenta (validated, all pairs)
+INK, INK2, GRID = "#0b0b0b", "#52514e", "#e6e5e1"
+MK = {"ours": "o", "ref": "D", "ref2": "s", "alt": "^"}
+SEQ = LinearSegmentedColormap.from_list("paper_green", ["#ffffff", "#e5f5e0", "#a1d99b", "#41ab5d", "#006d2c", "#00441b"])
+DIV = "PRGn"; ON_OURS, ON_REF = OURS, "#0b0b0b"; SURFACE = "#ffffff"; HEAT_BG = "#ffffff"
+WIDTH_1COL, WIDTH_2COL = 3.4, 7.0          # inches (two-column journal)
+
+def apply():
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 8.5, "axes.labelsize": 9, "axes.titlesize": 9, "legend.fontsize": 7.5,
+        "xtick.labelsize": 8, "ytick.labelsize": 8, "axes.spines.top": False, "axes.spines.right": False,
+        "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2, "text.color": INK,
+        "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "lines.linewidth": 1.4, "lines.markersize": 5,
+        "errorbar.capsize": 2, "legend.frameon": False, "savefig.dpi": 300, "savefig.bbox": "tight", "pdf.fonttype": 42,
+        "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE})
+
+def panel(ax, letter):
+    ax.text(-0.02, 1.02, f"({letter})", transform=ax.transAxes, fontweight="bold", fontsize=9.5, ha="right", va="bottom", color=INK)
+
+def kpath(ax, ticks, labels, vlines=True):
+    ax.set_xticks(ticks); ax.set_xticklabels(labels); ax.set_xlim(ticks[0], ticks[-1]); ax.grid(axis="x", visible=False)
+    if vlines:
+        for t in ticks[1:-1]: ax.axvline(t, color=GRID, lw=0.8, zorder=0)
+
+FIGROOT = __import__("os").path.expanduser("~/arnab/workspace/NQS-PP/manuscript/figures")
+FOLDER = {"fig_square_8x8": "Heisenberg", "fig_bilayer_8x8": "bilayer-heis", "fig_j1j2_6x6": "J1J2", "fig_j1j2_8x8_J2_0.2": "J1J2",
+          "fig_tfim": "TFIM", "fig_ss_8x8": "Shastry-Sutherland", "fig_ss_fss": "Shastry-Sutherland", "fig_extraction": "appendix",
+          "fig_psd_vs_pencil": "appendix", "fig_window_norm": "appendix", "fig_tdvp_vs_ppnqs": "appendix", "fig_mps_vs_nqs": "appendix",
+          "table_psd_vs_pencil": "appendix", "fig_square_heatmaps": "Heisenberg", "fig_bilayer_8x8_heatmaps": "bilayer-heis",
+          "fig_training": "appendix", "fig_var_energy": "appendix", "table_var_energy": "appendix", "fig_square_fss": "Heisenberg",
+          "fig_square_correlations": "Heisenberg", "fig_bilayer_correlations": "bilayer-heis", "fig_ss_correlations": "Shastry-Sutherland",
+          "fig_j1j2_correlations": "J1J2"}
+def outpath(name):
+    """figures/<system folder>/<name> (folders as in the Overleaf project: Heisenberg, bilayer-heis, J1J2, TFIM, Shastry-Sutherland, appendix)"""
+    import os; d = os.path.join(FIGROOT, FOLDER.get(name, "other")); os.makedirs(d, exist_ok=True); return os.path.join(d, name)
+def save(fig, path_noext):
+    import os; p = outpath(os.path.basename(path_noext))
+    fig.savefig(p + ".pdf"); fig.savefig(p + ".png", dpi=200)

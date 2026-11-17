@@ -18,6 +18,13 @@ expand!(r, sym)
 tab = ptables(r)
 σs, acc = psample(r, perms, env_int("N_SAMPLES", 8000); nchains = env_int("NCHAINS", max(32, Threads.nthreads())), nburn = env_int("NBURN", 200), thin = env_int("THIN", 2),
                   rng = Xoshiro(env_int("SEED", 7)), tab = tab)
+if env_bool("DISCARD_BAD_CHAINS", false)         # keep only chains in the good region of |ψ|² (projected.jl chain_filter)
+    keep, ec, nk = chain_filter(r, perms, σs, env_int("NCHAINS", max(32, Threads.nthreads())), l.bonds, l.J;
+                                de = env_float("BAD_CHAIN_DE", 0.5), emax = env_float("BAD_CHAIN_EMAX", NaN), tab = tab)
+    @printf("chain filter: kept %d of %d chains (chain E/N: kept %.4f … %.4f; dropped %s)\n", nk, length(ec), minimum(ec), maximum(ec[ec .<= sort(ec)[cld(length(ec), 2)] + env_float("BAD_CHAIN_DE", 0.5)]),
+            nk < length(ec) ? join(round.(sort(ec[ec .> sort(ec)[cld(length(ec), 2)] + env_float("BAD_CHAIN_DE", 0.5)]); digits = 3), ", ") : "none")
+    σs = σs[:, keep]
+end
 n = size(σs, 2); n2 = min(n, env_int("S2_SAMPLES", 2000)); el = zeros(n); s2 = zeros(n2)
 s2idx = round.(Int, range(1, n; length = n2)); s2at = zeros(Int, n); s2at[s2idx] .= 1:n2
 t0 = time()
