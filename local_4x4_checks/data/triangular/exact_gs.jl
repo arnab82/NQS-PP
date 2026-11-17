@@ -1,6 +1,5 @@
 # Exact ground state of the 4×4 triangular Heisenberg model (Lanczos): energy, total spin, momentum, point-group irrep.
-const NQS = joinpath(@__DIR__, "..", "..", "..", "code")
-include(joinpath(NQS, "cluster", "pp_nqs_lib.jl")); include(joinpath(NQS, "projected.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 using Printf
 ENV["LATTICE"] = "triangular"; ENV["LX"] = "4"; ENV["LY"] = "4"
 l = lattice_from_env(); N = l.N

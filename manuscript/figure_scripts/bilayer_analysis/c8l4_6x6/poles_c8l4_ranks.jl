@@ -1,7 +1,7 @@
 # poles_c8l4_ranks.jl -- PSD-Prony rank 1, 2, 3 on the pooled C4v-projected J1–J2 signals (j1j2_<tag>_signals.csv, real = 0),
 # t ≤ TMAX (default 0.40), for the Ferrari–Becca-style heat maps. Writes poles/j1j2_<tag>_L<L>_r<rank>.csv: kx,ky,omega (J),weight.
 #   J2=0.2 julia poles_c8l4_ranks.jl
-include("/Users/arnab/arnab/workspace/NQS-PP/code/psd_prony/src/PSDProny.jl"); using .PSDProny, Printf
+include("/Users/arnab/arnab/workspace/NQS-PP/src/PSDProny.jl"); using .PSDProny, Printf
 H = @__DIR__; TAG = replace(get(ENV, "J2", "0.2"), "." => "") * "_c8l4"; TM = parse(Float64, get(ENV, "TMAX", "0.40"))
 SIGF = get(ENV, "SIG", "j1j2_$(TAG)_signals.csv"); OTAG = get(ENV, "OTAG", TAG)
 lines = readlines(joinpath(H, SIGF)); c = Dict(String(x) => i for (i, x) in enumerate(split(lines[1], ",")))

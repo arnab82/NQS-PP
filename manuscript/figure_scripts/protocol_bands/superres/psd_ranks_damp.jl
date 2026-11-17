@@ -4,7 +4,7 @@
 # frequencies should not move with η if the data were exactly a sum of a few lines.
 #   SIG=<file> OUT=<file> TMAX=0.25 RANKS="1 2 3" ETAS="0 0.25 0.5 1" julia -t 8 psd_ranks_damp.jl
 # Writes OUT: L,kx,ky,real,tmax,eta,rank,omega (J),weight
-include("/Users/arnab/arnab/workspace/NQS-PP/code/psd_prony/src/PSDProny.jl"); using .PSDProny, Printf, Base.Threads
+include("/Users/arnab/arnab/workspace/NQS-PP/src/PSDProny.jl"); using .PSDProny, Printf, Base.Threads
 TM = parse(Float64, get(ENV, "TMAX", "0.25")); RANKS = parse.(Int, split(get(ENV, "RANKS", "1 2 3")))
 ETAS = parse.(Float64, split(get(ENV, "ETAS", "0")))
 lines = readlines(ENV["SIG"]); c = Dict(String(x) => i for (i, x) in enumerate(split(lines[1], ",")))

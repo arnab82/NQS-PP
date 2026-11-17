@@ -1,10 +1,10 @@
 #!/bin/bash
 # 4x4 comparison, PP side (w8, 1e-6, t <= 0.30), for J2 = 0 (square) and J2 = 0.5 (j1j2):
 #   exact Trotter dynamics | PP(w8) x exact ground state (truncation only) | PP-NQS (w8, sampled NQS)
-cd "$(dirname "$0")"; C=../../code/cluster; E=../../code/env; mkdir -p cmp4
+cd "$(dirname "$0")"; C=/Users/arnab/arnab/workspace/NQS-PP/scripts/cluster; E=../../env; mkdir -p cmp4
 # 1. NQS for J2 = 0.5 (J2 = 0: nqs/sq4_a8 from before)
 [ -f nqs/j4_a8.done ] || LATTICE=j1j2 LX=4 LY=4 J2=0.5 ALPHA=8 COMPLEX=1 ITERS=600 N_SAMPLES=2000 SEED=1 OUT=nqs/j4_a8 \
-  julia -t 4 --project=$E ../../code/train_projected.jl > nqs/train_j4.log 2>&1
+  julia -t 4 --project=$E /Users/arnab/arnab/workspace/NQS-PP/scripts/train_projected.jl > nqs/train_j4.log 2>&1
 for case in "square 0 sq4_a8 square_4x4_J20" "j1j2 0.5 j4_a8 j1j2_4x4_J20.5"; do
   set -- $case; lat=$1; j2=$2; st=$3; lab=$4
   # 2. exact dynamics (untruncated Trotter on the exact ground state, same Strang order)

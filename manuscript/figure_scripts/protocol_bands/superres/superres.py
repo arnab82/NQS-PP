@@ -19,7 +19,7 @@ sys.path.insert(0, P); sys.path.insert(0, os.path.join(P, "..", "j1j2_analysis")
 import protocol_bands as pb
 from j1j2_05_methods import smp, fdm
 PI = np.pi; DT = 0.05; ETAS = [0.0, 0.25, 0.5, 1.0, 2.0]; WIN = {"1.0": 0.25, "1.2": 0.30}; WMIN = 0.20
-JENV = os.path.expanduser("~/arnab/workspace/NQS-PP/code/env")
+JENV = os.path.expanduser("~/arnab/workspace/NQS-PP")
 
 def sdir(name):
     d = os.path.join(H, pb.LATDIR[name.split("_")[0]]); os.makedirs(d, exist_ok=True); return d

@@ -3,8 +3,7 @@
 # grid: it needs L divisible by 3). PSD-Prony rank 1 / 2 at t ≤ 0.3, 0.5, 1.0; dominant line, lowest line with ≥ 10 %
 # weight, its weight; max |ΔC(k,t)|/|C(k,0)|. Frequencies in J (S·S units, Pauli ω / 4).
 #   julia compare_proj_exact.jl <exact.csv> <projected.csv> <out.csv>
-const NQS = joinpath(@__DIR__, "..", "..", "..", "..", "code")
-include(joinpath(NQS, "cluster", "pp_nqs_lib.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 include(joinpath(NQS, "psd_prony", "src", "PSDProny.jl")); using .PSDProny, Printf
 ENV["LATTICE"] = "triangular"; ENV["LX"] = "4"; ENV["LY"] = "4"
 lat = lattice_from_env(); N = lat.N; L = 4

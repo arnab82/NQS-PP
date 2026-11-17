@@ -1,7 +1,7 @@
 # DMRG at 6x6 (square, J1-J2 0.5): energy and wall time vs bond dimension; saves the MPS for the sampling benchmark.
 using ITensors, ITensorMPS, Printf, LinearAlgebra, Serialization
 BLAS.set_num_threads(parse(Int, get(ENV, "BLAS_THREADS", "4")))
-include(joinpath(@__DIR__, "..", "..", "code", "cluster", "lattices.jl"))
+include("/Users/arnab/arnab/workspace/NQS-PP/src/lattices.jl")
 function main()
     lat = get(ENV, "LATTICE", "square") == "square" ? square(6) : j1j2_square(6; J2 = parse(Float64, get(ENV, "J2", "0.5")))
     N = lat.N; tag = get(ENV, "TAG", "sq6")

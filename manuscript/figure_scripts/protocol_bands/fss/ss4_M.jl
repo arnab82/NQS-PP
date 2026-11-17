@@ -1,6 +1,6 @@
 # S(M,t) of the 16-site Shastry–Sutherland cluster from the 4-source exact-evolution files (compare_ss_exact.jl formula)
 const NQS = "/Users/arnab/arnab/workspace/NQS-PP/code"
-include(joinpath(NQS, "cluster", "pp_nqs_lib.jl")); using Printf
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics; using Printf
 B = "/Users/arnab/arnab/workspace/NQS-PP/local_4x4_checks/data/shastry_sutherland/bands"
 open(ARGS[1], "w") do io
     println(io, "L,kx,ky,real,t,Re,Im,jp,src")

@@ -1,7 +1,7 @@
 # psd_rank2_boot.jl -- PSD-Prony rank 2 at t ≤ TMAX on every replica of a signals file (L,kx,ky,real,t,Re,Im), for error
 # bars. Writes poles/<OTAG>_boot_r2.csv: L,kx,ky,real,omega (J),weight.
 #   SIG=j1j2_02_c8l4_fbpath_signals.csv OTAG=j1j2_02_c8l4_fbpath julia -t 6 psd_rank2_boot.jl
-include("/Users/arnab/arnab/workspace/NQS-PP/code/psd_prony/src/PSDProny.jl"); using .PSDProny, Printf, Base.Threads
+include("/Users/arnab/arnab/workspace/NQS-PP/src/PSDProny.jl"); using .PSDProny, Printf, Base.Threads
 H = @__DIR__; TM = parse(Float64, get(ENV, "TMAX", "0.40"))
 lines = readlines(joinpath(H, ENV["SIG"])); c = Dict(String(x) => i for (i, x) in enumerate(split(lines[1], ",")))
 S = Dict{Tuple{Int,Float64,Float64,Int},Vector{Tuple{Float64,ComplexF64}}}()

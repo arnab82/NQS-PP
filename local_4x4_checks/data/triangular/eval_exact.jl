@@ -1,6 +1,5 @@
 # Exact E/N, var(E)/N, ⟨S²⟩ and fidelity of the projected RBMs (full 2^16 vector, no sampling).
-const NQS = joinpath(@__DIR__, "..", "..", "..", "code")
-include(joinpath(NQS, "cluster", "pp_nqs_lib.jl")); include(joinpath(NQS, "projected.jl")); using Printf
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics; using Printf
 ENV["LATTICE"] = "triangular"; ENV["LX"] = "4"; ENV["LY"] = "4"
 l = lattice_from_env(); N = l.N; E0, ψ0 = exact_ground_state(l)
 for (A, stem) in ((4, "rbm_tri_4x4_proj_a4_l4"), (8, "rbm_tri_4x4_proj_a8_l4"))

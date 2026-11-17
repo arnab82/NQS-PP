@@ -1,7 +1,7 @@
 # Exact evaluation of the saved C4v-projected RBM (4×4 J1–J2, J2 = 0.5) on the full 2^16 basis:
 # energy, fidelity with the Lanczos ground state, ⟨S²_tot⟩. Run: julia -t 4 --project=<env> eval_exact.jl
 ENV["LATTICE"] = "j1j2"; ENV["LX"] = "4"; ENV["LY"] = "4"; ENV["J2"] = "0.5"; ENV["PG_CHARS"] = "1,1,1,1,1,1,1,1"
-include(joinpath(@__DIR__, "..", "..", "..", "..", "code", "cluster", "pp_nqs_lib.jl")); include(joinpath(@__DIR__, "..", "..", "..", "..", "code", "projected.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 using Printf, LinearAlgebra
 l = lattice_from_env(); α = 4; T = ComplexF64; stem = "rbm_j1j2_4x4_J2_0.5_proj_a4_s2"
 perms = best_point_group(l); sym = SymRBM(l, α * l.m; T = T); read!(stem * ".sym", sym.p); r = rbm_for(l, α * l.m; T = T); expand!(r, sym)

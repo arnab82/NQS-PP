@@ -1,7 +1,7 @@
 # tfim_ranks.jl -- PSD-Prony ranks 1-3 for TFIM signals (L,kx,ky,real,t,Re,Im): t <= TMAX, dt taken from the data (0.025),
 # frequencies in units of J (the TFIM Hamiltonian is written with J = 1: no Pauli-to-J factor, unlike psd_rank2_boot.jl).
 #   SIG=<file> OUT=<file> TMAX=0.5 RANKS="1 2 3" julia -t 8 tfim_ranks.jl   -> OUT: L,kx,ky,real,rank,omega,weight
-include("/Users/arnab/arnab/workspace/NQS-PP/code/psd_prony/src/PSDProny.jl"); using .PSDProny, Printf, Base.Threads
+include("/Users/arnab/arnab/workspace/NQS-PP/src/PSDProny.jl"); using .PSDProny, Printf, Base.Threads
 TM = parse(Float64, get(ENV, "TMAX", "0.5")); RANKS = parse.(Int, split(get(ENV, "RANKS", "1 2 3")))
 lines = readlines(ENV["SIG"]); c = Dict(String(x) => i for (i, x) in enumerate(split(lines[1], ",")))
 S = Dict{Tuple{Int,Float64,Float64,Int},Vector{Tuple{Float64,ComplexF64}}}()

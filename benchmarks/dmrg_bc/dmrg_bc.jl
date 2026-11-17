@@ -1,7 +1,7 @@
 # dmrg_bc.jl -- 6×6 square Heisenberg, DMRG (ITensors, U(1)) with periodic vs open boundaries, same snake order and sweeps:
 # energy, discarded weight (largest truncation error of the last sweep) and wall time per bond dimension.
 using ITensors, ITensorMPS, Printf, LinearAlgebra
-include(joinpath(@__DIR__, "..", "..", "code", "cluster", "lattices.jl"))
+include("/Users/arnab/arnab/workspace/NQS-PP/src/lattices.jl")
 mutable struct TO <: AbstractObserver; sweep::Int; err::Float64; end
 function ITensorMPS.measure!(o::TO; kwargs...)
     sw = kwargs[:sweep]; sw != o.sweep && (o.sweep = sw; o.err = 0.0)

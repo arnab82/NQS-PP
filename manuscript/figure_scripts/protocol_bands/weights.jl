@@ -11,7 +11,7 @@ With one site per cell (J1–J2) this is exp(i q·(r_j − r_1)).
 Writes m,n,kx,ky,site,wre,wim (and the site positions x,y).
 =#
 const NQS = "/Users/arnab/arnab/workspace/NQS-PP/code"
-include(joinpath(NQS, "cluster", "pp_nqs_lib.jl")); include(joinpath(NQS, "projected.jl")); using Printf
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics; using Printf
 if get(ENV, "SS", "0") == "1"
     L = parse(Int, ENV["L"]); jp = parse(Float64, ENV["JP"])
     l = shastry_sutherland(L ÷ 2, L ÷ 2; J = 1.0, Jp = jp, prior = jp < 0.7 ? :dimer : :neel)

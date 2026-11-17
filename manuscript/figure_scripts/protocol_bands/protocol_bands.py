@@ -16,7 +16,7 @@ TCODE = {"1.0": "0.25", "1.2": "0.30"}   # window label → code time t
 import os, sys, glob, subprocess, numpy as np, pandas as pd
 H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(H, "out"); os.makedirs(os.path.join(OUT, "poles"), exist_ok=True)
 CR = os.path.expanduser("~/arnab/workspace/PP-Dynamics/PP-NQS-cluster-results"); PI = np.pi; NB = 200; TMAX = 0.30
-JENV = os.path.expanduser("~/arnab/workspace/NQS-PP/code/env")
+JENV = os.path.expanduser("~/arnab/workspace/NQS-PP")
 FBN = [(PI / 2, PI / 2), (PI, 0), (PI, PI), (PI / 2, PI / 2), (0, 0), (0, PI)]           # Ferrari & Becca 2018 path
 FBL = ["(π/2,π/2)", "X", "M", "(π/2,π/2)", "Γ", "(0,π)"]
 GXM = [(0, 0), (PI, 0), (PI, PI), (0, 0)]; GXML = ["Γ", "X", "M", "Γ"]

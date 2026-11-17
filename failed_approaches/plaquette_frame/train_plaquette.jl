@@ -1,7 +1,7 @@
 # train_plaquette.jl -- VMC (stochastic reconfiguration) for the L×L J1–J2 model in the vDBF plaquette frame
 # (plaquette_frame.jl). Cell-translation-symmetric complex RBM (F filters) + plaquette one-body term g(c_p).
 #
-#   L=6 J2=0.5 F=32 ITERS=1000 NS=4000 OUT=<stem> julia -t 8 --project=../../code/env train_plaquette.jl
+#   L=6 J2=0.5 F=32 ITERS=1000 NS=4000 OUT=<stem> julia -t 8 --project=../../env train_plaquette.jl
 #
 # Env: CHAINS (Markov chains, default max(32, threads)), L, J2, F (filters; hidden units F·L²/4, so F = 4α matches a full-translation RBM of density α), ITERS, NS
 # (samples/iteration), SWEEP (Metropolis steps between samples, default N), ETA (0.02), ETA_END (0.002, cosine decay),

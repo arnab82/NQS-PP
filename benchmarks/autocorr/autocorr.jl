@@ -3,7 +3,7 @@
 # moves, THIN sweeps between samples), for E_loc, the staggered structure factor S(M) and S(X) per sample. A perfectly sampled
 # MPS has tau = 1/2 (independent samples); a Markov chain needs 2*tau_int times more samples for the same error.
 #   LATTICE=square LX=4 LY=4 ALPHA=8 COMPLEX=1 STEM=<state> NCHAINS=16 PER_CHAIN=2000 THIN=2 julia -t 8 autocorr.jl
-include(joinpath(@__DIR__, "..", "..", "code", "cluster", "pp_nqs_lib.jl")); include(joinpath(@__DIR__, "..", "..", "code", "projected.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 using Printf, Statistics
 l = lattice_from_env(); VPRIOR[] = phase_prior(l); α = env_int("ALPHA", 8); T = env_bool("COMPLEX", false) ? ComplexF64 : Float64; stem = ENV["STEM"]
 isfile(stem * ".irrep") && (ENV["PG_CHARS"] = strip(read(stem * ".irrep", String)))

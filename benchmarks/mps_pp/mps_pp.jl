@@ -23,7 +23,7 @@ Output: OUT_timing.csv (stage, seconds), OUT_corr.csv (t, site, channel, re, im,
 =#
 using ITensors, ITensorMPS, LinearAlgebra, Printf, Random, Statistics, Serialization
 BLAS.set_num_threads(1)
-include(joinpath(@__DIR__, "..", "..", "code", "cluster", "lattices.jl"))
+include("/Users/arnab/arnab/workspace/NQS-PP/src/lattices.jl")
 
 envs(k, d) = get(ENV, k, d)
 envi(k, d) = parse(Int, envs(k, string(d)))

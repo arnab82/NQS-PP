@@ -1,6 +1,5 @@
 # Exact E/N, var/N, ⟨S²⟩, fidelity of the plain (translation-symmetric, unprojected) complex RBM.
-const NQS = joinpath(@__DIR__, "..", "..", "..", "code")
-include(joinpath(NQS, "cluster", "pp_nqs_lib.jl")); using Printf
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics; using Printf
 ENV["LATTICE"] = "triangular"; ENV["LX"] = "4"; ENV["LY"] = "4"
 l = lattice_from_env(); N = l.N; E0, ψ0 = exact_ground_state(l)
 f = joinpath(@__DIR__, ARGS[1]); α = parse(Int, ARGS[2])

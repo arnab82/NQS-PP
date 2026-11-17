@@ -5,8 +5,7 @@
 # using translation invariance by cells. PSD-Prony rank 1 / 2 at t ≤ 0.3, 0.5, 1.0: dominant line, lowest line with
 # ≥ 10 % weight and its weight; max |ΔS(q,t)|/|S(q,0)|. Frequencies in J (dimer coupling; Pauli ω / 4).
 #   julia --project=<code/env> compare_ss_exact.jl <dir> <out.csv>      (reads exact_ss4_c<s>.csv, proj_ss4_c<s>.csv)
-const NQS = joinpath(@__DIR__, "..", "..", "..", "..", "code")
-include(joinpath(NQS, "cluster", "pp_nqs_lib.jl"))
+using PauliNQS, PauliOperators, LinearAlgebra, Random, Printf, Statistics
 include(joinpath(NQS, "psd_prony", "src", "PSDProny.jl")); using .PSDProny, Printf
 ENV["LATTICE"] = "shastry_sutherland"; ENV["LX"] = "2"; ENV["LY"] = "2"; ENV["J1"] = "1"; ENV["J2"] = get(ENV, "JPRIME", "0.63")
 lat = lattice_from_env(); N = lat.N; m = lat.m

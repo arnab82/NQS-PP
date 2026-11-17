@@ -1,6 +1,6 @@
 # dump_plaquette.jl -- write log ψ̃(σ) of a trained plaquette-frame RBM (train_plaquette.jl) for every S^z = 0 configuration
 # of a small lattice (N ≤ 20), for exact checks (energy, ⟨S²⟩, fidelity, exact dynamics) after rotating back with U.
-#   L=4 J2=0.5 F=16 STEM=<stem> [U_FILE=...] julia --project=../../code/env dump_plaquette.jl <out.txt>
+#   L=4 J2=0.5 F=16 STEM=<stem> [U_FILE=...] julia --project=../../env dump_plaquette.jl <out.txt>
 # Line format: s  Re log ψ̃  Im log ψ̃, with s the plaquette-major basis index (plaquette p = 1 in the most significant
 # 4 bits; corner k of a plaquette at bit 3 − k; bit 0 = up), the convention of plaquette_frame.jl.
 include(joinpath(@__DIR__, "plaquette_frame.jl"))

@@ -1,6 +1,6 @@
 # 4×4 J1–J2 (J2 = 0.5): exact ground state vs C4v-projected RBM (α = 4, λ = 4), both evolved exactly.
 # C_iso(k,t) = (2 C^xx + C^zz)/3 on the 4×4 k-grid; PSD-Prony rank 1 / rank 2 at t ≤ 0.3, 0.5, 1.0; max |ΔC|.
-include(joinpath(@__DIR__, "..", "..", "..", "..", "code", "psd_prony", "src", "PSDProny.jl")); using .PSDProny, Printf
+include("/Users/arnab/arnab/workspace/NQS-PP/src/PSDProny.jl"); using .PSDProny, Printf
 L = 4; N = 16
 coord(q) = (r = (q - 1) ÷ L; ((q - 1) % L, r))           # lattices.jl j1j2_square: row-major (no snake)
 function load(f)

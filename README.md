@@ -1,12 +1,25 @@
 # NQS-PP: Pauli propagation contracted with neural quantum states
 
-**Private, unpublished work.** Dynamical spin correlations C_j(t) = ⟨ψ|σ^a_c(t) σ^a_j|ψ⟩ of 2D quantum magnets: the
+**Private, unpublished work.** This is the `study` branch: the paper and the research runs. The software lives on
+branch `main` of the same repository as the Julia package **PauliNQS.jl** (library in `src/`, drivers in `scripts/`,
+tests and CI). Check both out side by side:
+
+```bash
+git clone git@github.com:arnab82/NQS-PP.git NQS-PP            # branch main: PauliNQS.jl
+git -C NQS-PP worktree add ../NQS-PP-study study               # this branch
+julia --project=NQS-PP-study/env -e 'using Pkg; Pkg.instantiate()'   # env/ uses PauliNQS from ../NQS-PP
+```
+
+Study scripts run with `julia --project=<NQS-PP-study>/env` (or the package root) and load the code with
+`using PauliNQS`; drivers are called from `NQS-PP/scripts/`.
+
+ Dynamical spin correlations C_j(t) = ⟨ψ|σ^a_c(t) σ^a_j|ψ⟩ of 2D quantum magnets: the
 operator σ^a_c(t) is evolved by Pauli propagation (Heisenberg picture, coefficient + weight truncation), the ground state
 |ψ⟩ is a point-group-projected restricted Boltzmann machine trained with a spin penalty, and the contraction is a Monte
 Carlo average over |ψ|². Magnon bands S(k, ω) follow from PSD-Prony fits of C(k, t).
 
 For the sign-free models (square, bilayer) the same saved W(t) is also contracted with a **valence-bond projector QMC**
-ground state (**PP-QMC**, `code/qmc/`): loop-update sampling (Sandvik & Evertz 2010) and a closed-form estimator per
+ground state (**PP-QMC**, `src/vb_pp_qmc.jl` in PauliNQS): loop-update sampling (Sandvik & Evertz 2010) and a closed-form estimator per
 Pauli string and configuration, ⟨P σᶻ_j⟩ = (−1)^{|x∧A|} i^{|x∧z|} (−1)^{z·s_x} (−1)^{s_x[j]} when x is even on every loop
 and z is odd on exactly the loop of j (else 0), which costs O(Pauli weight) bit operations; the x channel is the z kernel
 after the relabelling X→Z→Y→X (exact for singlets). Frustrated models (Shastry–Sutherland, J1–J2) have a sign problem in
@@ -30,27 +43,23 @@ literature values: `manuscript/status.md` (updated as results come in).
 | folder | contents |
 |---|---|
 | `theory/` | tutorial and step-by-step derivations of the method, tied to the code |
-| `code/` | the Julia library (canonical source): RBM / projected RBM, training, checks, Pauli propagation, contraction, bands, PSD-Prony, SSE QMC for the bilayer, pinned environment `code/env` |
-| `code/qmc/` | PP-QMC: valence-bond projector QMC (loop updates), closed-form contraction kernel `contract_vb_fast!`, 4×4 checks against the exact ground state and exact contraction (`test_*_4x4.jl`). Cluster driver `code/cluster/pp_qmc_contract.jl`, submit script `cluster-submission/cluster/submit_pp_qmc.sh` |
-| `cluster-submission/` | the self-contained package that is rsynced to Quartz / Big Red 200: submission scripts for every campaign (see its README, §9–11 for the current projected runs and the staged dynamics). Library files are copied from `code/` by `code/sync_to_cluster_package.sh` |
+| `env/` | study environment: PauliNQS (from the `main` checkout at `../NQS-PP`) and the packages study scripts load directly |
+| `cluster-submission/` | the self-contained bundle that is rsynced to Quartz / Big Red 200: submission scripts for every campaign (see its README, §9–11 for the current projected runs and the staged dynamics). It still carries its own copy of the library files (from before the package split) because jobs submitted from it are running; new deployments should copy `NQS-PP/src` + `NQS-PP/scripts` instead |
+| `manuscript/figure_scripts/` | the scripts and small CSVs behind every paper figure (band protocol, heatmaps, full-BZ maps, TFIM, Shastry–Sutherland exact-dimer bands), copied from the analysis folders in PP-Dynamics |
 | `manuscript/` | paper outline |
 | `paper/` | literature for the five systems: notes with reference numbers, BibTeX, PDFs (`fetch_pdfs.py`, not committed); `*/digitized/` reference data read off published figures (Lohöfer et al. 2015 Fig. 3, Ferrari & Becca 2018 Fig. 3) |
 | `local_4x4_checks/` | 4×4 checks of every system against exact results: `data/`, `figures/` |
 | `example/` | end-to-end 4×4 triangular example (train → check → exact dynamics → bands) |
-| `test/` | validation suite: fast kernels, SR = minSR, propagate-once = live, fast = generic contraction, pair-product kernels and contraction (`test_pp_contraction_4x4.jl`), PP-QMC fast kernel, package sync |
 | `benchmarks/` | NetKet vs our code, same ansatz (`benchmarks/netket/`) |
 | `failed_approaches/` | approaches that did not work, kept with their evidence (e.g. the RBM in the vDBF plaquette frame) |
 
 ## Quick start
 
 ```bash
-(cd code/env && ./setup_env.sh)          # Julia 1.11; pins nmayhall/PauliOperators.jl@df3430bd
-test/run_tests.sh                        # ≈ 8 min; every step prints PASS/FAIL, exit 1 on any failure
-example/run_example_4x4.sh               # 5–10 minutes
+julia --project=env -e 'using Pkg; Pkg.instantiate()'   # PauliNQS from ../NQS-PP (branch main), PauliOperators pinned
+bash ../NQS-PP/test/run_tests.sh                        # the package test suite (≈ 8 min); CI runs it on branch main
+example/run_example_4x4.sh                              # 5–10 minutes
 ```
-
-CI: `.github/workflows/tests.yml` runs `test/run_tests.sh` on every push to `main` and every pull request (code changes
-only; docs, paper and figures are skipped), and on demand from the Actions tab.
 
 Cluster: `rsync -avP cluster-submission/ <user>@<cluster>:~/file-transfer-NQS/`, then follow
 `cluster-submission/README.md` (training: `submit_*_projected_large.sh`; dynamics: `STAGE=prop` then
