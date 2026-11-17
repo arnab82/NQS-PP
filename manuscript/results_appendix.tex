@@ -125,8 +125,9 @@ and X), which are reported as unresolved. The line is therefore set by the data,
 \caption{Window sensitivity and the norm rule. (a) Retained Hilbert--Schmidt norm $\sum_S|c_S(t)|^2$ of every stored operator
 (\cref{eq:norm}), $x$ channel; dashed: the 98\,\% acceptance threshold. (b) Square Heisenberg 8$\times$8, PP-NQS: lowest line at X,
 $(\pi/2,\pi/2)$ and $(\pi,3\pi/4)$ against the fit window $t_{\max}$, for PSD-Prony rank 2 (filled, bootstrap errors over tasks),
-rank 3 (open, dotted) and the symmetric matrix pencil (open, dashed). (c) Shift of the rank-2 line relative to $t\le0.25$ for every
-resolved momentum of the same cluster (12), at $t_{\max}=0.30$, 0.35, 0.40; box: quartiles, whiskers: 5--95\,\%, points: momenta.}
+rank 3 (open, dotted) and the symmetric matrix pencil (open, dashed). (c) Change of the rank-2 line between successive windows,
+$\omega(t_{\max})-\omega(t_{\max}-0.05)$, for every resolved momentum of the same cluster (12); box: quartiles, whiskers: 5--95\,\%,
+points: momenta.}
 \label{fig:app-window}
 \end{figure*}
 A longer record improves the rank-2 fit (\cref{app:rank}), so we use the longest window $t_{\max}$ at which the stored operator is
@@ -138,10 +139,12 @@ is accepted for every system; windows to $t=0.40$--0.50, where the data exist, a
 understates its effect on a given correlator (6$\times$6, $t=0.35$: the strings that $w6$ drops and $w8$ keeps carry 4\,\% of the norm
 and 24\,\% of $C(X,t)$), so the weight cap is converged separately ($w8\to w10$).
 \emph{Window scan, square 8$\times$8} (\cref{fig:app-window}b,c). The PP-NQS signals of this cluster exist to $t=0.40$, so the
-three checks can be made at four windows. (i) \emph{Window sensitivity}: from $t\le0.25$ to $t\le0.30$, 0.35 and 0.40 the rank-2 line moves
-by a median of $+0.025$, $+0.029$ and $+0.020\,J$ over the 12 resolved momenta; X goes 2.394, 2.414, 2.417, 2.417\,$J$ and $(\pi/2,\pi/2)$
-2.553, 2.582, 2.586, 2.573\,$J$. The only large change is at $(\pi/4,\pi/4)$, the smallest momentum, which rises by 0.19\,$J$ between
-$t\le0.25$ and $t\le0.30$ and is stable after that; its weight is the smallest on the path. (ii) \emph{Super-resolution sensitivity}:
+three checks can be made at four windows. (i) \emph{Window sensitivity}: between successive windows the rank-2 line changes by a median of
+$+0.025$ ($0.25\to0.30$), $+0.005$ ($0.30\to0.35$) and $-0.014\,J$ ($0.35\to0.40$) over the 12 resolved momenta, with median
+magnitudes 0.029, 0.014 and 0.014\,$J$; after the first step no momentum moves by more than 0.06\,$J$. X goes 2.394, 2.414, 2.417,
+2.417\,$J$ and $(\pi/2,\pi/2)$ 2.553, 2.582, 2.586, 2.573\,$J$. The only large change is at $(\pi/4,\pi/4)$, the smallest momentum, which
+rises by 0.19\,$J$ from $t\le0.25$ to $t\le0.30$ and is stable after that; its weight is the smallest on the path. The line is therefore
+converged in the window to about 0.01--0.02\,$J$ from $t\le0.30$ on. (ii) \emph{Super-resolution sensitivity}:
 rank 3 and the pencil differ from rank 2 by a median of 0.007 and 0.002\,$J$ at $t\le0.30$, and of 0.001 and 0.007\,$J$ at $t\le0.40$.
 (iii) \emph{Errors}: the median bootstrap error falls from 0.020\,$J$ at $t\le0.25$ to 0.009, 0.005 and 0.004\,$J$, the gain from a longer
 record that motivates the longest window. The norm of the 8$\times$8 operator is above 99.7\,\% at $t=0.30$ (\cref{fig:app-window}a);
