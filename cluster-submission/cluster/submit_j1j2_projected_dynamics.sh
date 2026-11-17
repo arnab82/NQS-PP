@@ -61,6 +61,7 @@ for run in $RUNS; do
     IFS=: read -r L CUT W TMAX <<< "$run"
     read -r PCPU PMEM PTT MAXT NCH NS CPU MEM TT <<< "$(cfg "$L:$CUT:$W")"
     [ -n "${PROP_MEM:-}" ] && { PMEM="$PROP_MEM"; MAXT=$(maxterms_for "$PROP_MEM" $((L * L))); }
+    MAXT="${MAX_TERMS:-$MAXT}"     # explicit cap; measured 8×8 w10: 2.08e9 strings in 380 GB (≈ 185 B/string)
     PTT="${PROP_TIME:-$PTT}"; NCH="${N_CHUNKS:-$NCH}"; NS="${N_SAMPLES:-$NS}"; CPU="${CHUNK_CPUS:-$CPU}"
     MEM="${CHUNK_MEM:-$MEM}"; TT="${TASK_TIME:-$TT}"
     for J2 in $J2S; do

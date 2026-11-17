@@ -53,7 +53,8 @@ submit_dyn_run() {
             fi
         fi
         if has_stage contract; then
-            if [ "$DRY_RUN_SUBMIT" != 1 ] && [ -n "$(queued_id "pc_$label")" ]; then         # rerunning is safe
+            # FORCE_SUBMIT=1: submit even if a job of this name is listed (e.g. a task stuck in CG that cannot be cancelled)
+            if [ "$DRY_RUN_SUBMIT" != 1 ] && [ "${FORCE_SUBMIT:-0}" != 1 ] && [ -n "$(queued_id "pc_$label")" ]; then   # rerunning is safe
                 echo "[contract $obs] already queued: $(queued_id "pc_$label") (not submitted again)"; continue
             fi
             local xdep="${EXTRA_DEP:-}" cid

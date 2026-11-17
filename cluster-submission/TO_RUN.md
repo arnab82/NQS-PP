@@ -1,0 +1,146 @@
+# Things to run (8×8 and smaller; 10×10 is in the hand-off package)
+
+Run from `~/file-transfer-NQS/cluster` with `export ACCOUNT=r01859 PART=general`. Dry-run first
+(`DRY_RUN_SUBMIT=1` in front of the same command). Move an item to "Submitted" with its job IDs once it is in the queue.
+Check progress with `FILTER=8x8 bash pp_status.sh 4`.
+
+**Protocol (agreed 2026-11-13):** first (lowest) pole only, window t·J ≈ 1.0 (t ≤ 0.25, 6 points) checked at t·J ≈ 1.2
+(t ≤ 0.3); a window counts only if the operator keeps its norm (retained Σ|c|² ≥ 98 %, user 2026-11-14; logged in propagate_*.csv,
+w_norm.jl for older operators). New runs therefore need t ≤ 0.3 only; wider error bars → more contraction tasks, not
+longer times. P2 (6×6 split propagation to t = 0.5) is not needed: cancel 12848858–12848863 on Quartz.
+
+## Fix now (2026-11-14)
+- J2 = 0.55 training segment 2 (8991641) crashed at start (Bus error, train_projected.jl:63) but the job still holds its
+  node. `scancel 8991641`: segment 3 (8991642, afterany) then starts and resumes from iteration 1666 with the fixed sampler.
+- Bilayer 8×8 combine produced empty `*_combined.csv` (header only); the analysis pools the 13 task files instead.
+
+## Contractions
+
+### C1. J1–J2 8×8, J2 = 0.5, w10 (spin-parity state `c8l4_pp_sp`), Big Red: ready now
+The w10 W(t) is under `c8l4_pp` on scratch (W(t) does not depend on the state), so link it into the `pp_sp` folder.
+Only the w8 contraction is queued (8990420/8990421, post 8990422). The tasks wait for `jc_8_0.5_pp_sp`. With
+t ≤ 0.35 they only read finished steps while the Quartz propagation is still running.
+```bash
+S=/N/slate/$USER/PP-NQS/j1j2-projected/8x8_J20.5
+mkdir -p $S/c8l4_pp_sp/dyn_cut1e-6_w10
+ln -s /N/scratch/$USER/PP-NQS/j1j2-projected/8x8_J20.5/c8l4_pp/dyn_cut1e-6_w10/W $S/c8l4_pp_sp/dyn_cut1e-6_w10/W
+STAGE=contract J2S=0.5 RUN_TAG=pp_sp RUNS="8:1e-6:10:0.35" ./submit_j1j2_projected_dynamics.sh
+```
+
+### C2. J1–J2 8×8, J2 = 0.45 and 0.55, w10, Big Red: after T1 and P1
+Before submitting, check that both of these are true:
+- `check.txt` exists, or `jc_8_0.45_pp_sp` / `jc_8_0.55_pp_sp` is in the Big Red queue.
+- The propagation has reached t = 0.35: `prop t = 0.35` in `FILTER=8x8_J20.4 bash pp_status.sh 4` (same for `8x8_J20.5`).
+```bash
+STAGE=contract RUN_TAG=pp_sp J2S="0.45 0.55" RUNS="8:1e-6:10:0.3" ./submit_j1j2_projected_dynamics.sh
+```
+
+### C3. PP-QMC vs PP-NQS, square Heisenberg 8×8 (the one PP-QMC comparison), Big Red
+User decision 2026-11-12: compare PP-QMC (valence-bond projector QMC ground state) with PP-NQS on 8×8 square only.
+The PP-NQS 8×8 run (complex α = 8, λ = 4, 1e-6 + w8, t ≤ 0.4, 19 chunks × 10k) used the fused script, so its W(t) was
+never saved. Step 1 writes the identical W(t) (same Hamiltonian term order via NX/NY; bond set checked equal to
+LATTICE=square), about 2 h and 45 GB per channel. Needs on Big Red: `cluster/submit_square_projected_dynamics.sh` (new),
+the updated `qmc/` and `cluster/pp_qmc_contract.jl` (fast kernel). Run from the package's `cluster/` folder.
+```bash
+./submit_square_projected_dynamics.sh
+```
+After `DONE_xtx_square_8x8_cut1e-6_w8_a8` and `DONE_ztz_…` appear in
+`/N/scratch/$USER/PP-NQS/square-projected/square_8x8/c8l4/dyn_cut1e-6_w8/W/`:
+```bash
+export LATENV="LATTICE=square LX=8 LY=8" RUNDIR=/N/slate/$USER/PP-NQS/square-projected/square_8x8/c8l4/dyn_cut1e-6_w8 TAG=square_8x8_cut1e-6_w8_a8
+PROBE=1 ./submit_pp_qmc.sh
+```
+Then the full run, with the sample count chosen from the probe's time per step (`$RUNDIR/logs/qmc_*.out`):
+```bash
+T_MAX=0.4 MEM=128G N_CHUNKS=4 N_SAMPLES=2000 ./submit_pp_qmc.sh
+```
+Bring back `$RUNDIR/qmc_results/*.csv` and the logs.
+
+(The 6×6 bilayer PP-QMC probe, 8976437/8976438 failed on missing `qmc/`, 8976633 ran with the old kernel, is not
+needed any more.)
+
+### P2. 6×6 J1–J2 J2 = 0.5, w10 1e-6 beyond t = 0.35 by split propagation (Quartz) — 2026-11-13
+The 6×6 w10 operator stopped at t = 0.35 (memory cap). W(t) is linear, so the saved W(0.30) is split into 3 parts
+(by string hash), each evolved on its own 480 GB node to t = 0.5 (stops earlier if a part passes MAX_TERMS), and the
+contraction adds the parts with the same samples (pp_nqs_fused.jl finds W_<label>_p<i>of3_t<step>.bin). Restarting from
+t = 0.30 (not 0.35) gives a free check: the summed parts at t = 0.35 against the saved full operator.
+4×4 test: split vs merged identical (|Δ| = 0 at 12 digits) with the weight cap alone; with a 1e-5 cutoff the per-part
+cutoff changes C by the same order as the cutoff itself (0.010 vs 0.005 at t = 0.2, 0.017 vs 0.021 at t = 0.3).
+Parts go to `Wsplit/` (not `W/`), so the still-queued 6×6 w10 ztz tasks do not pick them up. Needs on Quartz:
+`cluster/pp_propagate_save.jl`, `cluster/pp_nqs_fused.jl`, `cluster/pauli_w_io.jl` (new), `cluster/w_norm.jl`.
+
+## Prerequisites for C2
+
+### T1. Training, J1–J2 8×8, J2 = 0.45 and 0.55, Big Red
+Warm start from the J2 = 0.5 spin-parity state, which is snapshotted at submit time. References: Nomura & Imada 2021,
+Table 1. Copy the updated `submit_j1j2_projected_large.sh` (2026-11-12, `eref` for 0.45 and 0.55) first.
+```bash
+export INIT_FROM=/N/slate/$USER/PP-NQS/j1j2-projected/8x8_J20.5/c8l4_pp_sp/rbm_j1j2_8x8_J2_0.5_proj_a8_l4
+SIZES=8 J2S="0.45 0.55" PP=1 SPIN_PARITY=1 RUN_TAG=pp_sp SEGMENTS=4 TRAIN_TIME=48:00:00 ./submit_j1j2_projected_large.sh
+unset INIT_FROM
+```
+
+### P1. Propagation, J1–J2 8×8, J2 = 0.45 and 0.55, w10 to t = 0.35, Quartz (4 × 480 GB, ≤ 96 h)
+If Quartz is full, run 0.55 first (it is inside the spin-liquid window).
+```bash
+STAGE=prop REUSE_W=0 RUN_TAG=pp_sp J2S="0.45 0.55" RUNS="8:1e-6:10:0.35" ./submit_j1j2_projected_dynamics.sh
+```
+
+## Decide later
+- **J1–J2 8×8, J2 = 0.5, resume training:** decide once its `check.txt` is in (about +1.7–2 % vs Nomura & Imada
+  −1.995544 Pauli). If it is resumed, the queued contractions (w8, and C1) still wait for the old check job, so hold
+  them first (`scontrol hold <id>`).
+- **J1–J2 6×6, J2 = 0.5:** copy the results again when every w10 task has finished. There is nothing to run.
+
+## Submitted
+(move items here with their job IDs)
+
+**2026-11-12, J1–J2 8×8 J2 = 0.5** (neither state was finished: `c8l4_pp` 1437/3000 its, +2.34 %, its segment 2 (8911203)
+died silently on node nid0531; `c8l4_pp_sp` 702/3000, +1.97 %):
+- `c8l4_pp` resume, Big Red: 8999937, 8999938 (2 × 24 h, ≈ 60 it/h → done ≈ 14 Nov), check 8999939.
+  w10 contraction (t ≤ 0.35): 9000068 / 9000069 (afterok:8999939), post 9000070.
+- `c8l4_pp_sp` resume, Big Red: 8999940 (afterany:8962885, the old segment) … 8999943 (4 × 48 h, ≈ 15 it/h → ≈ 19 Nov),
+  check 8999944. Its contractions are **held**: w8 8990420 / 8990421 / post 8990422; w10 8990800 / 8990801 (renamed
+  `pcsp_*` so they do not block the `c8l4_pp` submission) / post 8990802. Release with
+  `scontrol release 8990420 8990421 8990422 8990800 8990801 8990802` once `c8l4_pp_sp/*.done` exists.
+- T1 (J2 = 0.45 / 0.55 training, Big Red): 8991635–8991639 / 8991640–8991644. P1 (w10 propagation, Quartz): 12812615–12812618.
+  J2 = 0.45 at +4.9 %, ⟨S²⟩ 0.68 after segment 1: restart from scratch (new RUN_TAG, no INIT_FROM) if still > 2 % on 14 Nov.
+- W(t) for 8×8 J2 = 0.5 w10 is complete to t = 0.4 (2.1 × 10⁹ strings); scratch purge ≈ 10 Dec.
+
+**2026-11-14, Big Red:**
+- 8×8 J2 = 0.5, persistent chains (`PERSIST_CHAINS=1 PERSIST_BURN0=3000`), warm start from the `c8l4_pp_sp1114` snapshot
+  (which failed its long-chain check: +14 %, ⟨S²⟩ 2.1), folder `c8l4_pp_sp_pc`: train 9033412 → 9033413 (2 × 48 h),
+  check 9033414. Then a long-chain check (64 chains, 3000 sweeps) by hand; contraction only if it passes.
+- Snapshot `c8l4_pp_sp1114` check 9031719 (failed), short-chain check 9032917; J2 = 0.45 snapshot check 9032918 → C2.
+- PP-QMC square 8×8 full run 9032119/20 → 9032121 (done); norm sweep 9032095–9032115 (done, TMAX 0.30).
+
+**2026-11-14 (evening), Big Red — extra contraction tasks for the noisy 8×8 points (t ≤ 0.3, 500 samples per task):**
+- Shastry–Sutherland 8×8, J′ = 0.63 / 0.72 / 0.80, tasks 17–64 per channel (from `~/NQS-PP-pkg-1110/cluster`);
+  0.80: ztz 9036355, post 9036356 (0.63 / 0.72 IDs printed just before).
+- J1–J2 8×8 J2 = 0.2, tasks 73–136: xtx 9036360, ztz 9036361, post 9036362.
+- Pending jobs excluded from nid0150 (Bus errors). Copy back only `nqs_corr_*_t1_s*.csv`, then rerun protocol_bands.py
+  (ss_8_*, j1j2_02_8) and fss/fss_ss.py.
+
+**2026-11-14 (night), Big Red — 8×8 J1–J2 J2 = 0.5 contraction on the 12 Nov state `c8l4_pp_sp1112`** (spin parity on;
+long-chain check WITH spin parity on the Mac: +1.90 % vs Hu et al. 2013, ⟨S²⟩ 0.12, robust agree; the cluster check
+script is outdated and ignores spin parity — replaced 14 Nov). w10 1e-6, t ≤ 0.3, 24 × 500 samples per channel:
+xtx 9038673, ztz 9038674, post 9038675. pp_nqs_fused.jl + deps updated on Big Red before submission (spin parity).
+
+**2026-11-15, 8×8 J1–J2 J2 = 0.5 to t = 0.50 (w10, 1e-6), user request** (4×4 exact test: rank 2 on NQS data improves from
+0.12 J error at t ≤ 0.25 to 0.03 J at t ≤ 0.40):
+- Stage 1 (Quartz, queued, not yet started): split propagation from W(t = 0.40) (step 8), NPARTS = 6, 2 channels → 12 jobs
+  `pps_{xtx,ztz}_8x8_05_p1..6` (480G, 96 h), parts written into the same scratch `W/` as `W_<label>_p<i>of6_t{9,10}.bin`.
+- Stage 2 (Big Red, only when 12 files `W_*_p*of6_t10.bin` exist): new tasks 101–220 × 100 samples to t = 0.5:
+  `DISCARD_BAD_CHAINS=1 FORCE_SUBMIT=1 ARRAY=101-220 N_SAMPLES=100 TASK_TIME=48:00:00 CHUNK_MEM=200G STAGE=contract J2S=0.5 RUN_TAG=pp_sp1112gf RUNS="8:1e-6:10:0.5"`
+  (updated 2026-11-16: filtered folder `c8l4_pp_sp1112gf`, 200G after the 128G OOM on xtx 25–72).
+  Reminder set (macOS, 15 Nov 15:48). Scratch purge ≈ 10 Dec.
+
+**2026-11-16, Big Red — 8×8 J1–J2 J2 = 0.5 and 0.45 contraction with bad-region chains discarded** (`DISCARD_BAD_CHAINS=1`,
+margin 0.5 per site above the median chain). States copied from the Mac (md5 verified on Big Red): J2 = 0.5 →
+`8x8_J20.5/c8l4_pp_sp1112gf` (12 Nov state, spin parity 1); J2 = 0.45 → `8x8_J20.45/c8l4_pp_sp1114gf` (14 Nov snapshot,
+no spin parity). W linked from scratch. w10 1e-6, t ≤ 0.3, 24 × 500 samples per channel. Job IDs: (pending).
+These supersede the unfiltered c8l4_pp_sp1112 / c8l4_pp_sp contractions for the paper.
+
+## Handed off (10×10 package, not run by us)
+All 10×10 runs: bilayer, J1–J2 0.2/0.5, Shastry–Sutherland 0.63/0.72/0.80 (training, propagation, contraction,
+exact dimer, PP-QMC). See `NQS-PP-10x10-package-2026-11-12/README.md`.

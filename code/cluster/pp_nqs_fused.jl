@@ -169,10 +169,23 @@ function main()
         Main.JASF[] = Base.invokelatest(load_jas!, Base.invokelatest(ProjJastrow, lat), jasfile)
         println("Jastrow factor loaded from $jasfile")
     end
-    drawσ(seed) = projected ? Base.invokelatest(psample, r, perms, ns; nchains = env_int("NCHAINS", 64), nburn = env_int("NBURN", 100),
-                                                thin = env_int("THIN", 2), rng = Xoshiro(seed)) :
-                              sample(r, ns; nchains = env_int("NCHAINS", 64), nburn = env_int("NBURN", 100), thin = env_int("THIN", 2),
-                                     rng = Xoshiro(seed))
+    drawσ0(seed) = projected ? Base.invokelatest(psample, r, perms, ns; nchains = env_int("NCHAINS", 64), nburn = env_int("NBURN", 100),
+                                                 thin = env_int("THIN", 2), rng = Xoshiro(seed)) :
+                               sample(r, ns; nchains = env_int("NCHAINS", 64), nburn = env_int("NBURN", 100), thin = env_int("THIN", 2),
+                                      rng = Xoshiro(seed))
+    # DISCARD_BAD_CHAINS=1 (2026-11-14): drop chains sampling the spin-contaminated region of |ψ|² (projected.jl chain_filter;
+    # BAD_CHAIN_DE per site above the median chain, default 0.5 Pauli, or BAD_CHAIN_EMAX absolute per site). Needs a lattice.
+    function drawσ(seed)
+        σa, acca = drawσ0(seed)
+        (env_bool("DISCARD_BAD_CHAINS", false) && projected && lat !== nothing) || return σa, acca
+        keep, ec, nk = Base.invokelatest(chain_filter, r, perms, σa, env_int("NCHAINS", 64), lat.bonds, lat.J;
+                                         de = env_float("BAD_CHAIN_DE", 0.5), emax = env_float("BAD_CHAIN_EMAX", NaN))
+        @printf("chain filter (seed %d): kept %d of %d chains; chain E/N median %.4f, kept max %.4f, dropped min %s\n", seed, nk, length(ec),
+                sort(ec)[cld(length(ec), 2)], maximum(ec[ec .<= sort(ec)[cld(length(ec), 2)] + env_float("BAD_CHAIN_DE", 0.5)]),
+                nk < length(ec) ? @sprintf("%.4f", minimum(ec[ec .> sort(ec)[cld(length(ec), 2)] + env_float("BAD_CHAIN_DE", 0.5)])) : "none")
+        flush(stdout)
+        return σa[:, keep], acca
+    end
     seed = seed0 + 1000 * chunk
     t0 = time()
     σs, acc = drawσ(seed)
@@ -215,33 +228,46 @@ function main()
         if round(t, digits = 6) in done
             @printf("%6.3f %10d   (already done, skipped)\n", t, isempty(wdir) ? W.n : -1); continue
         end
-        if !isempty(wdir) && !isfile(wfile(wdir, wlabel, step))
+        parts = (isempty(wdir) || isfile(wfile(wdir, wlabel, step))) ? String[] : w_part_files(wdir, wlabel, step)
+        if !isempty(wdir) && !isfile(wfile(wdir, wlabel, step)) && isempty(parts)
             println("no saved operator for t = $t ($(wfile(wdir, wlabel, step))): the propagation stopped earlier; done"); break
         end
         if resample && step > 0
             t1 = time(); σs, acc = draw(step); tsamp = time() - t1
         end
-        t1 = time()
-        groups, nterms = isempty(wdir) ? (spv_groups_any(W, N), W.n) : load_w_groups(wfile(wdir, wlabel, step), N)[1:2]
-        tg = time() - t1
-        t1 = time()
-        μ, sdr, sdi = projected ? (projfast ? Base.invokelatest(estimate_corr_projected_fast, r, perms, σs, groups; tab = tab, channel = channel, c = c) :
-                                              Base.invokelatest(estimate_corr_projected, r, perms, σs, groups; tab = tab, channel = channel)) :
-                                  estimate_corr_all_j(r, σs, groups; tab = tab, channel = channel)
-        tc = time() - t1
+        est(g) = projected ? (projfast ? Base.invokelatest(estimate_corr_projected_fast, r, perms, σs, g; tab = tab, channel = channel, c = c) :
+                                         Base.invokelatest(estimate_corr_projected, r, perms, σs, g; tab = tab, channel = channel)) :
+                             estimate_corr_all_j(r, σs, g; tab = tab, channel = channel)
+        if isempty(parts)
+            t1 = time()
+            groups, nterms = isempty(wdir) ? (spv_groups_any(W, N), W.n) : load_w_groups(wfile(wdir, wlabel, step), N)[1:2]
+            tg = time() - t1; ngroups = length(groups)
+            t1 = time(); μ, sdr, sdi = est(groups); tc = time() - t1
+        else
+            # W(t) saved in parts (pp_propagate_save.jl NPARTS): contract each part with the same samples and add. The
+            # means add exactly; the per-sample spread of the sum is not available part by part, so sd is combined as
+            # √(Σ sd²) (exact for uncorrelated parts; use the spread over tasks for error bars).
+            μ = zeros(ComplexF64, N); v_r = zeros(N); v_i = zeros(N); nterms = 0; ngroups = 0; tg = 0.0; tc = 0.0
+            for f in parts
+                t1 = time(); g, nt = load_w_groups(f, N)[1:2]; tg += time() - t1
+                t1 = time(); μp, sdrp, sdip = est(g); tc += time() - t1
+                μ .+= μp; v_r .+= sdrp .^ 2; v_i .+= sdip .^ 2; nterms += nt; ngroups += length(g); g = nothing; GC.gc()
+            end
+            sdr = sqrt.(v_r); sdi = sqrt.(v_i); groups = nothing
+        end
         all(isfinite, μ) && all(isfinite, sdr) && all(isfinite, sdi) ||
             error("non-finite $obs correlation at t=$t; the RBM is numerically unstable and must be retrained")
         step == 0 && abs(μ[c] - 1) > 1e-8 &&
             error("failed the t=0 identity check: C_source(0)=$(μ[c]), expected 1; do not use this RBM")
         for j in 1:N
             @printf(io, "%.6f,%d,%d,%s,nqs_rbm,%d,%d,%d,%d,%d,%d,%.12g,%.12g,%.6g,%.6g,%.6g,%.6g\n",
-                    t, c, j, obs, α, Ns, chunk, resample ? seed + 7919 * step : seed, nterms, length(groups), real(μ[j]), imag(μ[j]),
+                    t, c, j, obs, α, Ns, chunk, resample ? seed + 7919 * step : seed, nterms, ngroups, real(μ[j]), imag(μ[j]),
                     sdr[j], sdi[j], sdr[j] / sqrt(Ns), sdi[j] / sqrt(Ns))
         end
         rss = Sys.maxrss() / 2^30
-        println(tio, join((t, nterms, length(groups), tp, tg, tc, rss, Threads.nthreads(), Ns, tsamp), ","))
+        println(tio, join((t, nterms, ngroups, tp, tg, tc, rss, Threads.nthreads(), Ns, tsamp), ","))
         flush(io); flush(tio)
-        @printf("%6.3f %10d %8d %7.1fs %7.1fs %8.1fs %10.5f%+10.5fi %7.1f\n", t, nterms, length(groups), tp, tg, tc,
+        @printf("%6.3f %10d %8d %7.1fs %7.1fs %8.1fs %10.5f%+10.5fi %7.1f\n", t, nterms, ngroups, tp, tg, tc,
                 real(μ[c]), imag(μ[c]), rss)
         flush(stdout)
         groups = nothing; GC.gc()

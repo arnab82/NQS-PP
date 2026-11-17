@@ -26,6 +26,8 @@
 #   6×6   J2 = 0.5  −2.015240  Schulz, Ziman & Poilblanc, J. Phys. I 6, 675 (1996): −0.50381 S·S
 #   6×6   J2 = 0.2  −2.396184  Schulz, Ziman & Poilblanc (1996), 36-site A1: −0.599046 S·S
 #   8×8   J2 = 0.5  −1.994200  Hu, Becca, Parola & Sorella, PRB 88, 060402 (2013), VMC + 1 Lanczos step: −0.49855 S·S
+#   8×8   J2 = 0.45 −2.045324  Nomura & Imada, PRX 11, 031034 (2021), Table 1, RBM × pair product: −0.511331 S·S
+#   8×8   J2 = 0.55 −1.955280  Nomura & Imada (2021), Table 1: −0.488820 S·S  (their 8×8 J2 = 0.5: −0.498886 S·S = −1.995544)
 #   10×10 J2 = 0.5  −1.990516  Nomura & Imada, PRX 11, 031034 (2021): −0.497629 S·S
 #                              (Roth, Szabó & MacDonald, arXiv:2211.07749: −0.497437 S·S, ⟨S²⟩ = 0.038)
 #   others          none (variance and ⟨S²⟩ only)
@@ -63,7 +65,8 @@ PPENV=""; if [ "${PP:-0}" = 1 ]; then RUN_TAG="${RUN_TAG:-pp}"
 DRY_RUN_SUBMIT="${DRY_RUN_SUBMIT:-0}"
 if julia +1.11 --version >/dev/null 2>&1; then JL="julia +1.11"; else JL="julia"; fi
 submit() { echo "+ $*" >&2; if [ "$DRY_RUN_SUBMIT" = 1 ]; then echo "DRY_RUN_JOBID"; else "$@" | tail -n 1; fi; }
-eref() { case "$1_$2" in 6_0.5) echo "-2.015240 Schulz-Ziman-Poilblanc_1996" ;; 6_0.2) echo "-2.396184 Schulz-Ziman-Poilblanc_1996" ;; 8_0.5) echo "-1.994200 Hu-Becca-Parola-Sorella_2013_VMC+1Lanczos" ;;
+eref() { case "$1_$2" in 6_0.5) echo "-2.015240 Schulz-Ziman-Poilblanc_1996" ;; 6_0.2) echo "-2.396184 Schulz-Ziman-Poilblanc_1996" ;; 8_0.5) echo "-1.995544 Nomura-Imada_2021" ;;   # was Hu et al. 2013 (-1.994200) until 2026-11-16
+                         8_0.45) echo "-2.045324 Nomura-Imada_2021" ;; 8_0.55) echo "-1.955280 Nomura-Imada_2021" ;;
                          10_0.5) echo "-1.990516 Nomura-Imada_2021" ;; *) echo "nan none" ;; esac; }
 for L in $SIZES; do
     case "$L" in      # defaults: CPUs  mem  segment walltime  segments  samples  S² subset  iterations

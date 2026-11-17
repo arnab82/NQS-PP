@@ -45,9 +45,12 @@ literature values: `manuscript/status.md` (updated as results come in).
 
 ```bash
 (cd code/env && ./setup_env.sh)          # Julia 1.11; pins nmayhall/PauliOperators.jl@df3430bd
-test/run_tests.sh                        # a few minutes
+test/run_tests.sh                        # ≈ 8 min; every step prints PASS/FAIL, exit 1 on any failure
 example/run_example_4x4.sh               # 5–10 minutes
 ```
+
+CI: `.github/workflows/tests.yml` runs `test/run_tests.sh` on every push to `main` and every pull request (code changes
+only; docs, paper and figures are skipped), and on demand from the Actions tab.
 
 Cluster: `rsync -avP cluster-submission/ <user>@<cluster>:~/file-transfer-NQS/`, then follow
 `cluster-submission/README.md` (training: `submit_*_projected_large.sh`; dynamics: `STAGE=prop` then

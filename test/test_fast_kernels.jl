@@ -26,5 +26,6 @@ for L in (4, 8)
     end
     fr = pstate(r, perms, σ, tab)
     dL = maximum(abs.(exp.(st.L .- plog(st)) .- exp.(fr.L .- plog(fr)))); dρ = maximum(maximum(abs.(a .- b)) for (a, b) in zip(st.ρ, fr.ρ))
-    @printf("L=%d  max rel err: pratio %.1e  S2_loc %.1e  E_loc %.1e | after 300 fast flips: weights %.1e  ρ %.1e\n", L, er, es, ee, dL, dρ)
+    @printf("L=%d  max rel err: pratio %.1e  S2_loc %.1e  E_loc %.1e | after 300 fast flips: weights %.1e  ρ %.1e -> %s\n", L, er, es, ee, dL, dρ,
+            max(er, es, ee, dL, dρ) < 1e-9 ? "PASS" : "FAIL")
 end
