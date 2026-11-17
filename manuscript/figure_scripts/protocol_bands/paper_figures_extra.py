@@ -457,6 +457,78 @@ def fig_fullbz_ss(): _fullbz("fig_ss_fullbz", ["ss_10_0.63_exact", "ss_10_0.72",
 def fig_fullbz_tfim(): _fullbz("fig_tfim_fullbz", ["tfim_30"], 30, [r"TFIM $30\times30$, $g_c$"], hatch=None, wmax=10)
 FIGS.update({"bz_square": fig_fullbz_square, "bz_bilayer": fig_fullbz_bilayer, "bz_j1j2": fig_fullbz_j1j2, "bz_ss": fig_fullbz_ss, "bz_tfim": fig_fullbz_tfim})
 
+
+
+# TFIM path data rebuilt from the per-task files (out/tfim/build_tfim.py: snake order, D4 average over k images, pooled + 8 leave-one-
+# block-out jackknife replicas) and fitted with out/tfim_ranks.jl (dt = 0.025, omega in J, ranks 1-3, t <= 0.5).
+TFO = os.path.join(pb.OUT, "tfim")
+def _tfim_path(L):
+    return [(m, 0) for m in range(L // 2 + 1)] + [(L // 2, n) for n in range(1, L // 2 + 1)] + [(m, m) for m in range(L // 2 - 1, -1, -1)]
+def _tfim_lines(L, tag="t05", rank=1):
+    P = pd.read_csv(f"{TFO}/tfim_{L}_poles_{tag}.csv"); P = P[P["rank"] == rank]
+    def dom(p):
+        p = p[(p.weight > 1e-3 * p.weight.sum()) & (p.omega > -1) & (p.omega < 14)]
+        return (p.omega.values[np.argmax(p.weight.values)], p) if len(p) else (np.nan, p)
+    out = []
+    for (m, n) in _tfim_path(L):
+        g = P[np.isclose(P.kx, 2 * PI * m / L, atol=1e-4) & np.isclose(P.ky, 2 * PI * n / L, atol=1e-4)]
+        v0, p0 = dom(g[g.real == 0]); v = np.array([dom(h)[0] for _, h in g[g.real > 0].groupby("real")]); nb = len(v)
+        out.append((v0, np.sqrt((nb - 1) / nb * np.nansum((v - np.nanmean(v)) ** 2)) if nb else np.nan, p0))
+    return out
+def _tfim_heat(a, L, sigma=0.4, ms=3.0):
+    lines = _tfim_lines(L); path = _tfim_path(L); OMe = np.linspace(-0.3, 11, 227); OM = 0.5 * (OMe[1:] + OMe[:-1])
+    Z = np.zeros((len(OM), len(path)))
+    for i, (_, _, p) in enumerate(lines):
+        for om, wt in zip(p.omega, p.weight): Z[:, i] += wt * np.exp(-0.5 * ((OM - om) / sigma) ** 2)
+        Z[:, i] /= max(Z[:, i].max(), 1e-12)
+    x = np.arange(len(path)); a.set_facecolor(ps.HEAT_BG)
+    im = a.pcolormesh(np.r_[x - 0.5, x[-1] + 0.5], OMe, Z, cmap=ps.SEQ, vmin=0, vmax=1, shading="flat", rasterized=True)
+    w = np.array([l[0] for l in lines]); e = np.array([l[1] for l in lines])
+    a.errorbar(x, w, e, fmt="o", ms=ms, color=ps.OURS, mec="white", mew=0.3, elinewidth=0.8, zorder=3, label="PP-NQS, pole (jackknife)")
+    ps.kpath(a, [0, L // 2, L, len(path) - 1], ["Γ", "X", "M", "Γ"]); a.grid(False); a.set_ylim(-0.3, 11)
+    return im
+
+def fig_tfim_heatmaps():
+    """S^zz(k, omega) on Gamma-X-M-Gamma for L = 8-30 at g_c, PSD-Prony rank 1 on t <= 0.5, each k normalised (Gaussian sigma = 0.4 J),
+    with the pole and its jackknife error (8 blocks; 4 for L <= 16)."""
+    fig, ax = plt.subplots(2, 3, figsize=(ps.WIDTH_2COL, 4.3), sharey=True, gridspec_kw=dict(hspace=0.38, wspace=0.08))
+    for k_, (a, L) in enumerate(zip(ax.ravel(), (8, 12, 16, 20, 24, 30))):
+        im = _tfim_heat(a, L, ms=3.0 if L <= 16 else 2.2); a.set_title(rf"${L}\times{L}$", loc="left", fontsize=8.5); ps.panel(a, "abcdef"[k_])
+    for a in ax[:, 0]: a.set_ylabel(r"$\omega\,/\,J$")
+    h, l = ax[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", bbox_to_anchor=(0.45, 0.97), fontsize=6.8)
+    cb = fig.colorbar(im, ax=list(ax.ravel()), pad=0.012, fraction=0.025); cb.set_label(r"$S^{zz}(\mathbf{k},\omega)$, each $\mathbf{k}$ normalised", fontsize=7.5)
+    ps.save(fig, "fig_tfim_heatmaps")
+
+def fig_tfim_spectrum(L=30):
+    """30x30, g_c: (a) S(k, omega), rank 1, t <= 0.5, each k normalised, pole + jackknife; (b) ranks 1-3 agree; (c) S(k) along the
+    path; (d) Re C(k,t)/C(k,0): data for t <= 0.5, the rank-1 model above."""
+    path = _tfim_path(L); x = np.arange(len(path)); tk = [0, L // 2, L, len(path) - 1]; tl = ["Γ", "X", "M", "Γ"]
+    fig, ax = plt.subplots(2, 2, figsize=(ps.WIDTH_2COL, 5.0), gridspec_kw=dict(hspace=0.38, wspace=0.42))
+    a, b, c, d = ax.ravel()
+    im = _tfim_heat(a, L, ms=2.4); a.set_ylabel(r"$\omega\,/\,J$"); ps.panel(a, "a")
+    cb = fig.colorbar(im, ax=a, pad=0.015, fraction=0.045); cb.set_label(r"$S^{zz}(\mathbf{k},\omega)$, normalised", fontsize=7)
+    for rk, mk, col, ms_, z in ((3, "^", ps.LIT, 6.0, 2), (2, "s", ps.ALT, 4.6, 3), (1, "o", ps.OURS, 2.6, 4)):
+        l = _tfim_lines(L, rank=rk)
+        b.plot(x, [q[0] for q in l], mk, ms=ms_, color=col, mfc="none" if rk > 1 else col, mec=col, mew=0.9, zorder=z, label=f"rank {rk}")
+    ps.kpath(b, tk, tl); b.set_ylabel(r"dominant pole, $\omega\,/\,J$"); h_, l_ = b.get_legend_handles_labels(); b.legend(h_[::-1], l_[::-1], fontsize=6.5, loc="upper left"); ps.panel(b, "b")
+    S = pd.read_csv(f"{TFO}/tfim_{L}_path_signals.csv"); S["t"] = S.t.round(4); S0 = S[(S.real == 0) & (S.t == 0)]
+    sk = [S0[np.isclose(S0.kx, 2 * PI * m / L, atol=1e-4) & np.isclose(S0.ky, 2 * PI * n / L, atol=1e-4)].Re.iloc[0] for m, n in path]
+    c.semilogy(x, sk, "o-", color=ps.OURS, ms=3, mec="white", mew=0.3, lw=1.0); ps.kpath(c, tk, tl); c.set_ylabel(r"$S^{zz}(\mathbf{k})$"); ps.panel(c, "c")
+    P = pd.read_csv(f"{TFO}/tfim_{L}_poles_t05.csv"); P = P[(P["rank"] == 1) & (P.real == 0)]
+    tt = np.round(np.arange(0, 1.5 + 1e-9, 0.025), 4); M = np.zeros((len(tt), len(path)))
+    for i, (m, n) in enumerate(path):
+        kx, ky = 2 * PI * m / L, 2 * PI * n / L; g = S[(S.real == 0) & np.isclose(S.kx, kx, atol=1e-4) & np.isclose(S.ky, ky, atol=1e-4)].sort_values("t")
+        p = P[np.isclose(P.kx, kx, atol=1e-4) & np.isclose(P.ky, ky, atol=1e-4)]; c0 = g.Re.iloc[0]
+        model = (p.weight.values[None, :] * np.exp(-1j * p.omega.values[None, :] * tt[:, None])).sum(1)
+        data = dict(zip(g.t, g.Re)); M[:, i] = [data[t] / c0 if t <= 0.5 + 1e-9 and t in data else model[k].real / c0 for k, t in enumerate(tt)]
+    im2 = d.pcolormesh(np.r_[x - 0.5, x[-1] + 0.5], np.r_[tt - 0.0125, tt[-1] + 0.0125], M, cmap=ps.DIV, vmin=-1, vmax=1, shading="flat", rasterized=True)
+    d.axhline(0.5, color=ps.INK, lw=0.9); ps.kpath(d, tk, tl, vlines=False); d.set_ylabel(r"$t$"); d.grid(False); ps.panel(d, "d")
+    for y_, t_, va in ((0.47, "data", "top"), (0.53, "rank-1 model", "bottom")):
+        d.text(0.02, y_, t_, transform=d.get_yaxis_transform(), ha="left", va=va, fontsize=6.5, color=ps.INK, bbox=dict(fc="white", ec="none", alpha=0.85, pad=1))
+    cb2 = fig.colorbar(im2, ax=d, pad=0.015, fraction=0.045); cb2.set_label(r"Re $C(\mathbf{k},t)/C(\mathbf{k},0)$", fontsize=7)
+    ps.save(fig, "fig_tfim_spectrum")
+FIGS.update({"tfim_heat": fig_tfim_heatmaps, "tfim_spec": fig_tfim_spectrum})
+
 if __name__ == "__main__":
     for n_ in sys.argv[1:] or list(FIGS):
         FIGS[n_](); print("wrote", n_)
