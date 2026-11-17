@@ -1,6 +1,37 @@
 # Status: literature values and our results, per system and lattice size
 
-Last updated: 2026-11-11 (night). Update this file as results come in and push it with the results.
+Last updated: 2026-11-14. Update this file as results come in and push it with the results.
+
+## Update 2026-11-14
+
+**Energy reference (user, 2026-11-16).** All 8×8 J1–J2 energies are quoted against Nomura & Imada 2021 (Table I):
+J2 = 0.45 −2.045324, 0.5 −1.995544, 0.55 −1.955280 (Pauli per site). The 8×8 J2 = 0.5 check script used Hu et al. 2013
+(−1.994200) until 16 Nov; percentages from it are ~0.07 % lower than vs Nomura & Imada (12 Nov state: +1.90 % → +1.97 %).
+
+**Scope.** We finish everything up to 8×8; 10×10 (and larger) is in the hand-off package and no longer tracked here.
+
+**Band protocol (agreed 2026-11-13).** First (lowest) pole only. Main window t·J ≈ 1.0 (t ≤ 0.25, 6 time points),
+checked at t·J ≈ 1.2 (t ≤ 0.30); no longer windows. A window counts only if the operator keeps its Hilbert–Schmidt norm
+(retained Σ|c|² ≥ 98 %, set by the user 2026-11-14; all operators pass at t·J 1.0 and 1.2 — bilayer 98.27 % at 1.2 is the lowest). New propagations log the norm (`norm`, `norm_at_cap` in `propagate_*.csv`);
+older operators need the one-off norm sweep (`cluster/w_norm.jl`, not yet run). Wider error bars → more contraction
+tasks, not longer times. Error bars: task bootstrap (whole array tasks resampled). Propagation cost to t·J = 1.0 is
+≤ 1.9 h for every run up to 8×8 w10 (≤ 7.8 h to 1.2; 25–55 h to the old t = 0.35–0.5 ends).
+
+| # | System | 6×6 | 8×8 | Still to do |
+|---|---|---|---|---|
+| 1 | Square Heisenberg | done, kept as is (user 2026-11-14; `s2_test/fig_compare6.png`, `fig_heatmaps6_w6_w8.png`) | done (X dip ratio 0.934 vs series 0.914); PP-QMC test run (1 × 500 samples) agrees with PP-NQS within ≤ 1.7σ | PP-QMC full run (C3 in `TO_RUN.md`) |
+| 2 | Bilayer J⊥ = J | done vs Lohöfer et al. 2015 | **done 2026-11-14** vs Lohöfer et al. 2015 (row below) | — |
+| 3 | Shastry–Sutherland | contractions complete (t ≤ 0.4); long runs to t = 2 at 0.63 | contractions complete (16 tasks/channel) | 8×8 bands with task bootstrap; multi-line momenta under the first-pole protocol (see §3) |
+| 4 | J1–J2 J2 = 0.2 | done | done (task bootstrap, sizes 6–12 figure) | — |
+| 5 | J1–J2 J2 = 0.5 | **final** (row below) | `pp_sp` snapshot `c8l4_pp_sp1114` taken; check running (9031719) | 8×8 contraction after the check; J2 = 0.45 / 0.55 |
+
+**8×8 J1–J2 training, two energy levels (2026-11-14).** Before 13 Nov the sampled energy jumped between two levels
+4 apart in total Pauli energy (E/N ≈ −1.951 vs −1.885 at J2 = 0.5; ⟨S²⟩ 0.1 vs 0.6). The jumps stop exactly at the
+13 Nov restarts with the sampler fix (16 chains, 100 burn-in sweeps): `c8l4_pp` at iteration 2225, `pp_sp` 0.5 at 825,
+`pp_sp` 0.45 at 1750 (`PP-Dynamics/NQS/j1j2_analysis/fig_8x8_training_modes.png`). Open: the independent check of
+`c8l4_pp` (≥ 32 chains, 200 burn-in) still lands on the high level (E/N −1.7575, clipped −1.8853, ⟨S²⟩ 1.85).
+Long-chain tests (64 chains, 3000 burn-in) on `c8l4_pp` and the three `pp_sp` states are running (`mixtest/`).
+`c8l4_pp` is dropped for the dynamics (its w10 contraction cancelled at t ≤ 0.20); `pp_sp` is the 8×8 state.
 
 **PP-QMC (2026-11-11).** For the sign-free models the saved W(t) is contracted with a valence-bond projector QMC
 ground state (`code/qmc/vb_pp_qmc.jl`, `code/cluster/pp_qmc_contract.jl`, `submit_pp_qmc.sh`).
@@ -149,7 +180,7 @@ How to fill in a cell: E/N as ΔE/|E| against the named reference, ⟨S²⟩, va
 |---|---|---|---|
 | 4 | our SSE −0.8057014(80) | done: C4v-projected real α = 8: +0.052 %, ⟨S²⟩ 0.013; complex α = 8 ≈ SSE energy, ⟨S²⟩ ≈ 0 | — |
 | 6 | our SSE −0.7918724(60) (4 runs) | done: projected complex α = 8, λ = 4: E/N −0.791371, ⟨S²⟩ 0.033 | **done (1e-6 + w8, t ≤ 0.3):** vs Lohöfer et al. 2015 (QMC 2×20×20, digitized Fig. 3): C₊ gap at (π,π) 2.43 vs 2.34 J, C₊ (π,0) 2.91 vs 2.83 J, C₋ (π,0) 2.75 vs 2.87 J, C₋ (0,0,π) 2.42 vs 2.31 J; S(k) profiles close; S(Q)/N 0.06755(10) vs our SSE 0.06719(12). Figures `PP-Dynamics/NQS/bilayer_analysis/fig_bilayer_c8l4_6_*.png`. PP-QMC on the same W(t): probe pending |
-| 8 | our SSE −0.7886298(75) | **done** (2000 iterations): **+0.110 %** vs our SSE (robust +0.110 / +0.108 %), ⟨S²⟩ 0.097, var/N 0.10 | first W(t) lost (incident above); re-propagation (1e-6 + w8, t ≤ 0.4) on Quartz (480 GB), contraction chained |
+| 8 | our SSE −0.7886298(75) | **done** (2000 iterations): **+0.110 %** vs our SSE (robust +0.110 / +0.108 %), ⟨S²⟩ 0.097, var/N 0.10 | **done (2026-11-14; 1e-6 + w8, 13 tasks × 500 samples per channel, task bootstrap; the combine wrote empty files, so the task files are pooled):** t·J ≤ 1.0 vs Lohöfer et al. 2015: C₊ (π,π) 2.63(31) vs 2.34 J, C₊ (π,0) 2.81(43) vs ≈ 2.80 J, C₋ (π,0) 3.10(43) vs 2.87 J, C₋ (0,0,π) 2.39(34) vs 2.31 J; C₋ (π,π) 0.60(30) at t·J ≤ 1.0, 0.08(14) at ≤ 1.2 (QMC ≈ 0.04, Goldstone). t·J 1.0 and 1.2 agree within 1.6σ at every momentum; S(k) profiles follow the QMC. Figures `PP-Dynamics/NQS/bilayer_analysis/fig_bilayer_c8l4_8_*.png` |
 | 10 | our SSE −0.7874763 | running (Big Red, stage 1 of 3): iteration 1055, E/N −0.786583, **+0.113 %**, ⟨S²⟩ 0.22 (its `check.txt`, +2.3 %, is from an earlier state) | the 1e-6 + w8 propagation ran out of memory on Big Red after t = 0.30 (127 GB); the queued contraction (16 tasks) will use t ≤ 0.30. Re-propagation to t = 0.35 on Quartz (480 GB) **to submit** (deterministic: rewrites t ≤ 0.30 identically) |
 | 12 | our SSE −0.7870264 | **dropped (2026-11-11): the bilayer stops at 10×10.** Jobs already on Big Red are left running (possible later use), no new 12×12 runs; training had reached iteration 521 (+1.44 %, ⟨S²⟩ 0.43) | — |
 | ∞ / QMC sizes | critical point J⊥/J = 2.52181(3) (Wang, Beach & Sandvik 2006); QMC + MaxEnt S(k,ω) at J⊥/J = 1 and 2, bond-operator and spin-wave theory (Lohöfer et al. 2015) | — | compare k_z = 0, π bands with Lohöfer et al. at J⊥/J = 1 |
@@ -186,8 +217,11 @@ the dimer start is a zero-gradient trap at 0.72 (it is an exact excited state th
 | L | Literature | Our ground state | Our dynamics / bands |
 |---|---|---|---|
 | 4 | exact −0.528620 (Schulz et al. 1996) | done: C4v-projected complex α = 4: +0.28 %, fidelity 0.990, ⟨S²⟩ 0.007. Plain α = 8: +0.72 % | done: within 0.01 J of the exact-state bands except the broad (π/2, 0) |
-| 6 | exact −0.503810 (Schulz et al.); CNN −0.50185(1) (Choo et al. 2019); exact Lanczos S(q,ω): Ferrari & Becca 2018, Suppl. Fig. 5 (read off the figure: 0.78 J and 1.33 J at (π,0), 0.50 J at (π,π), 1.45 J at (2π/3,π/3)) | **RBM × pair product (C4v, α = 8, λ = 4, no Marshall prior, `c8l4_pp`): E/N −0.502952, +0.170 % vs exact, ⟨S²⟩ 0.0030, var/N 0.039, robust +0.172 / +0.179 % — passes.** C4v only (`c8l4`): fails (+6.6 %, var/N 68, ⟨S²⟩ 1.0). C4v only: α = 16 +0.95 %, α = 32 +0.92 % (both fail). **Spin parity**: warm start from the pair-product state, 600 iterations here, no gain so far (≈ +0.17 % both ways; the state is already a near-singlet); cold starts with and without on Big Red (`c8l4_pp_sp`) | `c8l4` (failed state) dynamics unusable: C(r = 1, t = 0.2) = −12 ± 12. Old α = 4 state (⟨S²⟩ 0.49): X = 0.74 ± 0.13 J vs Lanczos 0.78 J, but at M 54 % of the weight sits at ω < 0 (spin contamination). **Pair-product state** (Quartz, 2026-11-10): w8 propagation at t = 0.45 after 21.6 h (0.85 × 10⁹ strings, 172 GB, growth per step falling 2.1 → 1.3×), t = 0.6 expected 12 Nov; w10 at t = 0.35 (1.12 × 10⁹, 204 GB), likely stops near t ≈ 0.4–0.45 on memory; contraction (4 × 24 tasks) chained (afterany: uses whatever t was reached) |
+| 6 | exact −0.503810 (Schulz et al.); CNN −0.50185(1) (Choo et al. 2019); exact Lanczos S(q,ω): Ferrari & Becca 2018, Suppl. Fig. 5 (read off the figure: 0.78 J and 1.33 J at (π,0), 0.50 J at (π,π), 1.45 J at (2π/3,π/3)) | **RBM × pair product (C4v, α = 8, λ = 4, no Marshall prior, `c8l4_pp`): E/N −0.502952, +0.170 % vs exact, ⟨S²⟩ 0.0030, var/N 0.039, robust +0.172 / +0.179 % — passes.** C4v only (`c8l4`): fails (+6.6 %, var/N 68, ⟨S²⟩ 1.0). C4v only: α = 16 +0.95 %, α = 32 +0.92 % (both fail). **Spin parity**: warm start from the pair-product state, 600 iterations here, no gain so far (≈ +0.17 % both ways; the state is already a near-singlet); cold starts with and without on Big Red (`c8l4_pp_sp`) | **Final (2026-11-14), pair-product state, w10 (1e-6), 24 xtx + 18 ztz tasks to t = 0.35, C_iso, PSD-Prony rank 2, task bootstrap; lowest line at t·J ≤ 1.0 / check 1.2:** M 0.49 [0.46–0.53] / 0.50 J (Lanczos 0.50); X 0.84 [0.72–0.97] / 0.89 J (Lanczos 0.78); (2π/3,π/3) 1.39 [1.17–1.50] / 1.47 J (Lanczos 1.45); (π,π/3) 1.01 / 1.00; (π,2π/3) 0.91 / 0.89; (2π/3,2π/3) 1.42 / 1.44 J. w8 departs from w10 by > 2σ only from t·J = 1.2 (M, (2π/3,2π/3)). Norm rule pending (norm sweep). Figure `PP-Dynamics/NQS/j1j2_analysis/fig_j1j2_05_pp_6x6_windows.png`. Earlier: `c8l4` (failed state) dynamics unusable: C(r = 1, t = 0.2) = −12 ± 12. Old α = 4 state (⟨S²⟩ 0.49): X = 0.74 ± 0.13 J vs Lanczos 0.78 J, but at M 54 % of the weight sits at ω < 0 (spin contamination). **Pair-product state** (Quartz, 2026-11-10): w8 propagation at t = 0.45 after 21.6 h (0.85 × 10⁹ strings, 172 GB, growth per step falling 2.1 → 1.3×), t = 0.6 expected 12 Nov; w10 at t = 0.35 (1.12 × 10⁹, 204 GB), likely stops near t ≈ 0.4–0.45 on memory; contraction (4 × 24 tasks) chained (afterany: uses whatever t was reached) |
 | 8 | −0.498886(1) RBM + pair product (Nomura & Imada 2021, Table I; −0.498460(6) with a 4×4 sublattice f); −0.49896348 (VarBench, Wu et al. 2024, lowest V-score); −0.49855(1) VMC + 1 Lanczos step (Hu, Becca, Parola & Sorella 2013) | C4v only fails (`c8l4`: var/N 15.6, ⟨S²⟩ 0.60; `c16l4_a16`: +13.4 %, ⟨S²⟩ 1.76). **RBM × pair product (`c8l4_pp`)**: stage 1 hit its 24 h limit at iteration 1437, E/N −0.487235 (**+2.3 %** vs Nomura & Imada), ⟨S²⟩ 0.10; stage 2 running, check `jc_8_0.5_pp` after it. With spin parity (`c8l4_pp_sp`): Big Red | old α = 4 state (⟨S²⟩ 0.82): 52 % of the weight at ω < 0 at M; elsewhere the extraction converges. Pair-product state: w8 propagation at t = 0.40 (0.72 × 10⁹, 104 GB, t = 0.6 ≈ 13 Nov), w10 at t = 0.30 (Quartz); contraction submitted by hand after the check |
+| 8 (2026-11-14) | as above | **`c8l4_pp`** finished (3000 iterations): training log −0.48778 (+2.2 % vs Nomura & Imada), ⟨S²⟩ 0.12, but its check fails (+11.9 % vs Hu et al., ⟨S²⟩ 1.85; see the update at the top) → dropped. **`pp_sp`** (spin parity): iteration ≈ 2000 of 3000, E/N −0.49041 (**+1.70 %** vs Nomura & Imada, +1.63 % vs Hu et al.), ⟨S²⟩ 0.15, flat (−0.08 % over the last 1000 iterations); snapshot `c8l4_pp_sp1114` (14 Nov) under an independent long-chain check | W(t) w10 to t = 0.40 (2.1 × 10⁹ strings; shared by all 8×8 J2 = 0.5 states). Contraction of the snapshot (t ≤ 0.30, 24 tasks per channel) after its check |
+| 8, J2 = 0.45 | −0.511331 (Nomura & Imada 2021, Table I) | `pp_sp`, warm start from 0.5: iteration 2646, E/N −0.50255 (**+1.72 %**), ⟨S²⟩ ≈ 0.16, no jumps since the sampler fix | w10 propagation done to t = 0.35 (Quartz); contraction (C2) after an accepted state |
+| 8, J2 = 0.55 | −0.488820 (Nomura & Imada 2021, Table I) | `pp_sp`: stopped at iteration 1666 (segment 2 crashed at start, Bus error); low level −0.47943 (+1.92 %), but 47 % of the last 500 iterations on the high level (before the sampler fix) | w10 propagation done to t = 0.35 (Quartz) |
 | 10 | −0.497629(1) RBM + pair product (Nomura & Imada 2021); −0.497437(7), ⟨S²⟩ 0.038, GCNN (Roth et al. 2023); −0.49718(1) VMC + 1 Lanczos step (Hu et al. 2013) | C4v only (`c8l4`): stopped at iteration 2309, +4.98 %, ⟨S²⟩ 0.98 (failed/cancelled; its contractions failed for want of a finished state). **RBM × pair product** with and without spin parity: Big Red (2026-11-11, 3 × 48 h) | 1e-6 + w6 done; 2e-6 + w8 from the earlier run |
 | 12 | — | **dropped (2026-11-11): J2 = 0.5 stops at 10×10.** C4v-only run had stopped at iteration 982, ⟨S²⟩ 0.43 (cancelled) | — |
 | ∞ | ≈ −0.4968 (Gong et al. 2014, DMRG); S(k,ω) (Ferrari & Becca 2018) | — | — |
@@ -199,6 +233,9 @@ M, the ω ≈ 0.07–0.18 J weight scales as 1/N, i.e. the finite-size tower of 
 `PP-Dynamics/NQS-PP-results/analysis_2026-11-08/heisenberg/`.
 
 ## Extra: 2D TFIM at g = 3.044 (not one of the five systems)
+
+Kept as is for the benchmark section (user, 2026-11-14): its own analysis (Γ gap, rank 1, t ≤ 0.5), not the five-system
+t·J ≤ 1.0 protocol. Figures `tfim30_rerun_{freq_momentum,correlations}.png`, `fig_tfim_compare.png`.
 
 | L | Literature | Our ground state | Our dynamics / bands |
 |---|---|---|---|
@@ -240,6 +277,16 @@ fully learned sign; the 6×6 failure goes into the limitations. All triangular c
   we compare the trend with L.
 
 ## Open checks
+
+**As of 2026-11-14** (older items below kept for the record):
+- Norm sweep over all saved W(t) (`w_norm.jl`); apply the norm rule to every band window.
+- 8×8 J2 = 0.5: long-chain checks (`mixtest`) and the snapshot check → contraction of `c8l4_pp_sp1114`.
+- 8×8 J2 = 0.45 / 0.55: accepted states (0.55 to resume), then contraction (C2).
+- Square 8×8: PP-QMC full run.
+- Shastry–Sutherland 8×8: bands with task bootstrap; report multi-line momenta as unresolved under the first-pole protocol
+  (at t ≤ 0.4 their lowest line reads 0.1–0.2 J high: 0.63 gives 0.62 J vs the 16-site exact 0.436 J).
+
+Earlier list:
 
 - J1–J2 J2 = 0.5: spin parity, with vs without, at 6–10 (Big Red); decide the recipe for 8×8 / 10×10 dynamics from it.
   Switch the 8×8 check reference from Hu et al. 2013 to Nomura & Imada 2021 (−1.995544 Pauli; VarBench −1.995854)?

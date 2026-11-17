@@ -1,0 +1,813 @@
+% theory_appendix.tex -- appendices: derivations, sampling, propagation, contraction, spectral extraction, error budget, cost. Standalone document: compile with pdflatex theory_appendix; bibtex theory_appendix; pdflatex x2.
+% References to the other parts (theory_main, theory_appendix, results_discussion) resolve through xr-hyper from
+% their .aux files: compile all three with ./build_parts.sh (numbers as in the other PDFs).
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
+\graphicspath{{figures/}}
+\externaldocument{theory_main}
+\externaldocument{results_discussion}
+\newcommand{\code}[1]{\texttt{\small #1}}
+% ---- shared macros (identical in theory_main, theory_appendix, results_discussion) ----
+\makeatletter
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\Var}{\operatorname{Var}}
+\providecommand{\tov}[1][]{\textcolor{red!70!black}{\small[to verify#1]}}
+\providecommand{\bra}[1]{\langle #1|}
+\providecommand{\ket}[1]{|#1\rangle}
+\providecommand{\braket}[2]{\langle #1|#2\rangle}
+\providecommand{\pr}{\psi_{\rm RBM}}
+\providecommand{\pP}{\psi_{P}}
+\@ifundefined{proposition}{\newtheorem{proposition}{Proposition}}{}
+\@ifundefined{lemma}{\newtheorem{lemma}{Lemma}}{}
+\@ifundefined{proposition*}{%
+  \newenvironment{proposition*}[1][]{\par\medskip\noindent\textbf{Proposition}%
+    \if\relax\detokenize{#1}\relax\else\ (#1)\fi\textbf{.}\ \itshape}{\par\medskip}}{}
+\@ifundefined{proof}{%
+  \newenvironment{proof}{\par\noindent\emph{Proof.}\ }{\hfill$\square$\par\medskip}}{}
+\@ifundefined{crefname}{}{\crefname{proposition}{Proposition}{Propositions}\crefname{lemma}{Lemma}{Lemmas}}
+\makeatother
+\crefname{section}{App.}{Apps.}
+\title{PP-NQS: appendices (draft)}
+\author{}
+\date{2026-11-16}
+\begin{document}
+\maketitle
+%==============================================================================
+% Appendices to Sec. 2 (generated from theory/pp_nqs_theory.tex, then edited)
+%==============================================================================
+\appendix
+\section{Neural-network ground state: construction}
+\label{sec:nqs}
+
+\subsection{Restricted Boltzmann machine}
+For $N$ visible spins and $M=\alpha N$ hidden units,
+\begin{equation}
+\begin{aligned}
+\pr(\sigma)&=s_0(\sigma)\,\exp\Big(\sum_q a_q\sigma_q\Big)\prod_{h=1}^{M}\cosh\theta_h(\sigma),\\
+\theta_h(\sigma)&=b_h+\sum_qW_{hq}\sigma_q ,
+\end{aligned}
+\label{eq:rbm}
+\end{equation}
+obtained by tracing out hidden spins. Start from the Boltzmann weight of a bipartite (``restricted'') network,
+$\Phi(\sigma,h)=\exp(\sum_qa_q\sigma_q+\sum_hb_hh_h+\sum_{h,q}h_hW_{hq}\sigma_q)$, $h_h=\pm1$. Because there are no hidden--hidden
+couplings, each $h_h$ appears linearly and alone, so the sum over the $2^M$ hidden configurations factorises:
+\begin{equation}
+\begin{aligned}
+\sum_{\{h\}}\Phi(\sigma,h)&=e^{\sum_qa_q\sigma_q}\prod_h\sum_{h_h=\pm1}e^{h_h\theta_h(\sigma)}\\
+&=2^Me^{\sum_qa_q\sigma_q}\prod_h\cosh\theta_h(\sigma).
+\end{aligned}
+\end{equation}
+The constant $2^M$ cancels in every normalised quantity; the algebra holds unchanged for complex parameters. The parameters
+$\{a,b,W\}$ are complex in all production runs. Writing $\pr=|\pr|e^{i\varphi}$, the phase
+$\varphi(\sigma)=\sum_q\operatorname{Im}a_q\sigma_q+\sum_h\arg\cosh\theta_h$ is a learned, configuration-dependent sign
+structure. $s_0(\sigma)$ is an optional fixed prior: the Marshall sign $(-1)^{N_\uparrow(A)}$ on bipartite lattices
+\cite{Marshall1955}, $s_0\equiv1$ otherwise. On the square lattice and the bilayer the Marshall sign is exact; on the
+$J_1$--$J_2$ model at $J_2=0.5$ and on the Shastry--Sutherland lattice it is not, and the phase has to be learned.
+
+\paragraph{Ratios.} Flipping a set $F$ changes $\theta_h\to\theta_h+d_h$, $d_h=-2\sum_{q\in F}W_{hq}\sigma_q$, so
+\begin{equation}
+\begin{aligned}
+\frac{\pr(\sigma\oplus F)}{\pr(\sigma)}={}&\frac{s_0(\sigma\oplus F)}{s_0(\sigma)}\,e^{-2\sum_{q\in F}a_q\sigma_q}\\
+&\times\prod_h\frac{\cosh(\theta_h+d_h)}{\cosh\theta_h},
+\end{aligned}
+\label{eq:ratio}
+\end{equation}
+which costs $O(M|F|)$ given the cached $\theta(\sigma)$. Every quantity in this work (Metropolis acceptance, local energy,
+$S^2$, and the contraction) is a ratio of this type; the full amplitude is never needed.
+
+\paragraph{Transcendental-free ratios.} With $\rho_h=1/(1+e^{-2\theta_h})$,
+\begin{equation}
+\begin{aligned}
+\frac{\cosh(\theta+d)}{\cosh\theta}&=\rho\,e^{d}+(1-\rho)\,e^{-d},\\
+\tanh(\theta+d)&=\frac{\rho e^{d}-(1-\rho)e^{-d}}{\rho e^{d}+(1-\rho)e^{-d}},
+\end{aligned}
+\label{eq:rho}
+\end{equation}
+and $e^{\pm d_h}=\prod_{q\in F}e^{\mp2W_{hq}\sigma_q}$ comes from the tables $e^{\pm2W}$, built once per parameter update. A ratio is then a few complex multiply--adds per hidden unit; products over $h$ are
+accumulated in blocks of 64 with one logarithm per block (no overflow). Agreement with the log-cosh path: $10^{-13}$.
+
+\subsection{Translation symmetry by weight sharing}
+\label{sec:transl}
+A generic RBM has $\alpha N^2$ couplings and no symmetry. We use the translation-shared (convolutional) form: $\alpha m$ filters $f_k$ ($m$ basis sites per cell), and the hidden units are labelled by a
+filter and a translation $T$,
+\begin{equation}
+W_{(k,T),q}=f_k(T^{-1}q),\qquad b_{(k,T)}=\beta_k,\qquad a_q=a_{\rm basis(q)} .
+\end{equation}
+\begin{proposition}\label{prop:transl}
+$\pr(T'\sigma)=\pr(\sigma)$ for every lattice translation $T'$ (if $s_0$ is translation invariant).
+\end{proposition}
+\begin{proof}
+$\theta_{(k,T)}(T'\sigma)=\beta_k+\sum_qf_k(T^{-1}q)\sigma_{T'^{-1}q}=\beta_k+\sum_{q'}f_k\big((T'^{-1}T)^{-1}q'\big)\sigma_{q'}
+=\theta_{(k,T'^{-1}T)}(\sigma)$ with $q'=T'^{-1}q$. Translation permutes the hidden units of each filter, so the product
+over $h$ is unchanged; the visible term is unchanged because $a$ depends only on the basis index.
+\end{proof}
+The state is therefore exactly at momentum $\Gamma$, with $\alpha mN$ weights instead of $\alpha N^2$. Translation symmetry is
+not automatic for an RBM; it is imposed by this parametrisation, exactly and at no cost: the hidden units are the same
+$M=\alpha N$ as before, only their couplings are tied. The consequence used in \cref{sec:why-sym} is that
+$\bra\psi A\ket\psi=\bra\psi T A T^{-1}\ket\psi$ holds for every operator $A$, sample by sample in distribution.
+
+\subsection{Point-group projection}
+\label{sec:pg}
+Let $G$ be the point group of the cluster about a site (C$_{4v}$, $|G|=8$, for the square, bilayer and $J_1$--$J_2$
+lattices; p4g, $|G|=8$, four point operations and four glides, for Shastry--Sutherland), acting by
+$(g\sigma)_{g(q)}=\sigma_q$. For a one-dimensional irrep with characters $\chi(g)=\pm1$,
+\begin{equation}
+\pP(\sigma)=\sum_{g\in G}\chi(g)\,\pr(g\sigma).
+\label{eq:proj}
+\end{equation}
+\begin{proposition}\label{prop:pg}
+$\pP(h\sigma)=\chi(h)\,\pP(\sigma)$ for all $h\in G$. Together with \cref{prop:transl}, $\pP$ lies in one irrep of the space group.
+\end{proposition}
+\begin{proof}
+$\pP(h\sigma)=\sum_g\chi(g)\pr(gh\sigma)$. With $g'=gh$, $\chi(g)=\chi(g')\chi(h^{-1})$, hence
+$\pP(h\sigma)=\chi(h^{-1})\pP(\sigma)$, and $\chi(h^{-1})=\chi(h)$ for real one-dimensional characters. For glides, which
+close only up to a cell translation, the translation acts trivially on $\pr$ by \cref{prop:transl}, so each glide is stored by
+its coset representative.
+\end{proof}
+Numerically one stores $L_g=\log\pr(g\sigma)+\log\chi(g)$ and
+\begin{equation}
+\begin{aligned}
+\log\pP&=L_{\max}+\log\sum_ge^{L_g-L_{\max}},\\
+w_g(\sigma)&=\frac{\chi(g)\pr(g\sigma)}{\pP(\sigma)},\qquad\sum_gw_g=1 .
+\end{aligned}
+\label{eq:wg}
+\end{equation}
+Since $g$ maps $F$ to $g(F)$ in $g\sigma$, ratios of the projected state are weighted ratios of the plain RBM,
+\begin{equation}
+\frac{\pP(\sigma\oplus F)}{\pP(\sigma)}=\sum_gw_g(\sigma)\,\frac{\pr\big(g\sigma\oplus g(F)\big)}{\pr(g\sigma)} .
+\label{eq:pratio}
+\end{equation}
+\textbf{Cost}: $|G|$ RBM ratios per projected ratio, plus $|G|$ caches of $\theta$ and $\rho$ per configuration. All ground
+states checked against exact diagonalization are in A$_1$ except the 36-site dimer product, which has $\chi(C_4)=-1$; the
+irrep is read off the initial state.
+
+\subsection{Spin-parity projection}
+Following Nomura and Imada \cite{NomuraImada2021}, the global spin flip $\sigma\to-\sigma$ is added as a second projection,
+\begin{equation}
+\pP(\sigma)=\sum_g\chi(g)\big[\pr(g\sigma)\pm\pr(-g\sigma)\big],
+\end{equation}
+implemented as $|G|$ extra terms with configuration $-g\sigma$; ratios and updates are unchanged in form. It is redundant for
+a bias-free RBM ($\pr(-\sigma)=\pr(\sigma)$) and matters with the pair product. Measured: 4$\times$4 $J_1$--$J_2$ at $J_2=0.5$,
+$+0.68\,\%\to+0.32\,\%$ in energy at $1.6\times$ the cost per iteration; 6$\times$6 warm start: no gain (state already a
+near-singlet); 10$\times$10 cold start: diverged ($E/N$ $+29\,\%$, $\langle S^2\rangle=3.4$), so it is not used at 10$\times$10.
+
+\subsection{RBM $\times$ pair product}
+\label{sec:pp-factor}
+For the $J_1$--$J_2$ model at $J_2=0.5$ the projected RBM alone fails (6$\times$6: $+6.6\,\%$, var$(E)/N=68$,
+$\langle S^2\rangle=1.0$). Following Refs.~\cite{Nomura2017,NomuraImada2021} we multiply by a pair-product (Gutzwiller-projected
+BCS) factor,
+\begin{equation}
+\begin{aligned}
+\psi(\sigma)&=\pr(\sigma)\,s(\sigma)\det F(\sigma),\\
+F_{kl}&=f(R_k,r_l)=\phi\big[d(R_k,r_l)\big],
+\end{aligned}
+\label{eq:ppfactor}
+\end{equation}
+where $R_1<\dots<R_n$ are the up sites, $r_1<\dots<r_n$ the down sites ($n=N/2$), $d$ the class of the displacement (cell
+displacement $\times$ basis pair, so $\det F$ is translation invariant), and
+$s(\sigma)=(-1)^{\#\{i<j:\sigma_i=\downarrow,\sigma_j=\uparrow\}}$ the fermion-ordering sign of
+$P_G(\sum f\,c^\dagger_\uparrow c^\dagger_\downarrow)^n\ket0$ in the spin basis. $\phi$ has $N_c m^2$ complex parameters,
+trained together with the RBM, and the point-group projection is applied to the product. Differences from
+Ref.~\cite{NomuraImada2021}: there $f$ is real with a $4\times4$ sublattice structure (8$\times$8 and larger) and the projections are
+momentum and spin parity (point group only in the $S=0$, $\mathbf K=0$ sector); here $\phi$ is complex and fully translation invariant,
+and C$_{4v}$ projection is always applied.
+
+\paragraph{Start.} $\phi$ starts from the d-wave pair amplitude $\phi(\mathbf r)=N_c^{-1}\sum_{\mathbf k}\Delta_{\mathbf k}/
+(\varepsilon_{\mathbf k}+E_{\mathbf k})\cos\mathbf k\cdot\mathbf r$, $\Delta_{\mathbf k}=\Delta_0(\cos k_x-\cos k_y)$, on a grid
+periodic in $x$ and antiperiodic in $y$ (no $\mathbf k$ on the nodal lines, so $v_{\mathbf k}/u_{\mathbf k}$ stays finite),
+evaluated at the minimum-image displacement, plus 5\,\% complex noise (a real lattice-symmetric $\phi$ makes $F$ exactly
+singular on 32\,\% of 4$\times$4 configurations). The boundary condition only shapes the start: any $\phi$ indexed by
+displacement classes gives a translation-invariant factor.
+
+\paragraph{Updates.} Per configuration we keep $F^{-1}$. An exchange (up at $i$ $\leftrightarrow$ down at $j$) replaces one row and
+one column of $F$; two Sherman--Morrison steps give the ratio and the new inverse in $O(n^2)$. For a fixed configuration the
+tables $Q=f(\cdot,r)F^{-1}$, $P=F^{-1}f(R,\cdot)$, $T=Qf(R,\cdot)$ (cost $O(Nn^2+N^2n)$) make every exchange ratio $O(1)$; the local
+energy and $\langle S^2\rangle$ use them. For the contraction we need a general $S^z$-conserving flip set ($a$ ups$\to$down and
+$a$ downs$\to$up). Writing the new matrix as $F'=F+E_\alpha R+CE_\beta^{\!\top}$ (replaced rows and columns), the matrix
+determinant lemma gives
+\begin{equation}
+\frac{\det F'}{\det F}=\det\big(I_{2a}+V^{\!\top}F^{-1}U\big),
+\label{eq:mdl}
+\end{equation}
+a $2a\times2a$ determinant, at cost $O(a^2n+a^3+N)$ with the tables; the fermion sign is tracked
+exactly. Agreement with direct determinants: $5\times10^{-13}$.
+
+\paragraph{Intricacies near $\det F=0$.} d-wave pairing makes intermediate quantities vanish: the exchange ratio is evaluated
+without dividing by the intermediate $q_a$; the rank-1 inverse update is replaced by a refactorisation ($O(n^3)$, rare) when it
+would pass through a singular intermediate matrix; terms with exactly singular $F$ (amplitude zero) are recomputed, not
+updated. On configurations with weight, fast and direct ratios agree to $10^{-14}$. Constraining $f(x,y)=f(y,x)$ (an exact
+singlet pair product) made the 4$\times$4 state worse ($+5.2\,\%$ vs $+0.68\,\%$), so $f$ is unconstrained and the spin
+penalty of \cref{sec:objective} keeps the product spin-pure. Result at 6$\times$6, $J_2=0.5$: $+0.17\,\%$ vs exact,
+$\langle S^2\rangle=0.003$.
+
+\subsection{Exact dimer state}
+The product of dimer singlets is an exact eigenstate of the Shastry--Sutherland model for all couplings
+\cite{ShastrySutherland1981} and the ground state for $J'/J<0.675(2)$ \cite{CorbozMila2013}. With the
+dimer prior, one hidden unit of weight $i\frac\pi4(1-\epsilon)$ on the two sites of each dimer gives $\cosh\theta=1$ for an
+antiparallel pair and $\sin(\pi\epsilon/2)$ for a parallel one: the RBM represents the product exactly ($E/N=-1.5$, zero variance
+at 16 and 36 sites). It is used both as a state and, in \cref{sec:dimer}, without any NQS at all.
+
+%==============================================================================
+\section{Variational Monte Carlo: training and acceptance}
+\label{sec:vmc}
+
+\subsection{Variational principle}
+Expand a trial state in eigenstates of $H$, $\ket\psi=\sum_nc_n\ket n$. Then
+\begin{equation}
+E[\psi]=\frac{\bra\psi H\ket\psi}{\braket\psi\psi}=\frac{\sum_n|c_n|^2E_n}{\sum_n|c_n|^2}\ge E_0,
+\end{equation}
+a convex combination of eigenvalues, with equality iff $\psi$ lies in the ground eigenspace. Minimising $E$ over the parameters
+is therefore a valid route to the ground state. It guarantees neither that the ansatz contains a good approximation (expressivity)
+nor that the stochastic optimiser finds it (optimisation), and a small energy error does not bound errors in other observables:
+\cref{sec:objective} shows a state 0.2\,\% above the exact energy whose spectra are qualitatively wrong. The dynamical correlator
+has no variational bound; its accuracy is established by the controls of \cref{sec:budget}.
+
+\subsection{Sampling}
+Configurations are drawn from $|\pP|^2$ by Metropolis with exchange moves (one up and one down spin swapped; $S^z_{\rm tot}=0$
+is conserved), acceptance $\min(1,|\pP(\sigma')/\pP(\sigma)|^2)$ from \cref{eq:pratio}, one chain per thread, burn-in and
+thinning by sweeps of $N$ moves. \emph{Detailed balance}: for a symmetric proposal
+$q(\sigma\to\sigma')=q(\sigma'\to\sigma)$ and $p=|\psi|^2/Z$,
+$p(\sigma)q\min(1,p(\sigma')/p(\sigma))=q\min(p(\sigma),p(\sigma'))$ is symmetric in $\sigma\leftrightarrow\sigma'$, so $p$ is stationary;
+with ergodicity in the sector the chain samples $p$, and only ratios $p(\sigma')/p(\sigma)$, never $Z$, are needed. Samples within a
+chain are correlated, so errors are taken from independent chains and tasks (\cref{sec:stats}). \emph{Bond moves}: with probability $p$ the proposal swaps the two spins of a
+random Hamiltonian bond. The proposal is symmetric, so detailed balance holds; near dimer and plaquette states a random
+up--down exchange almost always creates a parallel dimer and is rejected (Shastry--Sutherland 6$\times$6 at $J'=0.63$:
+acceptance 0.07 and a stall at $+1.76\,\%$; with $p=0.5$, $+0.48\,\%$). 16-site energies agree within $1\sigma$ with and
+without bond moves.
+
+\emph{Trapped chains.} For the frustrated 8$\times$8 J$_1$--J$_2$ states ($J_2=0.45$, $0.5$), $|\pP|^2$ has a second, unphysical
+region at $E/N\approx+2$ (Pauli units), separated from the physical one by a barrier that Metropolis does not cross: a chain whose
+burn-in starts there never leaves, and one that starts in the physical region never enters. Whether a chain is trapped depends
+only on its random start, so the fraction of trapped chains measures that region's basin of attraction from random starts,
+not its weight in $|\pP|^2$; mixing trapped and physical chains is itself not an equilibrium estimate. The region is unphysical.
+At $J_2=0.45$ (independent checks, 8 seeds, 6400 samples each) the two seeds with trapped chains give $+4.72\,\%$ and $+4.75\,\%$ vs
+Nomura \& Imada 2021 with $\langle S^2\rangle=0.69$ and $0.64$, while the six untrapped seeds give $+1.61$ to $+1.85\,\%$ with
+$\langle S^2\rangle=0.01$--$0.25$; discarding the trapped chains of the two bad seeds gives $+1.69\,\%$ and $+1.73\,\%$, inside
+the untrapped spread. At $J_2=0.5$, 3 of 8 seeds have trapped chains; after discarding them these seeds give $+1.95$, $+1.99$ and $+2.05\,\%$ vs
+Nomura \& Imada 2021 ($\langle S^2\rangle=0.12$--$0.16$), consistent with the long-chain check of the same state ($+1.97\,\%$). We therefore discard, in both the energy
+checks and the contractions, every chain whose mean local energy per site exceeds the median chain by more than 0.5. The cut lies
+about 4 per site below the trapped chains and above the full spread of physical chains ($E/N\approx-2.04$ to $-1.88$ in
+contraction-sized draws of 64 chains), so it removes only trapped chains (0--2 of 64 per draw). The result is the
+estimate for the state restricted to the physical region, $\Pi\pP$, which is a valid trial state: its energy remains
+variational and its correlators are those of a well-defined wavefunction. The fix at the level of the state, a wavefunction
+with no weight in the trapped region, is left open.
+
+\subsection{Local estimators}
+For an operator $A$ and a normalisable $\psi$,
+\begin{equation}
+\begin{aligned}
+\frac{\bra\psi A\ket\psi}{\braket\psi\psi}&=\E_{\sigma\sim|\psi|^2}\big[A_{\rm loc}(\sigma)\big],\\
+A_{\rm loc}(\sigma)&=\frac{\bra\sigma A\ket\psi}{\psi(\sigma)}=\sum_{\sigma'}\bra\sigma A\ket{\sigma'}\frac{\psi(\sigma')}{\psi(\sigma)} ,
+\end{aligned}
+\label{eq:loc}
+\end{equation}
+valid whenever $\psi(\sigma)\ne0$ on every $\sigma$ with $\bra\sigma A\ket\psi\ne0$ (\emph{support condition}; it can fail when
+$\det F=0$, which is why exactly singular configurations are handled explicitly). Approximate zeros of $\psi$ make such estimators
+biased or heavy-tailed in finite samples; this is a known issue in time-dependent VMC \cite{Sinibaldi2023}. The identity itself is
+standard \cite{BeccaSorella2017}.
+
+\emph{Proof of \cref{eq:loc}}: $\bra\psi A\ket\psi=\sum_\sigma\psi^*(\sigma)\bra\sigma A\ket\psi=
+\sum_\sigma|\psi(\sigma)|^2\,\bra\sigma A\ket\psi/\psi(\sigma)$; divide by $\braket\psi\psi=\sum_\sigma|\psi(\sigma)|^2$. For a sparse $A$
+(a Hamiltonian or a Pauli string) only the few $\sigma'$ connected to $\sigma$ enter, so $A_{\rm loc}$ costs a few amplitude ratios.
+The same identity is used for training (with $A=H$, $S^2$) and for the contraction (with $A=W(t)\sigma^a_j$, \cref{sec:contract}).
+
+\paragraph{Energy.} On a bond, $(XX+YY+ZZ)\ket\sigma=\ket\sigma$ if $\sigma_i=\sigma_k$ ($XX$ and $YY$ cancel on a parallel pair,
+$ZZ=1$), else $2\ket{\sigma\oplus\{i,k\}}-\ket\sigma$ ($XX$ and $YY$ both exchange the spins, $ZZ=-1$):
+\begin{equation}
+E_{\rm loc}(\sigma)=\sum_bJ_b\Big[\sigma_i=\sigma_k\;?\;1\;:\;-1+2\,\frac{\pP(\sigma\oplus\{i,k\})}{\pP(\sigma)}\Big].
+\end{equation}
+
+\paragraph{Total spin.} $S^2=\sum_{ij}[S^z_iS^z_j+\tfrac12(S^+_iS^-_j+S^-_iS^+_j)]$. In $S^z=0$ the $S^zS^z$ sum vanishes, the
+$i=j$ terms give $N/2$, and $\bra\sigma S^+_iS^-_j\ket\psi$ ($i\ne j$) is non-zero only for $\sigma_i=\uparrow,\sigma_j=\downarrow$,
+where it is $\psi(\sigma^{ij})$ with $i,j$ exchanged. Hence the exact all-pairs estimator
+\begin{equation}
+S^2_{\rm loc}(\sigma)=\frac N2+\sum_{i:\sigma_i=\uparrow}\;\sum_{j:\sigma_j=\downarrow}\frac{\psi(\sigma^{ij})}{\psi(\sigma)} .
+\label{eq:s2}
+\end{equation}
+For $\pP$, $g$ maps up (down) sites of $\sigma$ to up (down) sites of $g\sigma$, so each $g$-term is the plain all-pairs sum at
+$g\sigma$ weighted by $w_g$; with \cref{eq:rho} it costs $(N/2)^2M$ multiply--adds per $g$ (37$\times$ faster than log-cosh at
+12$\times$12). The cost grows as $N^3$, so large runs evaluate it on a random subset of samples (below).
+
+\subsection{Objective: energy plus spin penalty}
+\label{sec:objective}
+We minimise $\mathcal L=\langle H\rangle+\lambda\langle S^2\rangle$ ($\lambda=4$, Pauli units). Define the log-derivatives
+$O_p(\sigma)=\partial_p\log\psi(\sigma)$; for the RBM $O_{a_q}=\sigma_q$, $O_{b_h}=\tanh\theta_h$, $O_{W_{hq}}=\sigma_q\tanh\theta_h$, for the
+projected state $O_p=\sum_gw_gO^{\rm RBM}_p(g\sigma)$ (plus the pair-product derivatives, $\partial\log\det F=\operatorname{tr}F^{-1}\partial F$).
+\emph{Gradient as a covariance}: for a Hermitian $A$ and holomorphic $\psi$, differentiating $\langle A\rangle=\mathcal N/\mathcal D$ with
+$\mathcal N=\bra\psi A\ket\psi$, $\mathcal D=\braket\psi\psi$ and $\partial_{p^*}\ket\psi$ acting on the bra only,
+\begin{equation}
+\begin{aligned}
+\frac{\partial\langle A\rangle}{\partial p^*}&=\frac{\bra{\partial_p\psi}A\ket\psi}{\mathcal D}-\langle A\rangle\frac{\braket{\partial_p\psi}\psi}{\mathcal D}\\
+&=\E\big[O_p^*A_{\rm loc}\big]-\E\big[O_p^*\big]\E\big[A_{\rm loc}\big]\\
+&=\operatorname{Cov}(O_p^*,A_{\rm loc}),
+\end{aligned}
+\end{equation}
+using $\partial_p\psi(\sigma)=O_p(\sigma)\psi(\sigma)$ and \cref{eq:loc}; for real parameters the gradient is $2\operatorname{Re}$ of this. The
+subtraction of $\E[O^*]\E[A_{\rm loc}]$ comes from the normalisation and makes the estimator's noise vanish for an eigenstate
+($A_{\rm loc}$ constant). The force uses
+\begin{equation}
+\begin{aligned}
+G(\sigma)={}&E_{\rm loc}(\sigma)+\lambda\,\frac{N_s}{m_s}\,\mathbb 1[\sigma\in\text{subset}]\\
+&\times\big(S^2_{\rm loc}(\sigma)-\overline{S^2_{\rm loc}}\big)_{\rm subset},
+\end{aligned}
+\end{equation}
+which is unbiased when $S^2_{\rm loc}$ is evaluated on $m_s<N_s$ random samples.
+\textbf{Why the penalty is necessary}: energy alone does not fix the total spin. $\alpha=4$ RBMs reach $E/N$ within 0.2\,\% of
+QMC on 8$\times$8 square Heisenberg but have $\langle S^2\rangle=0.49$; in the dynamics this puts 52--54\,\% of the
+spectral weight at $\omega<0$ at M. With $\lambda=4$ and $\alpha\ge8$ the penalty costs no energy and $\langle S^2\rangle$ drops to
+0.01--0.1.
+
+\subsection{Stochastic reconfiguration and minSR}
+\emph{SR as projected imaginary time.} One step of imaginary time, $\ket{\psi'}=(1-\eta H)\ket\psi$, lowers the energy and suppresses
+excited states, but leaves the variational manifold. SR chooses the parameter change $\delta$ whose state
+$\ket{\psi+\sum_p\delta_p\partial_p\psi}$ is closest to $\ket{\psi'}$ in the Fubini--Study distance (the distance between rays, so that
+normalisation and global phase are not fitted). Working with normalised, centred tangent vectors
+$\ket{\bar O_p}=(O_p-\langle O_p\rangle)\ket\psi$ and minimising $\|\sum_p\delta_p\ket{\bar O_p}+\eta(H-\langle H\rangle)\ket\psi\|^2$ gives the
+normal equations
+\begin{equation}
+\begin{aligned}
+&\sum_{p'}S_{pp'}\delta_{p'}=-\eta\,f_p,\\
+&S_{pp'}=\operatorname{Cov}(O_p^*,O_{p'}),\qquad f_p=\operatorname{Cov}(O_p^*,E_{\rm loc}),
+\end{aligned}
+\end{equation}
+with $S$ the quantum geometric tensor (Fubini--Study metric) on the manifold \cite{Sorella1998}. In sample form, let $\bar O$ be the $N_s\times P$ matrix of centred log-derivatives divided by $\sqrt{N_s}$ and $\bar g$ the centred $G$ divided by
+$\sqrt{N_s}$. SR \cite{Sorella1998} solves a $P\times P$ system and minSR \cite{ChenHeyl2024} an $N_s\times N_s$ one; Ref.~\cite{Rende2024} showed that SR
+itself can be rewritten exactly in the sample-space form by the identity below:
+\begin{equation}
+\delta_{\rm SR}=(\bar O^\dagger\bar O+\epsilon I)^{-1}\bar O^\dagger\bar g,\qquad
+\delta_{\rm minSR}=\bar O^\dagger(\bar O\bar O^\dagger+\epsilon I)^{-1}\bar g .
+\end{equation}
+\begin{lemma}[push-through]\label{lem:push}
+$\delta_{\rm SR}=\delta_{\rm minSR}$ for every $\epsilon>0$.
+\end{lemma}
+\begin{proof}
+$\bar O^\dagger(\bar O\bar O^\dagger+\epsilon I)=(\bar O^\dagger\bar O+\epsilon I)\bar O^\dagger$. Multiply on the left by
+$(\bar O^\dagger\bar O+\epsilon I)^{-1}$ and on the right by $(\bar O\bar O^\dagger+\epsilon I)^{-1}$.
+\end{proof}
+The code solves the smaller system: memory $\min(N_s,P)^2$, under 6\,GB at 12$\times$12; the two updates
+agree to $6\times10^{-12}$. The step $\eta\delta$ is capped in norm.
+
+\subsection{Intricacies of training}
+\begin{itemize}
+\item \textbf{Heavy-tailed local energies.} Near zeros of a complex amplitude $E_{\rm loc}$ reaches $10^{15}$ (12$\times$12). One
+such iteration could be saved as the ``best'' state: $J_2=0.5$, 6$\times$6 training ended at $+1.1\,\%$ while the saved state
+checked at $+6.6\,\%$. Fix: clip $E_{\rm loc}$ in the force and in the accept/revert decisions to
+$|E_{\rm loc}-{\rm med}|\le5\,\overline{|E_{\rm loc}-{\rm med}|}$ (the logged energy stays unclipped), the physical bound
+$|E|\le3\sum|J|$, and negative $\langle S^2\rangle$ estimates treated as spikes.
+\item \textbf{Guards.} A step is undone (parameters reset to the best so far, $\eta$ halved down to a floor, then recovered
+$\times1.05$ per accepted step) when $E$ or the parameters are non-finite, the acceptance collapses, $E$ jumps far above the
+best, var$(E)$ or $\langle S^2\rangle$ spike above the recent median, or $\langle S^2\rangle$ jumps from below 1 to $\ge4$ once $E$ is
+within 2\,\% of the reference. Checkpoints every 25 iterations allow resuming across walltime limits.
+\item \textbf{Two energy levels on frustrated 8$\times$8 clusters.} With few chains the sampled training energy jumped between
+two levels (8$\times$8, $J_2=0.5$: $E/N\approx-1.95$ vs $-1.89$ in Pauli units, $\langle S^2\rangle$ 0.1 vs 0.6); the jumps stop with 16 chains
+and 100 burn-in sweeps per iteration. The cause is the trapped region of $|\pP|^2$ described under \emph{Sampling}: a few chains in it
+shift the whole iteration. The saved state is the last one that passed every check, and the acceptance check discards trapped chains.
+\item \textbf{Warm starts across sizes do not transfer.} Filters of a trained $L'\times L'$ state embedded by minimum image in
+$L\times L$ give $E/N=+0.54$ at the first step (square, 6$\to$10): the complex filters carry size-specific phases. Every size
+starts cold; warm starts across couplings at fixed size (e.g.\ $J_2=0.5\to0.45$) are allowed.
+\item \textbf{Projection matters for frustration.} 4$\times$4 triangular: plain complex $\alpha=8$ stalls at $+3.04\,\%$
+(fidelity 0.394), projected $\alpha=4$ reaches $+0.10\,\%$ (fidelity 0.998). At $J_2=0.5$ even C$_{4v}$ projection fails without the
+pair product (above).
+\end{itemize}
+
+\subsection{Acceptance of a state}
+The sampled training energy is the minimum of noisy estimates and is biased low; we quote only an independent check on
+fresh samples ($10^5$ samples, all-pairs $\langle S^2\rangle$ on $2\times10^4$): $E/N$ against a
+named reference, var$(E)/N$ (zero for an eigenstate), $\langle S^2\rangle$ (zero for a singlet), and robust energies (clipped
+mean, median of means) that separate a bad state from a heavy-tailed estimator. From the dynamics data:
+$C(\Gamma,t)=0$ for a singlet (\cref{sec:variance}), $C^{xx}=C^{zz}$, and the first-moment sum rule.
+
+%==============================================================================
+\section{Reference ground states: valence-bond QMC and the dimer product}
+\label{sec:ref}
+
+\subsection{Valence-bond projector QMC (sign-free models)}
+\label{sec:vbqmc}
+On a bipartite lattice with $J_b>0$, $H=-\sum_bJ_bP_b+{\rm const}$, $P_b=\tfrac14-\mathbf S_i\cdot\mathbf S_k$ the singlet projector. Then $\ket{\psi_0}\propto(\sum_bJ_bP_b)^m\ket{V_0}$ for a reference A--B valence-bond covering
+$V_0$ and large $m$ \cite{Sandvik2005}. A configuration is a list of $2m$ bonds; the first $m$ act on $V_0$ to give $V_R$, the last
+$m$ give $V_L$. On a covering, $P_b$ returns factor 1 if $(i,k)$ is already a bond and otherwise rewires $(i,l)(n,k)\to(i,k)(n,l)$
+with factor $\tfrac12$. With bonds oriented A$\to$B all amplitudes and overlaps are positive (Marshall), the weight is
+$\prod J_b\prod({\rm factors})\braket{V_L}{V_R}$ with $\braket{V_L}{V_R}=2^{N_{\rm loops}-N/2}$ (transition-graph loops), and there is no
+sign problem. Updates replace one bond (proposal $\propto J_b$) with Metropolis on $\prod({\rm factors})\,2^{N_{\rm loops}}$.
+
+\paragraph{Pauli strings in a VB basis.} For $Q=\bigotimes_u\sigma^{\mu_u}_u$,
+$\bra{\psi_0}Q\ket{\psi_0}=\E\big[\bra{V_L}Q\ket{V_R}/\braket{V_L}{V_R}\big]$ over QMC configurations, and the ratio factorises over the
+transition-graph loops. On one loop, take the N\'eel configuration $s_0$ ($\uparrow$ on A, $\downarrow$ on B; antiparallel on every bond);
+$Q$ flips the sites with $x_u=1$ ($X$ or $Y$). The spin configurations $s$ in $V_R$ with $s\oplus x$ in $V_L$ are $s=s_0\oplus t\oplus c$,
+$c\in\{0,1\}$, where $t$ is constant along R-bonds and toggles across an L-bond $(u,v)$ iff $x_u\oplus x_v=1$; this is possible only
+if the loop contains an even number of flipped sites, otherwise the loop factor is zero. The loop factor is
+\begin{equation}
+\begin{aligned}
+\ell={}&\prod_{\rm R\text{-}bonds}(-1)^{t_A}\prod_{\rm L\text{-}bonds}(-1)^{t_A\oplus x_A}\\
+&\times\frac{{\rm ph}(s_0\oplus t)+{\rm ph}(s_0\oplus t\oplus1)}{2},
+\end{aligned}
+\label{eq:loop}
+\end{equation}
+with ${\rm ph}(s)$ the product of the phases of $\sigma^{\mu_u}$ on $s_u$ ($Z$: $\pm1$; $Y\ket\uparrow=i\ket\downarrow$, $Y\ket\downarrow=-i\ket\uparrow$;
+$X$: 1) and A the A-site of each bond. Untouched loops give 1. For $V_L=V_R$ a dimer product this reduces to \cref{sec:dimer}.
+
+\subsection{Exact dimer product}
+\label{sec:dimer}
+For $\ket D=\bigotimes_{\rm dimers}\ket{s}$, $\bra DQ\ket D$ factorises over dimers: 1 if $Q$ is the identity on the dimer,
+$-\delta_{\mu\nu}$ for $\sigma^\mu\sigma^\nu$, 0 if $Q$ acts on one site only. Hence $\bra DW\sigma^a_j\ket D$ receives contributions only
+from strings with exactly one ``bad'' dimer, which must contain $j$, and is evaluated in $O(N)$ per string with no sampling. Validated against dense contraction ($10^{-15}$ on 2000 random strings) and exact
+Trotter dynamics ($1.7\times10^{-6}$ at $t=0.2$, 16 sites). It isolates the Pauli truncation error at 36, 64 and 100 sites.
+
+%==============================================================================
+\section{Pauli propagation: derivations and truncation}
+\label{sec:pp}
+
+\subsection{Heisenberg picture and the Pauli basis}
+With $U=e^{-iHt}$, the correlator $\bra{\psi_0}\sigma^a_c(t)\sigma^a_j(0)\ket{\psi_0}=\bra{\psi_0}U^\dagger\sigma^a_cU\,\sigma^a_j\ket{\psi_0}$ can be
+grouped in two ways: Schr\"odinger, $\big(\bra{\psi_0}U^\dagger\big)\sigma^a_c\big(U\sigma^a_j\ket{\psi_0}\big)$, which requires the time-evolved
+excited state $U\sigma^a_j\ket{\psi_0}$ whose entanglement grows with $t$; or Heisenberg, $\bra{\psi_0}\big(U^\dagger\sigma^a_cU\big)\sigma^a_j\ket{\psi_0}
+=\bra{\psi_0}W(t)\sigma^a_j\ket{\psi_0}$, \cref{eq:C}, in which the state is never evolved and the time dependence lives on an operator
+that starts as a single string. Both groupings are exact; we use the second. The $4^N$ Pauli strings are orthogonal under $\langle A,B\rangle=2^{-N}\operatorname{Tr}A^\dagger B$
+(since $\operatorname{Tr}S=0$ for every non-identity string and $S^\dagger S=1$), hence a basis of operator space; each is stored as two
+$N$-bit masks $(x,z)$ with $x_q=1$ for $X,Y$ and $z_q=1$ for $Z,Y$, so products, commutation tests ($[S,S']=0$ iff
+$|x\wedge z'|+|z\wedge x'|$ is even) and the action on basis states are bit operations.
+
+\subsection{Rotation of a Pauli sum}
+Write $H=\sum_Ph_PP$ as a sum of Pauli strings ($3N_b$ terms, $h_P=J_b$). For one term and an angle $\phi$,
+\begin{equation}
+e^{i\phi P}Se^{-i\phi P}=\begin{cases}S,&[P,S]=0,\\ \cos(2\phi)\,S+i\sin(2\phi)\,PS,&\{P,S\}=0,\end{cases}
+\label{eq:rot}
+\end{equation}
+since two Pauli strings either commute or anticommute, and for anticommuting ones $e^{i\phi P}S=Se^{-i\phi P}$, so
+$e^{i\phi P}Se^{-i\phi P}=e^{2i\phi P}S$. $PS$ is again a single string (times a phase). One rotation therefore at most doubles
+the number of strings, and only the strings that anticommute with $P$ branch.
+
+\subsection{Second-order Trotter steps}
+$W(t+\delta t)=e^{iH\delta t}W(t)e^{-iH\delta t}$ is approximated by the symmetric (Strang) product: a sweep over the terms in a
+fixed order with angle $\phi=h_P\delta t/2$ each, then a sweep in reverse order (each rotation $e^{i\phi P}\,\cdot\,e^{-i\phi P}$ applied with
+PauliOperators.jl). The symmetric product is time-reversible, so by the
+Baker--Campbell--Hausdorff expansion its local error has no $\delta t^2$ term and starts at $O(\delta t^3)$ (nested commutators of the
+terms); over $t/\delta t$ steps the global error is $O(t\,\delta t^2)$. We use
+$\delta t=0.05$ (code units, $\delta t\,J=0.2$). The term order breaks the $SU(2)$ equivalence of channels at $O(\delta t^2)$:
+$C^{xx}$ and $C^{zz}$ differ by 0.004\,$J$ in band energy on 4$\times$4, which the isotropic average
+$C_{\rm iso}=(2C^{xx}+C^{zz})/3$ absorbs.
+
+\subsection{Truncation}
+After every rotation the sum is truncated by a composite rule: strings with $|c_S|<\varepsilon$ (coefficient cutoff) or with
+weight $|S|>w$ (weight cap) are dropped; production uses $\varepsilon=10^{-6}$ or $2\times10^{-6}$ and $w=8$ or 10. Rotations are
+unitary in the Hilbert--Schmidt norm, $\|e^{i\phi P}Se^{-i\phi P}\|_2=\|S\|_2$, so with $W(0)=\sigma^a_c$
+\begin{equation}
+1-\sum_S|c_S(t)|^2=\text{HS weight discarded up to }t
+\label{eq:norm}
+\end{equation}
+exactly (HS: Hilbert--Schmidt). For a single cut made at the end, the error of any correlator is bounded rigorously: if $\tilde W=W-D$ with $D=\sum_{S\in
+\mathcal D}c_SS$ the discarded strings, then $|\bra\psi D\sigma^a_j\ket\psi|\le\sum_{S\in\mathcal D}|c_S|$ because every string has operator
+norm 1. Truncations made after every rotation compound through the later dynamics, so this bound does not apply to them and the
+truncation is converged empirically. The norm shows when truncation acts but understates its effect on correlators (6$\times$6, $t=0.35$: the strings
+that $w6$ drops and $w8$ keeps carry 4\,\% of the norm and 24\,\% of $C(X,t)$). The truncation error is therefore measured
+directly: by the weight cap ($w6/w8/w10$) at fixed cutoff, and against an exact contraction (\cref{sec:dimer}) where one exists.
+
+\subsection{Growth, locality and storage}
+Outside a light cone around $c$ no string is generated, so $|W(t)|$ depends on $t$, $\varepsilon$ and $w$ but, once the light
+cone fits in the cluster, not on $N$. Measured (8$\times$8 square, $10^{-6}+w8$): $2.5\times10^4$, $2.5\times10^5$, $7.9\times10^6$,
+$1.9\times10^8$ strings at $t=0.05$, 0.1, 0.2, 0.4, 45\,GB at $t=0.4$. Strings are stored as bit words of width $N$ (multi-word
+integers for $N>128$). Because $W(t)$ does not depend on the state, it is propagated once per (lattice, channel, truncation),
+written after every step, and read back by any number of contraction tasks
+and by any ground state (NQS, VB-QMC, dimer product). Contracting a re-read $W$ is identical to contracting the live operator
+(tested to machine precision).
+
+\emph{Split propagation.} When one node cannot hold $W(t)$, the saved operator at some $t_0$ is split by a hash of the string into
+$k$ parts, $W(t_0)=\sum_{i=1}^kW_i(t_0)$, and each part is propagated on its own node; the conjugation is linear, so
+$W(t)=\sum_iW_i(t)$ up to truncation, and the contraction sums the parts on the same samples. With the weight cap alone the split
+is exact (4$\times$4: $|\Delta C|=0$ to 12 digits); a coefficient cutoff acts on each part separately and changes $C$ at the order of
+the cutoff (4$\times$4, $\varepsilon=10^{-5}$: 0.010 vs 0.005 at $t=0.2$). The 8$\times$8 $J_2=0.5$ operator is continued this way from
+$t=0.40$ to 0.50 in 6 parts per channel.
+
+%==============================================================================
+\section{Contraction: estimator, variance and kernels}
+\label{sec:contract}
+
+\subsection{The estimator}
+Apply \cref{eq:loc} to $A_j=W(t)\sigma^a_j$:
+\begin{equation}
+\begin{aligned}
+C_j(t)&=\E_{\sigma\sim|\psi|^2}\big[K_j(\sigma)\big],\\
+K_j(\sigma)&=\frac{\bra\sigma W(t)\sigma^a_j\ket\psi}{\psi(\sigma)}=\sum_{S\in W(t)}\frac{\bra\sigma S\sigma^a_j\ket\psi}{\psi(\sigma)} .
+\end{aligned}
+\label{eq:K}
+\end{equation}
+Two features distinguish this from other ways of using a Pauli-propagated operator:
+\begin{enumerate}
+\item \emph{All strings are summed exactly inside each sample.} Only the configuration $\sigma$ is sampled; the strings are
+not. Their interference (signs and phases of $c_S$) is resolved deterministically before averaging.
+\item \emph{Every string costs a ratio, not a contraction.} By \cref{eq:string-on-bra}, $\bra\sigma S\sigma^a_j\ket\psi$ is a phase
+times one amplitude ratio of the NQS; no tensor network, no MPO of $W$, and no clipping of $W$ is needed.
+\end{enumerate}
+
+\subsection{Variance: a bound independent of time and of the number of strings}
+\label{sec:variance}
+\begin{proposition}\label{prop:var}
+Let $\psi$ be normalised and satisfy the support condition of \cref{eq:loc} for $A$. Then
+$\E_{|\psi|^2}|A_{\rm loc}|^2=\bra\psi A^\dagger A\ket\psi$. In particular, for the exact $W(t)$,
+\begin{equation}
+\Var_{|\psi|^2}\big[K_j\big]=1-|C_j(t)|^2\le1\qquad\text{for every }t,\ j,\ N .
+\label{eq:varK}
+\end{equation}
+\end{proposition}
+\begin{proof}
+$\E|A_{\rm loc}|^2=\sum_\sigma|\psi(\sigma)|^2\,|\bra\sigma A\ket\psi|^2/|\psi(\sigma)|^2=\sum_\sigma|\bra\sigma A\ket\psi|^2=\bra\psi A^\dagger A\ket\psi$.
+For $A=W(t)\sigma^a_j$, $A^\dagger A=\sigma^a_j\,e^{iHt}(\sigma^a_c)^2e^{-iHt}\,\sigma^a_j=1$.
+\end{proof}
+The statistical error of each $C_j(t)$ is therefore at most $1/\sqrt{N_s}$ (times the autocorrelation factor of the chain),
+however many strings $W(t)$ contains and however late $t$ is. For the truncated $\tilde W$ the second moment is
+$\bra\psi\sigma^a_j\tilde W^\dagger\tilde W\sigma^a_j\ket\psi$, which deviates from 1 by the truncated part. By contrast, an estimator
+that samples \emph{strings} $S$ with probability $p_S=|c_S|/\|c\|_1$ and returns $\|c\|_1\,{\rm sgn}(c_S)\langle S\sigma^a_j\rangle$ has second moment
+$\|c\|_1^2\sum_Sp_S|\langle S\sigma^a_j\rangle|^2\le\|c\|_1^2$; the bound grows with the number of strings, because $\|c\|_1$ can grow up to
+$\sqrt{|W|}$ at fixed $\|c\|_2\le1$. Summing the strings inside $K_j$ avoids this ``string sign problem''. The identity
+$\E|A_{\rm loc}|^2=\langle A^\dagger A\rangle$ is standard \cite{BeccaSorella2017}; what is specific here is that $A=W(t)\sigma^a_j$ is unitary up to
+truncation, so the bound does not degrade with $t$.
+
+\paragraph{Momentum resolution.} The same argument for $K_{\mathbf k}=\sum_je^{i\mathbf k\cdot(\mathbf r_j-\mathbf r_c)}K_j$
+(local estimator of $W\sigma^{a\dagger}_{\mathbf k}$, $\sigma^{a}_{\mathbf k}=\sum_je^{-i\mathbf k\cdot(\mathbf r_j-\mathbf r_c)}\sigma^a_j$)
+gives $\E|K_{\mathbf k}|^2=\bra\psi\sigma^a_{\mathbf k}\sigma^{a\dagger}_{\mathbf k}\ket\psi=N\,S(\mathbf k)$ for the exact $W$, while
+$C(\mathbf k,0)=S(\mathbf k)$ for a translation-invariant state. The relative statistical error of $C(\mathbf k,t)/C(\mathbf k,0)$ is
+at most $\sqrt{N/(N_sS(\mathbf k))}$, again independent of $t$. Two consequences: (i) at $\Gamma$ a singlet has
+$\sigma^a_{\Gamma}\ket\psi=2S^a_{\rm tot}\ket\psi=0$, so $K_\Gamma(\sigma)=0$ for every sample (zero variance; a non-zero $C(\Gamma,t)$
+measures spin contamination); (ii) the error is smallest where $S(\mathbf k)$ is large (near $(\pi,\pi)$ in N\'eel phases).
+
+\subsection{One string, all sites: the flip-group kernel}
+\label{sec:kernel}
+For the $xx$ channel and the plain RBM, \cref{eq:string-on-bra} gives
+\begin{equation}
+\frac{\bra\sigma S\,X_j\ket\psi}{\psi(\sigma)}=\underbrace{c_S(-i)^{|\mathcal Y|}\prod_{q\in\mathcal Y\cup\mathcal Z}\sigma_q}_{\text{phase }p_S(\sigma)}\;
+\frac{\psi(\sigma\oplus F\oplus j)}{\psi(\sigma)} ,
+\end{equation}
+where $\sigma\oplus F\oplus j$ means flipping $F$ and then site $j$ (un-flipping it if $j\in F$). Three observations make the sum
+over $S$ and $j$ cheap:
+\begin{enumerate}
+\item \textbf{Grouping by flip set.} The ratio depends on $S$ only through $F(S)$. Strings are grouped by $F$ once per time step,
+and per sample one computes $A_F(\sigma)=\sum_{S:F(S)=F}p_S(\sigma)$ ($O(|S|)$ bit operations per string), then the ratio work once
+per group. At 8$\times$8, $t=0.4$: $1.95\times10^8$ strings in $9.4\times10^5$ groups, about 200 strings per group.
+\item \textbf{$S^z$ selection.} $\psi$ lives in $S^z=0$, so $\sigma\oplus F\oplus j$ must too: for $xx$, a group contributes only if
+$\sum_{q\in F}\sigma_q=\pm1$, and then only for the $\approx N/2$ sites $j$ that restore the balance; for $zz$ ($\bra\sigma SZ_j\ket\psi$,
+no extra flip) only groups with $\sum_{q\in F}\sigma_q=0$ contribute, with a sign $\sigma_j$ per site.
+\item \textbf{All $j$ in one pass.} $\theta^F=\theta+d^F$ is formed once per group ($O(M|F|)$); the extra flip at $j$ multiplies
+the ratio by $\cosh(\theta^F_h+d_{hj})/\cosh\theta^F_h=\cosh d_{hj}+\tanh\theta^F_h\sinh d_{hj}$, i.e.\ $O(M)$ per site from the
+tables $\cosh2W$, $\sinh2W$ and $\tau=\tanh\theta^F$.
+\end{enumerate}
+\textbf{Cost per sample}:
+\begin{equation}
+\begin{aligned}
+\mathcal C_{\rm sample}&=O\Big(\sum_{S\in W}|S|\Big)+\sum_{F\ \rm active}O\big(M(|F|+n_j)\big),\\
+n_j&\approx N/2\ (xx),\qquad n_j=1\ (zz),
+\end{aligned}
+\label{eq:cost}
+\end{equation}
+linear in the number of strings, with the RBM work amortised over each group. Measured: 8$\times$8, $zz$, $t=0.4$ step,
+$10^4$ samples, 64 threads: 4060\,s, i.e.\ about 130\,ns per (string, sample) per thread.
+
+\subsection{Projected states: one site per orbit}
+\label{sec:orbit}
+Insert \cref{eq:proj} into \cref{eq:K}. Relabelling the strings by $g$ (sites $q\to g(q)$, coefficients and phases unchanged)
+turns the $g$-term into the plain kernel on $g\sigma$ at site $g(j)$:
+\begin{equation}
+K^P_j(\sigma)=\sum_gw_g(\sigma)\,K^{\rm RBM}_{g(j)}\big(g\sigma;\,gWg^{-1}\big).
+\label{eq:KP}
+\end{equation}
+\begin{proposition}\label{prop:orbit}
+If $\psi$ transforms in a one-dimensional irrep of $G$ and $H$ is $G$-invariant, then $C_j(t)=C_{h(j)}(t)$ for every $h$ in the
+stabiliser $G_c=\{h\in G:h(c)=c\}$.
+\end{proposition}
+\begin{proof}
+Let $U_h$ implement $h$. $U_hHU_h^\dagger=H$, $U_h\sigma^a_cU_h^\dagger=\sigma^a_{h(c)}=\sigma^a_c$, so $U_hW(t)U_h^\dagger=W(t)$; and
+$U_h\ket\psi=\chi(h)\ket\psi$ with $|\chi|=1$. Then
+$C_{h(j)}=\bra\psi U_h^\dagger U_hW\sigma^a_jU_h^\dagger U_h\ket\psi=|\chi(h)|^2\bra\psi W\sigma^a_j\ket\psi=C_j$.
+\end{proof}
+So \cref{eq:KP} is evaluated only at one representative per $G_c$-orbit and the other sites receive its value, the same average
+the downstream point-group symmetrisation would take. For a site-centred group ($G_c=G$, C$_{4v}$) the number of representatives
+is $\approx N/|G|$, so the $|G|$ terms of \cref{eq:KP} cost $|G|\times(N/|G|)\times M=NM$ per active group: \emph{the projection is
+free in the contraction}, up to the $|G|$ group-level updates $O(|G|M|F|)$. At the representatives the result equals the generic
+path per sample to $10^{-10}$; 6$\times$6 runs 6$\times$ faster.
+
+\paragraph{Pair product and spin parity in the contraction.} With \cref{eq:ppfactor}, each $g$-term multiplies the RBM ratio by
+the determinant ratio of \cref{eq:mdl} for the flip set $g(F)\cup\{g(j)\}$, reusing $F^{-1}$ and the tables of $g\sigma$. Measured per sample ($xx$, $10^{-6}+w8$): $1.37\times$ the plain-RBM contraction. Spin parity adds the
+$|G|$ terms at $-g\sigma$; there the global flip conjugates the strings, $Y\to-Y$, $Z\to-Z$, so no new kernel is needed. Both
+are exact to $10^{-13}$ against brute force on 4$\times$4 ($4.7\times10^{-14}$).
+
+\subsection{PP-QMC: the same operator, a QMC state}
+With the VB-QMC state of \cref{sec:vbqmc},
+$C_j(t)=\sum_Pc_P\bra{\psi_0}P\sigma^a_j\ket{\psi_0}$ is evaluated per configuration by walking only the loops touched by each string:
+for $a=z$ every touched loop must contain an even number of flips and $j$ must lie on one of them; for $a=x$ exactly one touched loop
+must be odd and $j$ must lie on it. Per configuration we precompute, for each site, its loop identifier (a one-bit key
+$2^{\ell-1}$), the toggle colouring $t$ and the N\'eel reference; the loop parity of a string's flip set is then an XOR of keys,
+and the factor in \cref{eq:loop} reduces to a closed form in bit operations,
+\begin{equation}
+\begin{aligned}
+\bra{\psi_0}P\,Z_j\ket{\psi_0}_{\rm conf}&=(-1)^{|x\wedge A|}\,i^{|x\wedge z|}\,(-1)^{z\cdot s_x}\,(-1)^{s_x[j]},\\
+s_x&=s_{\rm N\acute eel}\oplus\textstyle\bigoplus_{u\in x}t_{\rm col}[u],
+\end{aligned}
+\end{equation}
+non-zero only when $x$ is even on every loop and $z$ is odd exactly on the loop that contains $j$ ($x$, $z$ the bit masks of the
+string). A difference array over loop positions accumulates all $j$ at once. Cost: $O(|S|)$ bit
+operations per (string, configuration), about 10\,ns on 4$\times$4, 100--200$\times$ the earlier loop walk; equal to it to
+$2\times10^{-15}$; validated against the exact contraction of the same $W(t)$ on 4$\times$4 (rms 0.7--0.9$\sigma$, 8000 samples).
+Because the operator is the same file, PP-QMC versus PP-NQS isolates the ground-state error from the propagation error.
+
+\subsection{Statistics}
+\label{sec:stats}
+Each array task uses independent chains and fresh samples at every time step, so the noise is white in $t$;
+tasks are pooled; errors of fitted frequencies come from resampling over tasks (bootstrap over whole tasks: each replica
+draws tasks with replacement and refits, so correlations between sites, channels and times inside a task are kept; or the
+jackknife). A parametric bootstrap with independent site errors underestimates the error at large $S(\mathbf k)$, where site
+errors are correlated through $K_{\mathbf k}$ (\cref{sec:variance}); the jackknife over tasks does not.
+
+%==============================================================================
+\section{Spectral extraction}
+\label{sec:extract}
+
+\subsection{Momentum signals}
+For one source site $c$, $C(\mathbf k,t)=\sum_je^{i\mathbf k\cdot(\mathbf r_j-\mathbf r_c)}C_{cj}(t)$. With $m$ sites per unit cell
+(Shastry--Sutherland: $m=4$) one source is not enough: the physical structure factor averages over the $m$ sources $s$,
+and the space group maps $c$ to each $s$ by an operation $\pi_s$, so $C_{sj}=C_{c,\pi_s^{-1}(j)}$ and
+\begin{equation}
+C(\mathbf q,t)=\sum_jw_{\mathbf q j}\,C_{cj}(t),\qquad w_{\mathbf q j}=\frac1m\sum_se^{i\mathbf q\cdot(\mathbf r_{\pi_s(j)}-\mathbf r_s)} ,
+\end{equation}
+on the full site grid ($\mathbf q$ beyond the cell Brillouin zone). The weights are computed once per lattice from the stored
+symmetry operations. Both channels are combined into $C_{\rm iso}=(2C^{xx}+C^{zz})/3$ (\cref{sec:pp}); $\Gamma$ is excluded
+($C(\Gamma,t)=0$ for a singlet).
+
+\subsection{PSD-Prony}
+The doubled data $C(\mathbf k,t_n)$, $n=-N_t,\dots,N_t$, define a Hermitian Toeplitz matrix that is positive semi-definite for a
+positive spectral measure. PSD-Prony projects it onto the PSD cone of rank $r$, takes the poles $z_\ell=e^{-i\omega_\ell\delta t}$ from
+the projected matrix (ESPRIT), and fits the weights $a_\ell\ge0$ by non-negative least squares; the extension
+$\sum_\ell a_\ell e^{-i\omega_\ell t}$ and the line spectrum broadened by a Gaussian ($\sigma=0.1\,J$) give the plotted $S(\mathbf k,\omega)$.
+Rank 1 returns $\omega=m_1/m_0$, the first-moment centroid, which the sum rule checks without a fit.
+
+\subsection{Protocol and its tests}
+\begin{itemize}
+\item \textbf{Lowest line.} The lowest rank-2 pole with $\ge20\,\%$ of the weight at $\omega>0.05\,J$. At 10\,\% a noise pole was
+selected at X (8$\times$8, $J_2=0.2$).
+\item \textbf{Window.} Fit $t\le0.25$, check $t\le0.30$. Across all systems the median line shift between the two windows is
+0.02--0.15\,$J$ (rank 2), 0.01--0.02\,$J$ (rank 1, which is smooth but measures the centroid).
+\item \textbf{Rank and window against exact dynamics} (4$\times$4 $J_1$--$J_2$, exact and PP-NQS signals on the same window grid):
+median errors of the lowest line over all momenta. On exact signals rank 2 is within 0.014\,$J$ ($J_2=0.2$) and 0.056\,$J$ ($J_2=0.5$)
+at $t\le0.25$. On PP-NQS signals (trained 4$\times$4 states) it is 0.066 and 0.124\,$J$ at $t\le0.25$, falling to 0.037\,$J$ ($J_2=0.2$,
+$t\le0.30$) and 0.028\,$J$ ($J_2=0.5$, $t\le0.40$): the short window amplifies the small errors of the state. Rank 1 is 0.08--0.18\,$J$
+above the lowest line at $t\le0.25$; rank 3 is no better than rank 2. The
+production window is therefore the shortest one at which every operator keeps its norm, and $t\le0.50$ is used where available
+(8$\times$8 $J_2=0.5$).
+\item \textbf{Damping.} Fitting decaying poles ($\gamma\ge0$) to the same data moves the line down by 0.4--0.9\,$J$: at a window of a
+few oscillation periods a width and a frequency cannot be separated. Undamped poles are the only model consistent with
+$C(-t)=C(t)^*$ (\cref{sec:th-extract}).
+\item \textbf{Other methods.} Rank 3, the symmetric matrix pencil and windowed filter diagonalization (Mandelshtam \& Taylor) on the
+same bootstrap replicas agree with rank 2 where the line carries most of the weight; where two lines share the weight (8$\times$8
+$J_2=0.5$ between M and X) they spread by up to 0.5\,$J$, and the momentum is reported as unresolved.
+\end{itemize}
+
+%==============================================================================
+\section{Error budget and validation}
+\label{sec:budget}
+Five error sources enter a band energy (\cref{tab:budget}); each has its own control, and they are not combined into one generic error bar.
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{p{0.13\linewidth}p{0.3\linewidth}p{0.5\linewidth}}
+\toprule
+source & origin & control \\
+\midrule
+ansatz & finite $\alpha$, symmetry and sign restrictions & var$(E)/N$, $\langle S^2\rangle$, energy vs a named reference; PP-QMC on sign-free models \\
+optimisation & not at the best parameters & independent check on fresh samples; longer training \\
+Monte Carlo & finite, correlated samples; chains trapped in an unphysical region & independent tasks; jackknife; $N_s$ sweep; trapped chains discarded by an energy cut, seed-to-seed agreement \\
+propagation & $\delta t$, cutoff $\varepsilon$, weight cap $w$ & $w8\to w10$, $\varepsilon$ sweep; exact dimer contraction \\
+extraction & finite time window & window $0.25\to0.30$; rank 1/2/3, pencil, filter diagonalization; exact 4$\times$4 test; norm rule \\
+\bottomrule
+\end{tabular}
+\caption{Error sources of a band energy and their controls.}\label{tab:budget}
+\end{table*}
+Each layer is tested against a reference before the next is trusted:
+(1) cached ratios equal brute-force amplitude ratios ($10^{-13}$); (2) analytic $O_p$ equal finite differences; (3) Monte Carlo energies
+equal the exact energy of the same network on small clusters; (4) energies and fidelities against exact diagonalization;
+(5) the per-sample contraction kernel equals a brute-force sum over the same strings ($4.7\times10^{-14}$, with the pair product);
+(6) truncated propagation equals exact Trotter dynamics at a tight cut; (7) the identity $C_c(0)=1$ and $C(\Gamma,t)=0$ for a singlet;
+(8) convergence in $\alpha$, $N_s$, $\delta t$, $\varepsilon$ and $w$.
+
+%==============================================================================
+\section{Cost analysis and limitations}
+\label{sec:why}
+
+\subsection{Separation of time and state}
+The exact correlator needs $e^{-iHt}\ket\psi$, whose entanglement grows with $t$. PP-NQS never forms it: the time dependence
+lives entirely in $W(t)$, whose cost is set by the light cone and the truncation, not by the state; the state is static and
+is only queried for amplitude ratios. Consequences:
+\begin{itemize}
+\item No time evolution of the NQS (unlike time-dependent VMC \cite{SchmittHeyl2020,MendesSantos2023}), hence no
+instabilities of the equations of motion and no accumulation of variational error in time; the only time-dependent
+approximation is the truncation of $W$, which is controlled and measurable (\cref{eq:norm}, weight-cap convergence, exact
+dimer contraction).
+\item One $W(t)$ serves every ground state: NQS, VB-QMC and the dimer product are contracted with the same file. This turns
+validation into a controlled experiment (same operator, different state) and makes improving the state cheap (no
+re-propagation).
+\item Embarrassingly parallel: tasks share $W$ read-only and split the samples; time to solution is the propagation plus the
+slowest task.
+\end{itemize}
+
+\subsection{Exact lattice symmetry}
+\label{sec:why-sym}
+\textbf{Translation.} With the weight-shared RBM (\cref{prop:transl}) and a translation-invariant pair product,
+$\bra\psi W_c(t)\sigma_j\ket\psi$ depends only on $\mathbf r_j-\mathbf r_c$. One source site and one $W(t)$ give $C_j(t)$ for all $j$
+and hence $C(\mathbf k,t)$ at every momentum of the cluster, exactly; the $\mathbf k$-resolution comes from the sum over $j$ inside
+each sample (\cref{sec:kernel}), not from extra propagations.
+
+\textbf{Point group.} \Cref{prop:orbit} reduces the sites to one per orbit of $G_c$, which pays for the $|G|$ terms of the
+projection (\cref{sec:orbit}).
+
+\textbf{Comparison with MPS.} An MPS orders the sites of a 2D cluster along a one-dimensional path. Lattice translations
+then act as non-local permutations of the MPS tensors and cannot be imposed tensor by tensor; a DMRG state on a torus is
+translation invariant only up to its truncation error, so $C_{c,j}$ depends on the source $c$ unless one averages over
+sources or symmetrises by hand. The entanglement across a cut of an $L\times L$ torus (cut length $2L$) obeys an area law,
+which requires bond dimensions growing as $e^{O(L)}$; DMRG cost grows exponentially with the width of 2D systems
+\cite{StoudenmireWhite2012}. In CAMPS-PP the 8$\times$8 reference ground state was converged to $D_{\rm opt}=2000$ \cite{CAMPSPP}; the
+DMRG took about 40\,h in our runs for that work (the timing is not reported in Ref.~\cite{CAMPSPP}). An RBM is not limited by an area law: short-range RBMs obey one, but RBMs with long-range
+couplings can carry volume-law entanglement with a number of parameters linear in $N$ \cite{DengLiDasSarma2017}. Our filters span
+the whole cluster, so the ansatz is of the long-range kind; its cost is polynomial in $N$, and for a fixed $\alpha$ the training cost per sample
+scales as $O(|G|\,N_bM)$ for the energy.
+
+\subsection{Learned signs at small constant cost}
+For frustrated models the sign structure is unknown and is the reason QMC fails. In PP-NQS it is learned:
+\begin{itemize}
+\item \textbf{Complex RBM}: the phase of $\pr$ is a variational function; no prior is needed on non-bipartite or frustrated
+lattices (the Marshall prior is used only where it is exact). Cost relative to a real RBM: complex arithmetic, $\approx3.5\times$
+in the contraction.
+\item \textbf{Pair product}: adds the fermionic (BCS) sign structure of the $J_1$--$J_2$ spin liquid regime. Exchange ratios
+$O(1)$ from tables, flip-set ratios $O(a^2n+a^3)$ by \cref{eq:mdl}; measured $1.37\times$ the plain contraction per sample.
+\item \textbf{Point-group projection}: $|G|$ times the RBM cost in training, but free in the contraction by \cref{prop:orbit}.
+\item \textbf{Spin parity}: $2\times$ the terms; $1.6\times$ per training iteration (measured, 4$\times$4).
+\end{itemize}
+None of these changes the scaling: each is a constant factor on an $O(\text{poly}(N))$ cost, while the accuracy gain at
+$J_2=0.5$ is qualitative (6$\times$6: failed at $+6.6\,\%$ without the pair product, $+0.17\,\%$ with it; bands at M, X and
+$(2\pi/3,\pi/3)$ within the errors of exact Lanczos).
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{p{0.27\linewidth}p{0.33\linewidth}p{0.33\linewidth}}
+\toprule
+ingredient & training (per sample) & contraction (per sample) \\
+\midrule
+complex vs real RBM & complex arithmetic & $\approx3.5\times$ \\
+translation sharing & none (same $M$); $\alpha N$ instead of $\alpha N^2$ weights & none; gives all $\mathbf k$ from one source \\
+point-group projection, $|G|=8$ & $|G|\times$ & $\approx1\times$ (orbit representatives) \\
+pair product & $O(n^2)$ per accepted move, $O(1)$ ratios & $1.37\times$ (measured) \\
+spin parity & $1.6\times$ (measured) & $\approx2\times$ (terms doubled; not measured) \\
+\bottomrule
+\end{tabular}
+\caption{Cost of the ingredients relative to the plain RBM.}\label{tab:costs}
+\end{table*}
+
+\subsection{The contraction is the new element}
+Heisenberg-picture Pauli propagation \cite{Rudolph2025,BegusicChan2025} is usually closed with states for which Pauli expectation
+values are trivial (product and stabiliser states), with tensor networks, or on quantum hardware \cite{Rudolph2025}. For correlated
+2D ground states, CAMPS-PP \cite{CAMPSPP} (our previous work) contracted the propagated operator with Clifford-augmented MPS and
+noted that ``any method that can produce expectation values of Pauli strings in an efficient manner could make use of the Pauli
+propagated operators \dots\ This could include tensor network methods, quantum Monte Carlo, and using a quantum computer''; it
+does not mention neural-network states, and the QMC route was not carried out. A literature search (2026-11-12: arXiv and journals,
+queries combining Pauli propagation / sparse Pauli dynamics / Heisenberg-picture operator evolution with neural quantum states,
+variational Monte Carlo and quantum Monte Carlo) found no work that contracts a Pauli-propagated operator with a sampled neural
+quantum state or with a QMC ground state. To our knowledge, the local estimator \cref{eq:K} and its NQS and VB-QMC realisations
+are new. Neural-network dynamics so far evolves the state itself (time-dependent VMC \cite{SchmittHeyl2020}, two-sided TDVP
+evolution for spectral functions \cite{MendesSantos2023}). What it brings:
+\begin{enumerate}
+\item \textbf{Cost per string is a ratio}, $O(M)$ amortised over $\sim10^2$ strings per flip group, instead of an $O(ND^3)$ MPS
+contraction or the compression of $W$ into an MPO (in CAMPS-PP the propagated operator is clipped at $\varepsilon_{\rm clip}=10^{-3}$--$5\times10^{-3}$ before contraction
+\cite{CAMPSPP}); we keep all
+$1.95\times10^8$ strings of the $10^{-6}+w8$ operator at 8$\times$8.
+\item \textbf{Bounded variance} (\cref{prop:var}): $\Var K_j\le1$ for all $t$; the strings interfere inside each sample, so the
+growth of $|W|$ costs time linearly but does not increase the noise.
+\item \textbf{Symmetry for free}: all momenta from one source (translation), one site per orbit (point group).
+\item \textbf{One operator, three states}: NQS (any lattice, any sign), VB-QMC (sign-free, unbiased), dimer product (exact) give
+an error budget in which state error and propagation error are separated.
+\end{enumerate}
+\textbf{Measured time to solution, 8$\times$8 square Heisenberg}: PP-NQS $\approx1.5$\,h (ground state $\approx0.5$\,h;
+propagation and contraction 1.0\,h per task, 8 tasks $\times$ $2\times10^4$ samples, 32 threads, $10^{-6}+w6$) against $\approx60$\,h for
+CAMPS-PP (40\,h DMRG, 20\,h contraction; our runs for Ref.~\cite{CAMPSPP}, operator clipped at $10^{-3}$ before the MPO as in
+that work). \tov[: the PP-NQS figure is for the $w6$ run, which drifts at X; quote the converged $w8$ cost (propagation $\approx$2\,h per channel,
+contraction $\approx$4000\,s per late step per $10^4$ samples on 64 threads) and the same time window for both methods]
+
+\subsection{What limits the method}
+\begin{itemize}
+\item \textbf{Time window.} $|W(t)|$ grows roughly exponentially; with $w=8$--10 at 6$\times$6 to 8$\times$8 one node reaches
+$t\approx0.35$--0.40 (split propagation: 0.50). The bands use $t\le0.25$ with a check at 0.30 (\cref{sec:extract}): only the lowest
+line is resolved; lines closer than $\approx\pi/t_{\max}$ are not separated (second Lanczos peaks at $J_2=0.5$; multi-line momenta of
+the Shastry--Sutherland model).
+\item \textbf{Truncation bias} can masquerade as physics: at $J_2=0.5$, $w8$ shifts the $(\pi,\pi)$ line to 0.28\,$J$, $w10$ gives
+0.50\,$J$ (exact 0.50). Every band is checked in the weight cap.
+\item \textbf{Ground-state quality}: energy is not enough; spin contamination moves spectral weight to $\omega<0$.
+\item \textbf{Statistics at large $N$}: the relative error of $C(\mathbf k,t)$ grows as $\sqrt{N/(N_sS(\mathbf k))}$.
+\end{itemize}
+
+
+\bibliographystyle{unsrt}
+\bibliography{theory_refs}
+\end{document}

@@ -38,7 +38,10 @@ Numbers below are from the NQS-PP repository (\texttt{local\_4x4\_checks/}, \tex
 literature notes in \texttt{paper/} with every reference value checked against the paper), \texttt{NQS/data/6x6\_s2/RESULTS.md},
 the TFIM analysis (TFIM\_REPORT.md), the $S^2$ survey, the 8$\times$8 / 20$\times$20 analyses of 2026-11-09, and the
 Shastry--Sutherland, spin-parity and triangular studies of 2026-11-10/11 (\texttt{local\_4x4\_checks/data/shastry\_sutherland},
-\texttt{manuscript/training\_knobs.tex}). Every reference value is labelled by its source. \textbf{Updated 2026-11-11.}
+\texttt{manuscript/training\_knobs.tex}). Every reference value is labelled by its source. \textbf{Updated 2026-11-16}: written text of Sec.~2 (theory) and
+Secs.~4--5 (results, discussion) in \texttt{sections/theory\_main.tex}, \texttt{sections/results\_discussion.tex}, appendices in
+\texttt{sections/theory\_appendix.tex}; full draft \texttt{results\_draft.tex}. Scope: up to 8$\times$8 (10$\times$10 handed off).
+Times are code units $t$ (Pauli Hamiltonian, $tJ=4t$).
 
 \begin{table*}[t]
 \centering\small
@@ -277,6 +280,14 @@ $\omega(X)$ vs fit window \src{fig\_window24.png} \done.
   three (0.10 of $|C(0)|$), so it measures the data at $t=0.4$, not the fit. Rank 1 is 0.03--0.17\,J above all three:
   it is a centroid, not the magnon \done\ \src{mp\_fdm\_v2.py, fig\_mp\_fdm\_bands, fig\_mp\_fdm\_corr\_\{Re,Im\}}.
 \end{itemize}
+\noindent\textbf{Production protocol (agreed 2026-11-13/14)} \done: rank-2 PSD-Prony on $C_{\rm iso}$, fit $t\le0.25$, check $t\le0.30$;
+first (lowest) line only, $\ge20\,\%$ weight at $\omega>0.05\,J$; norm rule $\sum|c|^2\ge98\,\%$ (all operators pass at $t\le0.30$,
+lowest bilayer 98.27\,\%); bootstrap over whole tasks; more samples, not longer windows. Tests: rank 1 = centroid (0.1--0.4\,$J$ high);
+damped poles bias $-0.4$ to $-0.9\,J$; 4$\times$4 exact test: rank 2 on NQS data 0.12\,$J$ at $t\le0.25$ $\to$ 0.03\,$J$ at $t\le0.40$
+($J_2=0.5$); window shift $0.25\to0.30$ median 0.02--0.15\,$J$ \src{protocol\_bands/superres}. Multi-site cells: momentum weights
+$w_{\mathbf qj}=\frac1m\sum_se^{i\mathbf q\cdot(\mathbf r_{\pi_s(j)}-\mathbf r_s)}$ (Shastry--Sutherland). Split propagation $W=\sum_iW_i$ by
+string hash (exact with the weight cap) for $t>0.40$ at 8$\times$8 \done.
+
 \textbf{Figure F1b}: the three extractions on 8$\times$8 w8 --- $S(\mathbf k,\omega)$ heatmaps side by side, dispersion
 overlay with spin waves and series, window stability at X, and $C(\mathbf k,t)$ per momentum with the three extensions
 and their bootstrap bands to $t=1.6$ \done.
@@ -350,7 +361,14 @@ $\tfrac12$M. Shastry--Sutherland: flat lines at 0.61 and 1.60\,J (0.63); dispers
 
 %------------------------------------------------------------------------------
 \section{The five systems}
-\noindent\textbf{Common protocol} (Sec.~2): singlet ground state (point-group-projected complex RBM, $\alpha=8$, spin
+\noindent\textbf{Final protocol (2026-11-16, supersedes the paragraph below)}: states as below; $10^{-6}$+w8 (w10 for $J_2\ge0.45$);
+bands under the production protocol of Sec.~2.7 ($t\le0.25$, check 0.30, first line, norm $\ge98\,\%$, task bootstrap); figures in
+\texttt{PP-Dynamics/NQS/protocol\_bands/\{square,bilayer,shastry\_sutherland,j1j2\}}; frustrated 8$\times$8 states sampled with trapped
+chains discarded (\texttt{DISCARD\_BAD\_CHAINS=1}, cut 0.5 per site above the median chain).
+\textbf{Ready for the paper}: square 6, 8; bilayer 6, 8; Shastry--Sutherland 6, 8 (three couplings, FSS); $J_1$--$J_2$ 0.2 at 6 and 8 (X at 8 noisy);
+$J_1$--$J_2$ 0.5 at 6. \textbf{Pending}: $J_1$--$J_2$ 8$\times$8 at 0.45 and 0.5 (filtered contractions, 0.5 also to $t\le0.50$) \running.
+
+\noindent\textbf{Common protocol (earlier)} (Sec.~2): singlet ground state (point-group-projected complex RBM, $\alpha=8$, spin
 penalty $\lambda=4$, cold start) accepted on an independent check (100k samples: $E/N$ vs a labelled reference,
 var$/N$, $\langle S^2\rangle<0.05$ on 20k) $\to$ PP propagated once per run, cutoff $10^{-6}$ + weight $\le8$ on 6 and 8
 (w6 shown to bias the zone boundary, Sec.~4.1; \textbf{w8 only} from 2026-11-09), and $2\times10^{-6}$+w8 on 10 and 12, $t\le0.4$ (shorter
@@ -381,6 +399,10 @@ square 6$\times$6, 10$\times$10, bilayer, Shastry--Sutherland, the new $J_1$--$J
   resolved}: ratio 0.934 (series, infinite lattice: 0.914); rank 1 hides it (2.58 vs 2.60\,J). w6 drifts 2.31$\to$2.04\,J
   at X but agrees with w8 at $(\pi/2,\pi/2)$; w4 fails everywhere: the cap damages X first \done\
   \src{fig\_heis8\_freq\_momentum, fig\_heis8\_truncation}.
+  \item \textbf{Final (protocol)} \done: 8$\times$8 X 2.39(4) / 2.41(2)\,$J$, $(\pi/2,\pi/2)$ 2.55(2) / 2.58(1)\,$J$ ($t\le0.25$ / 0.30),
+  ratio 0.94. \textbf{PP-QMC on the same $W$}: $S(\pi,\pi)=3.795$ vs 3.7939(2) (Sandvik 1997; NQS 3.876, +2.2\,\%); X 2.41(6),
+  $(\pi/2,\pi/2)$ 2.59(11)\,$J$, i.e.\ the zone boundary agrees; NQS lines 0.3--0.4\,$J$ low at $(\pi/4,\pi/4)$, $(0,\pi/4)$ ($S<0.3$)
+  \src{protocol\_bands/square/fig\_ppqmc\_vs\_ppnqs\_8x8}. 6$\times$6 kept as is.
   \item \textbf{Reference:} $E/N=-0.669437(5)$, $m=0.3070(3)$ (Sandvik 1997, QMC); zone boundary
   $\omega(\pi,0)=2.18(1)$\,J, $\omega(\pi/2,\pi/2)=2.385(1)$\,J, a 9.4\,\% dispersion (Zheng, Oitmaa \& Hamer 2005, series);
   $\approx2.15$ and 2.39\,J ($L\to\infty$, Sandvik \& Singh 2001, QMC); QMC+SAC (Shao \emph{et al.} PRX 2017: dip at X,
@@ -403,6 +425,9 @@ square 6$\times$6, 10$\times$10, bilayer, Shastry--Sutherland, the new $J_1$--$J
   ($\langle S^2\rangle=0$ exactly; 2$\times$4 exact at depth 6) \running.
   \item \textbf{Dynamics:} $10^{-6}$+w8, $t\le0.4$ on 6 and 8, $\le0.35$ on 10 (memory), $5\times10^{-6}$+w8 on 12; 500 samples
   $\times$ 24/20/16/12 chunks \running; $k_z=0,\pi$ channels; gap at M vs $L$ (tower of states), $\omega(X)$.
+  \item \textbf{Final (protocol)} \done: 6$\times$6 +0.063\,\%, 8$\times$8 +0.110\,\% vs our SSE. 8$\times$8 ($t\le0.25$) vs Lohöfer \emph{et al.}
+  2015: $(\pi,\pi,0)$ 2.63(31)/2.34, $(\pi,0,0)$ 2.81(43)/2.80, $(\pi,0,\pi)$ 3.10(43)/2.87, $(0,0,\pi)$ 2.39(34)/2.31\,$J$; Goldstone
+  $(\pi,\pi,\pi)$ 0.60(30)$\to$0.08(14)\,$J$ at $t\le0.30$ (QMC $\approx0.04$). 10, 12 dropped (scope).
   \item \textbf{Reference:} our SSE QMC energies ($L=4,8,10,12$; 6 running) and $S(M)$; QMC dynamical structure factors at
   $g=1$ (direct comparison), bond-operator and spin-wave theory (Lohöfer \emph{et al.} PRB 92, 245137 (2015)); series
   (Zheng 1997); Sandvik \& Scalapino 1994; Sandvik, Chubukov \& Sachdev 1995.
@@ -425,6 +450,12 @@ square 6$\times$6, 10$\times$10, bilayer, Shastry--Sutherland, the new $J_1$--$J
   16 sites at 0.72); (iv) spin-parity projection is redundant (RBM already flip-symmetric).
   \item \textbf{Dynamics:} $10^{-6}$+w8 (6, 8), $2\times10^{-6}$+w8 (10), $t\le0.4$, source site 1 (the four cell sites are p4g-related);
   exact-dimer contraction at 0.63 for every size \running\ (Big Red, \texttt{submit\_ss\_projected\_dynamics.sh}).
+  \item \textbf{Final (protocol)} \done: 6$\times$6 and 8$\times$8, 64 tasks each. 0.63: flat line 0.57--0.72 (6), 0.51--0.89\,$J$ (8), the
+  exact-dimer contraction of the same $W$ gives 0.61--0.63\,$J$ (within 2.5$\sigma$); the 16-site lowest triplet (0.436\,$J$) is not resolved
+  at $t\le0.30$, multi-line momenta reported as unresolved. 0.72/0.80: M line $\approx0$ (tower of states), $S(M)/N$ 0.29$\to$0.21$\to$0.20
+  (0.72) and 0.31$\to$0.23$\to$0.19 (0.80) for 16$\to$36$\to$64 sites; X 0.72(4)$\to$0.93(7)$\to$1.05(7)\,$J$ at 6$\times$6 for
+  0.63$\to$0.72$\to$0.80 (16-site exact 0.62, 1.00, 1.23). The 0.72 state is as N\'eel-correlated as 0.80 at these sizes
+  \src{shastry\_sutherland/fig\_ss\_fss}. Extrapolations not quoted. 10$\times$10 handed off.
   \item \textbf{Reference:} exact $-1.5$ at 0.63 (any size); 6$\times$6 DMRG (ours, ITensors, same torus, bond dimension 1500;
   the square-lattice check $J=0$ is 0.083\,\% above exact $-2.715488$): $-1.5971561$ (0.72), $-1.8018352$ (0.80), upper
   bounds; 16-site exact (Sec.~3.1). Phase diagram: Corboz \& Mila PRB 87, 115144 (2013) \tov; triplon dispersion and bound
@@ -445,6 +476,9 @@ square 6$\times$6, 10$\times$10, bilayer, Shastry--Sutherland, the new $J_1$--$J
   $\omega N\approx10$--11 (tower of states); X $=1.74$ (6), 1.63\,J (8) \done\ \src{j1j2\_02\_methods}. \textbf{8$\times$8
   C$_{4v}$ $\alpha=8$:} full-zone map C$_{4v}$-symmetric, magnon 0.4--0.6\,J above bare LSW except near X; X $=1.28\pm0.25$\,J
   at 9k samples (1.4$\sigma$ from the $\alpha=4$ value) — more samples \running\ \src{fig\_j1j2\_fullbz}.
+  \item \textbf{Final (protocol)} \done: 6$\times$6 M 0.30(1), X 1.79(7) / 1.72(6), $(\pi,2\pi/3)$ 1.42(3), $(2\pi/3,2\pi/3)$ 1.95(3)\,$J$;
+  8$\times$8 (131 tasks) $(\pi,3\pi/4)$ 1.26(2), $(3\pi/4,3\pi/4)$ 1.64(3), $(\pi/2,\pi/2)$ 2.06(24)\,$J$, X unresolved (0.76(57) / 1.26(25)\,$J$).
+  Band between the VMC 22$\times$22 curves at $J_2=0$ and 0.3 (Ferrari \& Becca 2018).
   \item \textbf{Reference:} exact 4$\times$4 $-0.619874$ and 6$\times$6 $-0.599046$ (Schulz, Ziman \& Poilblanc J.\ Phys.\ I 6,
   675 (1996); same 6$\times$6 value in Choo, Neupert \& Carleo PRB 100, 125124 (2019), CNN $-0.59895(1)$); 40-site ED
   (Richter \& Schulenburg EPJB 73, 117 (2010)); series (Sushkov, Oitmaa \& Zheng 2001); VMC dynamics (Ferrari \& Becca
@@ -476,6 +510,15 @@ square 6$\times$6, 10$\times$10, bilayer, Shastry--Sutherland, the new $J_1$--$J
   the weight at $\omega<0$ (the triplet admixture decays to the singlet; exact Lanczos peak 0.50\,J), and the extraction
   methods disagree there (0.05--1.23\,J) \done\ \src{j1j2\_05\_methods, fig\_j1j2\_fullbz}. Weight at $\omega<0$ is a free
   contamination diagnostic and part of the acceptance test.
+  \item \textbf{Final 6$\times$6 (protocol)} \done: M 0.49(4) / 0.50(2) (Lanczos 0.50), X 0.84(14) / 0.89(8) (0.78), $(2\pi/3,\pi/3)$ 1.39(16) /
+  1.47(8)\,$J$ (1.45), $t\le0.25$ / 0.30, no weight at $\omega<0$.
+  \item \textbf{8$\times$8 (2026-11-16)}: all energies vs Nomura \& Imada 2021 (Table I). $J_2=0.5$ state (spin parity, 12 Nov): +1.97\,\%
+  (long-chain check), $\langle S^2\rangle$ 0.12--0.16; $J_2=0.45$: +1.61 to +1.85\,\%; $J_2=0.55$: +8.3\,\%, $\langle S^2\rangle$ 1.16, unusable.
+  \textbf{Trapped chains}: $|\psi|^2$ has an unphysical region at $E/N\approx+2$ (Pauli); seeds with trapped chains give +4.7\,\% and
+  $\langle S^2\rangle\approx0.65$ (0.45); discarded by an energy cut (App., Sampling). The first unfiltered 8$\times$8 contraction puts M at
+  0.97(25)\,$J$ (not used). Filtered contractions ($t\le0.30$) of 0.45 and 0.5 submitted 16 Nov; 0.5 to $t\le0.50$ from the 6-part
+  split operator next \running. Literature: no 8$\times$8 $S(\mathbf k,\omega)$ at $J_2=0.45$--0.55 found
+  (\texttt{paper/5\_j1j2\_J2\_0.5/literature\_check\_8x8\_dynamics\_2026-11-15.md}).
   \item \textbf{Reference:} exact 6$\times$6 $-0.503810$ (Schulz, Ziman \& Poilblanc 1996; CNN $-0.50185(1)$, Choo
   \emph{et al.} 2019); 8$\times$8: $-0.498886(1)$ RBM+PP (Nomura \& Imada 2021, Table I), $-0.49896348$ (VarBench, Wu \emph{et al.}
   Science 386, 296 (2024), lowest V-score), $-0.49855(1)$ VMC+1 Lanczos step (Hu \emph{et al.} 2013); 10$\times$10: $-0.497629(1)$ RBM+PP (Nomura \& Imada PRX 11, 031034 (2021)), $-0.497437(7)$,
@@ -505,6 +548,11 @@ square 6$\times$6, 10$\times$10, bilayer, Shastry--Sutherland, the new $J_1$--$J
   0.77$\to$0.001) and at $J=0.4$--0.6 from the chain side; the 6$\times$4 path ends at +5.2\,\% (on 4$\times$4, which has
   no crossing, it reaches +0.11\,\%). Deep equivariant networks do reach it (GCNN, Roth \emph{et al.} 2023). We keep the 4$\times$4 triangular result as
   the demonstration that the method handles a fully learned sign.
+  \item \textbf{Trapped Markov chains} (2026-11-16): on frustrated 8$\times$8 clusters a chain started in an unphysical region of $|\psi|^2$
+  never leaves; the trapped fraction reflects random starts, not weight. Discarding them measures the state restricted to the
+  physical region (still variational); independent seeds then agree. Same mechanism as the earlier two-level training energies.
+  \item \textbf{Short window, first line}: rank 1 is the centroid; damped fits bias the line down; momenta with two lines within
+  $\pi/t_{\max}$ are unresolved; error bars shrink with samples, not with longer windows (memory).
   \item Energy does not rank states for dynamics at short windows: on 4$\times$4 $J_2=0.5$ the better-energy C$_{4v}$ state
   misses M by 0.12\,J at $t\le0.35$, the pair-product state is within 0.02\,J (Sec.~3.1). Acceptance therefore includes bands
   vs the exact state at the production window.
@@ -520,7 +568,7 @@ Jastrow on the projected RBM (exact to $10^{-10}$, no gain on triangular 6$\time
 \end{itemize}
 
 \section{Conclusion}
-\draftnote{One paragraph after the X-point and finite-size results are final.}
+\draftnote{One paragraph after the 8$\times$8 $J_1$--$J_2$ (0.45, 0.5) filtered bands are in.}
 
 \section*{Appendices}
 \begin{itemize}\setlength\itemsep{1pt}
