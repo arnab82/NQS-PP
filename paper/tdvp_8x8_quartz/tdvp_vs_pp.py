@@ -119,8 +119,9 @@ def plot(B, C):
         for m in METH:
             c0, e = ck(m, k)
             a.errorbar(c0.index, c0.values / s0, yerr=None if e is None else e.values / s0, fmt=ls, marker=MK[m], ms=3, lw=0.9, elinewidth=0.7, color=COL[m])
-        a.text(0.307, c0.values[-1] / s0, lab, fontsize=6.5, va="center", color=ps.INK2)
-    a.set_xlabel(r"$t$"); a.set_ylabel(r"Re $C^{zz}(k,t)\,/\,S^{zz}_{\rm PP\text{-}QMC}(k)$"); a.set_xlim(0, 0.345); ps.panel(a, "a")
+        a.plot([], [], ls, color=ps.INK2, lw=0.9, label=lab)
+    a.set_xlabel(r"$t$"); a.set_ylabel(r"Re $C^{zz}(k,t)\,/\,S^{zz}_{\rm PP\text{-}QMC}(k)$"); a.set_xlim(0, 0.31); ps.panel(a, "a")
+    a.legend(fontsize=6.0, loc="lower left", handlelength=2.2, frameon=True, framealpha=0.9, borderaxespad=0.3)
     # (b) deviation from PP-QMC, rms over the 64 sites, against PP-QMC's own error
     b = fig.add_subplot(gs[0, 1]); ref = S[S.method == "ppqmc"].set_index(["t", "dx", "dy"])
     for m in ("ppnqs", "tdvp", "schmitt"):
@@ -136,7 +137,8 @@ def plot(B, C):
         st = pd.read_csv(os.path.join(H, f"{TAG}_{m}_steps.csv")); c.plot(st.t, 100 * (st.E_per_site / st.E_per_site.iloc[0] - 1), "-", marker=MK[m], ms=3.5, color=COL[m])
     c.axhline(0, color=ps.INK2, lw=0.8); c.set_xlabel(r"$t$"); c.set_ylabel(r"TDVP energy drift $\langle H\rangle_t/\langle H\rangle_0-1$ (%)", fontsize=7.5); ps.panel(c, "c")
     # (d) lowest line along Γ-X-M-Γ
-    d_ = fig.add_subplot(gs[1, :2]); gp, gx, gt = pb.path_points(L, pb.GXM)
+    sub = gs[1, :].subgridspec(1, 3, width_ratios=[1.75, 1, 0.62], wspace=0.5)
+    d_ = fig.add_subplot(sub[0]); gp, gx, gt = pb.path_points(L, pb.GXM)
     for m, off in zip(METH, (-0.045, -0.015, 0.015, 0.045)):
         lk = {r.key: r for _, r in B[B.method == m].iterrows()}; om, sd = [], []
         for mm, nn in gp:
@@ -149,18 +151,23 @@ def plot(B, C):
     d_.set_xticks(gt); d_.set_xticklabels(pb.GXML); d_.set_xlim(gt[0], gt[-1]); d_.set_ylim(0, 3.2); d_.set_ylabel(r"lowest line $\omega/J$ (t ≤ 0.30)")
     ps.panel(d_, "d"); h_, l_ = d_.get_legend_handles_labels()
     fig.legend(h_, l_, loc="upper center", ncol=4, fontsize=7, frameon=False, bbox_to_anchor=(0.5, 1.0))
-    # (e) cumulative core-hours of the dynamics to t
-    e_ = fig.add_subplot(gs[1, 2])
-    for m in ("tdvp", "schmitt"):
-        st = pd.read_csv(os.path.join(H, f"{TAG}_{m}_steps.csv")); st = st[st.t > 0]
-        e_.semilogy(st.t, st.wall_s * 64 / 3600, "-", marker=MK[m], ms=3.5, color=COL[m])
+    # (e) cumulative core-hours of the dynamics to t. TDVP with 190k samples is an estimate: per step the sample-dependent work
+    # (sampling, local energies, building the QGT, O(N_s N_p^2)) scales with N_s, the solve, O(N_p^3), does not. At N_s = 4096 and
+    # N_p = 4736 the two are comparable, so the 190k cost lies between 0.5 + 0.5 r (half the 4096 run fixed) and r (all of it
+    # scaling), r = 190000/4096 = 46.4.
+    e_ = fig.add_subplot(sub[1]); r = 190000 / 4096
+    st = pd.read_csv(os.path.join(H, f"{TAG}_tdvp_steps.csv")); st = st[st.t > 0]; ch = st.wall_s.values * 64 / 3600
+    e_.fill_between(st.t, ch * (0.5 + 0.5 * r), ch * r, color=COL["tdvp"], alpha=0.35, lw=0.8, ls="--", edgecolor=COL["tdvp"], label="TDVP, 190k samples (estimate)")
+    e_.semilogy(st.t, ch, "-", marker=MK["tdvp"], ms=3.5, color=COL["tdvp"], label="TDVP, 4096 samples")
+    st2 = pd.read_csv(os.path.join(H, f"{TAG}_schmitt_steps.csv")); st2 = st2[st2.t > 0]
+    e_.semilogy(st2.t, st2.wall_s * 64 / 3600, "-", marker=MK["schmitt"], ms=3.5, color=COL["schmitt"], label="TDVP SNR, 4096 samples")
     cum = C["_cum"]
-    for n, ls in ((190000, "-"), (4096, "--")):
-        e_.semilogy(cum.index, cum.values * n / 3600, ls, marker=MK["ppnqs"], ms=3.5, color=COL["ppnqs"])
-        e_.text(*((0.165, 30) if n > 9999 else (0.31, cum.values[-1] * n / 3600 * 1.6)), f"PP-NQS, {n // 1000 if n > 9999 else n}{'k' if n > 9999 else ''}",
-                fontsize=6.2, ha="left" if n > 9999 else "right", color=COL["ppnqs"])
-    e_.text(0.05, 1600, "TDVP, 64 cores", fontsize=6.2, ha="left", color=COL["tdvp"])
-    e_.set_xlabel(r"$t$"); e_.set_ylabel(r"core-hours, $C^{zz}$ up to $t$"); e_.set_ylim(0.1, 1e4); ps.panel(e_, "e")
+    e_.semilogy(cum.index, cum.values * 190000 / 3600, "-", marker=MK["ppnqs"], ms=3.5, color=COL["ppnqs"], label="PP-NQS, 190k samples")
+    e_.semilogy(cum.index, cum.values * 4096 / 3600, "--", marker=MK["ppnqs"], ms=3.5, mfc="white", color=COL["ppnqs"], label="PP-NQS, 4096 samples")
+    e_.set_xlabel(r"$t$"); e_.set_ylabel(r"core-hours, $C^{zz}$ up to $t$"); e_.set_ylim(0.1, 1e5); e_.set_xlim(0.04, 0.31)
+    lx = fig.add_subplot(sub[2]); lx.axis("off"); h_, l_ = e_.get_legend_handles_labels()
+    lx.legend(h_, l_, loc="center left", fontsize=6.0, handlelength=1.8, frameon=False, title="(e) cost", title_fontsize=6.4); ps.panel(e_, "e")
+    print(f"TDVP 190k estimate to t=0.30: {ch[-1] * (0.5 + 0.5 * r):.0f}-{ch[-1] * r:.0f} core-h; PP-NQS 190k {cum.values[-1] * 190000 / 3600:.0f} core-h")
     for ext in ("png", "pdf"): fig.savefig(os.path.join(H, f"fig_tdvp_vs_pp_8x8.{ext}"), dpi=220, bbox_inches="tight")
 
 def cost():

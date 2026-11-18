@@ -242,8 +242,8 @@ def fig_accuracy():
     plt.close(fig); print(D.assign(d=(D.w - D.ref)).round(3).to_string(index=False))
 
 def fig_fss():
-    """(a) square S(π,π)/N vs QMC; (b) Shastry-Sutherland S(M)/N; (c, d) TFIM S(Γ) and Δ(Γ)·L vs the CNN"""
-    fig, ax = plt.subplots(1, 4, figsize=(ps.WIDTH_2COL, 2.15), gridspec_kw=dict(wspace=0.45))
+    """(a) square S(π,π)/N vs QMC; (b) Shastry-Sutherland S(M)/N; (c) TFIM S(Γ) vs the CNN; (d) bilayer S(π,π,π)/N vs our SSE QMC"""
+    fig, ax = plt.subplots(1, 4, figsize=(ps.WIDTH_2COL, 2.15), gridspec_kw=dict(wspace=0.58))
     a, b, c, d = ax
     SV = pd.DataFrame(dict(L=[6, 8, 10, 12, 14, 16], S=[2.51799, 3.7939, 5.3124, 7.0780, 9.090, 11.352]))
     B8 = pd.read_csv(os.path.join(H, "..", "heisenberg_sizes", "ppqmc8", "bands_compare.csv")); B8 = B8[np.isclose(B8.tJ, 1.2)]
@@ -274,13 +274,17 @@ def fig_fss():
     c.plot(lit.L, lit.S0, ps.MK["ref"], color=ps.ON_REF, mfc="white", ms=4.2, mew=1.0)
     c.errorbar(G.L, G.S0, G.S0_err, fmt=ps.MK["ours"], color=ps.OURS, ms=4.2, mec="white", mew=0.4)
     c.set_xlabel(r"$L$"); c.set_ylabel(r"$S^{zz}(\Gamma)$"); tag(c, r"TFIM, $g_c$")
-    d.plot(lit.L, lit.gap * lit.L, ps.MK["ref"], color=ps.ON_REF, mfc="white", ms=4.2, mew=1.0)
-    d.errorbar(G.L, G.gap * G.L, G.gap_err * G.L, fmt=ps.MK["ours"], color=ps.OURS, ms=4.2, mec="white", mew=0.4)
-    d.set_xlabel(r"$L$"); d.set_ylabel(r"$\Delta(\Gamma)\,L$"); d.set_ylim(3.8, 6.0); tag(d, r"TFIM, $g_c$")
+    # (d) square bilayer J_perp = J: staggered structure factor S(pi,pi,pi)/N (z component, S units) against 1/L; our SSE QMC
+    # (L = 6-12, seeds averaged) and PP-NQS (k_z = pi channel at M, t = 0: C(M)/(4N), task bootstrap; bilayer_analysis/)
+    BA = os.path.join(H, "..", "bilayer_analysis"); QS = pd.read_csv(os.path.join(BA, "sse_bilayer_Jp1.csv")).groupby("L").agg(S=("Sstag_per_N", "mean"), e=("err_S", "mean")).reset_index()
+    NB = pd.read_csv(os.path.join(BA, "bilayer_Sstag_fss.csv"))
+    d.errorbar(1 / QS.L, QS.S, QS.e, fmt=ps.MK["ref"] + "-", color=ps.ON_REF, mfc="white", ms=3.8, lw=0.9, elinewidth=0.8)
+    d.errorbar(1 / NB.L, NB.S_N, NB.S_N_sd, fmt=ps.MK["ours"] + "-", color=ps.OURS, ms=4.2, mec="white", mew=0.4, lw=0.9, elinewidth=0.8)
+    d.set_xlim(0, 0.18); d.set_xlabel(r"$1/L$"); d.set_ylabel(r"$S(\pi,\pi,\pi)/N$"); tag(d, "bilayer")
     for a_, l_ in zip(ax, "abcd"):
         a_.tick_params(labelsize=6.4); heading(a_, l_); a_.xaxis.label.set_size(7.5); a_.yaxis.label.set_size(7.5)
     hl = [Line2D([], [], color=ps.OURS, marker=ps.MK["ours"], ms=4, mec="white", label="PP-NQS"),
-          Line2D([], [], color=ps.ON_REF, marker=ps.MK["ref"], ms=4, mfc="white", label="reference (QMC; 16-site exact; CNN)"),
+          Line2D([], [], color=ps.ON_REF, marker=ps.MK["ref"], ms=4, mfc="white", label="reference (QMC; 16-site exact; CNN; SSE QMC)"),
           Line2D([], [], color=ps.REF, marker=ps.MK["ref2"], ms=4, ls="none", label="PP-QMC, same $W(t)$")]
     fig.legend(handles=hl, loc="lower center", bbox_to_anchor=(0.5, 1.05), ncol=3, fontsize=6.4, frameon=False)
     os.makedirs(OUT, exist_ok=True)

@@ -2,7 +2,7 @@
 # Also the Marshall-sign overlap  <s>_M = sum_sigma |psi|^2 cos(arg psi(sigma) - arg M(sigma)),  M = (-1)^{N_up on sublattice A},
 # maximised over a global phase (sign convention), for the state and for the exact ground state.
 # Usage: julia --project=<env> -t 8 s2_eval.jl <stem> <alpha> <pp 0/1> [<stem> <alpha> <pp> ...]   (spin parity read from <stem>.spinparity)
-ENV["LATTICE"] = "j1j2"; ENV["LX"] = "4"; ENV["LY"] = "4"; ENV["J2"] = "0.5"
+ENV["LATTICE"] = "j1j2"; ENV["LX"] = "4"; ENV["LY"] = "4"; ENV["J2"] = get(ENV, "J2", "0.5")   # J2 from the environment (default 0.5)
 using PauliNQS, LinearAlgebra, Printf
 l = lattice_from_env(); N = l.N; E0, ψ0 = exact_ground_state(l)
 Asub = [((q - 1) % 4 + (q - 1) ÷ 4) % 2 == 0 for q in 1:N]           # row-major 4x4, checkerboard sublattice A

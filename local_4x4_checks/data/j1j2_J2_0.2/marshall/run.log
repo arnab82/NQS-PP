@@ -1,0 +1,16 @@
+==> /Users/arnab/arnab/workspace/NQS-PP-study/local_4x4_checks/data/j1j2_J2_0.2/marshall/train_c8l4.out <==
+ 1480  E/N = -2.479540 ± 0.000048 (S·S -0.619885)  var/N 0.0000  acc 0.29  S² 0.0001  2.8s  clipped 129 (capped E/N -2.479460)
+ 1490  E/N = -2.479454 ± 0.000046 (S·S -0.619863)  var/N 0.0000  acc 0.29  S² -0.0000  3.1s  clipped 125 (capped E/N -2.479446)
+ 1500  E/N = -2.479469 ± 0.000043 (S·S -0.619867)  var/N 0.0000  acc 0.29  S² -0.0000  2.5s  clipped 109 (capped E/N -2.479443)
+best sampled E/N = -2.480099 (S·S -0.620025); 0 reverts; saved state: last accepted parameters
+EXACT: projected RBM E/N = -0.619871 (S·S), exact -0.619874, rel err 4.46e-06, fidelity 1.00000
+
+==> /Users/arnab/arnab/workspace/NQS-PP-study/local_4x4_checks/data/j1j2_J2_0.2/marshall/train_pp.out <==
+ 1480  E/N = -2.477903 ± 0.000326 (S·S -0.619476)  var/N 0.0022  acc 0.29  S² 0.0026  3.5s  clipped 219 (capped E/N -2.478869)
+ 1490  E/N = -2.477264 ± 0.000340 (S·S -0.619316)  var/N 0.0022  acc 0.29  S² 0.0006  3.1s  clipped 203 (capped E/N -2.478428)
+ 1500  E/N = -2.477411 ± 0.000462 (S·S -0.619353)  var/N 0.0025  acc 0.29  S² 0.0003  3.0s  clipped 203 (capped E/N -2.478495)
+best sampled E/N = -2.478955 (S·S -0.619739); 1 reverts; saved state: last accepted parameters
+EXACT: projected RBM E/N = -0.619395 (S·S), exact -0.619874, rel err 7.73e-04, fidelity 0.99903
+exact ground state: Marshall overlap 1.00000
+rbm_j1j2_4x4_J2_0.2_c8l4                                     sp=+0  dE +0.000 %  var/N 0.0004  F 1.00000  S2 0.0000  Marshall 1.00000
+rbm_j1j2_4x4_J2_0.2_pp_a8                                    sp=+0  dE +0.077 %  var/N 0.0648  F 0.99903  S2 0.0012  Marshall 0.99998

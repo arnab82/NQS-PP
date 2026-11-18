@@ -235,3 +235,9 @@ not overlapping the used ones, tiered by t as for J2 = 0.5, J2S=0.45 RUN_TAG=pp_
 **Big Red 10×10 props:** xtx 9081004, ztz 9081112 (64G, t ≤ 0.20). 10×10 training jobs 8962889/8962893 cancelled by user (dead after Slurm I/O error) → checks jc_10 8962890/8962894 now pending.
 **Big Red 10×10 t ≤ 0.20 contraction:** xtx 9081143_[1-40] (after 9081004), 250 samples, 32 CPUs 48G; ztz array REJECTED (job limit, CG still counted) → resubmit OBSERVABLES=ztz ARRAY=1-40 when room.
 **10×10 bundle for other machines/clusters:** ~/arnab/workspace/PP-Dynamics/NQS-PP-results/j1j2-10x10-J20.5/bundle_10x10_pp1118.zip (package, state c8l4_pp1118, W(t ≤ 0.20) both channels, run_machine2.sh, submit_cluster.sh). Task-id ranges: Mac 9001–9499, second machine 9501–19999, outside cluster 20001+.
+
+**2026-11-18 — bilayer 10×10×2 (user: priority, ~4 days later = ~22 Nov):** current 16 tasks × 500 per channel (t ≤ 0.30) give
+k_z = π band converging to QMC (median Δ +0.108 → +0.029 J from 8×8 to 10×10; Goldstone 0.078 → 0.043 J, ≈ 1/N) but errors
+0.10–0.16 J median, up to 1 J near Γ (S < 0.35). Plan: +32 tasks × 500 (or 64 × 250 on 32 CPUs) per channel → ~24k samples,
+~24k core-h (5450 core-s/sample to t ≤ 0.30). Check W(t) still on scratch first (propagated Nov 9–13; purge after ~30 days).
+Analysis: figure_scripts/bilayer_analysis/bilayer_fss_8_10.py. Reminder 18850c66 (session-only).
