@@ -1,0 +1,10 @@
+state,label,N,alpha,complex,params_rbm,params_pp,G,iters,s_per_iter,threads,samples,source,core_h,nlogs
+sq8,square 8$\times$8,64,8,True,512,0,,622,54.8,32,4000,submit_train_singlet.sh,379,2
+bil8,bilayer 2$\times$8$\times$8,128,8,True,2048,0,8,1999,45.1,64,12000,submit_bilayer_projected_large.sh,1788,4
+j6_05,"$J_1$--$J_2$ 6$\times$6, $J_2=0.5$",36,8,True,288,36,8,2000,3.2,32,4000,submit_j1j2_projected_large.sh,69,1
+j8_045,"$J_1$--$J_2$ 8$\times$8, $J_2=0.45$",64,8,True,512,64,8,1754,55.5,64,8000,submit_j1j2_projected_large.sh,1683,2
+j8_05,"$J_1$--$J_2$ 8$\times$8, $J_2=0.5$",64,8,True,512,64,16,829,61.75,64,8000,submit_j1j2_projected_large.sh,1653,3
+ss8_072,"Shastry--Sutherland 8$\times$8, 0.72",64,4,True,1024,0,8,997,1.6,64,4000,submit_ss_projected_large.sh,31,2
+ss8_080,"Shastry--Sutherland 8$\times$8, 0.80",64,4,True,1024,0,8,1000,1.7,64,4000,submit_ss_projected_large.sh,33,2
+tf24,"TFIM 24$\times$24, $g_c$",576,4,False,2304,0,,1500,42.6,64,4000,train_rbm.jl default,1471,1
+tf30,"TFIM 30$\times$30, $g_c$",900,4,False,3600,0,,2000,65.5,64,4000,train_rbm.jl default,3059,1

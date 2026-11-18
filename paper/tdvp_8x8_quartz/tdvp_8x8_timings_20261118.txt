@@ -1,0 +1,40 @@
+TDVP-NQS 8x8 benchmark: timings (Quartz, IU)
+=============================================
+
+Runs: cluster_tdvp_8x8 package, unchanged settings, seed 1, both drivers.
+  Lattice 8x8 Heisenberg (Pauli units), J2 = 0
+  GS: C4v-projected complex RBM, alpha = 8, 512 parameters, SR, 1000 iterations, 4096 samples
+  Dynamics: Z_c|psi0>, RK4 dt = 0.005, 4096 samples, diag shift 1e-4, 4736 parameters, t = 0 to 0.3 (60 steps)
+
+Jobs:
+  tdvp     Quartz job 12935722, node c70
+  schmitt  Quartz job 12935723, node c15
+  Each job: 1 node share, 64 CPUs and 200 GB requested (node has 128 cores, 512 GB)
+
+Wall time (s)                          tdvp        schmitt
+  GS training (1000 SR its)          61988.0        59370.9    (17.2 h / 16.5 h)
+  Time evolution t 0 -> 0.3          43807.4        39067.3    (12.2 h / 10.9 h)
+  per RK4 step (60 steps)              730.1          651.1
+  Whole job (sacct Elapsed)         106074         98654       (29.5 h / 27.4 h)
+
+Cumulative evolution wall time at each output time (s, from *_steps.csv)
+  t        tdvp       schmitt
+  0.00       57.6        55.0
+  0.05     5970.8      7730.3
+  0.10    10865.4     14066.2
+  0.15    18842.8     19968.9
+  0.20    28144.5     26445.2
+  0.25    37079.0     31991.8
+  0.30    43864.9     39122.2
+
+Resource use (sacct)
+                                       tdvp        schmitt
+  Total CPU time                     841.3 h        768.3 h
+  Average cores busy (of 64)          28.6           28.0
+  Peak memory (MaxRSS)               69.7 GiB       68.1 GiB
+
+Notes
+  GS E/N = -2.693196 in both jobs (same seed).
+  Energy per site during evolution: tdvp -2.57660 -> -2.58073, schmitt -2.57660 -> -2.58125 (about 0.17 % drift).
+  One seed only, so no error bar on the timings.
+  Source: logs/*.out (GS: and RESULT lines) and out_L8_J20.0_dt0.005_ns4096_{tdvp,schmitt}_steps.csv.

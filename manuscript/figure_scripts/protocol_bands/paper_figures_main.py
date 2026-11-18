@@ -189,11 +189,17 @@ def accuracy_pairs():
     # 4x4 J1-J2 (J2 = 0.2, 0.5): PP-NQS vs the exact time evolution, same window. Rank 2 on the C4v-star-averaged signal
     # (superres/exact4_star.jl): the sampled signals of one star differ only by Monte Carlo noise, so they are averaged first.
     E = pd.read_csv(os.path.join(H, "superres", "exact4", "star_lines.csv")); E = E[np.isclose(E["T"], 0.30)]
-    for sysn in ("j1j2_02", "j1j2_05"):
+    for sysn in ("j1j2_02",):
         for _, r in E[(E.sys == sysn) & (E.src == "ppnqs")].iterrows():
             x = E[(E.sys == sysn) & (E.src == "exact") & np.isclose(E.kx, r.kx) & np.isclose(E.ky, r.ky)]
             if len(x): rows.append((sysn + "_4", x.omega.iloc[0], r.omega, np.nan,
                                     _sig0(os.path.join(H, "superres", "exact4", f"{sysn}_exact_signals.csv"), r.kx, r.ky)))
+    # J2 = 0.5: alpha = 8 x pair-product state, 4 tasks x 2000 = 8000 samples per channel (benchmarks/mps_pp/acc_j1j2_pp_n4),
+    # vs the exact time evolution of the exact ground state, same rank-2 fit on t <= 0.30
+    AJ = os.path.join(STUDY, "benchmarks/mps_pp", "acc_j1j2_pp_n4"); A = pd.read_csv(os.path.join(AJ, "acc_lines.csv"))
+    for k, q in K.items():
+        e = A[(A.route == "exact") & (A.k == k)].omega.iloc[0]; n = A[(A.route == "PP-NQS") & (A.k == k)].iloc[0]
+        rows.append(("j1j2_05_4", e, n.omega, n.sd, _sig0(os.path.join(AJ, "sig_exact.csv"), *q)))
     # 8x8 square: PP-NQS vs PP-QMC on the same W(t)
     B = pd.read_csv(os.path.join(H, "..", "heisenberg_sizes", "ppqmc8", "bands_compare.csv")); B = B[np.isclose(B.tJ, 1.2)]
     for _, n in B[B.method == "nqs"].iterrows():
@@ -220,10 +226,10 @@ def fig_accuracy():
     a.fill_between(xx, xx - 0.1, xx + 0.1, color=ps.GRID, alpha=0.6, lw=0, zorder=0); a.plot(xx, xx, color=ps.INK2, lw=0.8, zorder=1)
     for s_, (col, mk, lab) in ACC_STYLE.items():
         q = D[D.set == s_]
-        a.errorbar(q.ref, q.w, yerr=q.sd, fmt=mk, ms=4.2, color=col, mec="white", mew=0.4, elinewidth=0.8, label=lab, zorder=3)
-        b.errorbar(q.S, (q.w - q.ref).abs(), yerr=q.sd, fmt=mk, ms=4.2, color=col, mec="white", mew=0.4, elinewidth=0.8, zorder=3)
+        a.errorbar(q.ref, q.w, yerr=q.sd, fmt=mk, ms=4.2, color=col, mec="white", mew=0.4, elinewidth=0.8, zorder=3)
+        b.plot(q.S, (q.w - q.ref).abs(), mk, ms=4.2, color=col, mec="white", mew=0.4, label=lab, zorder=3)   # |difference|: no error bars (they belong to the full value, panel a)
     a.set_xlim(*lim); a.set_ylim(*lim); a.set_aspect("equal"); a.set_xlabel(r"reference line, $\omega\,/\,J$"); a.set_ylabel(r"PP-NQS line, $\omega\,/\,J$")
-    h_, l_ = a.get_legend_handles_labels(); b.legend(h_, l_, loc="upper right", fontsize=5.4, handletextpad=0.3, borderaxespad=0.3, framealpha=0.9)
+    b.legend( loc="upper right", fontsize=5.4, handletextpad=0.3, borderaxespad=0.3, framealpha=0.9)
     b.set_xscale("log"); b.axhline(0.1, color=ps.INK2, ls=":", lw=0.8); b.set_ylim(-0.1, 0.5)
     b.set_xlabel(r"static structure factor $S(\mathbf{k})=C(\mathbf{k},0)$"); b.set_ylabel(r"$|\omega-\omega_{\rm ref}|\,/\,J$")
     from matplotlib.ticker import FixedLocator, FixedFormatter, NullLocator

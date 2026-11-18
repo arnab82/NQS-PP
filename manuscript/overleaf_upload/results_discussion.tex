@@ -166,21 +166,22 @@ in progress (\cref{app:sys-j1j2-05}).
 \includegraphics[width=\linewidth]{main/fig_accuracy.pdf}
 \caption{Accuracy of the lowest line against references on the same cluster (rank 2, $t\le0.30$). (a) PP-NQS line against the
 reference: the exact time evolution of the exact ground state on 4$\times$4 (violet; same window and fit, on the signal averaged over
-the star of $\mathbf k$; square lattice: 16\,000 samples per time), PP-QMC on the same $W(t)$ on
-8$\times$8 (green), and the lowest exact Lanczos peak on 6$\times$6 \cite{FerrariBecca2018} (magenta). Shaded: $\pm0.1\,J$. (b) Deviation
-against the static structure factor $S(\mathbf k)$ at the same momentum; bars: bootstrap error of PP-NQS, combined with that of PP-QMC on
-8$\times$8 (not available for the 4$\times$4 $J_1$--$J_2$ runs).}
+the star of $\mathbf k$; 16\,000 samples per time on the square lattice, 8000 for $J_1$--$J_2$ at $J_2=0.5$), PP-QMC on the same $W(t)$ on
+8$\times$8 (green), and the lowest exact Lanczos peak on 6$\times$6 \cite{FerrariBecca2018} (magenta). Shaded: $\pm0.1\,J$. Bars: bootstrap error of PP-NQS, combined with that of PP-QMC on 8$\times$8 (not
+available for 4$\times$4 $J_1$--$J_2$ at $J_2=0.2$). (b) Absolute deviation against the static structure factor $S(\mathbf k)$ at the
+same momentum.}
 \label{fig:accuracy}
 \end{figure}
 \paragraph{Accuracy.} \Cref{fig:accuracy} collects every momentum, 31 in all, for which a reference exists on the same cluster: the exact
 dynamics of 4$\times$4 clusters, PP-QMC on the same operator on 8$\times$8, and exact Lanczos on 6$\times$6. Where $S(\mathbf k)\ge0.5$ the
-median deviation is 0.02\,$J$ and 88\,\% of the lines lie within 0.1\,$J$ of the reference; the largest deviations there, 0.10--0.14\,$J$,
-come from the frustrated states at $J_2=0.5$. On the 4$\times$4 square lattice, with 16\,000 samples per time, every line lies within
+median deviation is 0.015\,$J$ and 24 of the 25 lines lie within 0.1\,$J$ of the reference; the exception, 0.11\,$J$, is a 6$\times$6
+line of the frustrated state at $J_2=0.5$. On the 4$\times$4 square lattice, with 16\,000 samples per time, every line lies within
 0.023\,$J$ of the exact one. At the six momenta with $S(\mathbf k)<0.5$ the median deviation is 0.12\,$J$. The
 error is thus set mainly by the weight of the line: a weak line has a small signal relative to the sampling noise and is the first to be
-lost in the short window. The largest deviation, 0.45\,$J$ at $(\pi/2,0)$ of the 4$\times$4 $J_1$--$J_2$ model at $J_2=0.5$ ($S=0.26$), comes
-from the ground state, not from the propagation or the sampling: evolving the same NQS state exactly, without truncation, gives the same
-line (1.44\,$J$ against 1.90\,$J$). At a momentum this weak, the 1\,\% infidelity of that state carries a large share of the signal.
+lost in the short window. The largest deviation, 0.23(29)\,$J$ at $(\pi/2,0)$ of the 4$\times$4 $J_1$--$J_2$ model at $J_2=0.5$ ($S=0.26$), is within its
+sampling error; the same state evolved exactly, without truncation or sampling, is within 0.05\,$J$ of the exact line at every momentum
+(\cref{tab:4x4}). The ground state matters at such a momentum: an $\alpha=4$ RBM of similar energy but fidelity 0.990 misses this line by
+0.45\,$J$ even when evolved exactly, because its 1\,\% infidelity carries a large share of the weak signal.
 
 \begin{figure*}[t]
 \centering
@@ -214,7 +215,8 @@ lines, where $S(\mathbf k)$ is small, do not.
 the 8$\times$8 square lattice have $\langle S^2\rangle=0.49$, and the corresponding $J_1$--$J_2$ state on 8$\times$8 puts more than half of
 the weight at M at $\omega<0$. The 30$\times$30 TFIM state is flat in energy along a Jastrow direction while $S(\Gamma)$ is 22\,\% short.
 On 4$\times$4 at $J_2=0.5$, the C$_{4v}$ state with the better energy misses M by 0.12\,$J$ at $t\le0.35$, while a pair-product state
-0.4\,\% higher is within 0.02\,$J$. A state is therefore accepted only if $\langle S^2\rangle$, the variance and the weight at $\omega<0$
+0.4\,\% higher is within 0.02\,$J$; the $\alpha=8$ pair-product state ($+0.157\,\%$, fidelity 0.9975), whose sign structure matches the
+exact one, is within 0.05\,$J$ at every momentum. A state is therefore accepted only if $\langle S^2\rangle$, the variance and the weight at $\omega<0$
 pass as well and, where possible, its bands agree with an exact or QMC state at the production window.
 
 \paragraph{Sampling frustrated states.} On frustrated 8$\times$8 clusters a Metropolis chain can be trapped in an unphysical region of the
@@ -238,7 +240,7 @@ stays above 98\,\%.
 MPS as well (\cref{app:mps}). On 4$\times$4, where $D=256$ is exact and MPS samples are independent, neither route is clearly cheaper at
 equal accuracy. The 8$\times$8 torus decides the question. DMRG at $D=2000$ is $+0.46\,\%$ above QMC after 252 core-hours, an energy the
 NQS reaches after 45, and the $+0.16\,\%$ of the trained NQS would need $D\approx1.2\times10^4$. At $D=2000$ one MPS sample costs
-2--$3\times10^4$ times an NQS sample on the same operator, about 680 core-hours to $t=0.30$ against 99 core-seconds (measured with 64
+2--$3\times10^4$ times an NQS sample on the same operator, 685 core-hours to $t=0.30$ against 99 core-seconds (measured with 64
 samples per step on a random 2\,\% of the string groups). The number of samples is set by $\Var K_j\le1$, not by the size of the Hilbert
 space: the 8$\times$8 bands use $6\times10^5$ samples per time, a fraction $3\times10^{-13}$ of the $S^z=0$ sector, for line errors of
 0.003--0.05\,$J$. The same errors from an MPS, which needs a few times fewer samples, would cost of order $10^8$ core-hours, against

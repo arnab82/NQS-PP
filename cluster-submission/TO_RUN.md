@@ -169,5 +169,69 @@ exact dimer, PP-QMC). See `NQS-PP-10x10-package-2026-11-12/README.md`.
 - PP-MPS 8x8 timing 12952865 (D = 2000, log logs/mpspp_timing_12952865_1.out): core-s per sample, both channels, 2 % of groups timed:
   t=0.05 5.1e3, 0.10 3.2e4, 0.15 1.24e5, 0.20 3.37e5 (93 core-h); 1.5-1.65 core-s per string group, so ~360 core-h/sample at t=0.30,
   ~900 at 0.40; 2-3e4 x PP-NQS. Transcribed to PP-NQS-cluster-results/incoming_20261117/dmrg_8x8_quartz/contract/mps_timing_12952865.csv;
-  in fig_cost_8x8 (b) and the appendix. Keep the job for t = 0.25/0.30 (add rows to the csv). Full run 12958149 (16 x 64 samples to
+  in fig_cost_8x8 (b) and the appendix. t = 0.25 added 2026-11-18 (6.325e5 core-s, 1.56 core-s/group, 2.3e4 x NQS; text now 650 core-h to t = 0.30). t = 0.30 still to come (add row). Full run 12958149 (16 x 64 samples to
   t = 0.30, ~44 000 core-h per task) cannot finish: recommended scancel (user's call).
+
+**2026-11-18 ~02:00 — 8×8 J1–J2 J2 = 0.5 stage 2 (t ≤ 0.50) also on Big Red** (Big Red back up; same W(t) on shared slate/scratch;
+pp_nqs_fused.jl + pauli_w_io.jl md5-identical to Quartz): xtx 9076391_[501-580], ztz 9076392_[501-580], post 9076393;
+N_SAMPLES=100, CHUNK_MEM=240G, 48 h. Quartz stage-2 task 12952967_301 uses 187 GiB at ~4 h (sstat), so 240G may or may not hold
+at t = 0.50. USER RULE: nothing on Big Red is cancelled from now on. If Big Red tasks pass t = 0.50 → scancel pending Quartz
+12952967 tasks; if they OOM → Quartz carries stage 2. ztz needs all 6 `_p<i>of6_t10` parts (part 6 = Quartz 12907088, still
+running): w_part_files errors on an incomplete set, so an early ztz task stops at t = 0.50 after saving t ≤ 0.45 (resume skips done t).
+Big Red DMRG 9067634 cancelled (done on Quartz).
+
+**2026-11-18 02:20 — extra 8×8 J2 = 0.5 samples, tiered by t (memory ∝ largest step)** — all in `c8l4_pp_sp1112gf`, 500 samples/task
+unless noted. Big Red: t ≤ 0.20 801-960 (60G), t ≤ 0.25 761-800,961-1000 (120G), t ≤ 0.30 601-760 (200G; t ≤ 0.30 task measured
+192 GB MaxRSS, 9069822_1) — acceptance not confirmed; t ≤ 0.40 125-204 (240G) and t ≤ 0.50 205-284 (100 samples, 240G) REJECTED by
+QOSMaxSubmitJobPerUserLimit → resubmit when room (reminder 10:23). Quartz: t ≤ 0.40 421-500 (480G) and t ≤ 0.50 ztz-only 301-420
+(200 samples, 480G) not yet submitted (wrong directory). Array IDs must be ≤ 1000 (1101+ rejected). IDs with results so far: 1-24,
+101-124 (partial), 301-302.
+
+**2026-11-18 09:20 — Big Red squeue check (tiers):** ACCEPTED t ≤ 0.20 xtx 9076516_[801-960], ztz 9076517_[801-960], post 9076518;
+t ≤ 0.30 xtx 9076519_[601-760], ztz 9076520_[601-760], post 9076521. t ≤ 0.25 (761-800,961-1000) NOT in queue → rejected (QOS);
+moved to Quartz together with t ≤ 0.40 421-500 and ztz t ≤ 0.50 301-420. Big Red holds ≈ 950 tasks (144 R + ≈ 800 PD), so Big Red
+t ≤ 0.40 125-204 / t ≤ 0.50 205-284 still wait for room. Stage 2: 9076391_501-502 and 9076392_501 running.
+
+**2026-11-18 ~09:50 — Quartz:** MPS accuracy run 12958149 cancelled by user (infeasible, 685 core-h/sample to t = 0.30). Timing job 12952865 COMPLETED (t = 0.30: 1.33e6 core-s/sample).
+
+**2026-11-18 — TDVP-NQS 8×8 (appendix "PP-NQS versus a fully variational treatment", fig_tdvp_8x8):** seed 1 of both drivers done
+(Quartz 12935722 tdvp, 12935723 schmitt; analysis paper/tdvp_8x8_quartz/tdvp_vs_pp.py). TO RUN: seeds 2 and 3, both drivers
+(4 jobs, ~30 h each, 64 cores, 200G) for the TDVP run-to-run error bar — first copy the updated benchmarks/cluster_tdvp_8x8/tdvp_corr.py
+(output name now carries _s<seed> for seed ≠ 1; the old one would overwrite seed 1). Optional: DRIVERS=schmitt NSAMPLES=16384
+TIME=96:00:00 (is the TDVP error sampling-limited?). W(t) propagation cost for the text: 1405 s/channel to t = 0.30 (heis8-singlet
+cutoff logs, prop column) — no run needed.
+
+**2026-11-18 ~11:20 — 8×8 J2 = 0.45 extra samples CANCELLED on Big Red (user's explicit call, exception to the no-cancel rule):**
+pc_xtx (9069826, 17 running) and pc_ztz (9069828, 13 running) of j1j2-projected/8x8_J20.45/c8l4_pp_sp1114gf/dyn_cut1e-6_w10, plus
+their post jobs. Completed time steps stay in the per-task CSVs. RESUBMIT around 2026-11-22 (reminder c6d14bca, session-only): new IDs
+not overlapping the used ones, tiered by t as for J2 = 0.5, J2S=0.45 RUN_TAG=pp_sp1114gf.
+
+**2026-11-18 ~11:30 — Big Red:** J2 = 0.5 t ≤ 0.25 (120G, 16 h, 500 samples) submitted: xtx 9080400_[761-785], ztz 9080401_[761-785], post 9080402. J2 = 0.45 arrays 9069826/9069828 + posts 9069827/9069829 cancelled (CG). Old CG 9036342, 9038675, 9067634 stuck in completing since morning (nodes nid0479/0480/0408; admin issue). Still to submit: 0.25 786-800,961-1000; 0.40 125-204; 0.50 205-284 (Big Red); Quartz 421-500 (0.40) and ztz 301-420 (0.50).
+**2026-11-18 ~11:40 — Big Red:** J2 = 0.5 t ≤ 0.25 more: xtx 9080563_[786-800], ztz 9080564_[786-800], post 9080565. Left for t ≤ 0.25: 961-1000.
+
+**Paper priority list (2026-11-18):** 1. 8×8 J2 = 0.5 X/M (t ≤ 0.50, ≥ 100k samples). 2. PP-QMC vs PP-NQS 8×8 more QMC samples. 3. Square 10×10 + 16×16. 4. TDVP-NQS vs PP-NQS 8×8 (appendix + fig_tdvp_8x8 done): run seeds 2 and 3 of both drivers on Quartz for the TDVP error bar, then update the figure and remove the \tov.
+
+**2026-11-18 ~12:30 — analysis of incoming_20261118:**
+- 8×8 J2 = 0.5: unfiltered sp1112 (24 xtx / 23 ztz to t = 0.30) and filtered sp1112gf (19 / 25) agree (rms z 0.5–1.1) → pooled
+  (protocol_bands/run_j1j2_05_8_pooled.py, out/j1j2_05_8p_*). t ≤ 0.30: X 1.28(9) (was 1.38(7)), (π,3π/4) 0.568(40), M bimodal
+  (central 0.25, bootstrap median 0.46, IQR 0.27–0.76; 65 % of replicas < 0.6) — M NOT resolved; needs t ≥ 0.35–0.40 data.
+  Stage-2 tasks (Quartz 301–303) have reached t = 0.30 only.
+- PP-QMC vs PP-NQS 8×8 to t ≤ 0.40 (heisenberg_sizes/ppqmc8_t040.py; QMC 39.5k xtx / 29.5k ztz reaching 0.40): lines with S ≥ 0.5
+  agree within median 0.05 J, max 0.10 J at t ≤ 0.40 (0.22 J at t ≤ 0.30 with the same tasks); rms z 1.64; M 0.16 vs 0.16.
+- 10×10 J2 = 0.5 training (Big Red): c8l4_pp it 2474 E/N −0.49643 (S·S, training est.) = +0.24 % vs Nomura–Imada −0.497629,
+  ⟨S²⟩ 0.01; c8l4_pp_sp it 1706 +0.40 %; c8l4 (no pp) +1.97 %, ⟨S²⟩ 0.25. Independent check pending.
+
+**2026-11-18 ~13:00 — user: PP-QMC is appendix-only, no more cluster time for it; priority now 10×10 J1–J2 J2 = 0.5 contractions.** Plan: propagate W(t) on Quartz now (state-independent): RUN_TAG=pp J2S=0.5 RUNS="10:2e-6:10:0.4" PROP_MEM=480G PROP_TIME=96:00:00 STAGE=prop (w10 for J2 ≥ 0.45; 2e-6 so the 480 GB node reaches t ≈ 0.35; maxterms 1.36e9). Contract the c8l4_pp state (+0.24 % training) once it is .done and its check passes; t ≤ 0.25 tier on Big Red, t ≤ 0.30/0.35 on Quartz. Cancel pending Quartz PP-QMC (12943005/06, post 12943007); Big Red PP-QMC 9068701/02 left running (no-cancel rule).
+
+**2026-11-18 ~14:00 — 10×10 J1–J2 J2 = 0.5 dynamics, state c8l4_pp1118 (snapshot of c8l4_pp at it 2474, local check 4k samples
++0.223 %, ⟨S²⟩ 0.03; 100k check running locally), 2e-6 + w10, small-memory plan on BOTH clusters (shared /N/slate, /N/scratch):**
+- A: STAGE="prop contract" RUNS="10:2e-6:10:0.2" PROP_MEM=64G + tier-1 contraction t ≤ 0.20 (32 CPUs, 48G, 250 samples/task):
+  Big Red ARRAY=1-15, Quartz ARRAY=201-240. Duplicate propagation on both; when one writes DONE, cancel the Quartz one (Quartz only).
+- B: split W(0.20) (START_STEP=4) into 16 parts per channel → t = 0.30, 64G each (pps_*_10x10_05_p*of16).
+- C: tier-2 contraction t ≤ 0.30 after all 32 part files exist: Big Red ARRAY=101-180, Quartz ARRAY=301-380, 125 samples, 64G, 32 CPUs.
+
+**2026-11-18 — 10×10 J2 = 0.5 c8l4_pp1118 independent check (Mac, 100k samples, S² on 20k, seed 11): E/N −1.985731(77) Pauli = +0.240 % vs Nomura–Imada (robust +0.241/+0.243 %), var/N 0.060, ⟨S²⟩ 0.0185(22). PASSES (ΔE < 1 %, ⟨S²⟩ < 0.05).** File: incoming_20261118/states_10x10/c8l4_pp1118/check_local_100k.txt
+**2026-11-18 ~14:30 — Big Red 10×10 Step A:** prop xtx 9081004 (64G, to t = 0.20) submitted; its contraction array 1-15 REJECTED (QOSMaxSubmitJobPerUserLimit) and the script stopped before ztz. Next: ztz prop alone on Big Red; full Step A on Quartz (ARRAY=201-240).
+**Big Red 10×10 props:** xtx 9081004, ztz 9081112 (64G, t ≤ 0.20). 10×10 training jobs 8962889/8962893 cancelled by user (dead after Slurm I/O error) → checks jc_10 8962890/8962894 now pending.
+**Big Red 10×10 t ≤ 0.20 contraction:** xtx 9081143_[1-40] (after 9081004), 250 samples, 32 CPUs 48G; ztz array REJECTED (job limit, CG still counted) → resubmit OBSERVABLES=ztz ARRAY=1-40 when room.
+**10×10 bundle for other machines/clusters:** ~/arnab/workspace/PP-Dynamics/NQS-PP-results/j1j2-10x10-J20.5/bundle_10x10_pp1118.zip (package, state c8l4_pp1118, W(t ≤ 0.20) both channels, run_machine2.sh, submit_cluster.sh). Task-id ranges: Mac 9001–9499, second machine 9501–19999, outside cluster 20001+.

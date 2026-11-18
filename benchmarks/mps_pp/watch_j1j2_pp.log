@@ -1,1 +1,46 @@
 complete: nqs_corr_xtx_j1j2_t1_s1.csv
+complete: nqs_corr_ztz_j1j2_t1_s1.csv
+== analysis with 1 task(s) per channel (2000 samples):
+  PP-NQS    |C - exact| max 0.0364 median 0.0117 | |C - PP×exact| median 0.0112, median σ 0.0164, rms(Δ/σ) 0.95
+
+lowest line (J), rank-2 PSD-Prony, t <= 0.30:
+  (π/2,0)    exact 1.900  PP×exact 1.932  PP-NQS 2.309(0.182)
+  X          exact 1.220  PP×exact 1.208  PP-NQS 1.260(0.141)
+  (π/2,π/2)  exact 1.946  PP×exact 1.957  PP-NQS 2.080(0.131)
+  (π,π/2)    exact 1.159  PP×exact 1.147  PP-NQS 1.152(0.031)
+  M          exact 0.877  PP×exact 0.872  PP-NQS 0.914(0.010)
+  PP-NQS: max |ω - exact| 0.409 J, max |ω - PP×exact| 0.377 J
+complete: nqs_corr_xtx_j1j2_t1_s2.csv
+complete: nqs_corr_ztz_j1j2_t1_s2.csv
+complete: nqs_corr_xtx_j1j2_t1_s3.csv
+complete: nqs_corr_ztz_j1j2_t1_s3.csv
+complete: nqs_corr_xtx_j1j2_t1_s4.csv
+complete: nqs_corr_ztz_j1j2_t1_s4.csv
+== analysis with 4 task(s) per channel (8000 samples):
+  PP-NQS    |C - exact| max 0.0201 median 0.0048 | |C - PP×exact| median 0.0048, median σ 0.0088, rms(Δ/σ) 0.82
+
+lowest line (J), rank-2 PSD-Prony, t <= 0.30:
+  (π/2,0)    exact 1.900  PP×exact 1.932  PP-NQS 2.128(0.290)
+  X          exact 1.220  PP×exact 1.208  PP-NQS 1.209(0.101)
+  (π/2,π/2)  exact 1.946  PP×exact 1.957  PP-NQS 1.863(0.216)
+  (π,π/2)    exact 1.159  PP×exact 1.147  PP-NQS 1.161(0.009)
+  M          exact 0.877  PP×exact 0.872  PP-NQS 0.866(0.008)
+  PP-NQS: max |ω - exact| 0.228 J, max |ω - PP×exact| 0.196 J
+complete: nqs_corr_xtx_j1j2_t1_s5.csv
+complete: nqs_corr_ztz_j1j2_t1_s5.csv
+complete: nqs_corr_xtx_j1j2_t1_s6.csv
+complete: nqs_corr_ztz_j1j2_t1_s6.csv
+complete: nqs_corr_xtx_j1j2_t1_s7.csv
+complete: nqs_corr_ztz_j1j2_t1_s7.csv
+complete: nqs_corr_xtx_j1j2_t1_s8.csv
+complete: nqs_corr_ztz_j1j2_t1_s8.csv
+== analysis with 8 task(s) per channel (16000 samples):
+  PP-NQS    |C - exact| max 0.0134 median 0.0032 | |C - PP×exact| median 0.0030, median σ 0.0064, rms(Δ/σ) 0.88
+
+lowest line (J), rank-2 PSD-Prony, t <= 0.30:
+  (π/2,0)    exact 1.900  PP×exact 1.932  PP-NQS 2.237(0.183)
+  X          exact 1.220  PP×exact 1.208  PP-NQS 1.239(0.030)
+  (π/2,π/2)  exact 1.946  PP×exact 1.957  PP-NQS 1.864(0.156)
+  (π,π/2)    exact 1.159  PP×exact 1.147  PP-NQS 1.152(0.007)
+  M          exact 0.877  PP×exact 0.872  PP-NQS 0.865(0.008)
+  PP-NQS: max |ω - exact| 0.337 J, max |ω - PP×exact| 0.305 J

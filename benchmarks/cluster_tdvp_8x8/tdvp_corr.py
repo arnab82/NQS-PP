@@ -34,7 +34,7 @@ gs_iters = int(sys.argv[9]) if len(sys.argv) > 9 else 600
 seed = int(sys.argv[10]) if len(sys.argv) > 10 else 1
 FULL = ns == 0
 N = L * L; c = 0                                   # source site (0-based)
-tag = f"out_L{L}_J2{J2}_dt{dt}_ns{ns}_{os.environ.get('DRIVER', 'tdvp').lower()}"
+tag = f"out_L{L}_J2{J2}_dt{dt}_ns{ns}_{os.environ.get('DRIVER', 'tdvp').lower()}" + (f"_s{seed}" if seed != 1 else "")   # seed 1 keeps the old name
 g = nk.graph.Square(L, max_neighbor_order=2, pbc=True) if J2 != 0 else nk.graph.Square(L, pbc=True)
 hi = nk.hilbert.Spin(s=0.5, N=N, total_sz=0)
 H = nk.operator.Heisenberg(hi, g, J=[1.0, J2] if J2 != 0 else 1.0, sign_rule=[True, False] if J2 != 0 else True)

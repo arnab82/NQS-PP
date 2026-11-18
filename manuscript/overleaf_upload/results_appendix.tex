@@ -171,6 +171,7 @@ system & state & $\Delta E/|E|$ & $\langle S^2\rangle$ & fidelity & lowest lines
 \midrule
 $J_1$--$J_2$, $J_2=0.5$ & C$_{4v}$, complex $\alpha=4$ & +0.28\,\% & 0.007 & 0.990 & $\le0.01\,J$ ($t\le1$; except $(\pi/2,0)$) \\
 $J_1$--$J_2$, $J_2=0.5$ & C$_{4v}$ RBM $\times$ pair product, $\alpha=4$ & +0.68\,\% & 0.036 & 0.990 & M, X within 0.02\,$J$ ($t\le0.35$) \\
+$J_1$--$J_2$, $J_2=0.5$ & C$_{4v}$ RBM $\times$ pair product, $\alpha=8$ & +0.157\,\% & 0.004 & 0.9975 & $\le0.05\,J$, all $\mathbf k$ ($t\le0.30$) \\
 triangular & C$_{6v}$, complex $\alpha=4$ & +0.10\,\% & 0.004 & 0.998 & $\le0.013\,J$, all $\mathbf k$ \\
 triangular & plain complex $\alpha=8$ & +3.04\,\% & 0.065 & 0.394 & --- \\
 S--S, $J'=0.63$ & C$_{2v}$, $\alpha=4$, dimer prior & +0.008\,\% & 0.000 & 0.9995 & $\le0.007\,J$ ($t\le1$); 0.016\,$J$ ($t\le0.3$) \\
@@ -821,6 +822,64 @@ replicas of the four tasks. 4$\times$4 reference: exact evolution of the exact g
 \label{tab:app-conv}
 \end{table*}
 
+\emph{Ansatz, symmetry and sign structure.} \Cref{tab:app-ansatz} collects the states of the 16- and 36-site checks, evaluated
+exactly on the full basis where possible, by the ingredient added. Point-group projection is the largest single step on the
+triangular lattice ($+3.0$ to $+0.10\,\%$, fidelity 0.39 to 0.998) and the full space group (p4g with glides) halves the error at
+Shastry--Sutherland 0.72. At $J_1$--$J_2$ $J_2=0.5$ projection alone fails beyond 16 sites, and the pair product is what makes the
+6$\times$6 state usable. On 4$\times$4 the exact ground state at $J_2=0.5$ departs from the Marshall sign rule: its Marshall overlap
+$\langle s\rangle_M=|\sum_\sigma|\psi(\sigma)|\,\psi(\sigma)M(\sigma)|/\sum_\sigma|\psi(\sigma)|^2$, with $M(\sigma)=(-1)^{N_\uparrow^A}$, is 0.9745.
+The $\alpha=8$ pair-product state, trained without a Marshall prior, reproduces it (0.9771), while the $\alpha=4$ RBM, at a similar
+energy, is closer to the Marshall rule than the ground state (0.9933); this is the state that misses the line at $(\pi/2,0)$ by
+0.45\,$J$, and the $\alpha=8$ pair-product state, evolved exactly, places every line within 0.05\,$J$ (\cref{tab:4x4}); sampled with
+8000 samples per time it gives the 4$\times$4 $J_2=0.5$ points of \cref{fig:accuracy}.
+The energy and $\langle S^2\rangle$ differ little between the two; the sign structure and the fidelity do. The 6$\times$6 state of the
+bands departs from the Marshall rule by the same amount, $\langle s\rangle_M=0.979(1)$ sampled from $|\psi|^2$ (the sampled estimate
+reproduces the exact 4$\times$4 values, 0.978(1) and 0.9934(5) against 0.9771 and 0.9933).
+\Cref{fig:app-marshall} shows where the difference sits: the exact ground state puts 1.27\,\% of its weight on configurations
+whose sign is opposite to the Marshall sign, the $\alpha=8$ pair-product state 1.14\,\%, its 6$\times$6 counterpart 1.05(5)\,\%, and the
+$\alpha=4$ RBM only 0.33\,\%. The phases of the trained states are concentrated at 0 and $\pi$, as for the real ground state, with
+less than $10^{-3}$ of the weight in between.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_marshall.pdf}
+\caption{Sign structure of the $J_1$--$J_2$ states at $J_2=0.5$ relative to the Marshall sign $M(\sigma)=(-1)^{N_\uparrow^A}$. (a)
+Distribution of $|\arg\psi(\sigma)-\arg M(\sigma)|$ weighted by $|\psi(\sigma)|^2$ (global phase removed): exact ground state and two
+trained states on 4$\times$4, evaluated on the full basis, and the 6$\times$6 state of the bands, sampled (40\,000 samples). (b)
+Weight with the sign opposite to the Marshall sign, $W(|\phi|>\pi/2)$; bar: standard error over 20 blocks of samples. The state
+that reproduces this weight also reproduces the dynamics (\cref{tab:app-ansatz}).}
+\label{fig:app-marshall}
+\end{figure}
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c c c c c@{}}
+\toprule
+cluster & ansatz (complex RBM, spin penalty $\lambda=4$) & $\Delta E/|E|$ & $\Var E/N$ & $\langle S^2\rangle$ & fidelity & $\langle s\rangle_M$ \\
+\midrule
+triangular 4$\times$4 & $\alpha=8$, no projection & $+3.04\,\%$ & -- & 0.065 & 0.394 & -- \\
+ & $\alpha=4$, C$_{6v}$ & $+0.10\,\%$ & -- & 0.004 & 0.998 & -- \\
+\midrule
+S--S 4$\times$4, $J'=0.72$ & $\alpha=4$, C$_{2v}$ & $+0.15\,\%$ & -- & -- & -- & -- \\
+ & $\alpha=4$, p4g, bond moves & $+0.07\,\%$ & -- & 0.003 & 0.9966 & -- \\
+\midrule
+$J_1$--$J_2$ 4$\times$4, $J_2=0.5$ & $\alpha=8$, no projection & $+0.72\,\%$ & -- & -- & -- & -- \\
+ & $\alpha=4$, C$_{4v}$ & $+0.284\,\%$ & 0.091 & 0.0069 & 0.9903 & 0.9933 \\
+ & $\alpha=4$, C$_{4v}$ $\times$ pair product & $+0.683\,\%$ & 0.443 & 0.0357 & 0.9901 & -- \\
+ & $\alpha=4$, C$_{4v}$ $\times$ pair product $\times$ spin parity & $+0.319\,\%$ & 0.162 & 0.0142 & 0.9929 & -- \\
+ & $\alpha=8$, C$_{4v}$ $\times$ pair product & $+0.157\,\%$ & 0.082 & 0.0037 & 0.9975 & 0.9771 \\
+ & exact ground state & 0 & 0 & 0 & 1 & 0.9745 \\
+\midrule
+$J_1$--$J_2$ 6$\times$6, $J_2=0.5$ & $\alpha=8$, C$_{4v}$ & $+6.6\,\%$ (check) & 68 & -- & -- & -- \\
+ & $\alpha=8$, C$_{4v}$ $\times$ pair product & $+0.170\,\%$ & 0.039 & 0.0030 & -- & 0.979(1) \\
+\bottomrule
+\end{tabular}
+\caption{Ansatz, symmetry and sign structure on the clusters with exact references. 4$\times$4 $J_1$--$J_2$ rows with a variance:
+exact evaluation on the full $2^{16}$ basis; other rows (and $\langle s\rangle_M$ on 6$\times$6, 40\,000 samples): independent sampled checks (triangular and Shastry--Sutherland on 16 sites,
+6$\times$6 against \cite{SchulzZimanPoilblanc1996}). $\langle s\rangle_M$: overlap with the Marshall sign, defined in the text
+(1 for a state that obeys the Marshall rule). Pair products are trained without a Marshall prior. --: not evaluated.}
+\label{tab:app-ansatz}
+\end{table*}
+
 %==============================================================================
 \section{Reference and comparison methods}
 \label{app:methods}
@@ -968,9 +1027,60 @@ the variance bound $\Var K_j\le1$ predicts, and reduced by more samples.
 \end{itemize}
 \emph{Cost on 4$\times$4.} TDVP: 8.7\,s per RK4 step with exact sums (352 parameters), 8.9\,s with 2000 samples; 60 steps to
 $t=0.30$, about 9\,min, after 4.5--18\,min of ground-state training. PP-NQS: propagation 1.8\,min per channel (once for all states),
-contraction 9--14\,min per channel for 2000 samples at each of 7 times on 4 threads. At 8$\times$8 the TDVP cost per step grows with the
-number of parameters and samples while the PP-NQS cost grows with the number of strings; the 8$\times$8 runs of both are
-\tov[: cluster, TDVP 8$\times$8 with the NetKet TDVP and TDVPSchmitt drivers].
+contraction 9--14\,min per channel for 2000 samples at each of 7 times on 4 threads.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tdvp_8x8.pdf}
+\caption{TDVP-NQS against PP-NQS on the 8$\times$8 square Heisenberg torus, $zz$ channel, $t\le0.30$. Reference: PP-QMC, the same
+stored $W(t)$ ($10^{-6}$, $w_{\max}=8$) contracted with a valence-bond QMC ground state (200\,000 samples); PP-NQS: the same $W(t)$ with
+the C$_{4v}$ RBM ($\alpha=8$, 190\,000 samples); TDVP-NQS: NetKet TDVP and its signal-to-noise regularised version
+\cite{SchmittHeyl2020}, 4096 samples, one run each from the same seed. (a) $\mathrm{Re}\,C^{zz}(\mathbf k,t)$ at M, X and
+$(\pi/2,\pi/2)$, normalised by the PP-QMC $S^{zz}(\mathbf k)$; bars: bootstrap error. (b) Deviation from PP-QMC, root mean square over
+the 64 sites; dotted: the combined statistical error of PP-NQS and PP-QMC. (c) Energy of the TDVP state, which the exact evolution
+conserves. (d) Lowest line along $\Gamma$--X--M--$\Gamma$ (rank 2, $t\le0.30$, $zz$ only). (e) Cumulative core-hours of the dynamics
+to time $t$: TDVP (64 cores allocated) and the PP-NQS contraction for 190\,000 and 4096 samples; the propagation of $W(t)$, 23\,min on
+one node per channel and shared by all samples and states, is not included.}
+\label{fig:app-tdvp8}
+\end{figure*}
+\emph{8$\times$8.} We ran TDVP-NQS on the 8$\times$8 torus with NetKet: a C$_{4v}$-projected complex RBM with $\alpha=8$ (512
+parameters, the PP-NQS ansatz class) trained by SR for 1000 iterations with 4096 samples ($E/N=-2.6932$, training estimate), then
+$Z_c\ket{\psi_0}$ with a non-symmetric RBM ($\alpha_x=1$) added, 4736 parameters, evolved by RK4 ($dt=0.005$, 4096 samples, diagonal
+shift $10^{-4}$) with two drivers, the standard TDVP and the signal-to-noise regularised one of Schmitt and Heyl
+\cite{SchmittHeyl2020}, and $C^{zz}_j(t)$ read from \cref{eq:tdvp-overlap}. TDVP measured the $zz$ channel only, so all methods are
+compared on $zz$ (\cref{fig:app-tdvp8}); the reference is PP-QMC, which shares the truncation of $W(t)$ with PP-NQS but not its ground
+state. TDVP gives a reasonable band, but:
+\begin{itemize}
+\item \emph{Accuracy.} The lowest lines of TDVP lie a median 0.15\,$J$ (maximum 0.29\,$J$) from PP-QMC, those of the regularised driver
+0.13\,$J$ (0.19\,$J$), those of PP-NQS 0.04\,$J$ (0.13\,$J$). TDVP places the zone boundary near X 0.2--0.3\,$J$ high and M at 0.29
+and 0.26\,$J$ against 0.18\,$J$. Per site, TDVP deviates by 0.012--0.024 at $t=0.05$--0.30, PP-NQS by 0.003 to $t=0.15$ and 0.009--0.014
+at $t=0.20$--0.30, where the PP-NQS and PP-QMC ground states differ.
+\item \emph{The error is not measured inside a run.} The two drivers start from the same state and seed and differ from each other by
+0.017--0.034 per site and by up to 0.29\,$J$ in a line ($(\pi/2,\pi/2)$: 2.69 against 2.40\,$J$); the result depends on the
+regulariser. A single trajectory has no error bar; one needs repeated runs of 700 core-hours each \tov[: seeds 2 and 3 of both drivers].
+The overlap estimator is noisy already at $t=0$ (0.043 per site; nearest neighbour $-0.415$ against $-0.448$ from PP-QMC and $-0.449$
+from the TDVP state's own energy), and the conserved energy drifts by 0.1--0.24\,\%.
+\item \emph{Cost.} The TDVP evolution took 12.2\,h (regularised: 10.9\,h) on 64 cores, 780 (695) core-hours, with on average 29 of
+the 64 cores busy, after 17\,h of ground-state training. The PP-NQS contraction costs 20 core-seconds per sample to $t=0.30$ ($zz$): 23
+core-hours for the same 4096 samples, 1070 for the 190\,000 of the figure; the propagation, 1400\,s per channel on one node, is done
+once for all samples and states. At equal cost, PP-NQS has about 35 times the samples, a 6 times smaller statistical error.
+\end{itemize}
+The two methods also scale differently. The PP-NQS cost per sample follows the number of string groups, which doubles per step near
+$t=0.30$, so its 190\,000-sample run reaches the TDVP cost at $t\approx0.28$ (\cref{fig:app-tdvp8}e): PP-NQS is a short-time method,
+and the lines come from the short-time signal (\cref{app:extract}). The TDVP cost per step is constant in time but grows with the number of
+parameters and samples, and the evolving state breaks translation symmetry, so the parameter count grows with $N$; the string groups
+are set by the light cone of $W(t)$, not by $N$.
+
+\emph{Why PP-NQS.} TDVP-NQS is a viable alternative at 8$\times$8 and short times, and it can in principle run longer. We use PP-NQS
+because its errors are separate and each is controlled: the truncation of $W(t)$ by the cutoff and weight cap, with the norm as a monitor
+(\cref{app:window}); the sampling by independent samples at every time, with bootstrap errors that fall as $1/\sqrt{N_s}$ under the bound
+$\Var K_j\le1$; and the ground state by independent checks of energy, $\langle S^2\rangle$ and, on small clusters, fidelity and sign
+structure. In TDVP the restriction of the ansatz, the noise of the QGT solve and the regulariser enter the same trajectory, and on
+4$\times$4 the error grows in time even with exact sums and grows sevenfold with frustration (above). The stored $W(t)$ is also
+independent of the state: the same operator contracted with a QMC state (PP-QMC), an MPS (PP-MPS) or the exact vector isolates the
+ground-state error, as on 4$\times$4 at $J_2=0.5$ (\cref{tab:4x4}), and one operator gives all sites, while TDVP needs one evolution
+per perturbation and per channel. The samples are independent, so the contraction runs on hundreds of tasks at once, whereas TDVP
+proceeds step by step on one node.
 
 %==============================================================================
 \section{PP-NQS versus a DMRG ground state with sampled MPS (PP-MPS)}
@@ -997,9 +1107,10 @@ $t$ as the number of string groups does; the NQS cost per group grows faster, so
 On the 8$\times$8 torus, with the $D=2000$ ground state of the next item and the same stored $W(t)$ (\cref{fig:app-cost}b; both channels,
 timed at every step with 64 perfect samples, one per thread, on a random 2\,\% of the string groups and scaled to all groups;
 the work per sample hardly depends on the configuration), one MPS sample costs $5.1\times10^3$ core-seconds at $t=0.05$ and
-$3.4\times10^5$ (93 core-hours) at $t=0.20$, 1.9--2.4$\times10^4$ times the NQS sample. The MPS cost per string group is constant,
-1.5--1.65 core-seconds, so the cost follows the number of groups: about 360 core-hours per sample at $t=0.30$ and 900 at $t=0.40$,
-still $2.6\times10^4$ times the NQS.
+$3.4\times10^5$ (93 core-hours) at $t=0.20$, $6.3\times10^5$ (176 core-hours) at $t=0.25$ and $1.3\times10^6$ (371 core-hours) at
+$t=0.30$, 1.9--2.6$\times10^4$ times the NQS sample; carried through all steps to $t=0.30$, one MPS sample costs 685 core-hours against
+99 core-seconds for the NQS. The MPS cost per string group is nearly constant, 1.45--1.71 core-seconds, so the cost follows the number
+of groups: about 930 core-hours per sample at $t=0.40$, $2.7\times10^4$ times the NQS.
 \item \emph{Number of samples.} Perfect sampling gives independent configurations, a Markov chain does not: for the same error the NQS
 needs $2\tau_{\rm int}$ times more samples (\cref{fig:app-mps}b). Measured with the production sampler, $2\tau_{\rm int}\approx1$ for the
 local energy, 1.2--1.7 for $S(X)$, and 2.4--4.9 for $S(M)$, the slowest (staggered) mode, largest on the frustrated 6$\times$6 state
@@ -1018,9 +1129,9 @@ ground state that the MPS needs on the torus (next item), not from the cost of a
 reach. The number of samples a result needs is set by the variance of the estimator, $\Var K_j\le1$, not by the size of the
 Hilbert space: the production 8$\times$8 square-lattice bands use 5.5--6.4$\times10^5$ samples per time (a fraction $3\times10^{-13}$ of the
 $S^z=0$ sector) and give line errors of 0.003\,$J$ at M and 0.01--0.05\,$J$ elsewhere, which fall as $N_s^{-1/2}$. Independent MPS samples
-need $2\tau_{\rm int}$ times fewer, so about $2$--$5\times10^5$ for the same errors; at about 680 core-hours per sample carried to
+need $2\tau_{\rm int}$ times fewer, so about $2$--$5\times10^5$ for the same errors; at 685 core-hours per sample carried to
 $t=0.30$, that is of order $10^8$ core-hours, against $1.5\times10^4$ for the NQS contraction (99 core-seconds per sample to $t=0.30$). Even $10^4$ samples, enough only for M (error
-$\approx0.02\,J$), would cost $7\times10^6$ core-hours.
+$\approx0.02\,J$), would cost $6.8\times10^6$ core-hours.
 \item \emph{Ground state on the torus.} The clusters are periodic in both directions. An MPS orders the sites along a line, so the
 periodic bonds become long-range in that order and the cut through the torus is twice as long as on a cylinder; the entanglement an MPS
 must carry, and with it $D$, grows accordingly, and $U(1)$ symmetry reduces the cost per $D$ but not the $D$ required. Already the
@@ -1043,9 +1154,9 @@ core-hours, 5.6 times more); star: the final NQS,
 $+0.16\,\%$ (378 core-hours). Dashed, ending at the square: DMRG extrapolated to $+0.16\,\%$ ($D\approx1.2\times10^4$), placed at 2\,400 core-hours
 (time per stage $\propto D^{1.7}$, as measured); with the asymptotic $D^3$ scaling it would cost 24\,000. (b) Contraction: core-seconds per sample at each time step for the
 stored $W(t)$ of the 8$\times$8 square lattice ($10^{-6}$ and $w_{\max}=8$), both channels: PP-NQS (complex $\alpha=8$, measured) and PP-MPS with the
-$D=2000$ ground state (measured to $t=0.20$ on 64 cores with 64 samples per step, timed on a random 2\,\% of the string groups and
-scaled; dashed: the measured cost per string group,
-1.65 core-seconds, times the number of groups). Arrow: the ratio at $t=0.40$.}
+$D=2000$ ground state (measured to $t=0.30$ on 64 cores with 64 samples per step, timed on a random 2\,\% of the string groups and
+scaled; dashed: the measured cost per string group at $t=0.30$,
+1.71 core-seconds, times the number of groups). Arrow: the ratio at $t=0.40$.}
 \label{fig:app-cost}
 \end{figure*}
 Compressing the Pauli sum into an MPO instead requires clipping the operator before contraction ($\varepsilon_{\rm clip}=10^{-3}$ in

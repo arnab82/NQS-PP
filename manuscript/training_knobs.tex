@@ -19,6 +19,42 @@ its default so far; \todo\ = queued next. Energies are relative to a labelled re
 Acceptance bar for every state: $\Delta E<1\,\%$, $\langle S^2\rangle<0.05$, $\mathrm{var}/N\approx0$ (here $\lesssim0.05$),
 plain and robust energies agreeing, and on $4\times4$ bands vs the exact state at $t\le0.35$.
 
+\section*{0. Production ground states: settings and cost}
+\noindent Every state used for the dynamics is a single-layer RBM with complex parameters (real for the TFIM), symmetric under
+translations, optionally projected onto the point group (and spin parity) and multiplied by a pair product. Training: minSR with the
+spin penalty $\langle H\rangle+4\langle S^2\rangle$ (not for the TFIM), on CPU nodes. Parameters: complex numbers trained (RBM
+filters + pair-product amplitudes); each counts as two real parameters. Samples per step: the submit-script default, doubled after
+60\,\% of the iterations. Core-hours: the wall time per iteration printed every 10 iterations, interpolated to every iteration and
+summed over all training segments, times the threads. Source: \texttt{benchmarks/state\_table/state\_settings.py} (output
+\texttt{state\_settings.csv}).
+
+\medskip
+\begin{center}\small
+\begin{tabular}{@{}l r l l r r r r r r@{}}
+\toprule
+state & $N$ & ansatz & symmetry & params (RBM\,+\,PP) & samples/step & iterations & s/iter & threads & core-hours \\
+\midrule
+square 8$\times$8 & 64 & complex $\alpha=8$ & translations & 512 & 4\,000 & 622 & 55 & 32 & 379 \\
+bilayer 2$\times$8$\times$8 & 128 & complex $\alpha=8$ & C$_{4v}$ ($|G|=8$) & 2\,048 & 12\,000 & 1\,999 & 45 & 64 & 1\,788 \\
+$J_1$--$J_2$ 6$\times$6, $J_2=0.5$ & 36 & complex $\alpha=8$ $\times$ PP & C$_{4v}$ ($|G|=8$) & 288\,+\,36 & 4\,000 & 2\,000 & 3.2 & 32 & 69 \\
+$J_1$--$J_2$ 8$\times$8, $J_2=0.45$ & 64 & complex $\alpha=8$ $\times$ PP & C$_{4v}$ & 512\,+\,64 & 8\,000 & 1\,754 & 56 & 64 & 1\,683 \\
+$J_1$--$J_2$ 8$\times$8, $J_2=0.5$ & 64 & complex $\alpha=8$ $\times$ PP & C$_{4v}$ $\times$ spin parity ($|G|=16$) & 512\,+\,64 & 8\,000 & 829 & 62 & 64 & 1\,653 \\
+Shastry--Sutherland 8$\times$8, 0.72 & 64 & complex $\alpha=4$ & p4g ($|G|=8$) & 1\,024 & 4\,000 & 997 & 1.6 & 64 & 31 \\
+Shastry--Sutherland 8$\times$8, 0.80 & 64 & complex $\alpha=4$ & p4g ($|G|=8$) & 1\,024 & 4\,000 & 1\,000 & 1.7 & 64 & 33 \\
+TFIM 24$\times$24, $g_c$ & 576 & real $\alpha=4$ & translations & 2\,304 & 4\,000 & 1\,500 & 43 & 64 & 1\,471 \\
+TFIM 30$\times$30, $g_c$ & 900 & real $\alpha=4$ & translations & 3\,600 & 4\,000 & 2\,000 & 66 & 64 & 3\,059 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Notes. Threads for \texttt{train\_projected.jl} runs (bilayer, $J_1$--$J_2$, Shastry--Sutherland) are the
+\texttt{--cpus} of the submit scripts; the square and TFIM trainers print their thread count. The 8$\times$8 $J_2=0.5$ row is the
+whole run of the \texttt{c8l4\_pp\_sp} folder; the state of the bands is its 12 November snapshot. Not in the table (training logs not
+on this machine): square 10$\times$10 and 6$\times$6, $J_1$--$J_2$ at $J_2=0.2$, the TFIM below 24$\times$24 and the 4$\times$4 checks.
+\textbf{For scale:} the transformer states of Ref.~[Viteritti, Rende, Sachdev, Carleo, arXiv:2602.02665] have
+$4.5\times10^5$ parameters, $2^{14}$ samples per step and used about 25\,000 GPU-hours; every state here has $10^2$--$10^3$ complex
+parameters and took 30--3\,000 CPU core-hours. PP-NQS needs only amplitude ratios, so such states can replace the RBM without
+changing the operator or the estimator.
+
 \section*{1. Ansatz: can it represent the ground state?}
 \begin{longtable}{L{2.7cm} L{6.0cm} L{2.0cm} L{3.4cm} L{9.6cm}}
 \toprule
