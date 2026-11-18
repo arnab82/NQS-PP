@@ -3,7 +3,10 @@
 Dynamical correlation functions of quantum spin models from **Pauli-propagated operators contracted with
 neural-quantum-state ground states** (PP-NQS):
 
-    C_j(t) = <psi| O_c(t) O_j |psi>,   O_c(t) = e^{iHt} O_c e^{-iHt} = sum_S c_S(t) S   (Pauli strings S)
+$$
+C_j(t) = \langle\psi|\, O_c(t)\, O_j \,|\psi\rangle, \qquad
+O_c(t) = e^{iHt} O_c\, e^{-iHt} = \sum_S c_S(t)\, S \quad (\text{Pauli strings } S)
+$$
 
 The Heisenberg-picture operator is propagated as a truncated Pauli sum (coefficient cutoff + weight cap) and contracted
 with samples of a trained NQS through a local estimator whose variance is bounded by 1 at every time. Spectra are read
@@ -19,7 +22,7 @@ repository and use this package.
 | `src/nqs_core.jl` | RBM and translation-symmetric RBM ansätze, Metropolis sampling, local energies, stochastic reconfiguration |
 | `src/lattices.jl`, `src/lattices_pauli.jl` | lattices (square, J1–J2, bilayer, Shastry–Sutherland, triangular, TFIM, ...) and their Pauli Hamiltonians |
 | `src/projected.jl`, `src/pairproduct.jl` | point-group-projected complex RBMs with Jastrow, pair-product and spin-parity factors |
-| `src/pp_nqs_lib.jl`, `src/pauli_w_io.jl` | Pauli propagation W(t), save/load, PP-NQS contraction kernels |
+| `src/pp_nqs_lib.jl`, `src/pauli_w_io.jl` | Pauli propagation $W(t)$, save/load, PP-NQS contraction kernels |
 | `src/vb_pp_qmc.jl` | valence-bond projector QMC states and the PP-QMC contraction (sign-free models) |
 | `src/PSDProny.jl` | `PauliNQS.PSDProny`: positive-semidefinite Prony fits of correlation functions |
 | `scripts/` | drivers: training (`train_projected.jl`), checks, cluster pipeline (`scripts/cluster/`: propagate, contract, combine, submit libraries), analysis (`scripts/analysis/`: `psd_fit.jl`, `superres.py`) |
