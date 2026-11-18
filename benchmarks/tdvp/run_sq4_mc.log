@@ -1,0 +1,11 @@
+Automatic SR implementation choice: QGT (n_parameters=64, n_samples=2000)
+Automatic SR on_the_fly choice: False
+GS: E/N = -2.807186 (exact -2.807121), fidelity 0.99999, 1075.2 s
+t = 0.000  E/N -2.36511  fidelity vs exact 0.99999  wall 4.2 s
+t = 0.050  E/N -2.33192  fidelity vs exact 0.99764  wall 96.7 s
+t = 0.100  E/N -2.33789  fidelity vs exact 0.99546  wall 188.3 s
+t = 0.150  E/N -2.33942  fidelity vs exact 0.99213  wall 270.0 s
+t = 0.200  E/N -2.34122  fidelity vs exact 0.98795  wall 367.0 s
+t = 0.250  E/N -2.34896  fidelity vs exact 0.98363  wall 454.9 s
+t = 0.300  E/N -2.33619  fidelity vs exact 0.98022  wall 537.9 s
+RESULT,tdvp,4,0.0,4,1,0.005,0.3,2000,0.0001,352,-2.807186,0.99999,1075.2,533.7,8.8948

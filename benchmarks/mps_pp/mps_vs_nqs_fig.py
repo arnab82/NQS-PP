@@ -3,14 +3,14 @@
 channels): MPS perfectly sampled (DMRG, D = 256, exact for 16 sites) vs the C4v-projected RBM (α = 8); (b) samples needed relative
 to independent (perfectly sampled MPS) samples, 2·τ_int of the production Metropolis sampler (16 chains, 2 sweeps between samples),
 for E_loc, S(X), S(M) per sample. The 8×8 numbers (DMRG D = 200–2000, MPS sampling) come from the cluster package.
-    -> NQS-PP/manuscript/figures/paper/fig_mps_vs_nqs.{pdf,png}"""
+    -> NQS-PP-study/manuscript/figures/appendix/fig_mps_vs_nqs.{pdf,png}"""
 import os, sys, numpy as np, pandas as pd
 H = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.expanduser("~/arnab/workspace/PP-Dynamics/NQS/protocol_bands")); import paper_style as ps
 import matplotlib.pyplot as plt
-ps.apply(); OUT = os.path.expanduser("~/arnab/workspace/NQS-PP/manuscript/figures/paper")
+ps.apply(); OUT = os.path.join(H, "..", "..", "manuscript", "figures", "appendix")
 tf = os.path.join(H, "out_sq4_t03_timing.csv"); tf = tf if os.path.isfile(tf) else os.path.join(H, "out_sq4_timing.csv")
-T = pd.read_csv(tf); T = T[T.stage.str.startswith("contract_t")]; T["t"] = T.stage.str.replace("contract_t", "").astype(int) * 0.05; T = T[T.t > 0]
+T = pd.read_csv(tf); T = T[T.stage.str.startswith("contract_t")]; T["t"] = (T.stage.str.replace("contract_t", "").astype(int) * 0.05).round(3); T = T[T.t > 0]
 nq = []
 for ch in ("xtx", "ztz"):
     q = pd.read_csv(os.path.join(H, "cmp4", f"timing_{ch}_square_s1.csv")); q["per"] = q.contract_s * q.threads / q.samples

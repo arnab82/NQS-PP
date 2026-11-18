@@ -1,0 +1,4 @@
+../../local_4x4_checks/data/j1j2_J2_0.5/c8l4_pp_6x6/rbm_j1j2_6x6_J2_0.5_proj_a8_l4 | N = 36 | 16 chains × 1000 samples, thin 2 sweeps | acceptance 0.11 | sampling 17.0 s
+TAU,rbm_j1j2_6x6_J2_0.5_proj_a8_l4,E_loc/N,0.527,1.055
+TAU,rbm_j1j2_6x6_J2_0.5_proj_a8_l4,S(M) per sample,2.465,4.930
+TAU,rbm_j1j2_6x6_J2_0.5_proj_a8_l4,S(X) per sample,0.869,1.738

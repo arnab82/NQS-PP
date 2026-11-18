@@ -167,7 +167,7 @@ def fig_ssfss():
 # ------------------------------------------------------------------ bilayer 8×8×2 vs QMC (Lohöfer et al. 2015)
 def fig_bilayer(L=8):
     BD = os.path.join(H, "..", "bilayer_analysis"); D = os.path.join(BD, f"c8l4_{L}x{L}"); P = os.path.join(D, BIL_POLES)
-    Q = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP/paper/2_square_bilayer/digitized/lohofer_2015_fig3_g1.csv")
+    Q = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/2_square_bilayer/digitized/lohofer_2015_fig3_g1.csv")
     def pos(kx, ky):
         a_, b_ = sorted([abs(kx), abs(ky)], reverse=True)
         if np.isclose(b_, 0): return 10 * a_ / PI
@@ -273,7 +273,7 @@ def j1j2_panel(a, name, ref):
                        label="exact Lanczos, same 36 sites [Ferrari & Becca 2018]" if first else None); first = False
     if ref in ("vmc02",):
         sys.path.insert(0, os.path.join(H, "..", "j1j2_analysis")); from fb_path import arcpos
-        FB = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP/paper/5_j1j2_J2_0.5/digitized/ferrari_becca_2018_fig3_peaks.csv")
+        FB = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/digitized/ferrari_becca_2018_fig3_peaks.csv")
         for j2, ls in ((0.0, "--"), (0.3, ":")):
             d = FB[(FB.J2 == j2) & (FB.kind == "magnon")].copy(); d["x"] = [arcpos(p, q) for p, q in zip(d.kx, d.ky)]
             d = d[~((d.m == 0) & (d.n == 0))].dropna(subset=["x"]).sort_values("x")

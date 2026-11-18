@@ -1,0 +1,101 @@
+periodic: 72 bonds, MPO maxlinkdim 38
+periodic D   64  E/N -2.6551774  trunc 9.33e-04  63.5 s
+periodic D  128  E/N -2.6764102  trunc 6.40e-04  15.2 s
+
+[88739] signal 15: Terminated: 15
+in expression starting at /Users/arnab/arnab/workspace/NQS-PP/benchmarks/dmrg_bc/dmrg_bc.jl:29
+gc_sweep_pool at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/gc.c:0 [inlined]
+_jl_gc_collect at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/gc.c:3645
+ijl_gc_collect at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/gc.c:3893
+maybe_collect at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/gc.c:926 [inlined]
+jl_gc_pool_alloc_inner at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/gc.c:1319 [inlined]
+jl_gc_pool_alloc_noinline at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/gc.c:1386 [inlined]
+jl_gc_alloc_ at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/./julia_internal.h:523
+_new_genericmemory_ at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/genericmemory.c:56
+GenericMemory at ./boot.jl:516 [inlined]
+new_as_memoryref at ./boot.jl:535 [inlined]
+Array at ./boot.jl:588 [inlined]
+Array at ./boot.jl:594 [inlined]
+similar at ./array.jl:372 [inlined]
+similar at ./subarray.jl:67 [inlined]
+similar at ./reshapedarray.jl:219 [inlined]
+similar at ./abstractarray.jl:822 [inlined]
+permutedims at ./multidimensional.jl:1633
+permutedims at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/array/permutedims.jl:8 [inlined]
+_contract! at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/abstractarray/tensoralgebra/contract.jl:126
+_contract! at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/dense/tensoralgebra/contract.jl:230 [inlined]
+contract! at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/dense/tensoralgebra/contract.jl:213 [inlined]
+contract! at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/tensoroperations/generic_tensor_operations.jl:166 [inlined]
+#180 at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/blocksparse/contract_generic.jl:109
+next at /Users/arnab/.julia/packages/Transducers/PqRuk/src/library.jl:81 [inlined]
+macro expansion at /Users/arnab/.julia/packages/Transducers/PqRuk/src/core.jl:181 [inlined]
+macro expansion at /Users/arnab/.julia/packages/Transducers/PqRuk/src/processes.jl:239 [inlined]
+macro expansion at /Users/arnab/.julia/packages/Transducers/PqRuk/src/simd.jl:41 [inlined]
+__foldl__ at /Users/arnab/.julia/packages/Transducers/PqRuk/src/processes.jl:238 [inlined]
+#transduce#141 at /Users/arnab/.julia/packages/Transducers/PqRuk/src/processes.jl:519 [inlined]
+transduce at /Users/arnab/.julia/packages/Transducers/PqRuk/src/processes.jl:508 [inlined]
+#transduce#140 at /Users/arnab/.julia/packages/Transducers/PqRuk/src/processes.jl:502 [inlined]
+transduce at /Users/arnab/.julia/packages/Transducers/PqRuk/src/processes.jl:500 [inlined]
+transduce at /Users/arnab/.julia/packages/Transducers/PqRuk/src/executors.jl:150 [inlined]
+#foreach#8 at /Users/arnab/.julia/packages/Folds/qbSal/src/reduce.jl:89 [inlined]
+foreach at /Users/arnab/.julia/packages/Folds/qbSal/src/reduce.jl:77 [inlined]
+_contract! at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/blocksparse/contract_generic.jl:88 [inlined]
+contract! at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/blocksparse/contract_generic.jl:61
+contract! at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/blocksparse/contract_sequential.jl:54 [inlined]
+contract! at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/blocksparse/contract.jl:73 [inlined]
+contract at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/blocksparse/contract.jl:13
+unknown function (ip: 0x14ad783c7)
+contract at /Users/arnab/.julia/packages/NDTensors/ZCuAn/src/blocksparse/contract.jl:10
+_contract at /Users/arnab/.julia/packages/ITensors/1tkBX/src/tensor_operations/tensor_algebra.jl:3
+unknown function (ip: 0x14ac6c093)
+_contract at /Users/arnab/.julia/packages/ITensors/1tkBX/src/tensor_operations/tensor_algebra.jl:9
+contract at /Users/arnab/.julia/packages/ITensors/1tkBX/src/tensor_operations/tensor_algebra.jl:76
+#215 at /Users/arnab/.julia/packages/ITensors/1tkBX/src/tensor_operations/tensor_algebra.jl:126 [inlined]
+BottomRF at ./reduce.jl:86 [inlined]
+afoldl at ./operators.jl:556 [inlined]
+_foldl_impl at ./reduce.jl:68 [inlined]
+foldl_impl at ./reduce.jl:48 [inlined]
+mapfoldl_impl at ./reduce.jl:44 [inlined]
+#mapfoldl#337 at ./reduce.jl:175 [inlined]
+mapfoldl at ./reduce.jl:175 [inlined]
+#foldl#338 at ./reduce.jl:198 [inlined]
+foldl at ./reduce.jl:198 [inlined]
+#contract#214 at /Users/arnab/.julia/packages/ITensors/1tkBX/src/tensor_operations/tensor_algebra.jl:126
+contract at /Users/arnab/.julia/packages/ITensors/1tkBX/src/tensor_operations/tensor_algebra.jl:121 [inlined]
+#contract#219 at /Users/arnab/.julia/packages/ITensors/1tkBX/src/tensor_operations/tensor_algebra.jl:151 [inlined]
+contract at /Users/arnab/.julia/packages/ITensors/1tkBX/src/tensor_operations/tensor_algebra.jl:151 [inlined]
+#*#221 at /Users/arnab/.julia/packages/ITensors/1tkBX/src/tensor_operations/tensor_algebra.jl:161 [inlined]
+* at /Users/arnab/.julia/packages/ITensors/1tkBX/src/tensor_operations/tensor_algebra.jl:161 [inlined]
+_makeL! at /Users/arnab/.julia/packages/ITensorMPS/DiVzn/src/abstractprojmpo/abstractprojmpo.jl:147
+makeL! at /Users/arnab/.julia/packages/ITensorMPS/DiVzn/src/abstractprojmpo/abstractprojmpo.jl:157 [inlined]
+position! at /Users/arnab/.julia/packages/ITensorMPS/DiVzn/src/abstractprojmpo/abstractprojmpo.jl:203 [inlined]
+macro expansion at /Users/arnab/.julia/packages/ITensorMPS/DiVzn/src/dmrg.jl:225 [inlined]
+macro expansion at ./timing.jl:421 [inlined]
+#dmrg#518 at /Users/arnab/.julia/packages/ITensorMPS/DiVzn/src/dmrg.jl:205
+dmrg at /Users/arnab/.julia/packages/ITensorMPS/DiVzn/src/dmrg.jl:157 [inlined]
+#dmrg#515 at /Users/arnab/.julia/packages/ITensorMPS/DiVzn/src/dmrg.jl:28 [inlined]
+dmrg at /Users/arnab/.julia/packages/ITensorMPS/DiVzn/src/dmrg.jl:21 [inlined]
+main at /Users/arnab/arnab/workspace/NQS-PP/benchmarks/dmrg_bc/dmrg_bc.jl:22
+unknown function (ip: 0x109fe154b)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/./julia.h:2157 [inlined]
+do_call at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/interpreter.c:126
+eval_stmt_value at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/interpreter.c:174
+eval_body at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/interpreter.c:666
+jl_interpret_toplevel_thunk at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/interpreter.c:824
+jl_toplevel_eval_flex at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/toplevel.c:943
+jl_toplevel_eval_flex at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/toplevel.c:886
+ijl_toplevel_eval at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/toplevel.c:952 [inlined]
+ijl_toplevel_eval_in at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/toplevel.c:994
+eval at ./boot.jl:430 [inlined]
+include_string at ./loading.jl:2734
+_include at ./loading.jl:2794
+include at ./Base.jl:562
+jfptr_include_47091.1 at /Users/arnab/.julia/juliaup/julia-1.11.7+0.aarch64.apple.darwin14/lib/julia/sys.dylib (unknown line)
+exec_options at ./client.jl:323
+_start at ./client.jl:531
+jfptr__start_73909.1 at /Users/arnab/.julia/juliaup/julia-1.11.7+0.aarch64.apple.darwin14/lib/julia/sys.dylib (unknown line)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/./julia.h:2157 [inlined]
+true_main at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/jlapi.c:900
+jl_repl_entrypoint at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/jlapi.c:1059
+unknown function (ip: 0x0)
+Allocations: 293717357 (Pool: 293710705; Big: 6652); GC: 1686

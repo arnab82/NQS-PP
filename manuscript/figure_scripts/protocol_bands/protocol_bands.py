@@ -185,7 +185,7 @@ def plot(name):
                 a.plot(xs[i], v, "D", ms=7, mfc="none", mec="#ffffff", mew=1.4, label="exact Lanczos, same 36 sites (Ferrari & Becca 2018)" if first else None); first = False
     if c["ref"] in ("vmc02", "vmc045", "vmc05"):
         sys.path.insert(0, os.path.join(H, "..", "j1j2_analysis")); from fb_path import arcpos
-        FB = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP/paper/5_j1j2_J2_0.5/digitized/ferrari_becca_2018_fig3_peaks.csv")
+        FB = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/digitized/ferrari_becca_2018_fig3_peaks.csv")
         VJ = {"vmc02": (0.0, 0.3), "vmc045": (0.45,), "vmc05": (0.45, 0.55)}[c["ref"]]   # digitized J2 values available
         for j2, ls in zip(VJ, ((0, (5, 3)), (0, (1, 1.5)))):
             d = FB[(FB.J2 == j2) & (FB.kind == "magnon")].copy(); d["x"] = [arcpos(p, q) for p, q in zip(d.kx, d.ky)]

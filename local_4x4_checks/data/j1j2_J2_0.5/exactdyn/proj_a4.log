@@ -1,0 +1,2 @@
+proj_a4: E/N = -2.108475 (Pauli), exact -2.114481, rel err +0.2840 %, fidelity 0.99031
+wrote proj_a4_signals.csv

@@ -1,0 +1,10 @@
+DMRG D =   256  E/N = -2.80712080 (Pauli)  maxlinkdim 256  32.7 s
+perfect sampling: 3.477e-02 s per sample (D = 256)
+t = 0.050  groups x 1080 z 1068  contraction 7.683e-02 s per sample (4 threads, wall 0.9 s)
+t = 0.100  groups x 3775 z 3489  contraction 2.185e-01 s per sample (4 threads, wall 2.6 s)
+t = 0.150  groups x 8813 z 8316  contraction 5.414e-01 s per sample (4 threads, wall 6.5 s)
+t = 0.200  groups x 12237 z 11541  contraction 8.047e-01 s per sample (4 threads, wall 9.7 s)
+t = 0.250  groups x 15231 z 16577  contraction 1.297e+00 s per sample (4 threads, wall 15.6 s)
+t = 0.300  groups x 16094 z 19610  contraction 1.645e+00 s per sample (4 threads, wall 19.7 s)
+DMRG total 32.7 s, D = 256, E/N = -2.80712080
+wrote fig_mps_vs_nqs from out_sq4_t03_timing.csv

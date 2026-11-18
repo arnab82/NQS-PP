@@ -6,7 +6,9 @@
 Dynamical spin correlations of the 2D square-lattice Heisenberg antiferromagnet
 (L×L, periodic boundaries, H = Σ_⟨ab⟩ (X_aX_b + Y_aY_b + Z_aZ_b)):
 
-    C_j(t) = ⟨ψ| X_c(t) X_j |ψ⟩     for a source site c and every site j
+$$
+C_j(t) = \langle\psi|\, X_c(t)\, X_j \,|\psi\rangle \qquad \text{for a source site } c \text{ and every site } j
+$$
 
 - X_c(t) comes from **Pauli propagation** (PP), with second-order Trotter and coefficient/weight truncation.
 - |ψ⟩ is the ground state as a **neural quantum state**: a translation- and spin-flip-symmetric

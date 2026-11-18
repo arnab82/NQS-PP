@@ -1,0 +1,9 @@
+STARTED 2026-11-16 16:49:50 | J1J2 square 4x4 J1=1.0 J2=0.5 xtx, source 1 | CompositeTruncation{Tuple{CoeffTruncation, WeightTruncation}}((CoeffTruncation(1.0e-6), WeightTruncation(10))) | t ≤ 0.30 dt 0.05 | 6 threads -> W10
+ 0.000            1  prop      0.0s  write    0.0s  RSS    0.4 GB
+ 0.050        57486  prop      0.3s  write    0.0s  RSS    0.4 GB
+ 0.100       482782  prop      1.8s  write    0.0s  RSS    0.6 GB
+ 0.150      2376441  prop     10.7s  write    0.0s  RSS    1.3 GB
+ 0.200      8907312  prop     43.0s  write    0.1s  RSS    3.7 GB
+ 0.250     26673213  prop    143.9s  write    0.4s  RSS    8.5 GB
+ 0.300     64850752  prop    387.8s  write    1.1s  RSS   14.2 GB
+COMPLETED 2026-11-16 16:59:49 (last step 6)

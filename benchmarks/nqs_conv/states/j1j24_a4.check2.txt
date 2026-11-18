@@ -1,0 +1,6 @@
+j1j24_a4 (point-group-projected, |G| = 8, α=4 ComplexF64)  samples 20000 acc 0.19  (2 s)
+  E/N = -2.110814 ± 0.000501 (Pauli)
+  var(E)/N = 0.0803
+  ⟨S²⟩ = 0.0073 ± 0.0055 (2000 samples)
+  robust: E/N clipped at 5·mean|E−median| = -2.111627 (258 of 20000 samples beyond), median-of-means(20) = -2.111476, var/N of the kept samples = 0.0001
+ROW,J1J2 square 4x4 J1=1.0 J2=0.5,16,4,-2.1108137,0.0005011,8.03458e-02,0.00730,0.00548,2000,NaN

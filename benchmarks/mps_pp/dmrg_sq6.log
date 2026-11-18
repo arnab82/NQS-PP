@@ -1,0 +1,8 @@
+D   128  E/N -2.67641643  maxlinkdim 128  121.8 s (cum 121.8 s)
+D   256  E/N -2.69412199  maxlinkdim 256  381.4 s (cum 503.2 s)
+
+[38707] signal 15: Terminated: 15
+in expression starting at /Users/arnab/arnab/workspace/NQS-PP/benchmarks/mps_pp/run6_dmrg.jl:27
+inner_thread at /Users/arnab/.julia/juliaup/julia-1.11.7+0.aarch64.apple.darwin14/lib/julia/libopenblas64_.dylib (unknown line)
+unknown function (ip: 0x0)
+Allocations: 312694317 (Pool: 312688111; Big: 6206); GC: 9906

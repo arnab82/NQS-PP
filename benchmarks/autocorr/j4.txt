@@ -1,0 +1,4 @@
+../mps_pp/nqs/j4_a8 | N = 16 | 16 chains × 2000 samples, thin 2 sweeps | acceptance 0.19 | sampling 6.6 s
+TAU,j4_a8,E_loc/N,0.483,0.965
+TAU,j4_a8,S(M) per sample,1.177,2.354
+TAU,j4_a8,S(X) per sample,0.734,1.468

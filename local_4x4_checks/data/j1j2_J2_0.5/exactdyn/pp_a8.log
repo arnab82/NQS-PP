@@ -1,0 +1,2 @@
+pp_a8: E/N = 1.115151 (Pauli), exact -2.114481, rel err +152.7388 %, fidelity 0.00134
+wrote pp_a8_signals.csv

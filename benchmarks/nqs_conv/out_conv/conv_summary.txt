@@ -1,0 +1,6 @@
+j1j24_a2       vs j1j24_exact  : max|Δω| 1.921 J, mean|Δω| 0.567 J, median sd 0.085 J, max neg-weight 0.30, max |ΔC(k,t)|/C(k,0) 0.945
+j1j24_a4       vs j1j24_exact  : max|Δω| 0.366 J, mean|Δω| 0.181 J, median sd 0.144 J, max neg-weight 0.07, max |ΔC(k,t)|/C(k,0) 0.225
+j1j24_a8       vs j1j24_exact  : max|Δω| 0.526 J, mean|Δω| 0.256 J, median sd 0.141 J, max neg-weight 0.00, max |ΔC(k,t)|/C(k,0) 0.293
+square6_a2     vs square6_a16  : max|Δω| 0.210 J, mean|Δω| 0.145 J, median sd 0.170 J, max neg-weight 0.05
+square6_a4     vs square6_a16  : max|Δω| 0.309 J, mean|Δω| 0.152 J, median sd 0.140 J, max neg-weight 0.17
+square6_a8     vs square6_a16  : max|Δω| 0.234 J, mean|Δω| 0.111 J, median sd 0.150 J, max neg-weight 0.06

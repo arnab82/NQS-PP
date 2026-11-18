@@ -5,7 +5,9 @@ Unpublished work in progress (Bachhar, Mayhall group, Indiana University). Pleas
 This package computes dynamical spin correlations of the frustrated square-lattice J1–J2 Heisenberg model at
 J2/J1 = 0.5 on L×L periodic clusters (6×6 and 8×8 here):
 
-    C^aa_j(t) = ⟨ψ| σ^a_c(t) σ^a_j |ψ⟩,   a = x, z,   reported as C_iso = (2 C^xx + C^zz)/3
+$$
+C^{aa}_j(t) = \langle\psi|\, \sigma^a_c(t)\, \sigma^a_j \,|\psi\rangle, \quad a = x, z, \qquad \text{reported as } C_{\rm iso} = \tfrac{1}{3}\big(2C^{xx} + C^{zz}\big)
+$$
 
 - **σ^a_c(t)** comes from Pauli propagation: second-order Trotter, dt = 0.05 (in 1/J_Pauli), with a coefficient
   cutoff of 1e-6 and a Pauli-weight cap of 8 or 10.

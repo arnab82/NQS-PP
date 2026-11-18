@@ -15,7 +15,9 @@ units, ω_Pauli/4). Spins σ_q = ±1 are Z eigenvalues; S^z_tot = 0 throughout.
 
 For N spins and M = αN hidden units,
 
-    ψ_RBM(σ) = s(σ) · exp(Σ_q a_q σ_q) · Π_h cosh θ_h(σ),     θ_h(σ) = b_h + Σ_q W_hq σ_q,
+$$
+\psi_{\rm RBM}(\sigma) = s(\sigma)\, \exp\Big(\sum_q a_q\sigma_q\Big) \prod_h \cosh\theta_h(\sigma), \qquad \theta_h(\sigma) = b_h + \sum_q W_{hq}\sigma_q,
+$$
 
 with an optional fixed sign s(σ) (the Marshall sign (−1)^{#up on sublattice A} for bipartite lattices; s ≡ 1 for the
 triangular lattice). Parameters may be complex: their phases learn the sign structure beyond s(σ).
@@ -27,7 +29,9 @@ generate all hidden units by translation, W_{(k,T),q} = f_k(T⁻¹q), so ψ_RBM(
 Let G be the point group of the cluster about a site (C4v, |G| = 8, on the square and bilayer; C6v, |G| = 12, on the
 triangular lattice), acting on configurations by (gσ)_{g(q)} = σ_q. For a one-dimensional irrep with characters χ(g),
 
-    ψ_P(σ) = Σ_{g∈G} χ(g) ψ_RBM(gσ).
+$$
+\psi_P(\sigma) = \sum_{g\in G} \chi(g)\, \psi_{\rm RBM}(g\sigma).
+$$
 
 **Claim.** ψ_P transforms in the irrep: ψ_P(hσ) = χ(h) ψ_P(σ) for every h ∈ G (real one-dimensional characters).
 *Proof.* ψ_P(hσ) = Σ_g χ(g) ψ_RBM(g h σ). Substitute g′ = g h: χ(g) = χ(g′h⁻¹) = χ(g′) χ(h⁻¹), so
@@ -38,24 +42,35 @@ used here are all in A1 (χ ≡ 1): 4×4 J1–J2 J2 = 0.5, 4×4 triangular, 4×4
 
 Numerically, per configuration the code stores L_g = log ψ_RBM(gσ) + log χ(g) (sign as iπ) and
 
-    log ψ_P(σ) = L_max + log Σ_g e^{L_g − L_max},     w_g(σ) = χ(g) ψ_RBM(gσ)/ψ_P(σ) = e^{L_g − log ψ_P},  Σ_g w_g = 1.
+$$
+\log\psi_P(\sigma) = L_{\max} + \log\sum_g e^{L_g - L_{\max}}, \qquad w_g(\sigma) = \frac{\chi(g)\,\psi_{\rm RBM}(g\sigma)}{\psi_P(\sigma)} = e^{L_g - \log\psi_P}, \qquad \sum_g w_g = 1.
+$$
 
 ### 1.3 Ratios after flipping a set F (`ratio`, `pratio`)
 
 Flipping the spins in F changes θ_h → θ_h + d_h with d_h = −2 Σ_{q∈F} W_hq σ_q, so for the plain RBM
 
-    ψ_RBM(σ⊕F)/ψ_RBM(σ) = [s(σ⊕F)/s(σ)] · exp(−2 Σ_{q∈F} a_q σ_q) · Π_h cosh(θ_h + d_h)/cosh θ_h.
+$$
+\frac{\psi_{\rm RBM}(\sigma\oplus F)}{\psi_{\rm RBM}(\sigma)} = \frac{s(\sigma\oplus F)}{s(\sigma)}\, \exp\Big(-2\sum_{q\in F} a_q\sigma_q\Big) \prod_h \frac{\cosh(\theta_h + d_h)}{\cosh\theta_h}.
+$$
 
 For the projected state, g maps F to g(F) in gσ, hence
 
-    ψ_P(σ⊕F)/ψ_P(σ) = Σ_g w_g(σ) · ψ_RBM(gσ ⊕ g(F))/ψ_RBM(gσ).                               (1)
+$$
+\frac{\psi_P(\sigma\oplus F)}{\psi_P(\sigma)} = \sum_g w_g(\sigma)\, \frac{\psi_{\rm RBM}(g\sigma \oplus g(F))}{\psi_{\rm RBM}(g\sigma)} \tag{1}
+$$
 
 ### 1.4 Ratios without transcendental functions (`ptables`, `ρof`, `flogratio`, `flip_logratio!`)
 
 Write ρ_h = e^{θ_h}/(e^{θ_h} + e^{−θ_h}) = 1/(1 + e^{−2θ_h}). Then
 
-    cosh(θ + d)/cosh θ = (e^{θ}e^{d} + e^{−θ}e^{−d})/(e^{θ} + e^{−θ}) = ρ e^{d} + (1 − ρ) e^{−d},             (2)
-    tanh(θ + d)        = (ρ e^{d} − (1 − ρ) e^{−d}) / (ρ e^{d} + (1 − ρ) e^{−d}).                       (3)
+$$
+\frac{\cosh(\theta + d)}{\cosh\theta} = \frac{e^{\theta}e^{d} + e^{-\theta}e^{-d}}{e^{\theta} + e^{-\theta}} = \rho\, e^{d} + (1 - \rho)\, e^{-d}, \tag{2}
+$$
+
+$$
+\tanh(\theta + d) = \frac{\rho\, e^{d} - (1 - \rho)\, e^{-d}}{\rho\, e^{d} + (1 - \rho)\, e^{-d}}. \tag{3}
+$$
 
 Because e^{±d_h} = Π_{q∈F} e^{∓2W_hq σ_q}, both follow from the state-independent tables e^{−2W} and e^{+2W} (built once
 per parameter update) and ρ_h (cached per g, updated after an accepted move): a few complex multiplications per hidden
@@ -75,7 +90,9 @@ chain per thread, burn-in, thinning by sweeps of N moves.
 
 For a bond (a, b) with coupling J, (XX + YY + ZZ)|σ⟩ = |σ⟩ if σ_a = σ_b and 2|σ ⊕ {a,b}⟩ − |σ⟩ otherwise, so
 
-    E_loc(σ) = Σ_b J_b [σ_a = σ_b ? 1 : −1 + 2 ψ_P(σ⊕{a,b})/ψ_P(σ)].
+$$
+E_{\rm loc}(\sigma) = \sum_b J_b \begin{cases} 1, & \sigma_a = \sigma_b,\\ -1 + 2\,\dfrac{\psi_P(\sigma\oplus\{a,b\})}{\psi_P(\sigma)}, & \sigma_a \ne \sigma_b. \end{cases}
+$$
 
 ### 2.3 Total spin (`ps2_local`)
 
@@ -83,7 +100,9 @@ S² = Σ_ij S_i·S_j = Σ_ij [S^z_i S^z_j + ½(S^+_i S^-_j + S^-_i S^+_j)]. In t
 the i = j terms give ½(S^+S^- + S^-S^+) = ½ per site; and ⟨σ|S^+_i S^-_j|ψ⟩ (i ≠ j) is non-zero only when σ_i = ↑,
 σ_j = ↓, where it equals ψ(σ with i, j exchanged). Hence the exact all-pairs local estimator
 
-    S²_loc(σ) = N/2 + Σ_{i: σ_i=↑} Σ_{j: σ_j=↓} ψ(σ^{ij})/ψ(σ),       ⟨S²⟩ = E_{σ~|ψ|²}[S²_loc].
+$$
+S^2_{\rm loc}(\sigma) = \frac{N}{2} + \sum_{i:\,\sigma_i=\uparrow}\ \sum_{j:\,\sigma_j=\downarrow} \frac{\psi(\sigma^{ij})}{\psi(\sigma)}, \qquad \langle S^2\rangle = \mathbb{E}_{\sigma\sim|\psi|^2}\big[S^2_{\rm loc}\big].
+$$
 
 For ψ_P, insert (1): g is a bijection that maps the up (down) sites of σ to the up (down) sites of gσ, so the double
 sum for the g-term is the plain-RBM all-pairs sum at gσ, weighted by w_g. With (2) the pair ratio is a product of
@@ -100,7 +119,9 @@ We minimise L = ⟨H⟩ + λ⟨S²⟩ (λ = 4 in Pauli units). With O_p(σ) = �
 (`plogderivs!`: O = Σ_g w_g O_RBM(gσ), since ∂ψ_P = Σ_g χ ∂ψ_RBM(g·)), the gradient of an expectation ⟨A⟩ is
 2 Re E[O*(A_loc − ⟨A⟩)], so the force uses the combined local value
 
-    G(σ) = E_loc(σ) + λ (N_s/m) 1[σ ∈ subset] (S²_loc(σ) − mean_subset S²_loc),
+$$
+G(\sigma) = E_{\rm loc}(\sigma) + \lambda\, \frac{N_s}{m}\, \mathbf{1}[\sigma \in \text{subset}]\, \big(S^2_{\rm loc}(\sigma) - \overline{S^2_{\rm loc}}^{\,\text{subset}}\big),
+$$
 
 an unbiased estimate when S²_loc is computed only on m < N_s random samples (`S2_SUBSET`).
 
@@ -109,7 +130,9 @@ an unbiased estimate when S²_loc is computed only on m < N_s random samples (`S
 Let Ō be the N_s × P matrix of centred log-derivatives divided by √N_s and ḡ the centred G divided by √N_s.
 minSR solves an N_s × N_s system, SR a P × P one:
 
-    δ_minSR = Ō†(ŌŌ† + εI)⁻¹ ḡ,       δ_SR = (Ō†Ō + εI)⁻¹ Ō† ḡ.
+$$
+\delta_{\rm minSR} = \bar O^\dagger\big(\bar O\bar O^\dagger + \varepsilon I\big)^{-1} \bar g, \qquad \delta_{\rm SR} = \big(\bar O^\dagger\bar O + \varepsilon I\big)^{-1} \bar O^\dagger \bar g.
+$$
 
 *Proof that they are equal.* Ō†(ŌŌ† + εI) = Ō†ŌŌ† + εŌ† = (Ō†Ō + εI)Ō†. Multiply on the left by (Ō†Ō + εI)⁻¹ and on the
 right by (ŌŌ† + εI)⁻¹ (both invertible for ε > 0): (Ō†Ō + εI)⁻¹Ō† = Ō†(ŌŌ† + εI)⁻¹. ∎
@@ -152,7 +175,9 @@ groups from the file is term-by-term identical to building them from the live op
 
 With ⟨ψ| = Σ_σ ψ*(σ)⟨σ| and normalisation,
 
-    C_j(t) = ⟨ψ|W(t) σ^a_j|ψ⟩/⟨ψ|ψ⟩ = E_{σ~|ψ|²}[ K_j(σ) ],     K_j(σ) = ⟨σ|W(t) σ^a_j|ψ⟩/ψ(σ).
+$$
+C_j(t) = \frac{\langle\psi|W(t)\,\sigma^a_j|\psi\rangle}{\langle\psi|\psi\rangle} = \mathbb{E}_{\sigma\sim|\psi|^2}\big[K_j(\sigma)\big], \qquad K_j(\sigma) = \frac{\langle\sigma|W(t)\,\sigma^a_j|\psi\rangle}{\psi(\sigma)}.
+$$
 
 Every Pauli string is used (no projection onto a reduced basis); only W itself is truncated.
 
@@ -160,7 +185,9 @@ Every Pauli string is used (no projection onto a reduced basis); only W itself i
 
 For S = c X^{F∖Y}Y^{Y}Z^{Z} (flip set F = X ∪ Y), ⟨σ|S = c (−i)^{n_Y} Π_{q∈Z∪Y} σ_q ⟨σ ⊕ F|, so for the XX channel
 
-    ⟨σ|S X_j|ψ⟩/ψ(σ) = c (−i)^{n_Y} Π_{q∈Z∪Y} σ_q · ψ(σ ⊕ F ⊕ j)/ψ(σ).
+$$
+\frac{\langle\sigma|S X_j|\psi\rangle}{\psi(\sigma)} = c\,(-i)^{n_Y} \prod_{q\in Z\cup Y}\sigma_q\, \frac{\psi(\sigma\oplus F\oplus j)}{\psi(\sigma)}.
+$$
 
 The phase factor does not depend on j, so strings are grouped by F: A_F(σ) = Σ_{S∈F} c(−i)^{n_Y}Π σ_q is computed once,
 θ is updated once for F, and only j with σ ⊕ F ⊕ j in the S^z = 0 sector contribute. For the extra flip j,
@@ -172,7 +199,9 @@ cosh(θ^F + d_j)/cosh θ^F = cosh d_j + tanh θ^F sinh d_j = Ch_hj − s τ_h Sh
 Insert ψ_P: ⟨σ|W σ_j|ψ_P⟩/ψ_P(σ) = Σ_g w_g ⟨gσ|(gWg⁻¹) σ_{g(j)}|ψ_RBM⟩/ψ_RBM(gσ). Relabelling the strings by g
 (sites q → g(q); coefficients and phases unchanged) turns the g-term into the plain kernel on gσ evaluated at site g(j):
 
-    K_j^P(σ) = Σ_g w_g(σ) K^RBM_{g(j)}(gσ; gWg⁻¹).                                                  (4)
+$$
+K_j^P(\sigma) = \sum_g w_g(\sigma)\, K^{\rm RBM}_{g(j)}\big(g\sigma;\, gWg^{-1}\big) \tag{4}
+$$
 
 **Fast path.** C_j and C_{h(j)} are equal for every h ∈ G that fixes the source site c (the state and the exact
 dynamics are invariant), so (4) is evaluated only at one representative per orbit of {h : h(c) = c}, and the other

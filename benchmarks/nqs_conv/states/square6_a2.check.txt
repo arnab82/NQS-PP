@@ -1,0 +1,21 @@
+ERROR: LoadError: EOFError: read end of file
+Stacktrace:
+ [1] unsafe_read(s::IOStream, p::Ptr{UInt8}, nb::UInt64)
+   @ Base ./iostream.jl:430
+ [2] unsafe_read
+   @ ./io.jl:890 [inlined]
+ [3] read!
+   @ ./io.jl:913 [inlined]
+ [4] read!
+   @ ./io.jl:932 [inlined]
+ [5] #476
+   @ ./io.jl:517 [inlined]
+ [6] open(f::Base.var"#476#477"{Vector{Float64}}, args::String; kwargs::@Kwargs{})
+   @ Base ./io.jl:410
+ [7] open
+   @ ./io.jl:407 [inlined]
+ [8] read!(filename::String, a::Vector{Float64})
+   @ Base ./io.jl:517
+ [9] top-level scope
+   @ ~/arnab/workspace/NQS-PP/code/check_projected.jl:9
+in expression starting at /Users/arnab/arnab/workspace/NQS-PP/code/check_projected.jl:9

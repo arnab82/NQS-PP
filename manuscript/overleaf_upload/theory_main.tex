@@ -474,10 +474,12 @@ G(\sigma)={}&E_{\rm loc}(\sigma)+\lambda\,\frac{N_s}{m_s}\,\mathbb 1[\sigma\in\t
 \end{aligned}
 \end{equation}
 which is unbiased when $S^2_{\rm loc}$ is evaluated on $m_s<N_s$ random samples.
-\textbf{Why the penalty is necessary}: energy alone does not fix the total spin. $\alpha=4$ RBMs reach $E/N$ within 0.2\,\% of
-QMC on 8$\times$8 square Heisenberg but have $\langle S^2\rangle=0.49$; in the dynamics this puts 52--54\,\% of the
-spectral weight at $\omega<0$ at M. With $\lambda=4$ and $\alpha\ge8$ the penalty costs no energy and $\langle S^2\rangle$ drops to
-0.01--0.1.
+\textbf{Why the penalty is necessary}: energy alone does not fix the total spin. Our earlier $\alpha=4$ RBMs, trained
+without the penalty, reached $E/N$ within 0.2\,\% of QMC on 8$\times$8 square Heisenberg but had $\langle S^2\rangle=0.49$. On
+$J_1$--$J_2$ ($J_2=0.5$) the corresponding $\alpha=4$ state on 8$\times$8 ($\langle S^2\rangle=0.82$) puts 52--59\,\% of the
+spectral weight at M at $\omega<0$ ($t\le0.35$, rank-2 PSD-Prony and symmetric pencil). With $\lambda=4$ and $\alpha\ge8$ the
+penalty costs no energy and $\langle S^2\rangle$ drops to 0.01--0.1; the 8$\times$8 square state used for all results below is
+$+0.16\,\%$ above QMC with $\langle S^2\rangle=0.058$.
 
 \subsection{Stochastic reconfiguration and minSR}
 \emph{SR as projected imaginary time.} One step of imaginary time, $\ket{\psi'}=(1-\eta H)\ket\psi$, lowers the energy and suppresses

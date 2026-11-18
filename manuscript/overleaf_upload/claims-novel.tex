@@ -1,0 +1,177 @@
+% claims-novel.tex -- the main claims of the PP-NQS paper, each with the evidence that supports it, where that evidence is in the
+% paper, and what it does NOT establish. Working document for writing the abstract, introduction and discussion; standalone
+% (no \input), cross-references to the results and appendix via xr-hyper. Started 2026-11-17 from the user's three main claims.
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\externaldocument{results_discussion}
+\externaldocument{results_appendix}
+\externaldocument{theory_main}
+\newcommand{\todo}[1]{\textcolor{red!70!black}{[to do: #1]}}
+\newcommand{\caveat}{\par\noindent\emph{Not established / caveats.}\ }
+\newcommand{\evidence}{\par\noindent\emph{Evidence.}\ }
+\newcommand{\where}{\par\noindent\emph{Where in the paper.}\ }
+\title{PP-NQS: main claims and their evidence}
+\author{}
+\date{17 November 2026}
+\begin{document}
+\maketitle
+
+\noindent The three main claims (user, 2026-11-17) and one proposed fourth. Each claim lists the numbers that support it, where they
+are in the paper, and the limits of what they show. Numbers are in units of $J$; energies relative to the reference named.
+
+%==============================================================================================================================
+\section{Translation symmetry: exact in the NQS, not in an MPS}
+\label{claim:symmetry}
+\emph{Claim.} On periodic two-dimensional clusters the NQS carries the full translation and point-group symmetry by
+construction, so momentum-resolved correlations $C(\mathbf k,t)$ follow from a single source site; an MPS orders the sites along
+a path, breaks translation on the torus, and needs a much larger bond dimension for the same accuracy.
+
+\evidence
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The RBM shares its weights over all translations and is projected onto the point group (C$_{4v}$, C$_{6v}$, p4g with glides);
+  the state is exactly translation invariant, so one stored $W(t)$ from one source site gives every momentum.
+\item Ground state on the 8$\times$8 torus: DMRG at $D=2000$ is $+0.46\,\%$ above QMC after 252 core-hours; the NQS reaches the same
+  energy after 45 core-hours (5.6$\times$ less) and $+0.16\,\%$ after 378. Reaching $+0.16\,\%$ with DMRG needs $D\approx1.2\times10^4$,
+  2\,400--24\,000 core-hours (\cref{fig:app-cost}a).
+\item Contraction: one MPS sample at $D=2000$ costs 2--$3\times10^4$ times an NQS sample on the same operator
+  (\cref{fig:app-cost}b; measured to $t=0.20$, 64 samples per step on 2\,\% of the string groups).
+\end{itemize}
+\where{} \Cref{app:mps}, \cref{fig:app-cost}; discussion paragraph ``Which state to contract with''.
+\caveat{}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item On 4$\times$4, where $D=256$ is exact and translation invariant, neither route is clearly cheaper at equal accuracy
+  (\cref{app:mps}); the advantage appears with the size of the torus.
+\item The translation breaking of the $D=2000$ state has not been measured. \todo{spread of the nearest-neighbour
+  $\langle\mathbf S_i\cdot\mathbf S_j\rangle$ over the 128 bonds of \texttt{mps\_D2000.jls}, one short cluster job}
+\item MPS can be symmetrised at extra cost; the claim is about the cost of reaching a given accuracy, not about impossibility.
+\end{itemize}
+
+%==============================================================================================================================
+\section{Frustrated models, where QMC has a sign problem}
+\label{claim:frustration}
+\emph{Claim.} The same protocol gives the lowest magnon line of frustrated magnets ($J_1$--$J_2$, Shastry--Sutherland), for
+which QMC has a sign problem; its accuracy is set by the ground state, not by the propagation or the estimator.
+
+\evidence
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item 6$\times$6 $J_1$--$J_2$, $J_2=0.5$: ground state $+0.170\,\%$ vs exact \cite{SchulzZimanPoilblanc1996}, below the CNN of
+  Choo \emph{et al.}\ ($+0.39\,\%$); lowest lines against exact Lanczos within 0.00--0.11\,$J$ (\cref{fig:accuracy}).
+\item 4$\times$4 $J_1$--$J_2$, $J_2=0.2$: every line within 0.05\,$J$ of the exact dynamics (signal averaged over the star of
+  $\mathbf k$).
+\item 4$\times$4 $J_1$--$J_2$, $J_2=0.5$: with the 6$\times$6 recipe (C$_{4v}$-projected complex RBM $\alpha=8$ $\times$ pair product,
+  $+0.157\,\%$, fidelity 0.9975) the exactly evolved state gives every line within 0.05\,$J$ of exact, $(\pi/2,0)$ 1.842 vs 1.889 and
+  M 0.871 vs 0.874; the earlier $\alpha=4$ RBM (fidelity 0.990) missed $(\pi/2,0)$ by 0.45\,$J$. Same method, better state: the error
+  is the state's. \todo{sampled PP-NQS lines with this state (running locally), then replace the 4$\times$4 $J_2=0.5$ points in
+  \cref{fig:accuracy} and the row in \cref{tab:4x4}}
+\item Shastry--Sutherland: dimer phase (0.63) against the exact dimer state; 0.72 and 0.80 resolved at $(\pi/2,0)$, X,
+  $(\pi,\pi/2)$ and nearby momenta (\cref{app:sys-j1j2-05} and the Shastry--Sutherland section).
+\end{itemize}
+\where{} \Cref{fig:accuracy}, \cref{app:16sites}, \cref{app:sys-j1j2-05}; discussion paragraphs ``Energy is not enough'' and
+``Symmetry''.
+\caveat{}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item 8$\times$8 $J_2=0.5$: the state is $+1.97\,\%$ above Nomura and Imada \cite{NomuraImada2021}, and X and M are not yet resolved.
+  \todo{longer window ($t\le0.50$, a test beyond the 98\,\% norm rule) and more samples: stage-2 and \texttt{gf} contractions}
+\item Frustrated chains can be trapped in an unphysical region of $|\psi|^2$; the energy-cut filter is a workaround, not a fix.
+\item Larger NQS ground states exist (20$\times$20 $J_1$--$J_2$, 42$\times$42 triangular \cite{Viteritti2026}); the claim is the
+  dynamics, not the size.
+\end{itemize}
+
+%==============================================================================================================================
+\section{A cheap local estimator with bounded variance}
+\label{claim:estimator}
+\emph{Claim.} The PP-NQS estimator $K_j(\sigma)$ needs only amplitude ratios of the trained state, has $\mathrm{Var}\,K_j\le1$ at
+every time, and avoids the quantum geometric tensor and the accumulated time-step error of TDVP; its cost per sample is orders of
+magnitude below an MPS contraction of the same operator.
+
+\evidence
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Variance bound $\mathrm{Var}\,K_j\le1$ for any state and any $t$ (\cref{sec:theory} of the theory part); the statistical error
+  falls as $N_s^{-1/2}$ independently of the Hilbert-space size.
+\item Cost per sample on 8$\times$8, both channels: 0.27 core-seconds at $t=0.05$, 14 at $t=0.20$, 51 at $t=0.30$; MPS at $D=2000$:
+  $5.1\times10^3$, $3.4\times10^5$, and about $1.3\times10^6$ (extrapolated, cost per string group constant).
+\item The ground state is optimised once; the stored $W(t)$ is reused for every state and every independent set of samples.
+\item Production 8$\times$8 square bands: $6\times10^5$ samples per time, a fraction $3\times10^{-13}$ of the $S^z=0$ sector, give
+  line errors of 0.003\,$J$ at M and 0.01--0.05\,$J$ elsewhere.
+\end{itemize}
+\where{} Theory section (estimator and variance bound), \cref{app:mps}, \cref{fig:app-cost}b, \cref{sec:res-accuracy}.
+\caveat{}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item ``Cheap'' is relative: the 8$\times$8 bands still cost about $1.5\times10^4$ core-hours of contraction.
+\item The window is set by the memory of $W(t)$ ($10^8$--$10^9$ strings) and the 98\,\% norm rule ($t\le0.30$--0.35), which limits the
+  spectra to the lowest line.
+\item The relative error of $C(\mathbf k,t)$ grows as $\sqrt{N/(N_sS(\mathbf k))}$: small-$S(\mathbf k)$ momenta need many samples, and
+  on 8$\times$8 they are 0.17--0.19\,$J$ off PP-QMC.
+\item Markov-chain samples are correlated: $2\tau_{\rm int}$ up to 3--5 at M.
+\end{itemize}
+
+%==============================================================================================================================
+\section{Proposed fourth claim: one operator, any state, built-in validation}
+\label{claim:separation}
+\emph{Claim.} Because $W(t)$ depends only on $H$ and $t$, the same stored operator is contracted with NQS, QMC, MPS and exact
+states, which separates the error of the state from that of the propagation and the extraction.
+
+\evidence
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item 8$\times$8 square: PP-NQS and PP-QMC on the same $W(t)$ agree at the zone boundary, X 2.41(2) vs 2.40(4) and
+  $(\pi/2,\pi/2)$ 2.58(1) vs 2.60(2)\,$J$.
+\item 4$\times$4: $W(t)$ contracted with the exact ground state moves $(\pi/2,0)$ by only 0.03\,$J$ from the exact dynamics (truncation
+  alone); exact evolution of the NQS state isolated the $J_2=0.5$ outlier as a ground-state error.
+\item 4$\times$4 square, 16\,000 samples: every line within 0.023\,$J$ of the exact dynamics.
+\end{itemize}
+\where{} \Cref{sec:res-accuracy}, \cref{app:16sites}, \cref{app:mps}.
+\caveat{} The comparison with QMC is possible only on sign-free models; on frustrated ones the checks are exact 4$\times$4 and
+6$\times$6 references.
+
+%==============================================================================================================================
+\section{Scale: up to 1024 sites, shown on 900}
+\label{claim:scale}
+\emph{Claim.} Nothing in the propagation or the contraction limits the lattice size: the implementation handles Pauli strings on up
+to 1024 qubits (multi-word strings, \texttt{UInt64} to \texttt{UInt1024}), the operator from one source site stops growing with $L$
+once its light cone fits in the cluster, and the estimator costs $O(N)$ per string group. The method has been run on the 30$\times$30
+transverse-field Ising model (900 sites), above the 24$\times$24 of the NQS dynamics of Ref.~\cite{MendesSantos2023}.
+
+\evidence
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item TFIM at $g_c$: $L=8$--30; $S^{zz}(\Gamma)$ follows the critical scaling $L^{1-\eta}$ up to $L=24$; the $\Gamma$ gap is 0.208(7) at
+  $L=24$ against 0.212 for the CNN, and 0.183(5) at $L=30$ (\cref{app:tfim}).
+\item Square Heisenberg: 4$\times$4 to 10$\times$10 here; 16$\times$16 (256 sites) running \todo{add when it arrives: energy and
+  $S(\pi,\pi)/N$ vs \cite{Sandvik2026}, bands vs \cite{Shao2017}}.
+\item PauliOperators.jl: \texttt{word\_type(N)} up to 1024 qubits, error beyond.
+\end{itemize}
+\caveat{}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The size limit in practice is the ground state, not Pauli propagation: on 30$\times$30 the TFIM state reaches only 90\,\% of the
+  critical $S^{zz}(\Gamma)$ and is flat in energy along a Jastrow direction, so the $L=30$ gap is an upper bound. The demonstrated
+  claim is ``900 sites, with the state as the limiting factor'', not ``converged dynamics at 900 sites''.
+\item The Ising comparison is model-specific: the TFIM has no sign problem and a less entangled operator than the Heisenberg model.
+\item ``Can do 1024'' is a capability of the code; the paper should quote what was run (30$\times$30 TFIM; 16$\times$16 Heisenberg if it
+  arrives).
+\end{itemize}
+
+%==============================================================================================================================
+\section{What the paper does not claim}
+\label{claim:not}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Largest Heisenberg lattice.} QMC reaches $L=96$ for the ground state \cite{Sandvik2026} and $L=48$ for the dynamical structure
+  factor \cite{Shao2017}. For the Heisenberg model the claim is the method and the frustrated cases, not the size; a 16$\times$16
+  result would be the largest NQS-based Heisenberg dynamics we know of. For NQS dynamics in general, the 30$\times$30 TFIM is the
+  size statement (\cref{claim:scale}).
+  \todo{literature check: DMRG cylinder dynamics for $J_1$--$J_2$, NQS dynamics preprints 2025--26}
+\item \emph{Converged absolute zone-boundary energies.} On 8$\times$8 the ratio $\omega(\pi,0)/\omega(\pi/2,\pi/2)=0.93$ agrees with the
+  series expansion (0.914 \cite{ZhengOitmaaHamer2005}), but both lines, 2.41 and 2.58\,$J$, lie 8--10\,\% above the infinite-lattice
+  values (series expansion about 2.18 and 2.39\,$J$ \todo{check against Ref.~\cite{ZhengOitmaaHamer2005}}), for PP-QMC as well;
+  rank 3 at $t\le0.40$ moves X to 2.29\,$J$. Finite size and window resolution, not the state.
+\item \emph{Line widths and continua.} The short window resolves the lowest line only.
+\end{itemize}
+
+\bibliographystyle{unsrt}
+\bibliography{theory_refs}
+\end{document}

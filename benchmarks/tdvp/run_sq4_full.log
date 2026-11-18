@@ -1,0 +1,10 @@
+Automatic SR on_the_fly choice: False
+GS: E/N = -2.807104 (exact -2.807121), fidelity 0.99999, 591.1 s
+t = 0.000  E/N -2.33924  fidelity vs exact 0.99999  wall 2.4 s
+t = 0.050  E/N -2.34033  fidelity vs exact 0.99780  wall 88.7 s
+t = 0.100  E/N -2.34033  fidelity vs exact 0.99578  wall 178.5 s
+t = 0.150  E/N -2.34033  fidelity vs exact 0.99280  wall 261.1 s
+t = 0.200  E/N -2.34033  fidelity vs exact 0.98924  wall 352.7 s
+t = 0.250  E/N -2.34033  fidelity vs exact 0.98523  wall 437.7 s
+t = 0.300  E/N -2.34033  fidelity vs exact 0.98081  wall 524.8 s
+RESULT,tdvp,4,0.0,4,1,0.005,0.3,0,0.0001,352,-2.807104,0.99999,591.1,522.4,8.7065

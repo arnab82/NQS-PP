@@ -1,0 +1,53 @@
+STARTED 2026-11-16 14:15:10 | square 6x6 xtx, source 1 | CompositeTruncation{Tuple{CoeffTruncation, WeightTruncation}}((CoeffTruncation(1.0e-6), WeightTruncation(8))) | t ≤ 0.25 dt 0.05 | 4 threads -> W
+ 0.000            1  prop      0.0s  write    0.1s  RSS    0.4 GB
+ 0.050        21481  prop      0.6s  write    0.0s  RSS    0.4 GB
+ 0.100       242990  prop      2.3s  write    0.0s  RSS    0.4 GB
+ 0.150      1786185  prop     16.0s  write    0.1s  RSS    0.8 GB
+ 0.200      7766904  prop     86.8s  write    0.2s  RSS    1.7 GB
+
+[38763] signal 15: Terminated: 15
+in expression starting at /Users/arnab/arnab/workspace/NQS-PP/code/cluster/pp_propagate_save.jl:116
+__psynch_cvwait at /usr/lib/system/libsystem_kernel.dylib (unknown line)
+unknown function (ip: 0x0)
+__psynch_cvwait at /usr/lib/system/libsystem_kernel.dylib (unknown line)
+unknown function (ip: 0x0)
+__psynch_cvwait at /usr/lib/system/libsystem_kernel.dylib (unknown line)
+unknown function (ip: 0x0)
+__psynch_cvwait at /usr/lib/system/libsystem_kernel.dylib (unknown line)
+unknown function (ip: 0x0)
+== at ./promotion.jl:639 [inlined]
+iterate at ./range.jl:908 [inlined]
+_compact_spv! at /Users/arnab/.julia/packages/PauliOperators/7RroX/src/spv_kernels.jl:390
+coeff_clip! at /Users/arnab/.julia/packages/PauliOperators/7RroX/src/spv_evolve.jl:13 [inlined]
+_apply! at /Users/arnab/.julia/packages/PauliOperators/7RroX/src/spv_evolve.jl:60 [inlined]
+_apply_tup! at /Users/arnab/.julia/packages/PauliOperators/7RroX/src/truncation.jl:360 [inlined]
+_apply! at /Users/arnab/.julia/packages/PauliOperators/7RroX/src/spv_evolve.jl:117 [inlined]
+truncate! at /Users/arnab/.julia/packages/PauliOperators/7RroX/src/truncation.jl:455 [inlined]
+truncate! at /Users/arnab/.julia/packages/PauliOperators/7RroX/src/truncation.jl:454 [inlined]
+strang_step! at /Users/arnab/arnab/workspace/NQS-PP/code/cluster/pp_propagate_save.jl:30
+unknown function (ip: 0x11a9a4263)
+main at /Users/arnab/arnab/workspace/NQS-PP/code/cluster/pp_propagate_save.jl:94
+unknown function (ip: 0x11a612837)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/./julia.h:2157 [inlined]
+do_call at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/interpreter.c:126
+eval_stmt_value at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/interpreter.c:174
+eval_body at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/interpreter.c:666
+jl_interpret_toplevel_thunk at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/interpreter.c:824
+jl_toplevel_eval_flex at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/toplevel.c:943
+jl_toplevel_eval_flex at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/toplevel.c:886
+ijl_toplevel_eval at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/toplevel.c:952 [inlined]
+ijl_toplevel_eval_in at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/toplevel.c:994
+eval at ./boot.jl:430 [inlined]
+include_string at ./loading.jl:2734
+_include at ./loading.jl:2794
+include at ./Base.jl:562
+jfptr_include_47091.1 at /Users/arnab/.julia/juliaup/julia-1.11.7+0.aarch64.apple.darwin14/lib/julia/sys.dylib (unknown line)
+exec_options at ./client.jl:323
+_start at ./client.jl:531
+jfptr__start_73909.1 at /Users/arnab/.julia/juliaup/julia-1.11.7+0.aarch64.apple.darwin14/lib/julia/sys.dylib (unknown line)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/./julia.h:2157 [inlined]
+true_main at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/jlapi.c:900
+jl_repl_entrypoint at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-XG3Q6T6R70.0/build/default-honeycrisp-XG3Q6T6R70-0/julialang/julia-release-1-dot-11/src/jlapi.c:1059
+unknown function (ip: 0x0)
+Allocations: 66402631 (Pool: 66402222; Big: 409); GC: 55
+./propagate.sh: line 6: 38763 Terminated: 15          LATTICE=$lat LX=$L LY=$L J2=$J2 OBSERVABLE=$ch SOURCE_SITE=1 PAULI_CUTOFF=1e-6 WEIGHT_TRUNCATION=$W T_MAX=$T W_DIR=W RUN_LABEL=${ch}_${lat}_${L}x${L}_J2${J2} julia -t ${THREADS:-4} --project=../../code/env ../../code/cluster/pp_propagate_save.jl

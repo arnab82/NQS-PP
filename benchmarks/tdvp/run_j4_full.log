@@ -1,0 +1,11 @@
+Automatic SR on_the_fly choice: False
+GS: E/N = -2.113545 (exact -2.114481), fidelity 0.99926, 280.4 s
+driver: tdvp, RK4 dt = 0.005, diag shift 0.0001, 352 parameters, exact sums
+t = 0.000  E/N -1.76152  fidelity vs exact 0.99926  wall 0.7 s
+t = 0.050  E/N -1.76164  fidelity vs exact 0.99229  wall 35.3 s
+t = 0.100  E/N -1.76164  fidelity vs exact 0.97547  wall 65.5 s
+t = 0.150  E/N -1.76164  fidelity vs exact 0.95133  wall 95.4 s
+t = 0.200  E/N -1.76164  fidelity vs exact 0.92254  wall 125.0 s
+t = 0.250  E/N -1.76164  fidelity vs exact 0.89239  wall 154.7 s
+t = 0.300  E/N -1.76164  fidelity vs exact 0.86437  wall 181.6 s
+RESULT,tdvp,4,0.5,4,1,0.005,0.3,0,0.0001,352,-2.113545,0.99926,280.4,181.0,3.0161

@@ -44,9 +44,9 @@ An MPS is a state you **contract**: `⟨ψ|S|ψ⟩` is an exact tensor-network c
 
 An NQS is a state you **query**: a neural network is a function
 
-```
-σ = (σ₁, …, σ_N) ∈ {±1}^N   ──▶   ψ(σ) ∈ ℂ
-```
+$$
+\sigma = (\sigma_1, \dots, \sigma_N) \in \{\pm 1\}^N \;\longmapsto\; \psi(\sigma) \in \mathbb{C}
+$$
 
 that returns one amplitude at a time, unnormalised. You never see the whole vector.
 Everything is done with two primitives:
@@ -56,10 +56,14 @@ Everything is done with two primitives:
 
 Every expectation value becomes an average of a **local estimator**:
 
-```
-⟨ψ|O|ψ⟩ / ⟨ψ|ψ⟩  =  Σ_σ |ψ(σ)|² · [ ⟨σ|O|ψ⟩ / ψ(σ) ]  /  Σ_σ |ψ(σ)|²
-                 =  E_{σ ~ |ψ|²} [ O_loc(σ) ],      O_loc(σ) = Σ_σ' ⟨σ|O|σ'⟩ ψ(σ')/ψ(σ)
-```
+$$
+\begin{aligned}
+\frac{\langle\psi|O|\psi\rangle}{\langle\psi|\psi\rangle}
+ &= \frac{\sum_\sigma |\psi(\sigma)|^2\, \langle\sigma|O|\psi\rangle/\psi(\sigma)}{\sum_\sigma |\psi(\sigma)|^2}
+  = \mathbb{E}_{\sigma\sim|\psi|^2}\big[O_{\rm loc}(\sigma)\big], \\
+O_{\rm loc}(\sigma) &= \sum_{\sigma'} \langle\sigma|O|\sigma'\rangle\, \frac{\psi(\sigma')}{\psi(\sigma)}
+\end{aligned}
+$$
 
 For a sparse operator (a Pauli string, a local Hamiltonian) the sum over `σ'` has only a
 few terms, so `O_loc` costs a handful of ratio evaluations. **The normalisation never
@@ -80,9 +84,9 @@ appears**, which is why an unnormalised network is enough.
 The Carleo–Troyer RBM (Science 2017) has `N` visible spins and `M = α·N` hidden units.
 Tracing out the hidden units gives a closed form:
 
-```
-ψ(σ) = exp(Σ_q a_q σ_q) · Π_{j=1..M} cosh(θ_j),      θ = b + W σ
-```
+$$
+\psi(\sigma) = \exp\Big(\sum_q a_q\sigma_q\Big) \prod_{j=1}^{M} \cosh\theta_j, \qquad \theta = b + W\sigma
+$$
 
 - `a` (N), `b` (M), `W` (M×N) are the variational parameters (560 of them for α = 2, N = 16).
 - **α is the expressivity knob**, the NQS analogue of the MPS bond dimension χ.
@@ -114,9 +118,9 @@ as `TDVP/dmrg_2dHeis.jl`.
 Almost every cost in NQS comes down to `ψ(σ')/ψ(σ)` where `σ'` flips a few sites `F`.
 With θ cached, flipping site `q` changes `θ ← θ − 2 W[:,q] σ_q`, so
 
-```
-ψ(σ')/ψ(σ) = (−1)^{#flips on A} · exp( −2 Σ_{q∈F} a_q σ_q + Σ_j [lncosh θ'_j − lncosh θ_j] )
-```
+$$
+\frac{\psi(\sigma')}{\psi(\sigma)} = (-1)^{\#\text{flips on } A}\, \exp\Big(-2\sum_{q\in F} a_q\sigma_q + \sum_j \big[\ln\cosh\theta'_j - \ln\cosh\theta_j\big]\Big)
+$$
 
 costs `O(M·|F|)` instead of a full `O(M·N)` evaluation (`ratio` in `nqs_core.jl`).
 It returns exactly 0 if `F` changes the magnetisation.
@@ -166,9 +170,9 @@ Its average is `⟨H⟩`, and its **variance is zero exactly for an eigenstate**
 **Gradient.** With log-derivatives `O_k(σ) = ∂ log ψ(σ)/∂p_k` (for the RBM:
 `σ_q`, `tanh θ_j`, `tanh θ_j σ_q`), the energy gradient is a covariance:
 
-```
-F_k = ⟨O_k E_loc⟩ − ⟨O_k⟩⟨E_loc⟩
-```
+$$
+F_k = \langle O_k E_{\rm loc}\rangle - \langle O_k\rangle\langle E_{\rm loc}\rangle
+$$
 
 **Stochastic reconfiguration (SR)** preconditions it with the quantum geometric tensor
 `S_kl = ⟨O_k O_l⟩ − ⟨O_k⟩⟨O_l⟩` and updates `p ← p − η (S + ε𝟙)⁻¹ F`. This is
@@ -218,9 +222,9 @@ optimisation also has to find the better state. Here it does.
 
 With the convention `S(z,x)|i⟩ = i^{pc(x&z)} (−1)^{pc(i&z)} |i ⊻ x⟩`:
 
-```
-S_loc(σ) = ⟨i|S|ψ⟩/ψ(i) = i^{pc(x&z)} (−1)^{pc((i⊻x)&z)} · ψ(i⊻x)/ψ(i)
-```
+$$
+S_{\rm loc}(\sigma) = \frac{\langle i|S|\psi\rangle}{\psi(i)} = i^{\,\mathrm{pc}(x\,\&\,z)}\, (-1)^{\mathrm{pc}((i\oplus x)\,\&\,z)}\, \frac{\psi(i\oplus x)}{\psi(i)}
+$$
 
 - **Z-only strings** (`x = 0`) are diagonal: no network call at all.
 - **Strings sharing a flip mask `x` share the ratio** `ψ(i⊻x)/ψ(i)`. So a Pauli sum

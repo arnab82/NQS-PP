@@ -1,0 +1,2 @@
+J1J2 square 4x4 J1=1.0 J2=0.5: exact E0 = -33.83169341, E0/N = -2.11448084 (Pauli), -0.52862021 (S·S)
+wrote cmp4/exact_j1j2.csv

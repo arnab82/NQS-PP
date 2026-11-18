@@ -11,6 +11,7 @@ white rim, references black open markers / black lines; line plots violet = PP-N
 series (magenta < 3:1 on white: own marker + legend). Correlation maps: PRGn (purple–white–green). The earlier magma style is
 kept in paper_style_magma.py.
 Text is always in ink colours, never in a series colour.
+Frames: every panel is boxed (all four spines, ticks inward on all sides; user, 2026-11-17).
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -27,8 +28,10 @@ WIDTH_1COL, WIDTH_2COL = 3.4, 7.0          # inches (two-column journal)
 def apply():
     plt.rcParams.update({
         "font.family": "DejaVu Sans", "font.size": 8.5, "axes.labelsize": 9, "axes.titlesize": 9, "legend.fontsize": 7.5,
-        "xtick.labelsize": 8, "ytick.labelsize": 8, "axes.spines.top": False, "axes.spines.right": False,
-        "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2, "text.color": INK,
+        "xtick.labelsize": 8, "ytick.labelsize": 8, "axes.spines.top": True, "axes.spines.right": True,
+        "axes.linewidth": 0.8, "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True,
+        "xtick.major.size": 3, "ytick.major.size": 3, "xtick.minor.size": 1.6, "ytick.minor.size": 1.6,
+        "axes.edgecolor": INK, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2, "text.color": INK,
         "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "lines.linewidth": 1.4, "lines.markersize": 5,
         "errorbar.capsize": 2, "legend.frameon": False, "savefig.dpi": 300, "savefig.bbox": "tight", "pdf.fonttype": 42,
         "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE})

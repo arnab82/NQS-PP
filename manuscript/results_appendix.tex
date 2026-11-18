@@ -58,6 +58,11 @@ rank 2 where the line dominates; it is not used for the bands.
 %------------------------------------------------------------------------------
 \subsection{Rank 1 versus rank 2}
 \label{app:rank}
+\paragraph{All systems.} On every system rank 2, rank 3 and the symmetric matrix pencil agree where the lowest line carries most of the
+weight (windowed filter diagonalization, tested, agrees as well). The median shift of the line between the two windows is
+0.02--0.15\,$J$ for rank 2; rank 1 moves less (0.01--0.02\,$J$) but sits at the centroid, 0.1--0.4\,$J$ above the line
+(\cref{fig:app-rank}). Damped poles move the line down by 0.4--0.9\,$J$ and are not used.
+
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{appendix/fig_extraction.pdf}
@@ -66,14 +71,15 @@ triangles) and the rank-2 lowest line (circles), bootstrap errors over tasks; op
 cluster \cite{FerrariBecca2018}. (b) 4$\times$4 $J_1$--$J_2$, where exact dynamics is available: median error over all momenta of the
 lowest line against the exact one, as a function of the fit window $t_{\max}$, for rank 2 (solid colours) and rank 1 (faint), on the
 exact signals (diamonds) and on the PP-NQS signals of the trained states (circles); solid $J_2=0.5$, dashed $J_2=0.2$.}
-\label{fig:app-rank}
+\label{fig:app-rank}\label{fig:extract}
 \end{figure*}
 Rank 1 lies above the lowest line at every momentum with continuum weight (\cref{fig:app-rank}a): over all systems the median shift
 rank 1 $-$ rank 2 is 0.12--0.39\,$J$ (\cref{tab:app-methods}). At X of 6$\times$6 $J_2=0.5$ it returns 1.22\,$J$ against the exact
 0.78\,$J$; rank 2 gives 0.84--0.89\,$J$. On 4$\times$4 (\cref{fig:app-rank}b) the rank-1 error decreases only slowly with the window
 (0.17\,$J$ at $t\le0.30$ for $J_2=0.5$), because the centroid is not the line at any window. The rank-2 error on exact signals is
-0.014\,$J$ ($J_2=0.2$) and 0.056\,$J$ ($J_2=0.5$) at $t\le0.25$; on PP-NQS signals it is 0.066 and 0.124\,$J$ at $t\le0.25$ and falls
-to 0.037\,$J$ ($J_2=0.2$, $t\le0.30$) and 0.028\,$J$ ($J_2=0.5$, $t\le0.40$). Rank 3 changes the rank-2 line by a median of
+0.014 and 0.056\,$J$ ($J_2=0.2$, 0.5) at $t\le0.25$ and 0.012 and 0.051\,$J$ at the production window $t\le0.30$. On PP-NQS signals it
+is 0.066 and 0.124\,$J$ at $t\le0.25$, 0.037 and 0.111\,$J$ at $t\le0.30$, and 0.037 and 0.028\,$J$ at $t\le0.40$; the difference to the
+exact signals is the error of the trained state, amplified by the short window. Rank 3 changes the rank-2 line by a median of
 0.001--0.029\,$J$ (\cref{tab:app-methods}): the data do not support a third line at these windows, so rank 2 is the converged model.
 
 %------------------------------------------------------------------------------
@@ -110,7 +116,8 @@ median signed shift rank 1 $-$ rank 2; last column: fraction of momenta where th
 $n_{\mathbf k}$: resolved momenta. S--S: Shastry--Sutherland.}
 \label{tab:app-methods}
 \end{table}
-The pencil and PSD-Prony share no constraint (the pencil imposes neither positivity nor real frequencies) and agree to a median
+The pencil finds its poles from the raw data, without the positivity projection of PSD-Prony, and only then places them on the unit
+circle; the two agree to a median
 0.005--0.031\,$J$ at $t\le0.30$, within the bootstrap error at 75--100\,\% of the momenta (\cref{fig:app-pencil},
 \cref{tab:app-methods}); at $t\le0.25$ the medians are 0.006--0.055\,$J$. The outliers in \cref{fig:app-pencil}a are momenta with
 small $S(\mathbf k)$ or two lines of similar weight within $\pi/t_{\max}$ (8$\times$8 Shastry--Sutherland near X, $J_1$--$J_2$ between M
@@ -154,8 +161,113 @@ a median of 0.02--0.15\,$J$ from $t\le0.25$ to $t\le0.30$, mostly downward and w
 
 
 %==============================================================================
-\section{Transverse-field Ising model: checks}
+\section{Validation on 16 sites}
+\label{app:16sites}
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}l l c c c l@{}}
+\toprule
+system & state & $\Delta E/|E|$ & $\langle S^2\rangle$ & fidelity & lowest lines vs exact state \\
+\midrule
+$J_1$--$J_2$, $J_2=0.5$ & C$_{4v}$, complex $\alpha=4$ & +0.28\,\% & 0.007 & 0.990 & $\le0.01\,J$ ($t\le1$; except $(\pi/2,0)$) \\
+$J_1$--$J_2$, $J_2=0.5$ & C$_{4v}$ RBM $\times$ pair product, $\alpha=4$ & +0.68\,\% & 0.036 & 0.990 & M, X within 0.02\,$J$ ($t\le0.35$) \\
+triangular & C$_{6v}$, complex $\alpha=4$ & +0.10\,\% & 0.004 & 0.998 & $\le0.013\,J$, all $\mathbf k$ \\
+triangular & plain complex $\alpha=8$ & +3.04\,\% & 0.065 & 0.394 & --- \\
+S--S, $J'=0.63$ & C$_{2v}$, $\alpha=4$, dimer prior & +0.008\,\% & 0.000 & 0.9995 & $\le0.007\,J$ ($t\le1$); 0.016\,$J$ ($t\le0.3$) \\
+S--S, $J'=0.72$ & p4g, $\alpha=4$, bond moves & +0.07\,\% & 0.003 & 0.9966 & $\le0.024\,J$ ($t\le1$); 0.08\,$J$ ($t\le0.3$) \\
+S--S, $J'=0.80$ & C$_{2v}$, $\alpha=4$ & +0.08\,\% & 0.004 & 0.998 & $\le0.016\,J$ ($t\le1$); 0.04\,$J$ ($t\le0.3$) \\
+\bottomrule
+\end{tabular}
+\caption{Trained states on 16 sites against exact diagonalization (Schulz, Ziman and Poilblanc for $J_1$--$J_2$ \cite{SchulzZimanPoilblanc1996};
+our Lanczos for the triangular and Shastry--Sutherland (S--S) clusters). Lines: rank-2 PSD-Prony of the trained and of the exact ground
+state, both evolved exactly.}
+\label{tab:4x4}
+\end{table*}
+On 4$\times$4 clusters every system was trained from a cold start and its bands compared with the exact dynamics of the exact
+ground state (\cref{tab:4x4}): the lowest lines agree within 0.007--0.024\,$J$ at $t\le1$; at $t\le0.30$ the errors grow to 0.016--0.08\,$J$,
+which sets the scale of the short-window error for a state 0.01--0.1\,\% above the exact energy.
+
+%==============================================================================
+\section{Transverse-field Ising model at the critical point}
 \label{app:tfim}
+\subsection{Spectrum, ground states and finite size}
+\label{app:tfim-res}
+The two-dimensional transverse-field Ising model at $g_c=3.044$ is the benchmark of NQS dynamics at criticality
+\cite{MendesSantos2023}. Our ground states lie below the CNN energies at $L=8$--24 with 7--9 times smaller variance
+(\cref{fig:tfim-bench}). The $\Gamma$ gap at 24$\times$24 is 0.208(7) against 0.212 for the CNN; at 30$\times$30 it is 0.183(5), an upper
+bound, because $S^{zz}(\Gamma)$ reaches only 90\,\% of its critical scaling (\cref{fig:tfim}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim.pdf}
+\caption{Transverse-field Ising model at $g_c=3.044$. (a) $30\times30$: $S^{zz}(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$
+(rank-2 PSD-Prony on $t\le0.5$, normalised at each $\mathbf k$) with the dominant line. (b) $S^{zz}(\Gamma)$ against $L$: PP-NQS (circles)
+and the CNN of Mendes-Santos \emph{et al.} (diamonds) \cite{MendesSantos2023}; dashed: $A\,L^{1-\eta}$ with the 3D Ising $\eta$, $A$ from
+$L=8$ and 12. (c) $\Gamma$ gap times $L$ (constant for $z=1$): PP-NQS (rank 1, $t\le0.5$, jackknife errors) and the CNN.}
+\label{fig:tfim}
+\end{figure*}
+The energy per site lies $(2.5$--$5.1)\times10^{-5}$ below the CNN at every size where both exist, and the variance per site is
+$4\times10^{-5}$--$10^{-4}$ against $(2.6$--$7.4)\times10^{-4}$ (\cref{fig:tfim-bench}a,b). The time signals at 30$\times$30
+(\cref{fig:tfim-corr}) are single cosines over the window except at $\Gamma$, where $C(\Gamma,t)$ barely moves for $t\le0.5$, which is
+why the $\Gamma$ gap is read from rank 1 on the longest window. $|S(\Gamma,t)|/S(\Gamma,0)$, constant in the exact dynamics apart from the slow
+gap phase, stays within 4\,\% of 1 to $t=0.5$ at every size (\cref{fig:tfim-bench}c): the truncated operator keeps the uniform mode. With
+weight cap 6 instead of 8, on the same samples, the 20$\times$20 band moves by at most 0.01\,$J$ (\cref{app:tfim-trunc}).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_correlations.pdf}
+\caption{Transverse-field Ising model at $g_c=3.044$, $30\times30$: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at five momenta. Points: PP-NQS,
+24 tasks of $2\times10^4$ samples (statistical errors smaller than the symbols); shaded: fit window $t\le0.5$; line: rank-2 PSD-Prony model
+continued beyond the window.}
+\label{fig:tfim-corr}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_benchmark.pdf}
+\caption{TFIM at $g_c$: ground states and truncation. (a) Energy per site relative to the CNN of Mendes-Santos \emph{et al.}
+\cite{MendesSantos2023} (negative: ours lower). (b) Energy variance per site, PP-NQS (RBM, $\alpha=4$) and CNN \cite{MendesSantos2023}. (c)
+$|S(\Gamma,t)|/S(\Gamma,0)$ for $L=8$--30 (shaded: $\pm2\,\%$), a check of the truncated operator on the uniform mode.}
+\label{fig:tfim-bench}
+\end{figure*}
+In real space (\cref{fig:tfim-rs}) the autocorrelation $C(0,t)$ crosses zero at $t\approx0.27$ and the longest-range correlation,
+$(L/2,L/2)$, is constant over the window. Over the full zone (\cref{fig:tfim-fullbz}) the line
+rises isotropically from the $\Gamma$ gap, the cone of the critical point, to 9.7\,$J$ at M, and $S^{zz}(\mathbf k)$ is concentrated at
+$\Gamma$. The 4$\times$4 test against exact dynamics, the window dependence of the $\Gamma$ gap and the training follow in \cref{app:tfim-checks}.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_realspace.pdf}
+\caption{TFIM, $30\times30$, $g_c$: $C(\mathbf r,t)=\langle Z_0(t)Z_{\mathbf r}\rangle$ at five separations (the largest $\times10$); points: PP-NQS,
+$t\le0.5$ (shaded); lines: rank-1 model continued to $t=2$. (a) Real, (b) imaginary part.}
+\label{fig:tfim-rs}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_fullbz.pdf}
+\caption{TFIM, $30\times30$, $g_c$, full Brillouin zone: (a) dominant line of the rank-2 poles ($t\le0.5$), (b) $S^{zz}(\mathbf k)$ (log scale);
+dashed: the path of \cref{fig:tfim}.}
+\label{fig:tfim-fullbz}
+\end{figure}
+\Cref{fig:tfim-spec} collects the 30$\times$30 spectrum: one pole carries the weight at every momentum (ranks 1--3 coincide), $S^{zz}(\mathbf k)$
+falls by a factor 50 from $\Gamma$ to M, and the time--momentum map shows the data ($t\le0.5$) continuing smoothly into the one-pole model.
+\Cref{fig:tfim-heat} shows the same spectrum for $L=8$--30, all on $t\le0.5$: the band is converged in $L$ away from $\Gamma$ (X 6.9, M 9.8\,$J$)
+and only the $\Gamma$ gap moves with size.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_spectrum.pdf}
+\caption{TFIM, $30\times30$, $g_c=3.044$, along $\Gamma$--X--M--$\Gamma$. (a) $S^{zz}(\mathbf k,\omega)$ from PSD-Prony rank 1 on $t\le0.5$, each $\mathbf k$
+normalised (Gaussian $\sigma=0.4\,J$); circles: pole, bars: jackknife over 8 blocks of 3 tasks. (b) Dominant pole from ranks 1, 2 and 3. (c) Static
+structure factor. (d) ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$: data for $t\le0.5$ (below the line), rank-1 model above.}
+\label{fig:tfim-spec}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_heatmaps.pdf}
+\caption{TFIM at $g_c$: $S^{zz}(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ for $L=8$--30, PSD-Prony rank 1 on $t\le0.5$, each $\mathbf k$
+normalised; circles: pole with jackknife error (8 blocks; 4 for $L\le16$).}
+\label{fig:tfim-heat}
+\end{figure*}
+
+\subsection{Checks}
+\label{app:tfim-checks}
 \paragraph{4$\times$4 against exact dynamics.} On 16 sites the trained RBM is $+0.0008\,\%$ above the exact energy, and the PP-NQS
 correlators (80\,000 samples, $t\le0.5$) agree with the exact dynamics of the exact ground state to a largest deviation of 0.023
 (\cref{fig:app-tfim4}a). The dominant lines at X and M, 7.13 and 9.92\,$J$, are within 0.5\,\% of the exact signal (7.09, 9.89\,$J$); the
@@ -205,6 +317,396 @@ iterations at every size (\cref{fig:app-tfim-train}); from $L=8$ on the energy e
 iteration; solid: running median over 25 iterations.}
 \label{fig:app-tfim-train}
 \end{figure*}
+
+%==============================================================================
+\section{System-by-system results}
+\label{app:systems}
+This appendix gives, for each model, the ground state, the line values along the path for both windows, the time signals, the
+full spectrum $S(\mathbf k,\omega)$, the full Brillouin zone and, where available, the dependence on the cluster size. The
+main-text figures (\cref{fig:bands-signfree,fig:bands-frustrated}) show one band per model; the numbers quoted there are derived
+here, with the same protocol (\cref{sec:res-protocol}).
+
+\subsection{Square Heisenberg model}
+\label{app:sys-square}
+\paragraph{Ground state.} 6$\times$6: $+0.12\,\%$ vs the exact energy \cite{SchulzZimanPoilblanc1996}, $\langle S^2\rangle=0.024$; 8$\times$8:
+$+0.16\,\%$ vs QMC \cite{Sandvik1997}, $\langle S^2\rangle=0.058$, var$/N$ 0.086.
+\paragraph{Magnon band.} At 8$\times$8 ($t\le0.25$ / 0.30) the zone-boundary lines are $\omega(\pi,0)=2.39(4)$ / 2.41(2)\,$J$ and
+$\omega(\pi/2,\pi/2)=2.55(2)$ / 2.58(1)\,$J$, ratios of 0.937 and 0.934; the series expansion for the infinite lattice gives 0.914
+\cite{ZhengOitmaaHamer2005} and QMC 0.90 \cite{SandvikSingh2001}; see also \cite{Shao2017}. The X dip is therefore resolved at 8$\times$8, and rank 1 would have
+hidden it (2.58 vs 2.60\,$J$). The weight-6 cap shifts X by 0.3\,$J$ while leaving $(\pi/2,\pi/2)$ unchanged: truncation acts
+momentum-selectively, and the zone boundary is its most sensitive point.
+\paragraph{Same operator, QMC ground state.} Contracting the same stored $W(t)$ with a valence-bond projector QMC ground state
+separates the state error from everything else (\cref{fig:ppqmc}). PP-QMC reproduces the QMC structure factor, $S(\pi,\pi)=3.795$ vs
+3.7939(2) \cite{Sandvik1997}; the NQS gives 3.876(17), 2.2\,\% high. At $t\le0.30$ the zone-boundary lines agree: X 2.41(2) (NQS) vs 2.40(4)\,$J$ (QMC),
+$(\pi/2,\pi/2)$ 2.58(1) vs 2.60(2)\,$J$, $(\pi,3\pi/4)$ 1.38 vs 1.32\,$J$. The NQS lines are 0.17--0.19\,$J$ low only at the smallest
+momenta, $(\pi/4,\pi/4)$ and $(0,\pi/4)$, where $S(\mathbf k)<0.3$: the long-wavelength part of the NQS is its least accurate part.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_8x8.pdf}
+\caption{Square Heisenberg model, 8$\times$8. (a) Lowest line along $\Gamma$--X--M--$\Gamma$ from one Pauli-propagated $W(t)$
+($10^{-6}$+w8) contracted with the NQS (PP-NQS, circles) and with a valence-bond projector QMC ground state (PP-QMC, squares);
+rank-2 PSD-Prony on $t\le0.30$, bootstrap errors over tasks; $\Gamma$ is not measured ($C(\Gamma,t)=0$ for a singlet) and the band is
+drawn to $\omega=0$ there. Dashed and dotted lines: series expansion for the infinite lattice, $\omega(\pi/2,\pi/2)$ and $\omega(\pi,0)$
+\cite{ZhengOitmaaHamer2005}. (b) Static structure factor $S(\mathbf k)=C(\mathbf k,0)$.}
+\label{fig:ppqmc}
+\end{figure}
+\paragraph{Time signals.} \Cref{fig:square-corr} shows the data behind \cref{fig:ppqmc}: at X, $(\pi/2,\pi/2)$ and $(\pi,3\pi/4)$ the
+PP-NQS and PP-QMC signals coincide within errors over the whole window $t\le0.30$, and their rank-2 extensions stay together for about
+one period; at M the signal barely decays in the window, the signature of the low tower-of-states line (0.16\,$J$ NQS, 0.18\,$J$ QMC).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_correlations.pdf}
+\caption{Square Heisenberg model, 8$\times$8: normalised correlation functions ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at four momenta.
+Points: PP-NQS (circles) and PP-QMC (squares) from the same stored $W(t)$, bootstrap errors over tasks; shaded: fit window
+$t\le0.30$; lines: the rank-2 PSD-Prony model fitted in the window and continued to $t=1$, shown only to display the fitted
+frequencies.}
+\label{fig:square-corr}
+\end{figure*}
+\paragraph{10$\times$10 and finite size.} The 10$\times$10 state ($+0.062\,\%$ vs QMC \cite{Sandvik1997}, $V=0.0066$, \cref{app:nqs}) was
+contracted with 6000 samples. Its spectrum (\cref{fig:square-heat}b) has the same shape as 8$\times$8: a tower-of-states line at M, which
+falls from 0.16\,$J$ (8$\times$8) to 0.078(9)\,$J$, close to the $1/N$ scaling of the Anderson tower, and a flat zone boundary near
+2.4--2.6\,$J$. The static structure factor follows QMC (\cref{fig:square-fss}a): $S(\pi,\pi)/N=0.0528$ against 0.0531 at $L=10$
+\cite{Sandvik1997}, while at $L=8$ the NQS is 2.2\,\% high and PP-QMC on the same operator matches QMC. At 10$\times$10 the zone-boundary
+lines are not yet resolved: X moves from 2.69(14) to 2.62(7), 2.53(9) and 2.48(11)\,$J$ for $t\le0.25$, 0.30, 0.35, 0.40, and the
+X--$(\pi/2,\pi/2)$ dip seen at 8$\times$8 is within these errors \tov[: norm of the 10$\times$10 operator beyond $t=0.30$; more samples].
+QMC references exist far beyond these sizes: the ground-state energy and order parameter up to $L=96$ \cite{Sandvik1997,Sandvik2026}
+and the dynamical structure factor, by stochastic analytic continuation, up to $L=48$ \cite{Shao2017}.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_heatmaps.pdf}
+\caption{Square Heisenberg model: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony poles
+($t\le0.30$, Gaussian broadening $\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (circles, connected along the path; open
+circles at $\Gamma$: $\omega=0$, not measured). (a) 8$\times$8, (b) 10$\times$10 (6000 samples). Dashed, dotted: series expansion for the
+infinite lattice \cite{ZhengOitmaaHamer2005}.}
+\label{fig:square-heat}
+\end{figure*}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_fss.pdf}
+\caption{Square Heisenberg model, size dependence. (a) $S(\pi,\pi)/N$ against $1/L$: QMC for $L=6$--16 \cite{Sandvik1997}, PP-QMC
+(8$\times$8) and PP-NQS (8$\times$8, 10$\times$10). (b) Zone-boundary lines against $1/L$ (rank 2, $t\le0.30$); open: 10$\times$10, 6000
+samples; at $1/L=0$: series expansion \cite{ZhengOitmaaHamer2005}.}
+\label{fig:square-fss}
+\end{figure}
+\Cref{fig:square-fullbz} shows the 10$\times$10 line on every momentum of the zone: the tower-of-states minimum at M, a flat
+zone boundary at 2.3--2.6\,$J$, and a linear rise from $\Gamma$; the momenta next to $\Gamma$, where $S(\mathbf k)$ is smallest, are not resolved
+with 6000 samples.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_fullbz.pdf}
+\caption{Square Heisenberg model, 10$\times$10, full Brillouin zone ($t\le0.30$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Open circle: $\Gamma$, Goldstone mode, not measured.}
+\label{fig:square-fullbz}
+\end{figure}
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$\mathbf k$ & $S(\mathbf k)$ & $t\le0.25$ & $t\le0.30$ & PP-QMC, $t\le0.30$ & $S(\mathbf k)$, PP-QMC \\
+\midrule
+$(\pi/2,\pi/2)$ & 0.67 & 2.55(2) & 2.58(1) & 2.60(2) & 0.67 \\
+$(3\pi/4,\pi/4)$ & 0.67 & 2.48(2) & 2.50(1) & 2.46(4) & 0.68 \\
+$(\pi,0)$ & 0.67 & 2.39(4) & 2.41(2) & 2.40(4) & 0.67 \\
+$(\pi,\pi/4)$ & 0.78 & 2.37(3) & 2.42(1) & 2.43(3) & 0.78 \\
+$(\pi,\pi/2)$ & 1.15 & 2.21(1) & 2.221(4) & 2.21(1) & 1.15 \\
+$(\pi,3\pi/4)$ & 2.09 & 1.407(5) & 1.378(4) & 1.32(1) & 2.18 \\
+$(\pi,\pi)$ & 15.51 & 0.13(1) & 0.163(3) & 0.178(1) & 15.18 \\
+$(3\pi/4,3\pi/4)$ & 1.53 & 1.865(5) & 1.860(4) & 1.86(1) & 1.54 \\
+$(\pi/4,\pi/4)$ & 0.26 & 1.49(11) & 1.68(3) & 1.85(4) & 0.25 \\
+$(0,\pi/4)$ & 0.18 & 1.20(5) & 1.25(3) & 1.44(4) & 0.16 \\
+$(0,\pi/2)$ & 0.37 & 2.08(5) & 2.11(2) & 2.18(4) & 0.37 \\
+$(0,3\pi/4)$ & 0.57 & 2.47(2) & 2.44(1) & 2.46(4) & 0.57 \\
+\bottomrule
+\end{tabular}
+\caption{Square lattice, 8$\times$8: lowest line in $J$ along $\Sigma$--X--M--$\Sigma$--$\Gamma$ (equivalent momenta listed once), PP-NQS on $t\le0.25$ and $t\le0.30$ and PP-QMC on the same $W(t)$ ($t\le0.30$); bootstrap errors in the last digits; $S(\mathbf k)=C(\mathbf k,0)$ of both states.}
+\label{tab:app-square}
+\end{table*}
+\paragraph{What is resolved.} The zone boundary and M are resolved (\cref{tab:app-square}): the two windows agree within 0.05\,$J$, and
+PP-NQS agrees with PP-QMC within 0.06\,$J$. The three momenta closest to $\Gamma$, $(\pi/4,\pi/4)$, $(0,\pi/4)$ and $(0,\pi/2)$, where
+$S(\mathbf k)<0.4$, move by up to 0.2\,$J$ between the windows and lie 0.07--0.19\,$J$ below PP-QMC; they are the least reliable part of the
+band, and the difference to PP-QMC there is an error of the NQS, not of the operator.
+
+\subsection{Square bilayer, $J_\perp=J$}
+\label{app:sys-bilayer}
+\paragraph{Ground state.} C$_{4v}$-projected complex $\alpha=8$ with the spin penalty, from a cold start: 6$\times$6 $+0.063\,\%$, 8$\times$8
+$+0.110\,\%$ vs our SSE QMC, $\langle S^2\rangle=0.033$ and 0.097. The older $\alpha=4$ states had similar energies but
+$\langle S^2\rangle=1.41$.
+\paragraph{Acoustic and optical bands.} The bilayer signals exist to $t=0.35$, and the bands use that window (\cref{fig:bilayer}).
+At $t\le0.30$ the rank-2 fit splits the $k_z=0$ line at X into two poles, 1.98 and 3.37\,$J$, that lie within one Fourier resolution
+($\pi/t_{\max}\approx2.6\,J$), change from one bootstrap replica to the next (1.3--3.0\,$J$) and are not supported by the data: rank 1
+fits as well within the noise ($p=0.09$ for the second pole). Every method that does not split, rank 1 and filter diagonalization in a
+window around the line at $t\le0.30$, and rank 2, rank 3 and the symmetric pencil at $t\le0.35$, gives one line at 2.85--2.98\,$J$; at
+$t\le0.35$ rank 2 puts 99\,\% of the weight at 2.94\,$J$. The longer record resolves the line, as the 4$\times$4 test predicts
+(\cref{app:window}). The retained norm of the bilayer operator is 98.27\,\% at $t=0.30$ \tov[: norm at $t=0.35$].
+Against QMC with maximum-entropy continuation on 2$\times$20$\times$20 sites \cite{Lohofer2015} the 8$\times$8 lines at $t\le0.35$ are:
+$(\pi,0,0)$ 2.94(25) vs 2.83\,$J$; $(\pi,\pi,0)$ 2.56(9) vs 2.34\,$J$; $(\pi,0,\pi)$ 2.84(8) vs 2.87\,$J$; $(0,0,\pi)$ 2.47(28) vs
+2.31\,$J$; and the Goldstone mode at $(\pi,\pi,\pi)$ is at 0.09(1)\,$J$ (QMC $\approx0.04\,J$). Both channels follow the QMC dispersion
+along the whole path, including the dip at $(\pi,\pi,0)$, where linear spin waves are 0.3\,$J$ low. At 6$\times$6 ($t\le0.30$) the same
+comparison gives 2.91, 2.43, 2.75 and 2.42\,$J$ against 2.83, 2.34, 2.87 and 2.31\,$J$.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_8x8.pdf}
+\caption{Square bilayer, $8\times8\times2$, $J_\perp=J$. (a, b) Lowest line along $\Gamma$--X--M--$\Gamma$ in the $k_z=0$ and $k_z=\pi$
+channels: PP-NQS (circles, rank-2 PSD-Prony on $t\le0.35$, bootstrap errors over tasks; open circles at $\Gamma$ of the $k_z=0$
+channel: Goldstone mode, not measured) against QMC with maximum-entropy continuation on $2\times20\times20$ sites (diamonds)
+\cite{Lohofer2015}; dashed: linear spin waves. (c, d) Static structure factor normalised as in Ref.~\cite{Lohofer2015}.}
+\label{fig:bilayer}
+\end{figure*}
+\Cref{fig:bilayer-heat} shows the full spectrum of both channels. The $k_z=\pi$ channel has its Goldstone mode at M, 0.09\,$J$, and an
+optical band at 2.5--2.9\,$J$; the $k_z=0$ channel rises from $\Gamma$ to 2.6--3.0\,$J$ at the zone boundary, with one patch per momentum.
+The exception is $(\pi,3\pi/4,\pi)$ next to the Goldstone mode, where the weight is shared by 1.03 and 2.05\,$J$ at $t\le0.35$ (one line at
+1.52\,$J$ at $t\le0.30$; QMC 1.1--1.6\,$J$ along this part of the path); this momentum is unresolved. The signals are shown in
+\cref{fig:bilayer-corr}.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_8x8_heatmaps.pdf}
+\caption{Square bilayer, $8\times8\times2$: $S(\mathbf k,\omega)$ in the (a) $k_z=0$ and (b) $k_z=\pi$ channels, from the pooled rank-2
+poles ($t\le0.35$, $\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (connected along the path; open circles at $\Gamma$ of
+$k_z=0$: $\omega=0$, not measured).}
+\label{fig:bilayer-heat}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_correlations.pdf}
+\caption{Square bilayer, $8\times8\times2$: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ in both channels; points: PP-NQS, bootstrap errors;
+shaded: fit window $t\le0.35$; lines: rank-2 model continued to $t=1$.}
+\label{fig:bilayer-corr}
+\end{figure*}
+Over the full zone (\cref{fig:bilayer-fullbz}) the $k_z=\pi$ channel is gapless only at M and the $k_z=0$ channel only at
+$\Gamma$; the optical band is flat at 2.6--3.0\,$J$ away from these points.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_fullbz.pdf}
+\caption{Square bilayer, $8\times8\times2$, full Brillouin zone in both channels ($t\le0.35$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{fig:bilayer-fullbz}
+\end{figure}
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$\mathbf k$ & $k_z=0$: $t\le0.30$ & $t\le0.35$ & QMC & $k_z=\pi$: $t\le0.30$ & $t\le0.35$ & QMC \\
+\midrule
+$(0,0)$ & Goldstone & Goldstone & 0 & 2.25(63) & 2.47(28) & 2.31 \\
+$(\pi/4,0)$ & 1.20(18) & 1.13(14) & 1.34 & 2.70(11) & 2.58(13) & 2.59 \\
+$(\pi/2,0)$ & 2.51(11) & 2.47(14) & 2.37 & 2.81(15) & 2.79(10) & 2.89 \\
+$(3\pi/4,0)$ & 2.89(17) & 2.85(9) & 2.72 & 2.83(18) & 2.87(9) & 2.91 \\
+$(\pi,0)$ & 1.98(67) & 2.94(25) & 2.83 & 3.01(8) & 2.84(8) & 2.87 \\
+$(\pi,\pi/4)$ & 2.95(10) & 2.90(13) & 2.89 & 2.93(17) & 2.84(6) & 2.74 \\
+$(\pi,\pi/2)$ & 3.05(6) & 2.96(6) & 2.81 & 2.46(16) & 2.48(4) & 2.30 \\
+$(\pi,3\pi/4)$ & 2.70(4) & 2.65(3) & 2.57 & 1.52(7) & 1.03(30) & 1.34 \\
+$(\pi,\pi)$ & 2.58(11) & 2.56(9) & 2.34 & 0.08(7) & 0.09(1) & 0.04 \\
+$(3\pi/4,3\pi/4)$ & 2.80(5) & 2.77(4) & 2.72 & 2.06(15) & 2.06(4) & 1.83 \\
+$(\pi/2,\pi/2)$ & 2.91(6) & 2.72(7) & 2.91 & 2.81(5) & 2.80(5) & 2.87 \\
+$(\pi/4,\pi/4)$ & 1.96(20) & 1.95(26) & 1.82 & 2.85(8) & 2.88(8) & 2.75 \\
+\bottomrule
+\end{tabular}
+\caption{Square bilayer, $8\times8\times2$: lowest line in $J$ in both channels, rank 2 on $t\le0.30$ and $t\le0.35$ (bootstrap errors), and QMC with maximum-entropy continuation on $2\times20\times20$ sites \cite{Lohofer2015}, read from the digitized dispersion at the same momenta ($\pm0.05\,J$). Goldstone: $\omega=0$, not measured.}
+\label{tab:app-bilayer}
+\end{table*}
+\paragraph{What is resolved.} The two windows agree within error at every momentum but two (\cref{tab:app-bilayer}). At X in the
+$k_z=0$ channel the fit on $t\le0.30$ splits the line, and $t\le0.35$ resolves a single line at 2.94(25)\,$J$ (above). At $(\pi,3\pi/4)$ in
+the $k_z=\pi$ channel, next to the Goldstone mode, two lines share the weight and the value moves from 1.52 to 1.03\,$J$; this momentum is
+unresolved. Elsewhere PP-NQS lies within 0.23\,$J$ of QMC, mostly above it (median offset $+0.10\,J$), part of which is the difference in
+cluster size.
+
+\subsection{Shastry--Sutherland model}
+\label{app:sys-ss}
+\paragraph{Ground states.} In the dimer phase ($J'/J=0.63$) the ground state is the exact dimer product at every size
+(\cref{sec:dimer}), so no network is needed: the stored $W(t)$ is contracted with it directly, without sampling. 0.72 and 0.80 are trained
+with p4g projection and bond moves: 16 sites within 0.08\,\% of exact, 6$\times$6 at 0.80 0.38\,\% above our DMRG (bond dimension 1500),
+8$\times$8 \tov[: check energies].
+\paragraph{Dimer phase.} With the exact state the only approximations are the truncation of $W(t)$ (retained norm 99.98\,\% at $t=0.30$ on
+8$\times$8) and the extraction. The lowest line is flat, 0.61--0.63\,$J$ over the whole path on 8$\times$8 (\cref{fig:ss}a). It is the
+one-triplon level as seen at $t\le0.30$: the exact 16-site spectrum has its lowest triplet at 0.436\,$J$ with little weight, which the
+short window does not resolve, so the momenta with several lines of comparable weight are reported as unresolved.
+\paragraph{Softening at M.} At 0.72 and 0.80 the line at M drops to zero within error at both sizes (0.72: $-0.01(9)$ and
+$-0.12(7)\,J$; 0.80: 0.10(6) and $-0.14(7)\,J$ at 6$\times$6 and 8$\times$8), while $S(M)/N$ is 0.19--0.23: a tower-of-states signal of
+N\'eel correlations, not a resolved gap. The X line rises with $J'$: 0.72(4)$\to$0.93(7)$\to$1.05(7)\,$J$ at 6$\times$6 for
+0.63$\to$0.72$\to$0.80 (16 sites, exact: 0.62, 1.00, 1.23\,$J$). \Cref{fig:ssfss} collects the sizes 16, 36 and 64:
+$S(M)/N$ falls from 0.29 to 0.20 (0.72) and from 0.31 to 0.19 (0.80). At these sizes the 0.72 state carries N\'eel correlations as
+strong as the 0.80 state; whether the plaquette phase survives at larger $L$ is not decided by our data.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_8x8.pdf}
+\caption{Shastry--Sutherland model, 8$\times$8, at $J'/J=0.63$ (dimer phase), 0.72 and 0.80: $S(\mathbf k,\omega)$ on the site grid
+along $\Gamma$--X--M--$\Gamma$ (rank-2 PSD-Prony on $t\le0.30$, Gaussian broadening $\sigma=0.1\,J$, log scale) with the lowest
+line, connected along the path. (a) $J'/J=0.63$: $W(t)$ contracted with the exact dimer-product ground state, no sampling (diamonds).
+(b, c) PP-NQS, bootstrap errors over tasks (circles). At M the dominant pole (60--72\,\% of the weight) lies at $|\omega|\lesssim0.2\,J$, zero within the
+resolution of the window: it is drawn at $\omega=0$ (large open circle), and the next line, at 0.95 and 1.08\,$J$, as a small open circle.}
+\label{fig:ss}
+\end{figure*}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_fss.pdf}
+\caption{Shastry--Sutherland finite-size dependence. (a) $S(M)/N$ against $1/L$ for $J'/J=0.72$ and 0.80 (PP-NQS at $L=6$, 8, 10;
+open: exact 16-site values); at 0.63 $S(M)=0$. (b) Lowest line at X against $1/L$ (open: exact 16 sites); $J'/J=0.72$, 0.80: PP-NQS
+at $L=6$, 8; $J'/J=0.63$: $W(t)$ contracted with the exact dimer state at $L=6$, 8, 10, no sampling (0.618\,$J$ at every size). The 10$\times$10 lines are omitted: 6400 samples are too few at 100 sites.}
+\label{fig:ssfss}
+\end{figure}
+\Cref{fig:ss-corr} shows the signals: in the dimer phase the decay is slow and identical at all momenta (a flat band); at 0.72 and 0.80
+the zone-boundary signals cross zero within the window, while at M the signal has fallen only to 0.8 at $t=0.30$, as expected for a line near zero.
+The same soft mode appears at M on 10$\times$10 (59--62\,\% of the weight at $|\omega|\le0.33\,J$) and on 6$\times$6 at 0.72
+(72\,\% at 0.01\,$J$).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_correlations.pdf}
+\caption{Shastry--Sutherland model, 8$\times$8: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at three momenta for $J'/J=0.63$, 0.72, 0.80
+(at 0.63 $S(M)=0$, so $(\pi/2,\pi/2)$ is shown instead of M); points: PP-NQS, bootstrap errors; shaded: fit window; lines: rank-2 model
+continued to $t=1$.}
+\label{fig:ss-corr}
+\end{figure*}
+The full zone at 10$\times$10 (\cref{fig:ss-fullbz}) separates the three couplings: at 0.63 the exact dimer state gives one flat
+line, 0.61--0.64\,$J$, at every momentum; at 0.72 and 0.80 the line is dispersive, 0.7--1.3\,$J$, with the soft mode at M, and $S(\mathbf k)$
+moves its weight from the zone edge (0.63) to M. The momenta around $\Gamma$, where $S(\mathbf k)$ is small, are not resolved at 0.72
+and 0.80 with the 10$\times$10 sample count.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_fullbz.pdf}
+\caption{Shastry--Sutherland model, 10$\times$10, full Brillouin zone ($t\le0.30$): (a, d) $J'/J=0.63$, $W(t)$ contracted with the exact
+dimer state (no sampling); (b, e) 0.72 and (c, f) 0.80, PP-NQS. All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Grey: $\Gamma$, and M at 0.63, where $S(\mathbf k)=0$.}
+\label{fig:ss-fullbz}
+\end{figure*}
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+$\mathbf k$ & 0.63, exact & 0.72: $S(\mathbf k)$ & $t\le0.25$ & $t\le0.30$ & pencil & 0.80: $S(\mathbf k)$ & $t\le0.25$ & $t\le0.30$ & pencil \\
+\midrule
+$(\pi/4,0)$ & 0.61 & 0.21 & 0.34(22) & 0.31(25) & 0.41 & 0.16 & 0.65(13) & 0.28(25) & 1.17 \\
+$(\pi/2,0)$ & 0.61 & 0.34 & 0.83(10) & 0.74(11) & 0.63 & 0.33 & 0.99(16) & 0.95(10) & 0.94 \\
+$(3\pi/4,0)$ & 0.62 & 0.57 & 0.36(27) & 0.60(13) & 0.54 & 0.56 & 0.93(9) & 0.87(7) & 0.92 \\
+$(\pi,0)$ & 0.62 & 0.65 & 0.79(24) & 0.77(18) & 0.78 & 0.67 & 1.09(9) & 1.04(6) & 0.91 \\
+$(\pi,\pi/4)$ & 0.62 & 0.83 & 0.74(24) & 0.80(12) & 0.80 & 0.86 & 1.09(10) & 1.10(5) & 0.78 \\
+$(\pi,\pi/2)$ & 0.63 & 1.26 & 1.00(7) & 1.00(4) & 0.97 & 1.30 & 1.13(7) & 1.11(4) & 1.09 \\
+$(\pi,3\pi/4)$ & 0.63 & 2.35 & 0.83(2) & 0.80(2) & 0.79 & 2.40 & 0.86(3) & 0.84(2) & 0.79 \\
+$(\pi,\pi)$ & -- & 12.52 & $0^{\ast}$ & $0^{\ast}$ & 0.95 & 12.43 & $0^{\ast}$ & $0^{\ast}$ & 1.22 \\
+$(3\pi/4,3\pi/4)$ & 0.63 & 1.71 & 0.88(11) & 0.90(5) & 0.90 & 1.71 & 1.09(4) & 1.09(2) & 1.10 \\
+$(\pi/2,\pi/2)$ & 0.62 & 0.70 & 0.92(19) & 0.97(14) & 1.49 & 0.68 & 1.07(24) & 1.22(13) & 1.61 \\
+$(\pi/4,\pi/4)$ & 0.61 & 0.23 & 0.97(11) & 0.93(17) & 0.98 & 0.23 & 0.62(34) & 0.65(24) & 0.86 \\
+\bottomrule
+\end{tabular}
+\caption{Shastry--Sutherland model, 8$\times$8: lowest line in $J$ at $J'/J=0.63$ ($W(t)$ contracted with the exact dimer state, $t\le0.30$) and at 0.72 and 0.80 (PP-NQS) on $t\le0.25$ and $t\le0.30$, with the symmetric matrix pencil on $t\le0.30$; bootstrap errors in the last digits. $0^{\ast}$: soft mode, $\ge20\,\%$ of the weight at $-0.5<\omega\le0.05\,J$; the pencil returns the next line there.}
+\label{tab:app-ss}
+\end{table*}
+\paragraph{What is resolved.} At 0.63 the exact state gives one flat line, 0.61--0.63\,$J$, at every momentum (\cref{tab:app-ss}). At
+0.72 and 0.80 the momenta $(\pi/2,0)$, X, $(\pi,\pi/2)$, $(\pi,3\pi/4)$ and $(3\pi/4,3\pi/4)$ are resolved: the windows agree within 0.1\,$J$
+and the pencil within 0.15\,$J$. Unresolved are the momenta next to $\Gamma$, $(\pi/4,0)$ and $(\pi/4,\pi/4)$, where $S(\mathbf k)\approx0.2$;
+$(\pi/2,\pi/2)$, where the pencil finds a line 0.4--0.5\,$J$ higher; $(3\pi/4,0)$ at 0.72, where the windows differ by 0.24\,$J$; and
+$(\pi,\pi/4)$ at 0.80, where the pencil lies 0.3\,$J$ lower. The soft mode at M appears on both windows.
+
+\subsection{$J_1$--$J_2$ model, $J_2=0.2$}
+\label{app:sys-j1j2-02}
+\paragraph{Ground state.} 6$\times$6 $+0.052\,\%$ vs exact \cite{SchulzZimanPoilblanc1996}, $\langle S^2\rangle=0.011$; 8$\times$8
+$E/N=-0.593210(28)$, $\langle S^2\rangle=0.052$. The learned sign is the Marshall sign to $|\langle e^{i\varphi}\rangle|=0.9997$.
+\paragraph{Bands.} 6$\times$6 ($t\le0.25$ / 0.30): M 0.30(1) / 0.31(1)\,$J$ (tower of states), X 1.79(7) / 1.72(6)\,$J$,
+$(\pi,2\pi/3)$ 1.42(3)\,$J$, $(2\pi/3,2\pi/3)$ 1.95(3)\,$J$. 8$\times$8: $(\pi,3\pi/4)$ 1.26(2)\,$J$, $(3\pi/4,3\pi/4)$ 1.64(3)\,$J$,
+$(\pi/2,\pi/2)$ 2.06(24) / 2.17(13)\,$J$; at X the two windows give 0.76(57) and 1.26(25)\,$J$ and the line is not resolved with the
+present samples. The band lies between the VMC dispersions of Ferrari and Becca at $J_2=0$ and 0.3 \cite{FerrariBecca2018}
+(\cref{fig:j1j2,fig:j1j2-8}); \cref{fig:j1j2-fullbz} gives the 8$\times$8 line on the full zone.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_8x8_J2_0.2.pdf}
+\caption{$J_1$--$J_2$ model, 8$\times$8, $J_2=0.2$: $S(\mathbf k,\omega)$ and PP-NQS lowest lines ($t\le0.30$), with the VMC
+dispersions at $J_2=0$ and 0.3 \cite{FerrariBecca2018}.}
+\label{fig:j1j2-8}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_fullbz.pdf}
+\caption{$J_1$--$J_2$ model, 8$\times$8, $J_2=0.2$, full Brillouin zone ($t\le0.30$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Open circle: $\Gamma$, not measured.}
+\label{fig:j1j2-fullbz}
+\end{figure}
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$\mathbf k$ & $S(\mathbf k)$ & $t\le0.25$ & $t\le0.30$ & pencil, $t\le0.30$ \\
+\midrule
+$(\pi/2,\pi/2)$ & 0.70 & 2.06(24) & 2.17(13) & 2.17 \\
+$(3\pi/4,\pi/4)$ & 0.66 & 1.90(10) & 1.91(5) & 1.90 \\
+$(\pi,0)$ & 0.67 & 0.76(57) & 1.26(25) & 1.43 \\
+$(\pi,\pi/4)$ & 0.81 & 1.77(19) & 1.75(12) & 1.73 \\
+$(\pi,\pi/2)$ & 1.26 & 1.79(8) & 1.77(5) & 1.75 \\
+$(\pi,3\pi/4)$ & 2.23 & 1.26(2) & 1.23(1) & 1.22 \\
+$(\pi,\pi)$ & 13.82 & 0.09(18) & 0.13(2) & 0.13 \\
+$(3\pi/4,3\pi/4)$ & 1.62 & 1.64(3) & 1.63(2) & 1.63 \\
+$(\pi/4,\pi/4)$ & 0.25 & 1.88(50) & 0.58(55) & 0.37 \\
+$(0,\pi/4)$ & 0.20 & 0.51(34) & 0.66(25) & 0.70 \\
+$(0,\pi/2)$ & 0.34 & 1.68(19) & 1.72(10) & 1.69 \\
+$(0,3\pi/4)$ & 0.58 & 1.59(24) & 1.67(12) & 1.61 \\
+\bottomrule
+\end{tabular}
+\caption{$J_1$--$J_2$ model, $J_2=0.2$, 8$\times$8: lowest line in $J$ along $\Sigma$--X--M--$\Sigma$--$\Gamma$ (equivalent momenta listed once), rank 2 on $t\le0.25$ and $t\le0.30$ (bootstrap errors) and the symmetric matrix pencil on $t\le0.30$.}
+\label{tab:app-j1j2-02}
+\end{table}
+\paragraph{What is resolved.} Away from X and $\Gamma$ the line is resolved (\cref{tab:app-j1j2-02}): the windows and the pencil agree
+within 0.1\,$J$. At X the two windows give 0.76(57) and 1.26(25)\,$J$ and the pencil 1.43\,$J$, so the line at X is not resolved with the
+present samples; nor are $(\pi/4,\pi/4)$ and $(0,\pi/4)$, where $S(\mathbf k)\le0.25$.
+
+\subsection{$J_1$--$J_2$ model, $J_2=0.5$}
+\label{app:sys-j1j2-05}
+\paragraph{Ground state.} C$_{4v}$ projection alone fails beyond 4$\times$4 (6$\times$6: training at $+1.1\,\%$, independent check
+$+6.6\,\%$, var$/N$ 68). With the pair product the 6$\times$6 state is $+0.170\,\%$ vs exact \cite{SchulzZimanPoilblanc1996} on the independent check
+($+0.162\,\%$ averaged over the last 100 training iterations, \cref{tab:app-nqs})
+($\langle S^2\rangle=0.0030$, var$/N$ 0.039), below the CNN of Choo \emph{et al.} ($+0.39\,\%$). At 8$\times$8, with spin-parity projection,
+$+1.97\,\%$ vs Nomura and Imada \cite{NomuraImada2021} (long-chain check; $+1.95$ to $+2.05\,\%$ over independent seeds),
+$\langle S^2\rangle=0.12$--0.16, after discarding
+the trapped chains (\cref{sec:vmc}; $J_2=0.45$: $+1.61$ to $+1.85\,\%$).
+\paragraph{6$\times$6 bands against the exact spectrum.} The exact Lanczos spectrum of the same 36-site cluster \cite{FerrariBecca2018}
+is the reference (\cref{fig:j1j2}): M 0.49(4) / 0.50(2)\,$J$ (exact 0.50), X 0.84(14) / 0.89(8)\,$J$ (exact 0.78), $(2\pi/3,\pi/3)$
+1.39(16) / 1.47(8)\,$J$ (exact 1.45) at $t\le0.25$ / 0.30; no weight at $\omega<0$. The spin-contaminated $\alpha=4$ state
+on 8$\times$8 ($\langle S^2\rangle=0.82$) put 52--59\,\% of the weight at M at $\omega<0$ ($t\le0.35$): negative-frequency weight
+is a free contamination test.
+The flat part of the zone boundary, $(\pi,\pi/3)$ 1.01(6) and $(\pi,2\pi/3)$ 0.91(2)\,$J$, lies 0.5--1.0\,$J$ below the same momenta at $J_2=0.2$.
+\paragraph{8$\times$8.} The first contraction of the 8$\times$8 state, made before the trapped chains were identified, places M at
+0.97(25)\,$J$, far above the 6$\times$6 value and the VMC trend; its bands are not used. The contraction is being repeated with
+trapped chains discarded, at $t\le0.30$ and, with the split operator, at $t\le0.50$, where rank 2 is expected to reach 0.03\,$J$
+(4$\times$4 test) \tov[: 8$\times$8 $J_2=0.45$, 0.5 bands].
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_6x6.pdf}
+\caption{$J_1$--$J_2$ model, 6$\times$6: $S(\mathbf k,\omega)$ (rank-2 PSD-Prony on $t\le0.30$, log scale) with the PP-NQS lowest lines
+(circles, bootstrap errors). (a) $J_2=0.2$; lines: VMC on 22$\times$22 at $J_2=0$ (dashed) and 0.3 (dotted) \cite{FerrariBecca2018}.
+(b) $J_2=0.5$; open diamonds: exact Lanczos peaks of the same 36-site cluster \cite{FerrariBecca2018}.}
+\label{fig:j1j2}
+\end{figure*}
+The time signals of both couplings are compared in \cref{fig:j1j2-corr}: at $J_2=0.5$ the X and $(\pi,\pi/3)$ signals decay more
+slowly than at $J_2=0.2$ (lower lines along the zone boundary), and the M signal decays faster (the M line rises from 0.31 to
+0.50\,$J$ as N\'eel order weakens).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_correlations.pdf}
+\caption{$J_1$--$J_2$ model, 6$\times$6, $J_2=0.2$ (top) and 0.5 (bottom): ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at X,
+$(2\pi/3,\pi/3)$, $(\pi,\pi/3)$ and M; points: PP-NQS, bootstrap errors; shaded: fit window; lines: rank-2 model continued to $t=1$.}
+\label{fig:j1j2-corr}
+\end{figure*}
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$\mathbf k$ & $S(\mathbf k)$ & $t\le0.25$ & $t\le0.30$ & pencil, $t\le0.30$ & exact Lanczos \\
+\midrule
+$(2\pi/3,\pi/3)$ & 0.69 & 1.39(16) & 1.47(8) & 1.44 & 1.45, 2.10 \\
+$(\pi,0)$ & 0.80 & 0.84(14) & 0.89(8) & 0.89 & 0.78, 1.33 \\
+$(\pi,\pi/3)$ & 1.29 & 1.01(6) & 1.00(3) & 0.99 & -- \\
+$(\pi,2\pi/3)$ & 2.43 & 0.91(2) & 0.89(2) & 0.89 & -- \\
+$(\pi,\pi)$ & 4.88 & 0.49(4) & 0.50(2) & 0.50 & 0.50 \\
+$(2\pi/3,2\pi/3)$ & 1.35 & 1.42(8) & 1.44(3) & 1.43 & -- \\
+$(\pi/3,\pi/3)$ & 0.34 & 1.31(29) & 1.38(31) & 1.95 & -- \\
+$(0,\pi/3)$ & 0.17 & 1.69(18) & 1.58(17) & 1.64 & -- \\
+$(0,2\pi/3)$ & 0.41 & 1.41(27) & 1.42(27) & 1.45 & -- \\
+\bottomrule
+\end{tabular}
+\caption{$J_1$--$J_2$ model, $J_2=0.5$, 6$\times$6: lowest line in $J$, rank 2 on $t\le0.25$ and $t\le0.30$ (bootstrap errors), the symmetric matrix pencil on $t\le0.30$, and the exact Lanczos peaks of the same cluster \cite{FerrariBecca2018}.}
+\label{tab:app-j1j2-05}
+\end{table*}
+\paragraph{What is resolved.} The six momenta with $S(\mathbf k)\ge0.69$ are resolved (\cref{tab:app-j1j2-05}): the windows agree
+within 0.08\,$J$ and the pencil within 0.03\,$J$. Against the exact spectrum, M and $(2\pi/3,\pi/3)$ agree within error and X is 0.11\,$J$
+high. The three momenta nearest $\Gamma$, with $S(\mathbf k)<0.45$, carry errors of 0.2--0.3\,$J$ and are not resolved.
 
 %==============================================================================
 \section{NQS ground states: training and convergence}
@@ -266,14 +768,58 @@ larger networks.
 
 A linear fit of $E$ against $\Var E$ near convergence, extrapolated to zero variance, gives energies within $0.06\,\%$ of the references
 for the square, bilayer and 6$\times$6 states, on both sides of the reference (\cref{tab:app-nqs}). The lever arm is short, because
-the blocks crowd near the final variance, so these values are indicative; a controlled extrapolation needs a sequence of states of
-increasing quality (larger $\alpha$, or Lanczos steps on the NQS) \tov[: not done]. For 8$\times$8 $J_2=0.5$ the variance plateaus at
+the blocks crowd near the final variance, so these values are indicative. A controlled extrapolation uses a sequence of states of
+increasing quality: on the 6$\times$6 square lattice, $\alpha=2$, 4, 8, 16 (\cref{tab:app-conv}) lie on a straight line in $E$
+against $\Var E$ ($\chi^2/{\rm dof}=0.3$), and the zero-variance intercept is $-0.008(5)\,\%$ from the exact energy
+\cite{SchulzZimanPoilblanc1996}. For 8$\times$8 $J_2=0.5$ the variance plateaus at
 0.235 per site after iteration 1000 while the energy is $1.7\,\%$ above RBM+PP \cite{NomuraImada2021}; the slope has the wrong sign and
 no extrapolation is quoted. This state is not yet used for bands.
 
 \emph{What enters the bands.} The contraction needs the state only through amplitude ratios; an energy error $\delta E$ enters the
 correlator at second order in the state error, and the line positions are compared directly with PP-QMC on the same operator for the
 sign-free models (\cref{fig:ppqmc}), where the ground-state error is isolated.
+
+\emph{Bands against state quality.} To separate the state from the propagation, one stored $W(t)$ per model ($zz$ channel,
+$t\le0.30$; $10^{-6}$ and $w\le10$ for 4$\times$4 $J_1$--$J_2$ at $J_2=0.5$, $10^{-6}$ and $w\le8$ for the 6$\times$6 square lattice)
+is contracted with complex projected RBMs of increasing $\alpha$, each trained for 600 iterations with the spin penalty and
+accepted on an independent check with 20\,000 fresh samples (\cref{tab:app-conv}); four tasks of 1000 (4$\times$4) or 500
+(6$\times$6) samples per time. The 4$\times$4 reference is the exact time evolution of the exact ground state on the same times.
+For $\alpha\ge4$ the contracted $C(\mathbf r,t)$ agrees with it within the statistical error (median $|\Delta C|/\sigma=1.0$ and 0.65),
+and the strong lines follow: M within 0.01--0.03\,$J$, X and $(\pi/2,\pi)$ within one to two standard deviations. The $\alpha=2$ state
+($+2.6\,\%$, heavy-tailed variance) is the only one that fails: its signal is off by up to 0.09, and near $\Gamma$, where the
+weight is small, its rank-2 fit returns soft modes that the exact signal does not have. On 6$\times$6 the line at M moves
+systematically with the state, from 0.327(3)\,$J$ at $\alpha=2$ to 0.284(2)\,$J$ at $\alpha=16$, while the energy changes by only
+0.07\,\%: the line is more sensitive to the state than the energy is, and the variance, which falls by a factor of five over the
+same sequence, tracks it better. The other 6$\times$6 lines agree with $\alpha=16$ within their statistical errors (0.1--0.5\,$J$
+at this sample count). Weight at $\omega<0$ is at most 7\,\% at $\alpha\ge4$ on 4$\times$4 (none at $\alpha=8$, up to 30\,\% at
+$\alpha=2$) and at most 6\,\% for $\alpha=8$, 16 on 6$\times$6; the 6$\times$6 $\alpha=4$ state has up to 17\,\% at the
+weak momenta next to $\Gamma$, where the signal is smallest relative to the noise.
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r c c c c c c@{}}
+\toprule
+ & $\alpha$ & $\Delta E/|E|$ & $\Var E/N$ & $\langle S^2\rangle$ & M & X & $(\pi/2,\pi)$ \\
+\midrule
+$J_1$--$J_2$ & 2 & $+2.62\,\%$ & 1.86 & 0.16 & 0.920(11) & 1.38(8) & 1.10(8) \\
+4$\times$4, & 4 & $+0.17\,\%$ & 0.080 & 0.007 & 0.882(7) & 1.24(4) & 1.04(18) \\
+$J_2=0.5$ & 8 & $+0.10\,\%$ & 0.018 & 0.003 & 0.898(8) & 1.33(13) & 1.13(9) \\
+ & exact & 0 & 0 & 0 & 0.873 & 1.225 & 1.158 \\
+\midrule
+ & & & & & M & X & $(2\pi/3,\pi)$ \\
+\midrule
+square & 2 & $+0.075\,\%$ & 0.045 & 0.015 & 0.327(3) & 2.32(19) & 1.71(12) \\
+6$\times$6 & 4 & $+0.033\,\%$ & 0.026 & 0.003 & 0.323(3) & 2.13(55) & 1.80(4) \\
+ & 8 & $+0.019\,\%$ & 0.015 & 0.006 & 0.313(3) & 2.52(12) & 1.54(24) \\
+ & 16 & $+0.009\,\%$ & 0.010 & 0.003 & 0.284(2) & 2.44(17) & 1.71(8) \\
+\bottomrule
+\end{tabular}
+\caption{Bands against state quality. Energies, variances (Pauli units) and $\langle S^2\rangle$ from the independent check (20\,000
+samples) against the exact energies (4$\times$4: exact diagonalisation; 6$\times$6: \cite{SchulzZimanPoilblanc1996}); lowest
+line (rank-2 PSD-Prony, $t\le0.30$, $zz$ channel) in units of $J$, with the standard deviation over 100 parametric-bootstrap
+replicas of the four tasks. 4$\times$4 reference: exact evolution of the exact ground state, same fit.}
+\label{tab:app-conv}
+\end{table*}
 
 %==============================================================================
 \section{Reference and comparison methods}
@@ -341,8 +887,8 @@ ratios in \cref{eq:K} gives the same estimator $K_j$ with the same variance boun
 state. In the $xx$ channel the extra flip of $\sigma^x_j$ makes $F$ span most of the chain, so a group costs $O(ND^2)$, against
 $O(\alpha N)$ for an RBM ratio.
 
-\emph{Validation.} On 4$\times$4, where $D=256$ represents the ground state exactly, $C^{xx}_j(t)$ and $C^{zz}_j(t)$ agree with the exact
-dynamics within 0.75--0.81 standard errors (rms over sites and times, 400 samples).
+\emph{Validation.} On 4$\times$4, where $D=256$ represents the ground state exactly, $C^{xx}_j(t)$ and $C^{zz}_j(t)$ agree with the same
+$W(t)$ contracted with the exact state within 0.63 standard errors (rms over sites and times, 2000 samples per time).
 
 \subsection{TDVP-NQS: evolving the excited state}
 \label{app:tdvptheory}
@@ -434,7 +980,7 @@ number of parameters and samples while the PP-NQS cost grows with the number of 
 \includegraphics[width=0.85\linewidth]{appendix/fig_mps_vs_nqs.pdf}
 \caption{MPS against NQS as the state in the contraction. (a) Square Heisenberg 4$\times$4: contraction cost per sample and per thread
 against $t$ for the same stored $W(t)$ ($10^{-6}$ cutoff, weight cap 8, both channels), with configurations drawn by perfect sampling from
-a DMRG MPS of bond dimension $D=256$ (exact for 16 sites) and from the C$_{4v}$-projected RBM ($\alpha=8$); MPS timed to $t=0.15$. (b) Samples needed for a
+a DMRG MPS of bond dimension $D=256$ (exact for 16 sites) and from the C$_{4v}$-projected RBM ($\alpha=8$). (b) Samples needed for a
 given statistical error relative to independent samples: $2\tau_{\rm int}$ of the Metropolis sampler used in production (16 chains,
 two sweeps between samples), measured for the local energy and for the per-sample estimators of $S(X)$ and $S(M)$; perfect sampling
 of an MPS gives independent samples (dashed line, 1).}
@@ -442,18 +988,39 @@ of an MPS gives independent samples (dashed line, 1).}
 \end{figure*}
 A DMRG ground state has no sign problem, and the local estimator of \cref{eq:m-K} applies to any state that provides amplitude ratios;
 perfect sampling and the ratios of an MPS are described in \cref{app:mpstheory}. The estimator is the same, so its variance bound
-holds; on 4$\times$4 the PP-MPS correlators agree with exact dynamics within 0.75--0.81 standard errors. The two routes differ in three places.
+holds; on 4$\times$4 the PP-MPS correlators agree with the exactly contracted operator within 0.63 standard errors (\cref{app:mpstheory}). The
+two routes differ in four places.
 \begin{itemize}
-\item \emph{Cost per sample.} On 4$\times$4, where $D=256$ is exact, the MPS route already costs 3.5--6 times the NQS route per sample
-(\cref{fig:app-mps}a), and both grow with $t$ as the number of string groups does. The ratio scales as $D^2/\alpha$: at $D=2000$, the bond
-dimension needed on the 8$\times$8 torus \cite{CAMPSPP}, the amplitude work per string group is of order $10^5$ times that of the RBM, at
-every time step \tov[: measured per-sample cost on 8$\times$8, cluster].
+\item \emph{Cost per sample.} On 4$\times$4, where $D=256$ is exact, the MPS route already costs more per sample than the NQS route
+(\cref{fig:app-mps}a): 3.3 times at $t=0.05$, 2.2--2.4 at $t=0.10$--0.15, 1.9 at $t=0.20$--0.25 and 1.2 at $t=0.30$. Both grow with
+$t$ as the number of string groups does; the NQS cost per group grows faster, so the ratio falls with $t$. The ratio scales as $D^2/\alpha$.
+On the 8$\times$8 torus, with the $D=2000$ ground state of the next item and the same stored $W(t)$ (\cref{fig:app-cost}b; both channels,
+timed at every step with 64 perfect samples, one per thread, on a random 2\,\% of the string groups and scaled to all groups;
+the work per sample hardly depends on the configuration), one MPS sample costs $5.1\times10^3$ core-seconds at $t=0.05$ and
+$3.4\times10^5$ (93 core-hours) at $t=0.20$, 1.9--2.4$\times10^4$ times the NQS sample. The MPS cost per string group is constant,
+1.5--1.65 core-seconds, so the cost follows the number of groups: about 360 core-hours per sample at $t=0.30$ and 900 at $t=0.40$,
+still $2.6\times10^4$ times the NQS.
 \item \emph{Number of samples.} Perfect sampling gives independent configurations, a Markov chain does not: for the same error the NQS
 needs $2\tau_{\rm int}$ times more samples (\cref{fig:app-mps}b). Measured with the production sampler, $2\tau_{\rm int}\approx1$ for the
 local energy, 1.2--1.7 for $S(X)$, and 2.4--4.9 for $S(M)$, the slowest (staggered) mode, largest on the frustrated 6$\times$6 state
 (acceptance 0.11). The per-sample variance is the same for both, since $\Var K_j\le1$ holds for any state. This factor of at most a few
 is small next to the $D^2/\alpha$ difference in the cost of each sample, and it is absorbed by running more independent chains (64 per
 task in production, with fresh samples at every time).
+\item \emph{Accuracy on 4$\times$4.} On the same $W(t)$ of the 4$\times$4 square lattice, PP-MPS with 2000 independent samples per
+time places the lowest line within 0.10\,$J$ of the exact one (M 0.575(5) against 0.587\,$J$). PP-NQS with 2000 Markov-chain samples
+is not reliable at M: two independent runs give 0.50(12) and 0.591(4)\,$J$, so its error bar there underestimates the spread, as
+expected from $2\tau_{\rm int}\approx3$ at M. With 16\,000 samples (8 tasks of 2000) PP-NQS places every line within 0.023\,$J$ of the
+exact one (M 0.575(2), X 2.723(47) against 2.722\,$J$), and its correlators deviate from the exact dynamics by a median of 0.0039,
+against 0.0079 for PP-MPS with 2000 samples. This NQS run used 8 times the samples of the MPS run and, at 1.2--3.3 times less work per
+sample, 2.4--6.7 times its contraction cost, for line errors 4 times smaller. On 4$\times$4, where $D=256$ is exact and the MPS samples
+are independent, neither route is therefore clearly cheaper at equal accuracy; the advantage of the NQS comes from the size of the
+ground state that the MPS needs on the torus (next item), not from the cost of a sample. On 8$\times$8 the equal-accuracy test is out of
+reach. The number of samples a result needs is set by the variance of the estimator, $\Var K_j\le1$, not by the size of the
+Hilbert space: the production 8$\times$8 square-lattice bands use 5.5--6.4$\times10^5$ samples per time (a fraction $3\times10^{-13}$ of the
+$S^z=0$ sector) and give line errors of 0.003\,$J$ at M and 0.01--0.05\,$J$ elsewhere, which fall as $N_s^{-1/2}$. Independent MPS samples
+need $2\tau_{\rm int}$ times fewer, so about $2$--$5\times10^5$ for the same errors; at about 680 core-hours per sample carried to
+$t=0.30$, that is of order $10^8$ core-hours, against $1.5\times10^4$ for the NQS contraction (99 core-seconds per sample to $t=0.30$). Even $10^4$ samples, enough only for M (error
+$\approx0.02\,J$), would cost $7\times10^6$ core-hours.
 \item \emph{Ground state on the torus.} The clusters are periodic in both directions. An MPS orders the sites along a line, so the
 periodic bonds become long-range in that order and the cut through the torus is twice as long as on a cylinder; the entanglement an MPS
 must carry, and with it $D$, grows accordingly, and $U(1)$ symmetry reduces the cost per $D$ but not the $D$ required. Already the
@@ -462,9 +1029,25 @@ must carry, and with it $D$, grows accordingly, and $U(1)$ symmetry reduces the 
 \cite{Sandvik1997} (truncation error $1.4\times10^{-4}$; $+1.65$, 1.17, 0.80, 0.64, 0.54\,\% at the smaller $D$). The NQS used for the
 8$\times$8 bands (complex $\alpha=8$ with the spin penalty) reaches the same $+0.46\,\%$ after 108 iterations, 45 core-hours, about 5.6
 times less, and $+0.16\,\%$ (independent check, $\langle S^2\rangle=0.058$) after its full training, 378 core-hours, most of it spent on
-the last $0.04\,\%$ and on the total spin. Between $D=1200$ and 2000 the DMRG error falls roughly as $D^{-0.65}$, so $+0.16\,\%$
-would need $D\approx10^4$, at a cost growing as $D^3$.
+the last $0.04\,\%$ and on the total spin. For $D\ge800$ the DMRG error falls as $D^{-0.60}$, so $+0.16\,\%$ would need $D\approx1.2\times10^4$:
+2\,400 core-hours if the time per stage keeps its measured growth, $\propto D^{1.7}$, and 24\,000 if it grows as $D^3$
+(\cref{fig:app-cost}a), against 378 for the NQS.
 \end{itemize}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_cost_8x8.pdf}
+\caption{Cost on the 8$\times$8 square lattice. (a) Ground state: relative energy error against QMC \cite{Sandvik1997} as a function of
+core-hours, for DMRG ($D=200$--2000, six sweeps per stage, 64 cores) and for the training of the NQS used in the bands (complex
+$\alpha=8$ with the spin penalty, 32 threads); open circle: the NQS at the final DMRG energy (45 core-hours), joined by the dotted line to the DMRG point of the same accuracy (252
+core-hours, 5.6 times more); star: the final NQS,
+$+0.16\,\%$ (378 core-hours). Dashed, ending at the square: DMRG extrapolated to $+0.16\,\%$ ($D\approx1.2\times10^4$), placed at 2\,400 core-hours
+(time per stage $\propto D^{1.7}$, as measured); with the asymptotic $D^3$ scaling it would cost 24\,000. (b) Contraction: core-seconds per sample at each time step for the
+stored $W(t)$ of the 8$\times$8 square lattice ($10^{-6}$ and $w_{\max}=8$), both channels: PP-NQS (complex $\alpha=8$, measured) and PP-MPS with the
+$D=2000$ ground state (measured to $t=0.20$ on 64 cores with 64 samples per step, timed on a random 2\,\% of the string groups and
+scaled; dashed: the measured cost per string group,
+1.65 core-seconds, times the number of groups). Arrow: the ratio at $t=0.40$.}
+\label{fig:app-cost}
+\end{figure*}
 Compressing the Pauli sum into an MPO instead requires clipping the operator before contraction ($\varepsilon_{\rm clip}=10^{-3}$ in
 CAMPS-PP \cite{CAMPSPP}), whereas the sampled estimator keeps every string.
 

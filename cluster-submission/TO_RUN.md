@@ -141,6 +141,33 @@ margin 0.5 per site above the median chain). States copied from the Mac (md5 ver
 no spin parity). W linked from scratch. w10 1e-6, t ≤ 0.3, 24 × 500 samples per channel. Job IDs (Big Red squeue 2026-11-16 ~23:00, all PD on Priority): CANCELLED and resubmitted 2026-11-16 ~23:30 with resubmit_missing.sh (only tasks not reaching t = 0.30): J2 = 0.5 xtx 9069822_[1-24] (post 9069823), ztz 9069824_[1-4,17,22-24] (post 9069825); J2 = 0.45 xtx 9069826_[2,9-24] (post 9069827), ztz 9069828_[1,4,9,11,12,17-24] (post 9069829); all held by ReqNodeNotAvail (nid0001-0638, Big Red down). SECOND COPY on Quartz (2026-11-17, task ids +100, own seeds/files in the same results folders; use whichever finishes first, cancel the rest): J2 = 0.5 xtx 12942990_[101-124] (post 12942991), ztz 12942992_[101-104,117,122-124] (post 12942993); J2 = 0.45 xtx 12943001_[102,109-124] (post 12943002), ztz 12943003_[101,104,109,111,112,117-124] (post 12943004); PP-QMC square 8×8 t ≤ 0.40, 500 samples/chunk: xtx 12943005_[103-140], ztz 12943006_[102-140] (post 12943007); DMRG 8×8 OUTDIR=dmrg_8x8_quartz: COMPLETE in the first job (12942972, 3.9 h; D = 2000 +0.465 % vs Sandvik 1997, trunc 1.35e-4); 73/74 cancelled; MPS timing 12952865 (no dependency). Big Red DMRG 9067634–36 now redundant. Split propagation 2026-11-17: xtx 6/6 parts at t = 0.50, ztz 1/6 (all 6 past t = 0.45). Stage 2 plan: tasks 301–420 (not 101–220: 101–124 are the t ≤ 0.30 Quartz copies in the same folder), N_SAMPLES=200, 480G, 96 h, xtx first, ztz when its 6 _t10 parts exist. Old: contraction arrays J2 = 0.5: 9064552 (xtx)/9064553 (ztz), post 9064554 (confirmed: tasks 1–24 each have their own JobId, i.e. they started and were requeued); J2 = 0.45: 9064563/9064564, post 9064565. 41 (0.5) and 35 (0.45) task CSVs already on disk, last written 19:33 — tasks probably requeued after the Slurm outage. Also queued: PP-QMC square 9068701/9068702 (post 9068703), DMRG 8×8 9067634–36, older 9060128_25/9060129, 9050941–43, 9038675, 9036342, 10×10 8962889–94.
 These supersede the unfiltered c8l4_pp_sp1112 / c8l4_pp_sp contractions for the paper.
 
+## Remaining for the paper (user, 2026-11-17 night) -- only these three
+1. **Square Heisenberg 10x10 and 16x16, better results.** 10x10 now: alpha = 8 singlet state +0.062 %, 6000 samples, X unresolved
+   (2.69(14) -> 2.48(11) J for t <= 0.25 ... 0.40), M 0.078(9) J; missing: norm of the 10x10 operator beyond t = 0.30, more samples.
+   12x12 skipped (user: adds nothing). 16x16 is RUNNING in the co-worker's account (user, 2026-11-17); we only analyse what comes back. Plan in RUN_SINGLET.md (SIZES="10 12 16": 16x16 64 cores, 220 GB, <= 96 h
+   per stage); 256 sites needs the >128-qubit Pauli strings (PauliOperators BitIntegers branch) for propagation.
+2. **PP-QMC vs PP-NQS 8x8, more samples.** At t <= 0.30 (bands_compare.csv, tJ = 1.2): zone boundary agrees; differences at
+   (0,pi/4) 1.252(25) vs 1.440(40), (pi/4,pi/4) 1.676(34) vs 1.847(38), (3pi/4,3pi/4) 1.378(4) vs 1.318(11), M 0.163(3) vs 0.178(1);
+   S(M) 15.51 vs 15.18 (+2.2 %). QMC errors (0.04 J) are 2-4x the NQS ones, so more QMC samples first: arrays 12943005/12943006
+   (t <= 0.40, chunks 105-140, 500 samples each) pending; 4 chunks per channel at t = 0.40 so far.
+3. **8x8 J1-J2, J2 = 0.5: longer window + more samples to resolve X and M.** gf contractions (t <= 0.30; 0.5 xtx 10/24, ztz 21/24) and
+   stage-2 t <= 0.50 (xtx 12952967_[301-420], 301 running; ztz needs split parts 2-6, stuck at t = 0.45 in 12907084-88 for > 1 day).
+   Norm: 98.5 % at t = 0.35, 95.9 % at 0.40 -> t = 0.50 is a test beyond the 98 % rule.
+
 ## Handed off (10×10 package, not run by us)
 All 10×10 runs: bilayer, J1–J2 0.2/0.5, Shastry–Sutherland 0.63/0.72/0.80 (training, propagation, contraction,
 exact dimer, PP-QMC). See `NQS-PP-10x10-package-2026-11-12/README.md`.
+
+### Status 2026-11-17 evening (Quartz)
+- PP-MPS 8x8 (D = 2000): timing 12952865 and full accuracy run 12958149_[1-16] (MODE=full, 16 x 64 samples, t <= 0.30) both PENDING (Priority).
+- J1-J2 8x8 t <= 0.30 contractions complete: J2 = 0.5 xtx 8/24, ztz 20/24; J2 = 0.45 xtx 9/24, ztz 14/24 (running: 12942990_108-110, 12943001_110, 12942992_104).
+- Norm sweep (wnorm_t040.csv), retained norm x / z: J2 = 0.5: 0.9957 (t=0.30), 0.9853 (0.35), 0.9594 (0.40); J2 = 0.45: 0.9968 (0.30), 0.9888 (0.35).
+  -> longest window passing the 98 % rule: t <= 0.35 for both couplings; t <= 0.40 fails (95.9 %).
+- Stage-2 contraction 12952967_[301-420] (xtx, to t = 0.50) still PENDING: KEEP (user, 2026-11-17): test whether t <= 0.50 resolves X and M; reported as a test beyond the 98 % norm rule, next to the t <= 0.35 production window.
+- Split propagation ztz t = 0.50: 1/6 parts; KEEP running (pps_ztz 12907084-88): the ztz half of the t <= 0.50 test needs all 6 parts.
+- PP-QMC square 8x8 t <= 0.40: 4 chunks per channel (pending 105-140).
+- PP-MPS 8x8 timing 12952865 (D = 2000, log logs/mpspp_timing_12952865_1.out): core-s per sample, both channels, 2 % of groups timed:
+  t=0.05 5.1e3, 0.10 3.2e4, 0.15 1.24e5, 0.20 3.37e5 (93 core-h); 1.5-1.65 core-s per string group, so ~360 core-h/sample at t=0.30,
+  ~900 at 0.40; 2-3e4 x PP-NQS. Transcribed to PP-NQS-cluster-results/incoming_20261117/dmrg_8x8_quartz/contract/mps_timing_12952865.csv;
+  in fig_cost_8x8 (b) and the appendix. Keep the job for t = 0.25/0.30 (add rows to the csv). Full run 12958149 (16 x 64 samples to
+  t = 0.30, ~44 000 core-h per task) cannot finish: recommended scancel (user's call).

@@ -297,7 +297,7 @@ def fig_tfim_truncation():
 FIGS.update({"tfim_corr": fig_tfim_correlations, "tfim_bench": fig_tfim_benchmark, "tfim_trunc": fig_tfim_truncation})
 
 # ------------------------------------------------------------------ TFIM: 4x4 vs exact, 30x30 real space, Gamma gap vs window, training
-T4 = os.path.expanduser("~/arnab/workspace/NQS-PP/local_4x4_checks/data/tfim")
+T4 = os.path.expanduser("~/arnab/workspace/NQS-PP-study/local_4x4_checks/data/tfim")
 GJK = "label,L,nch,tmax,rank,gap,gap_err,w_gap,dom,dom_err,resid,S0,S0_err,m1,m1_err".split(",")
 CNN_GAPL = 4.37      # CNN, L <= 12: Delta * L (z = 1), Mendes-Santos et al. 2023
 
@@ -560,26 +560,51 @@ def fig_cost_8x8():
     D = pd.read_csv(DMRG8); D["ch"] = D.cum_s * 64 / 3600
     a.loglog(D.ch, D.dE_rel_vs_Sandvik1997 * 100, ps.MK["ref2"] + "-", color=ps.REF, mfc="white", ms=4.5, lw=1.1, label="DMRG, $D=200$-2000")
     for _, r in D.iterrows(): a.annotate(f"{int(r.D)}", (r.ch, r.dE_rel_vs_Sandvik1997 * 100), xytext=(4, 3), textcoords="offset points", fontsize=5.8, color=ps.INK2)
-    a.axhline(D.dE_rel_vs_Sandvik1997.iloc[-1] * 100, color=ps.LIT, ls=":", lw=0.9)
+    e_end, ch_end = D.dE_rel_vs_Sandvik1997.iloc[-1] * 100, D.ch.iloc[-1]          # same accuracy: NQS at 45 core-h, DMRG at ch_end
+    a.plot([45, ch_end], [e_end, e_end], ls=":", color=ps.LIT, lw=0.9)
+    a.text(np.sqrt(45 * ch_end), e_end * 0.93, f"{ch_end / 45:.1f}$\\times$", ha="center", va="top", fontsize=6.2, color=ps.INK2)
     a.scatter([45], [0.465], s=30, facecolor="white", edgecolor=ps.OURS, zorder=5)
     a.annotate("NQS at the DMRG\nenergy: 45 core-h", (45, 0.465), xytext=(-8, -24), textcoords="offset points", fontsize=6.2, ha="right", color=ps.INK)
     a.scatter([378], [0.16], marker="*", s=60, color=ps.OURS, zorder=5)
-    a.annotate("NQS final: +0.16 %\n378 core-h", (378, 0.16), xytext=(0, 12), textcoords="offset points", fontsize=6.2, ha="center", va="bottom", color=ps.INK)
-    a.set_xlabel("core-hours"); a.set_ylabel(r"$(E-E_{\rm QMC})/|E_{\rm QMC}|$ (%)"); a.set_xlim(2, 600); a.set_ylim(0.1, 30)
+    a.annotate("NQS final: +0.16 %\n378 core-h", (378, 0.16), xytext=(1.0e3, 0.107), textcoords="data", fontsize=6.2, ha="left", va="center", color=ps.INK,
+               arrowprops=dict(arrowstyle="-", color=ps.INK2, lw=0.6, shrinkA=1, shrinkB=3))
+    # DMRG extrapolated to the NQS accuracy: error ~ D^b (fit D >= 800); cost = cumulative to D = 2000 plus one stage at D*,
+    # stage time ~ D^p (measured, D >= 400) as the lower end and ~ D^3 (asymptotic) as the upper end
+    f = D[D.D >= 800]; b_, a_ = np.polyfit(np.log(f.D), np.log(f.dE_rel_vs_Sandvik1997 * 100), 1)
+    g = D[D.D >= 400]; p_, c_ = np.polyfit(np.log(g.D), np.log(g.stage_s), 1)
+    Ds = np.exp((np.log(0.16) - a_) / b_); last = D.iloc[-1]
+    lo = (last.cum_s + np.exp(c_) * Ds ** p_) * 64 / 3600; hi = (last.cum_s + last.stage_s * (Ds / last.D) ** 3) * 64 / 3600
+    a.plot([last.ch, lo], [last.dE_rel_vs_Sandvik1997 * 100, 0.16], "--", color=ps.REF, lw=0.9)
+    a.scatter([lo], [0.16], marker="s", s=22, facecolor="white", edgecolor=ps.REF, zorder=5)
+    r2 = lambda v: float(f"{v:.2g}")
+    a.annotate(f"DMRG extrap., $D\\approx{Ds/1e4:.1f}\\times10^4$\n{r2(lo):,.0f}–{r2(hi):,.0f} core-h", (lo, 0.16), xytext=(lo, 0.3),
+               textcoords="data", fontsize=6.0, ha="center", va="center", color=ps.INK)
+    a.set_xlabel("core-hours"); a.set_ylabel(r"$(E-E_{\rm QMC})/|E_{\rm QMC}|$ (%)"); a.set_xlim(2, 2e4); a.set_ylim(0.08, 30)
     a.legend(fontsize=6.3, loc="upper right"); ps.panel(a, "a")
     import glob
-    for ch_, mk, col in (("xtx", "o", ps.OURS), ("ztz", "s", ps.ALT)):
+    # (b) both channels (x + z string groups) for both routes, so the two curves contract exactly the same operator
+    N = {}; G = {}
+    for ch_ in ("xtx", "ztz"):
         T = pd.concat([pd.read_csv(f) for f in glob.glob(f"{H8}/cutoff/8x8/results/timing_{ch_}_8x8_cut1e-6_w8_a8_s*.csv") if os.path.getsize(f) > 50])
         T["t"] = T.t.round(3); T = T[T.t > 0].drop_duplicates(["t", "samples", "contract_s"])
-        g = T.groupby("t").apply(lambda q: (q.contract_s * q.threads / q.samples).median())
-        b.semilogy(g.index, g.values, mk + "-", color=col, ms=4, mec="white", mew=0.4, lw=1.1, label=f"PP-NQS (RBM), {ch_}")
-    mf = sorted(glob.glob(f"{MPS8}/*_timing.csv"))
-    if mf:
-        M = pd.read_csv(mf[0]); M = M[M.stage.str.startswith("contract_t")]
-        b.semilogy(M.stage.str.replace("contract_t", "").astype(int) * 0.05, M.seconds * 64, ps.MK["ref"] + "-", color=ps.REF, mfc="white", ms=4.5, lw=1.1, label="PP-MPS ($D=2000$)")
-    else:
-        b.text(0.97, 0.06, "PP-MPS ($D=2000$): Quartz timing run pending", transform=b.transAxes, ha="right", fontsize=6.3, color=ps.INK2)
-    b.set_xlabel(r"$t$"); b.set_ylabel("core-seconds per sample, per time step"); b.legend(fontsize=6.3, loc="upper left"); ps.panel(b, "b")
+        N[ch_] = T.groupby("t")[["contract_s", "threads", "samples"]].apply(lambda q: (q.contract_s * q.threads / q.samples).median())
+        G[ch_] = T.groupby("t").n_groups.median()
+    nqs = N["xtx"] + N["ztz"]; grp = G["xtx"] + G["ztz"]
+    b.semilogy(nqs.index, nqs.values, ps.MK["ours"] + "-", color=ps.OURS, ms=4, mec="white", mew=0.4, lw=1.2, label="PP-NQS (RBM, $\\alpha=8$)")
+    mf = os.path.join(MPS8, "mps_timing_12952865.csv")
+    if os.path.isfile(mf):
+        M = pd.read_csv(mf); M = M[M.t > 0]
+        b.semilogy(M.t, M.core_s_per_sample, ps.MK["ref"] + "-", color=ps.REF, mfc="white", ms=4.5, lw=1.2, label="PP-MPS ($D=2000$), measured")
+        last = M.iloc[-1]; per = last.core_s_per_sample / (last.groups_x + last.groups_z)       # core-s per string group (constant, 1.5-1.65)
+        ext = grp[grp.index >= last.t - 1e-9] * per
+        b.semilogy(ext.index, ext.values, "--", color=ps.REF, lw=1.0, label="PP-MPS, $\\propto$ string groups")
+        r = ext.iloc[-1] / nqs.loc[ext.index[-1]]
+        b.annotate(f"{r:.1e}".replace("e+0", "$\\times10^{") + "}$" + "$\\times$", (ext.index[-1], np.sqrt(ext.values[-1] * nqs.loc[ext.index[-1]])),
+                   xytext=(-4, 0), textcoords="offset points", ha="right", va="center", fontsize=6.3, color=ps.INK)
+        b.annotate("", (ext.index[-1], ext.values[-1]), xytext=(ext.index[-1], nqs.loc[ext.index[-1]]),
+                   arrowprops=dict(arrowstyle="<->", color=ps.INK2, lw=0.7, shrinkA=2, shrinkB=2))
+    b.set_ylim(0.1, 1e7)
+    b.set_xlabel(r"$t$"); b.set_ylabel("core-seconds per sample, per time step"); b.legend(fontsize=6.3, loc="center left", bbox_to_anchor=(0.01, 0.43)); ps.panel(b, "b")
     ps.save(fig, "fig_cost_8x8")
 FIGS.update({"cost8": fig_cost_8x8})
 

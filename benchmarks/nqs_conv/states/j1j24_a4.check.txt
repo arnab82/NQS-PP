@@ -1,0 +1,6 @@
+j1j24_a4 (point-group-projected, |G| = 8, α=8 Float64)  samples 20000 acc 0.00  (1 s)
+  E/N = -1.000033 ± 0.000000 (Pauli)
+  var(E)/N = 0.0000
+  ⟨S²⟩ = 7.9994 ± 0.0000 (2000 samples)
+  robust: E/N clipped at 5·mean|E−median| = -1.000033 (0 of 20000 samples beyond), median-of-means(20) = -1.000033, var/N of the kept samples = 0.0000
+ROW,J1J2 square 4x4 J1=1.0 J2=0.5,16,8,-1.0000327,0.0000003,3.15841e-08,7.99937,0.00002,2000,NaN

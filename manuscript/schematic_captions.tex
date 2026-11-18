@@ -1,0 +1,73 @@
+\documentclass[10pt,twocolumn]{article}
+% schematic_captions.tex -- the four candidate Fig. 1 schematics (A: strip, B: two branches, C: anatomy of the estimator,
+% D: real-space picture) with their captions, for choosing one. Standalone document (no \input). Figures in figures/main/,
+% made by PP-Dynamics/NQS/protocol_bands/fig_schematic.py (A) and fig_schematic_variants.py (B, C, D).
+\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{microtype}
+\graphicspath{{figures/}}
+\title{PP-NQS: candidate schematics for Fig.~1}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+%------------------------------------------------------------------------------ A
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\linewidth]{main/fig_schematic.pdf}
+\caption{Overview of PP-NQS. (1) The probe operator $\sigma^a_c$ is propagated in the Heisenberg picture as a sum of Pauli
+strings, $W(t)=\sum_S c_S(t)\,S$, truncated on coefficient and weight; grey branches are discarded strings. (2) The ground state is
+a point-group-projected restricted Boltzmann machine, $\psi(\sigma)=\sum_g\chi(g)\,\psi_{\rm RBM}(g\sigma)$, trained by variational
+Monte Carlo with a penalty on the total spin. (3) Configurations $\sigma$ are sampled from $|\psi|^2$; every string flips a set of
+sites (shaded) and contributes through the amplitude ratio $\psi(\sigma')/\psi(\sigma)$, which gives a local estimator whose
+variance is at most one at every time. (4) A positive semi-definite fit (PSD-Prony) of the data on $t\le t_{\max}$ (shaded window)
+continues the signal to all times (dashed). (5) The result is the dynamical structure factor $S(\mathbf k,\omega)$ and its lowest
+line.}
+\label{fig:schematic-A}
+\end{figure*}
+
+%------------------------------------------------------------------------------ B
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\linewidth]{main/fig_schematic_B.pdf}
+\caption{Structure of PP-NQS. The two ingredients are computed independently. The operator, $W(t)=\sum_S c_S(t)\,S$, is obtained
+by Pauli propagation; it depends only on the Hamiltonian and the time and is stored once per lattice. The ground state $\psi(\sigma)$,
+a point-group-projected neural-network state, depends only on the Hamiltonian and is trained once per model. The two meet only in
+the contraction, $C_j(t)=\mathbb{E}_{\sigma\sim|\psi|^2}[K_j(\sigma)]$: a Monte Carlo average of a local estimator built from the
+amplitude ratios $\psi(\sigma')/\psi(\sigma)$ between each sampled configuration and the configurations its strings connect to
+(shaded: flipped sites). A positivity-preserving fit extends the short-time signal ($t\le t_{\max}$, shaded) to all times and gives
+$S(\mathbf k,\omega)$ and its lowest line. Because the operator does not depend on the state, the same stored $W(t)$ can be contracted
+with other ground states as well; in this work, with QMC, MPS and exact states.}
+\label{fig:schematic-B}
+\end{figure*}
+
+%------------------------------------------------------------------------------ C
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\linewidth]{main/fig_schematic_C.pdf}
+\caption{Anatomy of the estimator. The correlator is an average over configurations $\sigma$ drawn from the ground state, of a
+sum over the Pauli strings $S$ of the propagated operator, each weighted by its coefficient $c_S(t)$ and multiplied by the
+amplitude ratio $\langle\sigma|S\,\sigma^a_j|\psi\rangle/\psi(\sigma)$. The factors have distinct physical origins. The operator
+$W(t)=\sum_S c_S(t)\,S$ depends only on $H$ and $t$ and is obtained once by Pauli propagation. The state enters only through
+amplitude ratios of the projected NQS and depends only on $H$. The average runs over $\sigma\sim|\psi|^2$, and its variance is at
+most one at every time. The signal $C(\mathbf k,t)$ on the short window is extended by PSD-Prony to $S(\mathbf k,\omega)$ and its
+lowest line.}
+\label{fig:schematic-C}
+\end{figure*}
+
+%------------------------------------------------------------------------------ D
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\linewidth]{main/fig_schematic_D.pdf}
+\caption{PP-NQS in real space. (1) The operator $\sigma^z_c(t)$ spreads from the source site $c$ (centre) inside a light cone
+(dashed). It is a sum of Pauli strings, one of which is shown (letters: its Pauli operators on each site); strings with a small
+coefficient or a large weight are discarded. (2) On a configuration $\sigma$ sampled from the NQS, the string flips the sites on
+which it acts with $X$ or $Y$ (shaded) and contributes through the amplitude ratio $\psi(\sigma\oplus F)/\psi(\sigma)$; the sites
+with $Z$ contribute only a sign. (3) The averaged signal $C(\mathbf k,t)$ on $t\le t_{\max}$ is extended by PSD-Prony to
+$S(\mathbf k,\omega)$ and its lowest line.}
+\label{fig:schematic-D}
+\end{figure*}
+
+\end{document}

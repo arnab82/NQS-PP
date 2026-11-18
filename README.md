@@ -13,14 +13,20 @@ julia --project=NQS-PP-study/env -e 'using Pkg; Pkg.instantiate()'   # env/ uses
 Study scripts run with `julia --project=<NQS-PP-study>/env` (or the package root) and load the code with
 `using PauliNQS`; drivers are called from `NQS-PP/scripts/`.
 
- Dynamical spin correlations C_j(t) = ⟨ψ|σ^a_c(t) σ^a_j|ψ⟩ of 2D quantum magnets: the
-operator σ^a_c(t) is evolved by Pauli propagation (Heisenberg picture, coefficient + weight truncation), the ground state
-|ψ⟩ is a point-group-projected restricted Boltzmann machine trained with a spin penalty, and the contraction is a Monte
-Carlo average over |ψ|². Magnon bands S(k, ω) follow from PSD-Prony fits of C(k, t).
+Dynamical spin correlations $C_j(t) = \langle\psi|\sigma^a_c(t)\,\sigma^a_j|\psi\rangle$ of 2D quantum magnets: the
+operator $\sigma^a_c(t)$ is evolved by Pauli propagation (Heisenberg picture, coefficient + weight truncation), the ground state
+$|\psi\rangle$ is a point-group-projected restricted Boltzmann machine trained with a spin penalty, and the contraction is a Monte
+Carlo average over $|\psi|^2$. Magnon bands $S(\mathbf k, \omega)$ follow from PSD-Prony fits of $C(\mathbf k, t)$.
 
-For the sign-free models (square, bilayer) the same saved W(t) is also contracted with a **valence-bond projector QMC**
+For the sign-free models (square, bilayer) the same saved $W(t)$ is also contracted with a **valence-bond projector QMC**
 ground state (**PP-QMC**, `src/vb_pp_qmc.jl` in PauliNQS): loop-update sampling (Sandvik & Evertz 2010) and a closed-form estimator per
-Pauli string and configuration, ⟨P σᶻ_j⟩ = (−1)^{|x∧A|} i^{|x∧z|} (−1)^{z·s_x} (−1)^{s_x[j]} when x is even on every loop
+Pauli string and configuration,
+
+$$
+\langle P\,\sigma^z_j\rangle = (-1)^{|x\wedge A|}\, i^{|x\wedge z|}\, (-1)^{z\cdot s_x}\, (-1)^{s_x[j]}
+$$
+
+when x is even on every loop
 and z is odd on exactly the loop of j (else 0), which costs O(Pauli weight) bit operations; the x channel is the z kernel
 after the relabelling X→Z→Y→X (exact for singlets). Frustrated models (Shastry–Sutherland, J1–J2) have a sign problem in
 QMC and use the NQS.
@@ -82,5 +88,5 @@ configuration (4×4, 8 threads), independent of the bond structure.
 
 ## Conventions
 
-The code uses Pauli operators: H = Σ_b J_b (XX + YY + ZZ) = 4 Σ_b J_b S·S, so code energies are 4 × the S·S energies
-quoted in the literature, and bands are reported in J (ω_Pauli / 4).
+The code uses Pauli operators: $H = \sum_b J_b (XX + YY + ZZ) = 4 \sum_b J_b\, \mathbf S\cdot\mathbf S$, so code energies are 4 × the S·S energies
+quoted in the literature, and bands are reported in $J$ ($\omega_{\rm Pauli}/4$).

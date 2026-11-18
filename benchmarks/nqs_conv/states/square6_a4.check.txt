@@ -1,0 +1,6 @@
+square6_a4 (point-group-projected, |G| = 8, α=8 Float64)  samples 20000 acc 0.00  (2 s)
+  E/N = 0.541667 ± 0.004478 (Pauli)
+  var(E)/N = 14.4382
+  ⟨S²⟩ = 18.0000 ± 0.0000 (2000 samples)
+  robust: E/N clipped at 5·mean|E−median| = 0.541667 (0 of 20000 samples beyond), median-of-means(20) = 0.541333, var/N of the kept samples = 14.4382
+ROW,square 6x6,36,8,0.5416666,0.0044781,1.44382e+01,18.00000,0.00000,2000,NaN
