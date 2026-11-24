@@ -4,3 +4,10 @@ Manifest.toml
 *.tmp
 __pycache__/
 /test/out/
+
+# local-only VB-QMC / PP-QMC code (never distributed)
+src/vb_pp_qmc.jl
+test/qmc/
+scripts/cluster/pp_qmc_contract.jl
+scripts/cluster/submit_pp_qmc.sh
+**/qmc_results/

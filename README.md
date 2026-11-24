@@ -23,7 +23,6 @@ repository and use this package.
 | `src/lattices.jl`, `src/lattices_pauli.jl` | lattices (square, J1–J2, bilayer, Shastry–Sutherland, triangular, TFIM, ...) and their Pauli Hamiltonians |
 | `src/projected.jl`, `src/pairproduct.jl` | point-group-projected complex RBMs with Jastrow, pair-product and spin-parity factors |
 | `src/pp_nqs_lib.jl`, `src/pauli_w_io.jl` | Pauli propagation $W(t)$, save/load, PP-NQS contraction kernels |
-| `src/vb_pp_qmc.jl` | valence-bond projector QMC states and the PP-QMC contraction (sign-free models) |
 | `src/PSDProny.jl` | `PauliNQS.PSDProny`: positive-semidefinite Prony fits of correlation functions |
 | `scripts/` | drivers: training (`train_projected.jl`), checks, cluster pipeline (`scripts/cluster/`: propagate, contract, combine, submit libraries), analysis (`scripts/analysis/`: `psd_fit.jl`, `superres.py`) |
 | `test/` | validation suite: every check compares two independent computations or an exact result on 4×4 clusters |

@@ -2,8 +2,8 @@
 # Every check compares two independent computations (or exact results) on 4×4 clusters. Each test file is a script that
 # prints PASS/FAIL lines; it runs in its own process with the package environment, and a step fails on a nonzero exit,
 # on any FAIL line, or when no PASS line is printed.
-# PAULINQS_FULL_TESTS=1 adds the slower checks (Jastrow, spin parity, persistent chains, projected dynamics, VB-QMC unit
-# tests, lattice Trotter / exact PP).
+# PAULINQS_FULL_TESTS=1 adds the slower checks (Jastrow, spin parity, persistent chains, projected dynamics,
+# lattice Trotter / exact PP).
 using Test
 
 const ROOT = dirname(@__DIR__)
@@ -19,15 +19,12 @@ const QUICK = [
     ("lattices",                    jl("test/test_lattices.jl")),
     ("pair-product kernels",        jl("test/test_pairproduct_kernels.jl")),
     ("pair-product contraction",    jl("test/test_pp_contraction_4x4.jl")),
-    ("PP-QMC fast kernel",          jl("test/qmc/test_fast_kernel_4x4.jl")),
 ]
 const FULL = [
     ("Jastrow projected",           jl("test/test_jastrow_projected.jl")),
     ("spin parity",                 jl("test/test_spin_parity.jl")),
     ("persistent chains",           jl("test/test_persistent_chains.jl")),
     ("projected dynamics",          jl("test/test_projected_dynamics.jl")),
-    ("VB-QMC 4x4",                  jl("test/qmc/test_vb_4x4.jl")),
-    ("PP-QMC 4x4",                  jl("test/qmc/test_pp_qmc_4x4.jl")),
     ("lattice Trotter",             jl("test/test_lattice_trotter.jl")),
     ("lattice exact PP",            jl("test/test_lattice_pp_exact.jl")),
 ]

@@ -9,7 +9,6 @@ Components
 - lattices (square, J1-J2, bilayer, Shastry-Sutherland, triangular, TFIM, ...)          (lattices.jl, lattices_pauli.jl)
 - point-group-projected complex RBMs with Jastrow / pair-product / spin-parity factors (projected.jl, pairproduct.jl)
 - Pauli-propagated operators W(t): build, save/load, contraction with an NQS          (pp_nqs_lib.jl, pauli_w_io.jl)
-- valence-bond projector QMC states and PP-QMC contraction (sign-free models)          (vb_pp_qmc.jl)
 - PSD-Prony spectral extraction                                                        (PauliNQS.PSDProny)
 """
 module PauliNQS
@@ -24,7 +23,7 @@ include("pauli_w_io.jl")
 include("pp_nqs_lib.jl")
 include("pairproduct.jl")
 include("projected.jl")
-include("vb_pp_qmc.jl")
+isfile(joinpath(@__DIR__, "vb_pp_qmc.jl")) && include("vb_pp_qmc.jl")   # local-only extension, not distributed
 include("PSDProny.jl")
 
 # Export every name the library defines (functions, types, constants), so that the drivers and study scripts, which
