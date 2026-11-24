@@ -621,8 +621,22 @@ end
 canonical_coset(l, g) = (k = argmin([t[g[1]] for t in l.trans]); [l.trans[k][g[q]] for q in eachindex(g)])
 "True if the coset representatives G are closed under composition modulo cell translations."
 closed_group(l, G) = (S = Set(G); all(canonical_coset(l, [a[b[q]] for q in eachindex(b)]) in S for a in G, b in G))
+"""
+Point group of the 16-site tilted bilayer (tbilayer16): the C4v of one tilted8 layer (positions distinct there), applied to both
+layers (basis b of layer 1 ↔ basis b + 2 of layer 2, same cell).
+"""
+function tbilayer_point_group(l)
+    t = tilted8_square(); G1 = lattice_point_group(t); m1 = t.m
+    lay(q) = l.basis[q] <= 2 ? 0 : 2                                   # basis offset of the layer
+    sq(q) = (c = l.cell[q]; ((c[2] - 1) * t.Lcell[1] + (c[1] - 1)) * m1 + l.basis[q] - lay(q))   # site in the single layer
+    back = Dict((t.cell[r], t.basis[r]) => r for r in 1:t.N)
+    full = Dict((l.cell[q], l.basis[q]) => q for q in 1:l.N)
+    return [[(r = g[sq(q)]; full[(t.cell[r], t.basis[r] + lay(q))]) for q in 1:l.N] for g in G1]
+end
+
 "Largest point group over candidate centers u·a1 + v·a2 (u, v on a 1/6 grid of the unit cell, then 1/12) relative to site 1."
 function best_point_group(l)
+    startswith(lowercase(l.name), "tbilayer") && return tbilayer_point_group(l)
     startswith(lowercase(l.name),"bilayer") && l.Lcell[1]==l.Lcell[2] && return bilayer_square_point_group(l)
     best = lattice_point_group(l)
     for u in 0:5, v in 0:5
