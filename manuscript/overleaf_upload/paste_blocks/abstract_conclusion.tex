@@ -1,0 +1,35 @@
+% ---- ABSTRACT: replace the single line \maketitle with the block below (full-width abstract under the title)
+\twocolumn[
+\begin{@twocolumnfalse}
+\maketitle
+\begin{abstract}
+Neural quantum states (NQS) represent frustrated two-dimensional ground states accurately, but their real-time evolution by the time-dependent variational principle accumulates variational and sampling errors.
+We separate the dynamics from the state.
+A local spin operator is propagated once in the Heisenberg picture as a truncated sum of Pauli strings, and the stored operator is contracted with a fixed, symmetry-projected NQS through Monte Carlo sampled amplitude ratios (PP-NQS).
+Strings that flip the same spins share one ratio, the local estimator has a variance bounded by one independently of the number of strings, exact translation symmetry yields the dynamical structure factor at every momentum from a single source site, and the retained Hilbert--Schmidt norm monitors the truncation.
+The lowest line at each momentum is extracted from the short-time signal by positive-semidefinite Prony fits.
+On $4\times4$ lattices every line lies within $0.023\,J$ of exact dynamics, and over 25 strongly weighted momenta with references on the same lattice the median deviation is $0.015\,J$.
+On the square lattice PP-NQS resolves the zone-boundary dip, with $\omega(\pi,0)/\omega(\pi/2,\pi/2)=0.934$ on $8\times8$ against 0.932 from QMC; the bilayer bands follow QMC, and the critical transverse-field Ising gap on $24\times24$ agrees with convolutional NQS.
+For the Shastry--Sutherland model the triplon band is flat in the dimer phase and softens toward N\'eel order, and for the $J_1$--$J_2$ model at $J_2/J_1=0.5$ the $6\times6$ lines match exact Lanczos spectra.
+From the same ground state, PP-NQS is about three times more accurate than time-dependent NQS at equal samples on $4\times4$ and 6--13 times cheaper on $8\times8$, and a sampled matrix-product-state contraction costs an estimated $2\times10^4$ times more per sample.
+\end{abstract}
+\vspace{1.5em}
+\end{@twocolumnfalse}
+]
+
+% ---- CONCLUSION: replace the empty \section{Conclusion} and its \label with the block below
+\section{Conclusion}
+\label{sec:conclusion}
+We have computed spin dynamics of two-dimensional quantum magnets by propagating a local operator once as a truncated Pauli sum and contracting it with a fixed neural-network ground state.
+Because the state is never evolved, the time-dependent approximations are confined to the Trotter step and the truncation of $W(t)$, which the retained norm monitors, while the variational and sampling errors belong to the ground state and its contraction.
+Grouping strings by their flip set reduces the contraction to one amplitude ratio per group, the local estimator has a variance bounded independently of the number of strings, and exact translation symmetry gives the full momentum dependence from a single propagation.
+
+Against references on the same lattice, the lowest lines agree to a median of $0.015\,J$ where the spectral weight is substantial, and within $0.023\,J$ of exact dynamics on $4\times4$.
+On the square lattice the method resolves the zone-boundary dip on $8\times8$ and $10\times10$ lattices, with the $8\times8$ ratio matching QMC at the same size; the bilayer acoustic and optical bands and the critical TFIM gap agree with QMC and convolutional-NQS references.
+On frustrated lattices, where sign-free QMC is unavailable, the Shastry--Sutherland triplon band evolves from a flat dimer-phase line to a soft mode at M, and at $J_2/J_1=0.5$ a pair-product NQS reproduces the exact $6\times6$ lines.
+% [10x10 J2 = 0.5: add one sentence on the 10x10 band once the runs are analysed]
+The same stored operator contracted with a time-dependent NQS or with a sampled matrix-product state gives the comparison its footing: from the same ground state, PP-NQS is more accurate than time-dependent NQS and several times cheaper, and the matrix-product contraction is limited by the cost of its amplitude ratios.
+
+The method resolves the lowest line of each momentum from short- and intermediate-time dynamics; it does not reconstruct broad continua.
+Its reach is set by the growth of $W(t)$, which limits the window, by sampling at weakly weighted momenta, and, on strongly frustrated lattices, by the quality of the ground state.
+Split propagation to longer windows, deeper equivariant or pair-product networks, and contraction of the same operator with other ground states, such as tensor networks, would extend PP-NQS from quasiparticle lines toward continua and more strongly frustrated two-dimensional magnets.

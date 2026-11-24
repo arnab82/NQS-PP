@@ -1,0 +1,171 @@
+\section{NQS ground states: training and convergence}
+\label{app:nqs}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_training.pdf}
+\caption{Training of the production ground states (stochastic reconfiguration, point-group projected complex RBM, $\alpha=8$; $\alpha=4$
+for Shastry--Sutherland). Top: relative energy error against the reference named in \cref{tab:app-nqs} (bilayer and Shastry--Sutherland, no
+reference: $E/N$); middle: total spin $\langle S^2\rangle$; bottom: energy variance per site. Faint: every iteration; solid: running
+median over 25 iterations. Energies and variances in the units of the Pauli Hamiltonian ($E_{\rm Pauli}=4E_J$).}
+\label{fig:app-training}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_var_energy.pdf}
+\caption{Energy and variance. (a) Relative energy error against the V-score $V=N\Var E/E^2$ \cite{Wu2024VarBench} along training,
+for the states with a reference energy (\cref{tab:app-nqs}); small points: medians over blocks of 25 iterations, from the start of
+training (upper right) to the end; large markers: the final states (median of the last 100 iterations). Dotted: $\Delta E/|E|=0.3\,V$, a guide; dash-dotted: $\Delta E/|E|=10^{-1.8}\,V$, the fit of Ref.~\cite{Wu2024VarBench} over many models and methods; open diamond: the RBM with pair product of Ref.~\cite{NomuraImada2021} on 6$\times$6 at $J_2=0.5$ (VarBench).
+(b) V-score of every production ground state of this work, median of the last 100 iterations; bar: 16--84\,\% range over those
+iterations; open diamonds: Ref.~\cite{NomuraImada2021} on the same lattices (VarBench). All models have ${\rm Tr}\,H=0$, so $V$ needs no energy offset.}
+\label{fig:app-varE}
+\end{figure*}
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}l r l c c c c c@{}}
+\toprule
+state & $N$ & reference & $\Delta E/|E|$ & extrap. & $\Var E/N$ & $V$ & $\langle S^2\rangle$ \\
+\midrule
+square $10\times10$ & 100 & QMC \cite{Sandvik1997} & $+0.062\,\%$ & $-0.023\,\%$ & 0.048 & 0.0066 & 0.04 \\
+bilayer $8\times8\times2$ & 128 & -- & -- & -- & 0.115 & 0.012 & 0.09 \\
+Shastry--Sutherland $8\times8$, $J'/J=0.80$ & 64 & -- & -- & -- & 0.143 & 0.045 & 0.10 \\
+$J_1$--$J_2$ $6\times6$, $J_2=0.5$ & 36 & exact \cite{SchulzZimanPoilblanc1996} & $+0.162\,\%$ & $-0.062\,\%$ & 0.016 & 0.0039 & 0.003 \\
+% $J_1$--$J_2$ $8\times8$, $J_2=0.5$ & 64 & RBM+PP \cite{NomuraImada2021} & $+1.70\,\%$ & -- & 0.235 & 0.061 & 0.15 \\
+$J_1$--$J_2$ $10\times10$, $J_2=0.5$ & 100 & RBM+PP \cite{NomuraImada2021} & $+0.239\,\%$ & -- & 0.034 & 0.0085 & 0.014 \\
+
+\bottomrule
+\end{tabular}
+\caption{Ground-state quality, averages over the last 100 iterations. $\Delta E/|E|$: relative energy above the reference;
+extrap.: linear fit of $E$ against $\Var E$ over the 40\,\% of 25-iteration blocks with the lowest variance, extrapolated to $\Var E=0$ (indicative; not given where the slope has the wrong sign);
+$V=N\Var E/E^2$: V-score \cite{Wu2024VarBench}; $\langle S^2\rangle$: total spin (0 for the exact singlet).}
+\label{tab:app-nqs}
+\end{table*}
+The construction, optimization, and independent acceptance tests for the ground states are given in \cref{sec:th-gs,sec:nqs,sec:vmc}.
+Here we report their observed convergence in energy, total spin, and energy variance. The sign-free states converge within
+300--500 iterations to $0.06$--$0.11\,\%$ above QMC and then improve slowly; $\langle S^2\rangle$ settles at 0.04--0.09, i.e.\ the states
+are singlets up to a few per cent of triplet weight. The 6$\times$6 $J_1$--$J_2$ state at $J_2=0.5$ (pair-product prior) reaches
+$0.16\,\%$ above the exact energy with $\langle S^2\rangle=0.003$.
+
+Along training the relative energy error and the V-score $V=N\Var E/E^2$ \cite{Wu2024VarBench}
+fall together, close to proportionally, for all four states with a reference (\cref{fig:app-varE}a), from the unfrustrated square
+and bilayer to the frustrated $J_1$--$J_2$ states; for the final states $\Delta E/|E|=(0.09$--$0.4)\,V$. Across many models and methods Ref.~\cite{Wu2024VarBench} finds $\Delta E/|E|\approx10^{-1.8}\,V$, an order-of-magnitude relation; our $J_1$--$J_2$ states lie above it, as does the 6$\times$6 state of Ref.~\cite{NomuraImada2021} ($0.075\,V$). $V$ therefore serves as a proxy for the energy error where no
+reference exists. \Cref{fig:app-varE}b gives it for all 17 production states. The TFIM states at $g_c$ have $V=4\times10^{-6}$--$10^{-5}$;
+the unfrustrated Heisenberg states (square, bilayer, $J_1$--$J_2$ at $J_2=0.2$) have $V=0.007$--0.017; the 6$\times$6 $J_1$--$J_2$
+state at $J_2=0.5$ (pair-product prior) has 0.004, the lowest of the Heisenberg states, and the 10$\times$10 state 0.0085. All
+Shastry--Sutherland states lie at $V=0.03$--0.07, i.e.\ an energy error of order 0.3--3\,\% by the same ratio; this is where the
+ground state, not the propagation, limits the bands, and it is the target for larger networks.
+For comparison, the RBM with pair product and full projections of Ref.~\cite{NomuraImada2021} reaches $V=2.5\times10^{-4}$ and $2.0\times10^{-3}$ on the 6$\times$6 and 10$\times$10 lattices at $J_2=0.5$ (VarBench), 15 and 4 times below ours.
+The accuracy of the bands is established by the dynamical checks, not by $V$, and such states can be contracted with the stored $W(t)$ without propagating it again.
+
+A linear fit of $E$ against $\Var E$ near convergence, extrapolated to zero variance, gives energies within $0.06\,\%$ of the references
+for the square, bilayer and 6$\times$6 states, on both sides of the reference (\cref{tab:app-nqs}). The lever arm is short, because
+the blocks crowd near the final variance, so these values are indicative. A controlled extrapolation uses a sequence of states of
+increasing quality: on the 6$\times$6 square lattice, $\alpha=2$, 4, 8, 16 (\cref{tab:app-conv}) lie on a straight line in $E$
+against $\Var E$ ($\chi^2/{\rm dof}=0.3$), and the zero-variance intercept is $-0.008(5)\,\%$ from the exact energy
+\cite{SchulzZimanPoilblanc1996}.
+% For 8$\times$8 $J_2=0.5$ the variance plateaus at
+% 0.235 per site after iteration 1000 while the energy is $1.7\,\%$ above RBM+PP \cite{NomuraImada2021}; the slope has the wrong sign and no extrapolation is quoted.
+% This state is not yet used for bands.
+% The 10$\times$10 state at $J_2=0.5$, trained with the same recipe ($\alpha=8$ $\times$ pair product, no Marshall prior), reaches $+0.239\,\%$ (\cref{tab:app-nqs}); an independent check with $10^5$ fresh samples gives $+0.240\,\%$ (robust estimates $+0.241$ and
+% $+0.243\,\%$), $\langle S^2\rangle=0.019(2)$.
+% The difference to 8$\times$8 points to the training trajectory rather than the recipe:
+% on 8$\times$8, 6--22\,\% of the iterations show energy excursions of more than $0.01$ per site above the running median, consistent with chains entering the spurious basin of \cref{sec:vmc}, against 0.1\,\% on 10$\times$10. Its dynamics is being computed.
+The 10$\times$10 state at $J_2=0.5$ ($\alpha=8$ $\times$ pair product, no Marshall prior) reaches $+0.239\,\%$ (\cref{tab:app-nqs}); an independent check with $10^5$ fresh samples gives $+0.240\,\%$ (robust estimates $+0.241$ and $+0.243\,\%$), $\langle S^2\rangle=0.019(2)$.
+This is the state used for the $J_2=0.5$ band.
+
+\emph{Bands against state quality.} To separate the state from the propagation, one stored $W(t)$ per model ($zz$ channel,
+$t\le0.30$; $10^{-6}$ and $w\le10$ for 4$\times$4 $J_1$--$J_2$ at $J_2=0.5$, $10^{-6}$ and $w\le8$ for the 6$\times$6 square lattice)
+is contracted with complex projected RBMs of increasing $\alpha$, each trained for 600 iterations with the spin penalty and
+accepted on an independent check with 20\,000 fresh samples (\cref{tab:app-conv}); four tasks of 1000 (4$\times$4) or 500
+(6$\times$6) samples per time. The 4$\times$4 reference is the exact time evolution of the exact ground state on the same times.
+For $\alpha\ge4$ the contracted $C(\mathbf r,t)$ agrees with it within the statistical error (median $|\Delta C|/\sigma=1.0$ and 0.65),
+and the strong lines follow: M within 0.01--0.03\,$J$, X and $(\pi/2,\pi)$ within one to two standard deviations. The $\alpha=2$ state
+($+2.6\,\%$, heavy-tailed variance) is the only one that fails: its signal is off by up to 0.09, and near $\Gamma$, where the
+weight is small, its rank-2 fit returns soft modes that the exact signal does not have. On 6$\times$6 the line at M moves
+systematically with the state, from 0.327(3)\,$J$ at $\alpha=2$ to 0.284(2)\,$J$ at $\alpha=16$, while the energy changes by only
+0.07\,\%: the line is more sensitive to the state than the energy is, and the variance, which falls by a factor of five over the
+same sequence, tracks it better. The other 6$\times$6 lines agree with $\alpha=16$ within their statistical errors (0.1--0.5\,$J$
+at this sample count). Weight at $\omega<0$ is at most 7\,\% at $\alpha\ge4$ on 4$\times$4 (none at $\alpha=8$, up to 30\,\% at
+$\alpha=2$) and at most 6\,\% for $\alpha=8$, 16 on 6$\times$6; the 6$\times$6 $\alpha=4$ state has up to 17\,\% at the
+weak momenta next to $\Gamma$, where the signal is smallest relative to the noise.
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r c c c c c c@{}}
+\toprule
+ & $\alpha$ & $\Delta E/|E|$ & $\Var E/N$ & $\langle S^2\rangle$ & M & X & $(\pi/2,\pi)$ \\
+\midrule
+$J_1$--$J_2$ & 2 & $+2.62\,\%$ & 1.86 & 0.16 & 0.920(11) & 1.38(8) & 1.10(8) \\
+4$\times$4, & 4 & $+0.17\,\%$ & 0.080 & 0.007 & 0.882(7) & 1.24(4) & 1.04(18) \\
+$J_2=0.5$ & 8 & $+0.10\,\%$ & 0.018 & 0.003 & 0.898(8) & 1.33(13) & 1.13(9) \\
+ & exact & 0 & 0 & 0 & 0.873 & 1.225 & 1.158 \\
+\midrule
+ & & & & & M & X & $(2\pi/3,\pi)$ \\
+\midrule
+square & 2 & $+0.075\,\%$ & 0.045 & 0.015 & 0.327(3) & 2.32(19) & 1.71(12) \\
+6$\times$6 & 4 & $+0.033\,\%$ & 0.026 & 0.003 & 0.323(3) & 2.13(55) & 1.80(4) \\
+ & 8 & $+0.019\,\%$ & 0.015 & 0.006 & 0.313(3) & 2.52(12) & 1.54(24) \\
+ & 16 & $+0.009\,\%$ & 0.010 & 0.003 & 0.284(2) & 2.44(17) & 1.71(8) \\
+\bottomrule
+\end{tabular}
+\caption{Bands against state quality. Energies, variances (Pauli units) and $\langle S^2\rangle$ from the independent check (20\,000
+samples) against the exact energies (4$\times$4: exact diagonalisation; 6$\times$6: \cite{SchulzZimanPoilblanc1996}); lowest
+line (rank-2 PSD-Prony, $t\le0.30$, $zz$ channel) in units of $J$, with the standard deviation over 100 parametric-bootstrap
+replicas of the four tasks. 4$\times$4 reference: exact evolution of the exact ground state, same fit.}
+\label{tab:app-conv}
+\end{table*}
+
+\emph{Ansatz, symmetry, and sign structure.}
+\Cref{tab:app-ansatz} compares the ingredients of the variational states on lattices for which exact references are available. Point-group projection produces the largest improvement on the triangular lattice, reducing the energy error from $3.0\,\%$ to $0.10\,\%$ and increasing the fidelity from 0.39 to 0.998. On the Shastry--Sutherland lattice, extending the projection from C$_{2v}$ to the full p4g space group, including glide reflections, approximately halves the energy error. For the $J_1$--$J_2$ model at $J_2=0.5$, however, spatial projection alone ceases to be sufficient beyond 16 sites; the pair-product factor is essential for obtaining an accurate $6\times6$ state.
+
+To examine this difference, we measure the overlap of the wavefunction phase with the Marshall sign,
+\begin{equation}
+\langle s\rangle_M=
+\frac{\left|\sum_\sigma |\psi(\sigma)|\psi(\sigma)M(\sigma)\right|}
+     {\sum_\sigma|\psi(\sigma)|^2},
+\qquad
+M(\sigma)=(-1)^{N_\uparrow^A}.
+\label{eq:marshall-overlap}
+\end{equation}
+A value of one indicates exact agreement with the Marshall sign after removal of a global phase. On the $4\times4$ lattice at $J_2=0.5$, the exact ground state has $\langle s\rangle_M=0.9745$ and places $1.27\,\%$ of its probability weight on configurations whose sign is opposite to the Marshall sign. The $\alpha=8$ pair-product state, trained without a Marshall prior, reproduces both quantities closely: $\langle s\rangle_M=0.9771$ and a Marshall-violating weight of $1.14\,\%$. Its $6\times6$ counterpart gives $\langle s\rangle_M=0.979(1)$ and a violating weight of $1.05(5)\,\%$. By contrast, the projected $\alpha=4$ RBM assigns only $0.33\,\%$ of its weight to this sector and remains artificially close to the Marshall rule, with $\langle s\rangle_M=0.9933$. Although its energy is comparable, this state misses the line at $(\pi/2,0)$ by $0.45\,J$, whereas exact evolution of the pair-product state reproduces every tested line within $0.05\,J$ (\cref{tab:4x4}). The relevant difference is therefore not apparent from the energy or $\langle S^2\rangle$ alone, but is visible in the fidelity and sign structure.
+
+The behavior at $J_2=0.2$ is qualitatively different. On the $4\times4$ lattice, the exact ground state has $\langle s\rangle_M=1.00000$ and no Marshall-violating configurations. The $\alpha=8$ state used for the bands, which includes the Marshall prior, reproduces the exact state with fidelity $1.00000$. An independently trained $\alpha=8$ pair-product state without this prior also recovers essentially the same sign structure, with $\langle s\rangle_M=0.99998$ and fidelity 0.9990. For the sampled $6\times6$ band state, $\langle s\rangle_M=0.9999$, and no Marshall-violating configurations were observed among 40\,000 samples. Thus, on the lattices examined here, the Marshall prior is consistent with the ground-state sign structure at $J_2=0.2$, whereas at $J_2=0.5$ the physically relevant departure from that rule must be represented explicitly.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{appendix/fig_marshall.pdf}
+\caption{Sign structure of the $J_1$--$J_2$ states relative to the Marshall sign $M(\sigma)=(-1)^{N_\uparrow^A}$. (a,b) Probability-weighted distribution of the phase difference $\phi(\sigma)=\arg\psi(\sigma)-\arg M(\sigma)$, after aligning the global phase, at (a) $J_2=0.5$ and (b) $J_2=0.2$. The $4\times4$ distributions are evaluated over the complete basis; the $6\times6$ distributions use 40\,000 samples from $|\psi|^2$. (c) Probability weight for which $|\phi|>\pi/2$, corresponding to configurations with a sign opposite to the Marshall sign. Hatched bars denote sampled results, with error bars obtained from 20 sample blocks. Values displayed as $0.00\,\%$ are below the plotting precision; for the sampled $6\times6$, $J_2=0.2$ state, no violating configurations were observed. At $J_2=0.5$, the pair-product states reproduce the non-Marshall sector of the exact ground state and give the more accurate dynamics (\cref{tab:app-ansatz}); at $J_2=0.2$, no such sector is resolved.}
+\label{fig:app-marshall}
+\end{figure}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c c c c c@{}}
+\toprule
+lattice & ansatz (complex RBM, spin penalty $\lambda=4$) & $\Delta E/|E|$ & $\Var E/N$ & $\langle S^2\rangle$ & fidelity & $\langle s\rangle_M$ \\
+\midrule
+triangular 4$\times$4 & $\alpha=8$, no projection & $+3.04\,\%$ & -- & 0.065 & 0.394 & -- \\
+ & $\alpha=4$, C$_{6v}$ & $+0.10\,\%$ & -- & 0.004 & 0.998 & -- \\
+\midrule
+S--S 4$\times$4, $J'=0.72$ & $\alpha=4$, C$_{2v}$ & $+0.15\,\%$ & -- & -- & -- & -- \\
+ & $\alpha=4$, p4g, bond moves & $+0.07\,\%$ & -- & 0.003 & 0.9966 & -- \\
+\midrule
+$J_1$--$J_2$ 4$\times$4, $J_2=0.5$ & $\alpha=8$, no projection & $+0.72\,\%$ & -- & -- & -- & -- \\
+ & $\alpha=4$, C$_{4v}$ & $+0.284\,\%$ & 0.091 & 0.0069 & 0.9903 & 0.9933 \\
+ & $\alpha=4$, C$_{4v}$ $\times$ pair product & $+0.683\,\%$ & 0.443 & 0.0357 & 0.9901 & -- \\
+ & $\alpha=4$, C$_{4v}$ $\times$ pair product $\times$ spin parity & $+0.319\,\%$ & 0.162 & 0.0142 & 0.9929 & -- \\
+ & $\alpha=8$, C$_{4v}$ $\times$ pair product & $+0.157\,\%$ & 0.082 & 0.0037 & 0.9975 & 0.9771 \\
+ & exact ground state & 0 & 0 & 0 & 1 & 0.9745 \\
+\midrule
+$J_1$--$J_2$ 6$\times$6, $J_2=0.5$ & $\alpha=8$, C$_{4v}$ & $+6.6\,\%$ (check) & 68 & -- & -- & -- \\
+ & $\alpha=8$, C$_{4v}$ $\times$ pair product & $+0.170\,\%$ & 0.039 & 0.0030 & -- & 0.979(1) \\
+\bottomrule
+\end{tabular}
+\caption{Ansatz, symmetry and sign structure on the lattices with exact references. 4$\times$4 $J_1$--$J_2$ rows with a variance:
+exact evaluation on the full $2^{16}$ basis; other rows (and $\langle s\rangle_M$ on 6$\times$6, 40\,000 samples): independent sampled checks (triangular and Shastry--Sutherland on 16 sites,
+6$\times$6 against \cite{SchulzZimanPoilblanc1996}). $\langle s\rangle_M$: overlap with the Marshall sign, defined in the text
+(1 for a state that obeys the Marshall rule). Pair products are trained without a Marshall prior. --: not evaluated.}
+\label{tab:app-ansatz}
+\end{table*}
+
+%==============================================================================

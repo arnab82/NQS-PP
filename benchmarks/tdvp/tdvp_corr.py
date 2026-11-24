@@ -34,7 +34,10 @@ gs_iters = int(sys.argv[9]) if len(sys.argv) > 9 else 600
 seed = int(sys.argv[10]) if len(sys.argv) > 10 else 1
 FULL = ns == 0
 N = L * L; c = 0                                   # source site (0-based)
-tag = f"out_L{L}_J2{J2}_dt{dt}_ns{ns}_{os.environ.get('DRIVER', 'tdvp').lower()}"
+# EVO_SEED (2026-11-18): independent repeats of the EVOLUTION from one cached ground state (seed `seed`), the analogue of
+# independent PP-NQS tasks on one state; only the evolution sampler and the extra-RBM initialisation change.
+evo_seed = int(os.environ["EVO_SEED"]) if os.environ.get("EVO_SEED") else None
+tag = f"out_L{L}_J2{J2}_dt{dt}_ns{ns}_{os.environ.get('DRIVER', 'tdvp').lower()}" + (f"_e{evo_seed}" if evo_seed is not None else "")
 g = nk.graph.Square(L, max_neighbor_order=2, pbc=True) if J2 != 0 else nk.graph.Square(L, pbc=True)
 hi = nk.hilbert.Spin(s=0.5, N=N, total_sz=0)
 H = nk.operator.Heisenberg(hi, g, J=[1.0, J2] if J2 != 0 else 1.0, sign_rule=[True, False] if J2 != 0 else True)
@@ -53,10 +56,19 @@ sym = nk.models.RBMSymm(symmetries=g.translation_group(), alpha=alpha, param_dty
                         kernel_init=jax.nn.initializers.normal(0.02 * min(1.0, 64 / N)))
 gs_model = nk.nn.blocks.SymmExpSum(module=sym, symm_group=g.point_group())
 vs0 = make_state(gs_model, max(ns, 2000))
-import optax
-sched = optax.piecewise_constant_schedule(0.01, {int(0.3 * gs_iters): 0.4, int(0.7 * gs_iters): 0.375})
-drv = nk.driver.VMC_SR(H, nk.optimizer.Sgd(learning_rate=sched), diag_shift=1e-3, variational_state=vs0)
-t0 = time.time(); drv.run(n_iter=gs_iters, out=nk.logging.RuntimeLog(), show_progress=False); t_gs = time.time() - t0
+import optax, flax.serialization as fser
+gs_cache = os.environ.get("GS_CACHE", "")           # trained ground-state parameters, shared by all EVO_SEED repeats
+t0 = time.time()
+if gs_cache and os.path.isfile(gs_cache):
+    with open(gs_cache, "rb") as f_: vs0.variables = fser.from_bytes(vs0.variables, f_.read())
+    print(f"GS loaded from {gs_cache}", flush=True)
+else:
+    sched = optax.piecewise_constant_schedule(0.01, {int(0.3 * gs_iters): 0.4, int(0.7 * gs_iters): 0.375})
+    drv = nk.driver.VMC_SR(H, nk.optimizer.Sgd(learning_rate=sched), diag_shift=1e-3, variational_state=vs0)
+    drv.run(n_iter=gs_iters, out=nk.logging.RuntimeLog(), show_progress=False)
+    if gs_cache:
+        with open(gs_cache, "wb") as f_: f_.write(fser.to_bytes(vs0.variables))
+t_gs = time.time() - t0
 E0v = vs0.expect(H); E0 = float(np.real(E0v.mean))
 
 # exact reference (only where the Hilbert space fits)
@@ -71,6 +83,8 @@ if exact:
     if psi0 is None:
         psi0 = np.asarray(nk.vqs.FullSumState(hi, gs_model, variables=vs0.variables).to_array(normalize=True))
     fid0 = abs(np.vdot(psi_ex, psi0)) ** 2
+    if gs_cache and not os.path.isfile(gs_cache + ".npz"):      # the ground-state vector, for PP-NQS on the SAME state
+        np.savez(gs_cache + ".npz", psi0=psi0, states=states, pos=np.asarray(g.positions), sign_rule=np.array([True]))
 else:
     E_ex = np.nan; fid0 = np.nan
 print(f"GS: E/N = {E0 / N:.6f} (exact {E_ex / N:.6f}), fidelity {fid0:.5f}, {t_gs:.1f} s", flush=True)
@@ -88,12 +102,13 @@ class Evo(nn.Module):
         return lp + x @ a + ex
 
 evo = Evo(gs=gs_model)
-var = evo.init(jax.random.PRNGKey(seed + 7), jnp.ones((1, N)))
+es = evo_seed if evo_seed is not None else seed
+var = evo.init(jax.random.PRNGKey(es + 7), jnp.ones((1, N)))
 params = dict(var["params"])
 assert set(params["gs"].keys()) == set(vs0.variables["params"].keys())
 params["gs"] = vs0.variables["params"]
 params["a"] = jnp.zeros(N, dtype=complex).at[c].set(1j * np.pi / 2)        # e^{i pi/2 x_c} = i x_c
-vs = make_state(evo, max(ns, 1), variables={"params": params}, sd=seed + 11)
+vs = make_state(evo, max(ns, 1), variables={"params": params}, sd=es + 11)
 
 # phase/norm tracking helpers
 def logpsi(p, x):

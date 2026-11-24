@@ -1,0 +1,114 @@
+% ============================================================================
+% PASTE BLOCK (2026-11-23): replaces the subsection 'Shastry--Sutherland model' (\label{app:sys-ss}) in
+% 'System-by-system results' of the main file, i.e. overleaf-Nov22.tex lines 2764-2828, including the misplaced
+% TFIM figure fig:ssfss. Figures: appendix/fig_ss_lattice.pdf, appendix/fig_ss_bands.pdf, appendix/fig_first_moment_M.pdf.
+% ============================================================================
+\subsection{Shastry--Sutherland model}
+\label{app:ss}
+\label{app:sys-ss}
+% merged 2026-11-23: new appendix (model, phases, norm, long-chain states, first moment) + the old subsection's
+% signals, 10x10 full-zone paragraph, line table tab:app-ss and 'What is resolved'. The old figure labelled fig:ssfss
+% (TFIM/fig_tfim_gs.pdf, a TFIM figure placed here by mistake) is dropped: S(M)/N vs size is now fig:ss-bands(d).
+
+\paragraph{Model and phases.}
+The Shastry--Sutherland Hamiltonian is \cref{eq:H} with the intradimer coupling $J$ on orthogonal dimers and the interdimer coupling $J'$ on the square-lattice bonds (\cref{fig:ss-lattice}a); the unit cell holds four sites, and the four basis sites are related by the rotations and glides of p4g, so a single source site suffices.
+The product of dimer singlets is an exact eigenstate for all couplings~\cite{ShastrySutherland1981} and the ground state for $J'/J<0.675(2)$~\cite{CorbozMila2013}.
+Beyond it lie a plaquette-singlet phase up to $0.765(15)$~\cite{CorbozMila2013,LeeYouSachdevVishwanath2019} and, in a narrow window $0.785(5)\le J'/J\le0.82(1)$, a proposed gapless spin liquid between the plaquette and N\'eel phases~\cite{YangSandvikWang2022,CorbozZhangPonsioenMila2026} (\cref{fig:ss-lattice}b).
+We study $J'/J=0.63$ (dimer phase), 0.72 (plaquette phase) and 0.80 (inside or next to the spin-liquid window) on $8\times8$, with $6\times6$ and $10\times10$ for the size dependence.
+QMC in the $S^z$ basis has a sign problem here too: the dimer bonds join sites of the same sublattice.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{appendix/fig_ss_lattice.pdf}
+\caption{(a) Shastry--Sutherland lattice: interdimer coupling $J'$ on the square-lattice bonds (black) and intradimer coupling $J$ on orthogonal dimers (blue); the shaded square is the four-site unit cell.
+(b) Ground-state phases along $J'/J$ in the thermodynamic limit: dimer phase up to $0.675(2)$ and plaquette phase up to $0.765(15)$~\cite{CorbozMila2013}, a proposed gapless spin liquid (SL) for $0.785(5)$--$0.82(1)$~\cite{YangSandvikWang2022,CorbozZhangPonsioenMila2026}, N\'eel order beyond; the narrow grey interval is not settled.
+Arrows: the couplings studied here.}
+\label{fig:ss-lattice}
+\end{figure*}
+
+\paragraph{Truncation.}
+The Shastry--Sutherland operators grow slowly (\cref{tab:norm}): even the $J'/J=0.80$ operator keeps $99.87\,\%$ of its norm at $t=0.30$.
+
+\paragraph{Ground states.}
+At $J'/J=0.63$ the ground state is the exact dimer product at every size (\cref{sec:dimer}), so no network is needed: the stored $W(t)$ is contracted with it directly, without sampling.
+The states at 0.72 and 0.80 are point-group-projected complex RBMs with a N\'eel sign prior and bond moves in the sampler; on 16 sites they lie within $0.08\,\%$ of exact diagonalization, and the $6\times6$ state at 0.80 is $0.38\,\%$ above our $D=1500$ DMRG result.
+Full-space-group projection (p4g, with glide reflections) halves the energy error at $J'/J=0.72$ relative to the point group alone, and the wrong irrep costs $5.9\,\%$ on the 36-site lattice at $J'/J=0.63$.
+A long-chain check (64--128 chains, 2000--3000 sweeps) shows that the trained states carry weight in a high-energy, spin-contaminated region that the short training chains rarely reached: on $8\times8$, $E/N$ is 4--9\,\% above the training value with $\langle S^2\rangle\approx2$, and on $6\times6$ the long-chain energies are $13\,\%$ (0.72) and $2.5\,\%$ (0.80) above DMRG, with $\langle S^2\rangle=1.7$ and 0.3.
+The energies, variances and spins quoted from training therefore describe only the main region of $|\psi|^2$.
+Training with persistent chains from the first iteration, so that the gradient sees the whole of $|\psi|^2$, reduces this component but does not remove it: on $6\times6$ at $J'/J=0.72$ the RBM reaches $0.6\,\%$ above DMRG with $\langle S^2\rangle\approx0.02$, but its chains repeatedly enter a contaminated region ($\mathrm{var}(E)/N\approx3$, $\langle S^2\rangle\approx0.3$), and after about a thousand iterations the state degrades.
+The one-layer RBM therefore does not give a stable singlet ground state near the plaquette and proposed spin-liquid phases; deeper equivariant networks, such as the group-convolutional and transformer architectures available in NetKet \cite{Roth2023,Rende2024,NetKet3}, are the natural next step.
+The results at $J'/J=0.72$ and 0.80 below are reported as obtained with the spin-contaminated states and will be updated in a later version. The dimer-phase results at 0.63 use the exact state and are unaffected.
+
+\paragraph{Dimer phase.}
+With the exact state the only approximations are the truncation of $W(t)$ (retained norm $99.98\,\%$ at $t=0.30$ on $8\times8$) and the extraction.
+The dominant line is flat, 0.61--0.63\,$J$ over the whole path on $8\times8$ (\cref{fig:ss-bands}a), and the line at X is $0.618\,J$ on the $6\times6$, $8\times8$ and $10\times10$ lattices, a test of propagation and extraction free of any state or sampling error.
+The exact 16-site spectrum has its lowest triplet at $0.436\,J$ with little weight, which the short window does not separate; the line at 0.63 is the dominant one, not the gap.
+
+\paragraph{$J'/J=0.72$ and 0.80.}
+The line becomes dispersive, 0.7--1.3\,$J$, and softens strongly at M (\cref{fig:ss-bands}b, c), where most of the weight (66--80\,\%) lies in a pole within $|\omega|\lesssim0.2\,J$: $0.01(6)$ and $0.10(5)\,J$ on $6\times6$, $-0.18(6)$ and $-0.09(5)\,J$ on $8\times8$ ($t\le0.30$).
+On $8\times8$ the position of this pole does not change with the number of samples or with the window up to $t=0.40$, the $xx$ and $zz$ channels agree, and the exact 16-site signal gives a single line at 0.51 and $0.54\,J$ at every window, so the small negative shift comes from the $8\times8$ states, not from the sampling or the window.
+The first moment needs no fit (\cref{fig:app-first-moment}): it is $0.213(11)$ and $0.226(14)\,J$ on $8\times8$, $0.335(17)$ and $0.339(8)\,J$ on $6\times6$, and 0.555 and $0.589\,J$ on 16 sites, and $\langle\omega\rangle_{\rm M}S(\mathrm M)$ stays at 2.6--2.9\,$J$ for all three sizes, as the sum rule requires.
+With $S(\mathrm M)/N$ falling from 0.29 (0.72) and 0.31 (0.80) on 16 sites to 0.19--0.20 on $8\times8$ (\cref{fig:ss-bands}d), and $8\times8$ and $10\times10$ agreeing at 0.80, the soft mode is the finite-size tower-of-states signature of N\'eel correlations rather than a resolved gap; lattices of up to 64 sites do not distinguish the plaquette, spin-liquid and N\'eel phases of the infinite system.
+The X line rises with $J'$: 0.72(4), 0.93(7) and 1.05(7)\,$J$ on $6\times6$ for 0.63, 0.72 and 0.80 (16 sites, exact: 0.62, 1.00, 1.23\,$J$).
+We are not aware of a published dynamical structure factor of the isotropic model at these couplings; the exact 16-site spectrum is the reference used here.
+
+\paragraph{Signals and the full zone.}
+\Cref{fig:corr-all}d--f shows the signals: in the dimer phase the decay is slow and identical at all momenta (a flat band); at 0.72 and 0.80
+the zone-boundary signals cross zero within the window, while at M the signal has fallen only to 0.8 at $t=0.30$, as expected for a line near zero.
+The same soft mode appears at M on 10$\times$10 (59--62\,\% of the weight at $|\omega|\le0.33\,J$) and on 6$\times$6 at 0.72
+(72\,\% at 0.01\,$J$).
+The full zone at 10$\times$10 (\cref{fig:fullbz-all}e--g) separates the three couplings: at 0.63 the exact dimer state gives one flat
+line, 0.61--0.64\,$J$, at every momentum; at 0.72 and 0.80 the line is dispersive, 0.7--1.3\,$J$, with the soft mode at M.
+The momenta around $\Gamma$, where $S(\mathbf k)$ is small, are sampling-limited at 0.72
+and 0.80 with the 10$\times$10 sample count.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+$\mathbf k$ & 0.63, exact & 0.72: $S(\mathbf k)$ & $t\le0.25$ & $t\le0.30$ & pencil & 0.80: $S(\mathbf k)$ & $t\le0.25$ & $t\le0.30$ & pencil \\
+\midrule
+$(\pi/4,0)$ & 0.61 & 0.21 & 0.34(22) & 0.31(25) & 0.41 & 0.16 & 0.65(13) & 0.28(25) & 1.17 \\
+$(\pi/2,0)$ & 0.61 & 0.34 & 0.83(10) & 0.74(11) & 0.63 & 0.33 & 0.99(16) & 0.95(10) & 0.94 \\
+$(3\pi/4,0)$ & 0.62 & 0.57 & 0.36(27) & 0.60(13) & 0.54 & 0.56 & 0.93(9) & 0.87(7) & 0.92 \\
+$(\pi,0)$ & 0.62 & 0.65 & 0.79(24) & 0.77(18) & 0.78 & 0.67 & 1.09(9) & 1.04(6) & 0.91 \\
+$(\pi,\pi/4)$ & 0.62 & 0.83 & 0.74(24) & 0.80(12) & 0.80 & 0.86 & 1.09(10) & 1.10(5) & 0.78 \\
+$(\pi,\pi/2)$ & 0.63 & 1.26 & 1.00(7) & 1.00(4) & 0.97 & 1.30 & 1.13(7) & 1.11(4) & 1.09 \\
+$(\pi,3\pi/4)$ & 0.63 & 2.35 & 0.83(2) & 0.80(2) & 0.79 & 2.40 & 0.86(3) & 0.84(2) & 0.79 \\
+$(\pi,\pi)$ & -- & 12.52 & $0^{\ast}$ & $0^{\ast}$ & 0.95 & 12.43 & $0^{\ast}$ & $0^{\ast}$ & 1.22 \\
+$(3\pi/4,3\pi/4)$ & 0.63 & 1.71 & 0.88(11) & 0.90(5) & 0.90 & 1.71 & 1.09(4) & 1.09(2) & 1.10 \\
+$(\pi/2,\pi/2)$ & 0.62 & 0.70 & 0.92(19) & 0.97(14) & 1.49 & 0.68 & 1.07(24) & 1.22(13) & 1.61 \\
+$(\pi/4,\pi/4)$ & 0.61 & 0.23 & 0.97(11) & 0.93(17) & 0.98 & 0.23 & 0.62(34) & 0.65(24) & 0.86 \\
+\bottomrule
+\end{tabular}
+\caption{Shastry--Sutherland model, 8$\times$8: lowest line in $J$ at $J'/J=0.63$ ($W(t)$ contracted with the exact dimer state, $t\le0.30$) and at 0.72 and 0.80 (PP-NQS) on $t\le0.25$ and $t\le0.30$, with the symmetric matrix pencil on $t\le0.30$; bootstrap errors in the last digits. $0^{\ast}$: soft mode, $\ge20\,\%$ of the weight at $-0.5<\omega\le0.05\,J$; the pencil returns the next line there.}
+\label{tab:app-ss}
+\end{table*}
+
+\paragraph{What is resolved.} At 0.63 the exact state gives one flat dominant line, 0.61--0.63\,$J$, at every momentum (\cref{tab:app-ss}), above the weakly weighted lowest triplet. At 0.72 and 0.80 the momenta $(\pi/2,0)$, $(\pi,\pi/2)$, $(\pi,3\pi/4)$ and $(3\pi/4,3\pi/4)$, and X at 0.80, are resolved: the windows agree within 0.1\,$J$ and the pencil within 0.15\,$J$. X at 0.72, 0.77(18)\,$J$, agrees across windows and pencil but is sampling-limited, as are the momenta next to $\Gamma$, $(\pi/4,0)$ and $(\pi/4,\pi/4)$, where $S(\mathbf k)\approx0.2$. At $(\pi/2,\pi/2)$, at $(3\pi/4,0)$ for 0.72 and at $(\pi,\pi/4)$ for 0.80, two lines of comparable weight share the signal and the windows and pencil return lines 0.24--0.5\,$J$ apart: these momenta are window-limited, and the rank-2 value is reported with this spread as its uncertainty. The soft mode at M appears on both windows.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_ss_bands.pdf}
+\caption{Shastry--Sutherland model.
+(a)--(c) Low-energy bands on $8\times8$ at $J'/J=0.63$, 0.72 and 0.80 (rank-2 spectral fit, \cref{sec:psdprony}; $t\le0.30$); symbols and intensities follow \cref{fig:bands-signfree}.
+At 0.63 the propagated operator is contracted with the exact dimer-product ground state (black diamonds), without an NQS or Monte Carlo sampling.
+At 0.72 and 0.80 the dominant pole at M carries 60--72\,\% of the weight within $|\omega|\lesssim0.2\,J$ and is drawn as a soft mode (open marker at zero frequency).
+(d) $S(\mathrm M)/N$ against $1/L$ at $J'/J=0.72$ and 0.80; open symbols: exact 16 sites, filled: PP-NQS ($6\times6$, $8\times8$, $10\times10$), bootstrap errors.
+% TODO(SS 8x8): regenerate (b), (c) and (d) with the retrained 8x8 states
+}
+\label{fig:ss-bands}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_first_moment_M.pdf}
+\caption{First moment of the spectrum at M against $1/N$ for (a) the Shastry--Sutherland model at $J'/J=0.72$ (violet) and 0.80 (magenta) and (b) the $J_1$--$J_2$ model at $J_2/J_1=0.5$.
+Triangles: first moment $\langle\omega\rangle_{\rm M}=\int\omega\,S(\mathrm M,\omega)\,d\omega/S(\mathrm M)$, from the slope of $\mathrm{Im}\,C(\mathrm M,t)$ at $t=0$, without a fit; for the exact ground state it is an upper bound on the lowest level that carries weight at M.
+Circles: lowest pole of the rank-2 fit ($t\le0.30$; $t\le0.40$ for $10\times10$).
+Open symbols: exact ground state and exact dynamics on 16 sites (triangle: first moment; diamond: lowest level); open diamond at $N=36$ in (b): exact Lanczos lowest level of the same lattice, read from Supplemental Fig.~5 of Ref.~\cite{FerrariBecca2018}.
+(c) $\langle\omega\rangle_{\rm M}S(\mathrm M)$, which depends only on equal-time bond correlations (f-sum rule); dashed: $J_1$--$J_2$.
+Error bars: bootstrap over contraction tasks.}
+\label{fig:app-first-moment}
+\end{figure*}

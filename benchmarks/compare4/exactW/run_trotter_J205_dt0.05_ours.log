@@ -1,0 +1,11 @@
+J2=0.5 dt=0.05 state ours    : E/N = -0.527789 (S.S), dE +0.1572 %, fidelity 0.997513
+  ours: t = 0.00 done
+  ours: t = 0.05 done
+  ours: t = 0.10 done
+  ours: t = 0.15 done
+  ours: t = 0.20 done
+  ours: t = 0.25 done
+  ours: t = 0.30 done
+  ours: t = 0.35 done
+  ours: t = 0.40 done
+wrote /Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/compare4/exactW/trotterW_J205_dt0.05_ours.csv

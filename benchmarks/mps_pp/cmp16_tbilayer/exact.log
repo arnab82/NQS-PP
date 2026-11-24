@@ -1,0 +1,2 @@
+tbilayer 2x8 J=1.0 Jperp=1.0: exact E0 = -53.66287892, E0/N = -3.35392993 (Pauli), -0.83848248 (S·S)
+wrote cmp16_tbilayer/exact_tbilayer16.csv

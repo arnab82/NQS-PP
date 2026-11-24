@@ -1,0 +1,8 @@
+rbm_ss_6x6_jp0.72_proj_a4_l4 (point-group-projected, |G| = 8, α=4 ComplexF64)  samples 40000 acc 0.17  (11 s)
+  E/N = -1.386739 ± 0.003290 (Pauli)
+  var(E)/N = 15.5894
+  ⟨S²⟩ = 1.6893 ± 0.0588 (10000 samples)
+  ref E/N = -1.597156 (DMRG_m1500_6x6)  ΔE/|E| = +13.175 %
+  robust: E/N clipped at 5·mean|E−median| = -1.487163 (3525 of 40000 samples beyond), median-of-means(20) = -1.386884, var/N of the kept samples = 0.0836
+  robust ΔE/|E| = +6.887 % (clipped), +13.165 % (median of means)
+ROW,Shastry-Sutherland 6x6 J=1.0 Jp=0.72 prior=neel,36,4,-1.3867385,0.0032903,1.55894e+01,1.68933,0.05880,10000,-1.5971561

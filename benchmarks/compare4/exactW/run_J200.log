@@ -1,0 +1,3 @@
+J2=0.0 state exact   : E/N = -0.701780 (S.S), dE -0.0000 %, fidelity 1.000000
+J2=0.0 state ours    : E/N = -0.137119 (S.S), dE +80.4612 %, fidelity 0.002544
+J2=0.0 state tdvp_gs : E/N = -0.701772 (S.S), dE +0.0012 %, fidelity 0.999987

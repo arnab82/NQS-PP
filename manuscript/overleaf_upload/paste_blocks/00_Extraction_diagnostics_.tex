@@ -1,0 +1,121 @@
+\section{Extraction diagnostics}
+\label{app:extract}
+The spectral model, PSD extension and Prony fit algorithm, matrix-pencil cross-check, rank convention, and window-selection rule are defined in
+\cref{sec:th-extract,sec:extract}.
+Here we report the numerical tests that determine how sensitive the extracted lowest line is to the model rank, extraction method, and available time window.
+All comparisons use the same bootstrap replicas obtained by resampling complete contraction tasks.
+
+%------------------------------------------------------------------------------
+\subsection{Rank 1 versus rank 2}
+\label{app:rank}
+Across the systems studied, rank 2, rank 3, the symmetric matrix pencil, and windowed filter diagonalization agree where the lowest line carries most of the spectral weight.
+The median shift between the two production windows is 0.02--0.15\,$J$ for rank 2.
+The effective one-pole frequency is more stable with the window but lies 0.1--0.4\,$J$ above the lowest line reported in literature(\cref{fig:app-rank}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_extraction.pdf}
+\caption{Why rank 2. (a) $J_1$--$J_2$, 6$\times$6, $J_2=0.5$, PP-NQS data fitted on $t\le0.30$: the effective rank-1 frequency
+triangles) and the rank-2 lowest line (circles), bootstrap errors over tasks; open diamonds: exact Lanczos peaks of the same 36-site
+lattice \cite{FerrariBecca2018}. (b) 4$\times$4 $J_1$--$J_2$, where exact dynamics is available: median error over all momenta of the
+lowest line against the exact one, as a function of the fit window $t_{\max}$, for rank 2 (solid colours) and rank 1 (faint), on the
+exact signals (diamonds) and on the PP-NQS signals of the trained states (circles); solid $J_2=0.5$, dashed $J_2=0.2$.}
+\label{fig:app-rank}\label{fig:extract}
+\end{figure*}
+
+Rank 1 lies above the lowest line at every momentum with continuum weight (\cref{fig:app-rank}a).
+Over all systems the median shift rank 1 $-$ rank 2 is 0.12--0.39\,$J$ (\cref{tab:app-methods}).
+At X of 6$\times$6 $J_2=0.5$ it returns 1.22\,$J$ against the exact
+0.78\,$J$, wherease rank 2 gives 0.84--0.89\,$J$.
+On 4$\times$4 (\cref{fig:app-rank}b) the rank-1 error decreases only slowly with the window (0.17\,$J$ at $t\le0.30$ for $J_2=0.5$), because a one-pole model follows the combined spectral weight rather than the lowest line.
+The rank-2 error on exact signals is 0.014 and 0.056\,$J$ ($J_2=0.2$, 0.5) at $t\le0.25$ and 0.012 and 0.051\,$J$ at the production time window $t\le0.30$.
+On PP-NQS signals it is 0.066 and 0.124\,$J$ at $t\le0.25$, 0.037 and 0.111\,$J$ at $t\le0.30$, and 0.037 and 0.028\,$J$ at $t\le0.40$.
+This indicates that the difference to the exact signals is the error of the trained state, amplified by the short window.
+Rank 3 changes the rank-2 line by a median of 0.001--0.029\,$J$ (\cref{tab:app-methods}): the data do not support a third line at these windows, so rank 2 is the converged fitting we are using for this study.
+
+%------------------------------------------------------------------------------
+\subsection{PSD-Prony versus the symmetric matrix pencil}
+\label{app:pencil}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_psd_vs_pencil.pdf}
+\caption{Sensitivity to the extraction method. (a) Lowest line from the symmetric matrix pencil against the PSD-Prony rank-2 line,
+every resolved momentum of the nine systems of \cref{tab:app-methods}, fit window $t\le0.30$; horizontal bars: PSD-Prony bootstrap
+error. (b) Distribution over the same momenta of the differences pencil $-$ rank 2 (filled), rank 3 $-$ rank 2 (black) and rank 1 $-$
+rank 2 (dashed).}
+\label{fig:app-pencil}
+\end{figure*}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+system & $n_{\mathbf k}$ & pencil & rank 3 & rank 1 & in $1\sigma$ \\
+\midrule
+$J_1$--$J_2$ 0.2, 6$\times$6 & 10 & 0.011 & 0.001 & $+0.12$ & 0.90 \\
+$J_1$--$J_2$ 0.5, 6$\times$6 & 10 & 0.008 & 0.015 & $+0.27$ & 0.90 \\
+$J_1$--$J_2$ 0.2, 8$\times$8 & 13 & 0.025 & 0.008 & $+0.22$ & 0.92 \\
+S--S 0.63, 6$\times$6 & 7 & 0.005 & 0.002 & $+0.35$ & 1.00 \\
+S--S 0.72, 6$\times$6 & 8 & 0.012 & 0.001 & $+0.26$ & 0.75 \\
+S--S 0.80, 6$\times$6 & 8 & 0.015 & 0.015 & $+0.28$ & 0.88 \\
+S--S 0.63, 8$\times$8 & 10 & 0.008 & 0.004 & $+0.35$ & 1.00 \\
+S--S 0.72, 8$\times$8 & 11 & 0.031 & 0.011 & $+0.24$ & 0.82 \\
+S--S 0.80, 8$\times$8 & 11 & 0.030 & 0.010 & $+0.35$ & 0.82 \\
+\bottomrule
+\end{tabular}
+\caption{Method sensitivity at $t\le0.30$ (in $J$). Pencil, rank 3: median $|\Delta\omega|$ to the PSD-Prony rank-2 line; rank 1:
+median signed shift rank 1 $-$ rank 2; last column: fraction of momenta where the pencil lies within the rank-2 bootstrap error.
+$n_{\mathbf k}$: resolved momenta. S--S: Shastry--Sutherland.}
+\label{tab:app-methods}
+\end{table}
+
+The two extraction methods agree to a median 0.005--0.031\,$J$ at $t\le0.30$, within the bootstrap error at 75--100\,\% of the momenta (\cref{fig:app-pencil},\cref{tab:app-methods}), whereas at $t\le0.25$ the medians are 0.006--0.055\,$J$.
+The outliers in \cref{fig:app-pencil}a are momenta with small $S(\mathbf k)$ or two lines of similar weight within $\pi/t_{\max}$ (8$\times$8 Shastry--Sutherland near X, $J_1$--$J_2$ between M and X), which are reported as sampling- or window-limited.
+The line is therefore set by the data, not by the constraints of the fit.
+
+%------------------------------------------------------------------------------
+\subsection{Time window and the operator norm}
+\label{app:window}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_window_norm.pdf}
+\caption{Window sensitivity and the norm rule. (a) Retained Hilbert--Schmidt norm $\sum_S|c_S(t)|^2$ of every stored operator
+(\cref{eq:norm}), $x$ channel; dashed: the 98\,\% acceptance threshold. (b) Square Heisenberg 8$\times$8, PP-NQS: lowest line at X,
+$(\pi/2,\pi/2)$ and $(\pi,3\pi/4)$ against the fit window $t_{\max}$, for PSD-Prony rank 2 (filled, bootstrap errors over tasks),
+rank 3 (open, dotted) and the symmetric matrix pencil (open, dashed). (c) The window alone: exact time evolution of the exact
+4$\times$4 ground state at $J_2=0$, 0.2 and 0.5 (no truncation, no sampling); change of the rank-2 line between successive windows,
+$\omega(t_{\max})-\omega(t_{\max}-0.05)$, for every momentum of the irreducible wedge (15); box: quartiles, whiskers: full range,
+markers: momenta.}
+
+\label{fig:app-window}
+\end{figure*}
+
+Applying the retained-norm criterion of \cref{sec:extract}, every operator keeps more than 99.6\,\% of its norm at $t=0.25$ and more than 98\,\% at $t=0.30$; the lowest value is 98.27\,\% for the bilayer (\cref{fig:app-window}a).
+We therefore use $t\le0.30$ as the longest common production window. Longer records are used only as sensitivity tests unless their retained norm has been verified.
+
+\emph{Window scan, square 8$\times$8} (\cref{fig:app-window}b,c): The PP-NQS signals of this lattice exist to $t=0.40$, so the three checks can be made at four windows.
+(i) \emph{Window sensitivity}: between successive windows the rank-2 line changes by a median of $+0.025$ ($0.25\to0.30$), $+0.005$ ($0.30\to0.35$) and $-0.014\,J$ ($0.35\to0.40$) over the 12 resolved momenta, with median magnitudes 0.029, 0.014 and 0.014\,$J$.
+However, after the first step no momentum moves by more than 0.06\,$J$, and X goes 2.394, 2.414, 2.417, 2.417\,$J$ and $(\pi/2,\pi/2)$ 2.553, 2.582, 2.586, 2.573\,$J$.
+The only large change is at $(\pi/4,\pi/4)$, the smallest momentum, which
+rises by 0.19\,$J$ from $t\le0.25$ to $t\le0.30$ and is stable after that; its weight is the smallest on the path.
+The line is therefore converged in the window to about 0.01--0.02\,$J$ from $t\le0.30$ on.
+(ii) \emph{Super-resolution sensitivity}:
+rank 3 and the pencil differ from rank 2 by a median of 0.007 and 0.002\,$J$ at $t\le0.30$, and of 0.001 and 0.007\,$J$ at $t\le0.40$.
+(iii) \emph{Errors}: the median bootstrap error falls from 0.020\,$J$ at $t\le0.25$ to 0.009, 0.005 and 0.004\,$J$, the gain from a longer record that motivates the longest verified window.
+The norm of the 8$\times$8 operator is above 99.7\,\% at $t=0.30$ (\cref{fig:app-window}a).
+The $t=0.35$ and 0.40 points are shown only as window-sensitivity tests.
+Over the other systems, compared between $t\le0.25$ and $t\le0.30$, the line moves by a median of 0.02--0.15\,$J$, mostly downward and within the bootstrap errors.
+The largest spreads are the 8$\times$8 Shastry--Sutherland model at $J'/J=0.80$ and $J_1$--$J_2$ at $J_2=0.2$, where several momenta carry two lines.
+
+\emph{Window dependence on $4\times4$} (\cref{fig:app-window}c).
+On $8\times8$, changing the fitting window simultaneously changes the contribution of sampling noise and operator truncation.
+We isolate the finite-window effect on $4\times4$, where the exact ground state and its dynamics can be evaluated through $t=0.40$ without sampling or truncation.
+Across the 15 momenta considered for $J_2/J_1=0$, $0.2$, and $0.5$, extending the window changes the rank-2 line by a median of $0.0003\,J$ and at most $0.006\,J$.
+The largest shift occurs at $(0,\pi/2)$ for $J_2/J_1=0.5$, where the lowest line carries only $31\,\%$ of $S(\mathbf k)$.
+The small downward drift is consistent with the rank-2 estimate approaching the exact Lanczos line: their median separation decreases from $0.0074\,J$ for $t\le0.20$ to $0.0061\,J$ for $t\le0.40$.
+Over the same windows, the median error of the rank-1 frequency decreases from $0.090\,J$ to $0.041\,J$.
+The larger shifts of $0.01$--$0.03\,J$ observed on $8\times8$ therefore cannot be inferred from the isolated $4\times4$ window bias.
+They also reflect sampling noise, operator truncation, and the denser many-body spectrum of the larger lattice, where several lines may lie within the frequency scale $\pi/t_{\max}$.
+
+%==============================================================================

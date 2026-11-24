@@ -1,0 +1,5 @@
+Mon 21:02  xx 9 (18000) zz 12 (24000)  |  (π/2,0)    exact 1.893  PP×exact 1.923  PP-NQS 2.161(0.164)|  PP-NQS: max |ω - exact| 0.269 J, max |ω - PP×exact| 0.238 J
+Mon 21:38  xx 9 (18000) zz 12 (24000)  |  (π/2,0)    exact 1.893  PP×exact 1.923  PP-NQS 2.161(0.164)|  PP-NQS: max |ω - exact| 0.269 J, max |ω - PP×exact| 0.238 J
+Tue 00:38  xx 11 (22000) zz 16 (32000)  |  (π/2,0)    exact 1.893  PP×exact 1.923  PP-NQS 2.091(0.230)|  PP-NQS: max |ω - exact| 0.198 J, max |ω - PP×exact| 0.167 J
+Tue 03:37  xx 14 (28000) zz 16 (32000)  |  (π/2,0)    exact 1.893  PP×exact 1.923  PP-NQS 2.043(0.282)|  PP-NQS: max |ω - exact| 0.151 J, max |ω - PP×exact| 0.120 J
+Tue 06:01  xx 16 (32000) zz 16 (32000)  |  (π/2,0)    exact 1.893  PP×exact 1.923  PP-NQS 2.114(0.224)|  PP-NQS: max |ω - exact| 0.221 J, max |ω - PP×exact| 0.191 J

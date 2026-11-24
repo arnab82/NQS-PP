@@ -1,0 +1,15 @@
+% DRAFT (2026-11-22) -- method figure, illustration only (no data): the contraction as an hourglass.
+% Figure file: overleaf_upload/figures/main/fig_schematic_flipgroups.pdf (script: figure_scripts/protocol_bands/fig_schematic_flipgroups.py)
+% Where: Theory > "Contraction with the neural-network state", directly after "\label{sec:th-contract}".
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{main/fig_schematic_flipgroups.pdf}
+\caption{Contraction of the Heisenberg operator with the neural-network state.
+(a)~The operator $W_c(t)=U^\dagger\sigma^a_cU$ grows from one source site $c$.
+(b)~It is a sum of Pauli strings; each string flips the spins on its $X$ and $Y$ sites (coloured) and multiplies by signs on its $Z$ and $Y$ sites.
+(c)~Strings with the same flipped sites $F$ form one flip group; their coefficients and signs are summed with bit operations.
+(d)~For a sample $\sigma\sim|\psi|^2$, each group needs one amplitude ratio $\psi(\sigma\oplus F)/\psi(\sigma)$ of the neural-network state, obtained from the stored hidden fields through the weights of the flipped spins only (one evaluation per group, stacked; the front one is $F_1$), and one pass over the groups gives the correlator at every site $j$ (\cref{sec:kernel}).
+(e)~A Fourier sum over $j$ gives $C(\mathbf k,t)$ at every momentum from the single source.}
+\label{fig:schematic}
+\end{figure*}

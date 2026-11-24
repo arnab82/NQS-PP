@@ -1,0 +1,18 @@
+% ============================================================================
+% PASTE BLOCK (2026-11-23): new appendix subsection describing the reference data, e.g. as the first subsection of
+% 'System-by-system results' (before 'Square Heisenberg model'). Cited from the main text as \cref{app:references}.
+% Method descriptions of Ferrari & Becca checked against arXiv:1805.09287 (ansatz, Eq. (5) excited states, Lanczos SM).
+% ============================================================================
+\subsection{Reference data}
+\label{app:references}
+
+The comparisons of the main text (\cref{tab:compare}) use three kinds of reference, which differ in what they are exact for.
+
+\paragraph{Exact diagonalization.}
+On 16 sites the ground state and its time evolution are computed exactly and analysed with the same rank-2 spectral fit as PP-NQS (\cref{fig:accuracy}). On the $6\times6$ $J_1$--$J_2$ lattice at $J_2/J_1=0.5$ we use the exact Lanczos spectra of Ref.~\cite{FerrariBecca2018}, read from its Supplemental Material. These references have no approximation; their limitation is the lattice size.
+
+\paragraph{Quantum Monte Carlo.}
+For the sign-problem-free Heisenberg models we compare with published QMC: the magnon energies on $8\times8$~\cite{SandvikSingh2001} and the static structure factor~\cite{Sandvik1997} of the square lattice, the magnon pole on $48\times48$ from QMC with stochastic analytic continuation~\cite{Shao2017}, and the dispersion of the bilayer on $2\times20\times20$, also with stochastic analytic continuation~\cite{Lohofer2015}. For these models QMC is exact up to statistical errors; the frequencies follow from analytic continuation of the imaginary-time data, which limits their resolution but introduces no variational bias. The curves of \cref{fig:bands-signfree}b--d are digitized from the published figures.
+
+\paragraph{Variational Monte Carlo.}
+For the $J_1$--$J_2$ model on large lattices no unbiased method is available, and we compare with the variational spectra of Ref.~\cite{FerrariBecca2018} on $22\times22$. The ground state is a Gutzwiller-projected fermionic (BCS) state with hopping and pairing amplitudes, an antiferromagnetic field in the N\'eel phase, and a spin--spin Jastrow factor, all optimized at each coupling. For each momentum a set of at most $N$ projected particle--hole (spin-flip) states is constructed from it, and the Hamiltonian is diagonalized within this subspace; the construction is suited to two-spinon excitations, both bound (a magnon) and free. Like PP-NQS, the method samples $|\psi|^2$ of a variational state and so has no sign problem, but its spectra are approximate in two ways: through the ground-state ansatz and through the restricted excitation basis. We therefore use them as a large-lattice comparison, not as an exact reference; at $J_2/J_1=0.45$ and $0.55$ they describe the N\'eel and the spin-liquid phase on either side of the transition at $J_2/J_1\approx0.48$ found in that work, and are not a reference at $0.5$ (\cref{tab:compare}). The ground-state energy on $10\times10$ at $J_2/J_1=0.5$ is compared with the variational result of Ref.~\cite{NomuraImada2021}.

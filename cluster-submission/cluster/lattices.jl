@@ -169,6 +169,24 @@ honeycomb_j1j2(Lx, Ly; J1 = 1.0, J2 = 0.2, prior = :neel) =
                    (2, 2, 1, 0, J2), (2, 2, 0, 1, J2), (2, 2, -1, 1, J2)],                       # B–B next-nearest
                   prior === :none ? ((s, i, j) -> false) : ((s, i, j) -> s == 1))
 
+"""
+Tilted √8×√8 square layer (8 sites, C4v, no doubled bonds): Bravais a1 = (1, 1), a2 = (1, −1), basis (0, 0), (1, 0), 2×2 cells
+(torus vectors (2, 2), (2, −2)). Momenta: Γ, X, X′ = (0, π), M and the four (±π/2, ±π/2). Used for the 16-site bilayer.
+"""
+tilted8_square(; J = 1.0) = build_lattice("tsquare 8 J=$J", 2, 2, 2, [(0.0, 0.0), (1.0, 0.0)], (1.0, 1.0), (1.0, -1.0),
+                                          [(1, 2, 0, 0, J), (1, 2, -1, -1, J), (1, 2, 0, -1, J), (1, 2, -1, 0, J)], (s, i, j) -> s == 1)
+
+"""
+16-site Heisenberg bilayer: two tilted √8×√8 layers (tilted8_square), basis s = (sublattice, layer): 1, 2 in layer 1, 3, 4 in
+layer 2 above 1, 2; in-plane J, interlayer Jperp. Same structure and symmetry as the L×L bilayers (user 2026-11-23: 16-site
+check of the bilayer, as for the other models). Point group: best_point_group → tbilayer_point_group (projected.jl).
+"""
+tbilayer16(; J = 1.0, Jperp = 1.0) =
+    build_lattice("tbilayer 2x8 J=$J Jperp=$Jperp", 2, 2, 4, [(0.0, 0.0), (1.0, 0.0), (0.0, 0.0), (1.0, 0.0)], (1.0, 1.0), (1.0, -1.0),
+                  [(1, 2, 0, 0, J), (1, 2, -1, -1, J), (1, 2, 0, -1, J), (1, 2, -1, 0, J),
+                   (3, 4, 0, 0, J), (3, 4, -1, -1, J), (3, 4, 0, -1, J), (3, 4, -1, 0, J),
+                   (1, 3, 0, 0, Jperp), (2, 4, 0, 0, Jperp)], (s, i, j) -> s in (1, 4))
+
 "Square-lattice bilayer: basis s = layer (1, 2); in-plane J, interlayer Jperp."
 bilayer(Lx, Ly = Lx; J = 1.0, Jperp = 1.0) =
     build_lattice("bilayer 2x$(Lx)x$(Ly) J=$J Jperp=$Jperp", Lx, Ly, 2, [(0.0, 0.0), (0.0, 0.0)], (1.0, 0.0), (0.0, 1.0),
@@ -365,6 +383,7 @@ function lattice_from_env()
     J1 = env_float("J1", 1.0); J2 = env_float("J2", 0.5)
     name == "square" ? (Lx == Ly || error("square needs LX == LY"); square(Lx; J = env_float("J", 1.0))) :
     name == "bilayer" ? bilayer(Lx, Ly; J = env_float("J", 1.0), Jperp = env_float("JPERP", 1.0)) :
+    name == "tbilayer16" ? tbilayer16(; J = env_float("J", 1.0), Jperp = env_float("JPERP", 1.0)) :
     name == "columnar_dimer" ? columnar_dimer(Lx, Ly; J1 = J1, J2 = J2) :
     name == "ladder" ? ladder(Lx; Jleg = env_float("JLEG", 1.0), Jrung = env_float("JRUNG", 1.0)) :
     name == "collinear1" ? collinear1(Lx, Ly; J1 = J1, J2 = J2) :

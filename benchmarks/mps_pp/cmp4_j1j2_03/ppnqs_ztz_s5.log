@@ -1,0 +1,14 @@
+point group |G| = 8, irrep characters 1,1,1,1,1,1,1,1
+STARTED 2026-11-22 16:35:24 | J1J2 square 4x4 J1=1.0 J2=0.3 ztz, source 1 | CompositeTruncation{Tuple{CoeffTruncation, WeightTruncation}}((CoeffTruncation(1.0e-6), WeightTruncation(6))) | t ≤ 0.40 dt 0.05 | RBM α=8 j4_03_a8.bin | chunk 5/8, 2000 samples (seed 10003) in 3.1s, acc 0.263 | 8 threads
+OUT=cmp4_j1j2_03/nqs_corr_ztz_j1j2_t1_s5.csv
+     t        |W|   groups     prop    group  contract                 C_c(t)  RSS GB
+ 0.000          1        1     0.0s     0.3s      2.1s    1.00000  -0.00000i     0.6
+ 0.050      44362     1403     0.0s     0.0s      3.3s    0.94261  -0.31107i     0.6
+ 0.100     312365     4386     0.0s     0.4s     12.1s    0.77416  -0.54829i     0.6
+ 0.150    1493487     9016     0.0s     2.0s     33.0s    0.53735  -0.71118i     0.8
+ 0.200    5164668    14315     0.0s     6.7s     78.4s    0.28405  -0.77737i     1.5
+ 0.250   10634615    17338     0.0s    14.3s    122.9s    0.07918  -0.75590i     2.5
+ 0.300   16748497    21044     0.0s    22.8s    168.2s   -0.13299  -0.68287i     3.8
+ 0.350   22272796    22486     0.0s    29.9s    197.3s   -0.22121  -0.53488i     5.0
+ 0.400   25702915    22761     0.0s    34.6s    210.5s   -0.32187  -0.43274i     5.6
+COMPLETED 2026-11-22 16:51:07

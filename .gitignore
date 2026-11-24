@@ -30,3 +30,28 @@ manuscript/_superseded_*/
 *.fdb_latexmk
 manuscript/theory_main.blg/
 manuscript/theory_main.bbl/
+
+# --- 2026-11-24: study branch holds scripts; raw cluster snapshots and copies stay local ---
+paper/NOV*-results/
+paper/Nov*-results/
+paper/NOV-23-TUSHAR/
+paper/FINAL-*/
+paper/tdvp_8x8_*/
+*.tgz
+*.tar.gz
+*.bak_*
+*.bak[0-9a-z]*
+*.prev
+**/qmc_results/
+migration/old_untracked/
+# large regenerated analysis outputs (signals/poles pools; rebuilt by finalize.py / protocol_bands.py)
+manuscript/figure_scripts/protocol_bands/out/pool_*/
+# regenerable signal tables (large); poles/lines tables stay tracked
+manuscript/figure_scripts/**/out/*_signals*.csv
+manuscript/figure_scripts/**/out/**/*_signals*.csv
+# duplicate package checkout inside a benchmark folder
+benchmarks/pkg_tdvp_vs_ppnqs_8x8/NQS-PP/
+manuscript/figure_scripts/bilayer_analysis/**/*_signals.csv
+# page renders of published figures used for digitizing (copyrighted); the digitized CSVs stay tracked
+paper/**/digitized/*.svg
+paper/**/digitized/*.png

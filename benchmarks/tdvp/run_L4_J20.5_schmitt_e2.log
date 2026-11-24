@@ -1,0 +1,13 @@
+GS loaded from gs_L4_J20.5_a4_ns2000_s1.msgpack
+GS: E/N = -2.110109 (exact -2.114481), fidelity 0.99661, 0.0 s
+driver: schmitt, RK4 dt = 0.005, diag shift 0.0001, 352 parameters, 2000 samples
+t = 0.000  E/N -1.75610  fidelity vs exact 0.99661  wall 7.1 s
+t = 0.050  E/N -1.75436  fidelity vs exact 0.98842  wall 189.9 s
+t = 0.100  E/N -1.76220  fidelity vs exact 0.96786  wall 356.4 s
+t = 0.150  E/N -1.75164  fidelity vs exact 0.94021  wall 522.1 s
+t = 0.200  E/N -1.76152  fidelity vs exact 0.91030  wall 602.0 s
+t = 0.250  E/N -1.75055  fidelity vs exact 0.87863  wall 669.0 s
+t = 0.300  E/N -1.74570  fidelity vs exact 0.85329  wall 750.8 s
+t = 0.350  E/N -1.73537  fidelity vs exact 0.82884  wall 916.8 s
+t = 0.400  E/N -1.73669  fidelity vs exact 0.80824  wall 1079.9 s
+RESULT,schmitt,4,0.5,4,1,0.005,0.4,2000,0.0001,352,-2.110109,0.99661,0.0,1072.8,13.4101

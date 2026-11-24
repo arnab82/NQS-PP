@@ -1,0 +1,11 @@
+J2=0.0 dt=0.005 state tdvp_gs : E/N = -0.701772 (S.S), dE +0.0012 %, fidelity 0.999987
+  tdvp_gs: t = 0.00 done
+  tdvp_gs: t = 0.05 done
+  tdvp_gs: t = 0.10 done
+  tdvp_gs: t = 0.15 done
+  tdvp_gs: t = 0.20 done
+  tdvp_gs: t = 0.25 done
+  tdvp_gs: t = 0.30 done
+  tdvp_gs: t = 0.35 done
+  tdvp_gs: t = 0.40 done
+wrote /Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/compare4/exactW/trotterW_J200_dt0.005_tdvp_gs.csv

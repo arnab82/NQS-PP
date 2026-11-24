@@ -1,0 +1,13 @@
+GS loaded from gs_L4_J20.0_a4_ns2000_s1.msgpack
+GS: E/N = -2.807087 (exact -2.807121), fidelity 0.99999, 0.0 s
+driver: tdvp, RK4 dt = 0.0025, diag shift 0.0001, 352 parameters, exact sums
+t = 0.000  E/N -2.33923  fidelity vs exact 0.99999  wall 2.9 s
+t = 0.050  E/N -2.34019  fidelity vs exact 0.99837  wall 229.7 s
+t = 0.100  E/N -2.34019  fidelity vs exact 0.99623  wall 408.5 s
+t = 0.150  E/N -2.34019  fidelity vs exact 0.99315  wall 573.1 s
+t = 0.200  E/N -2.34019  fidelity vs exact 0.98956  wall 717.0 s
+t = 0.250  E/N -2.34019  fidelity vs exact 0.98554  wall 873.4 s
+t = 0.300  E/N -2.34019  fidelity vs exact 0.98084  wall 1050.0 s
+t = 0.350  E/N -2.34019  fidelity vs exact 0.97630  wall 1196.7 s
+t = 0.400  E/N -2.34019  fidelity vs exact 0.97290  wall 1428.4 s
+RESULT,tdvp,4,0.0,4,1,0.0025,0.4,0,0.0001,352,-2.807087,0.99999,0.0,1425.5,8.9091

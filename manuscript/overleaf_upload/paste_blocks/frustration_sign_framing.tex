@@ -1,0 +1,18 @@
+% SUPERSEDED (2026-11-22): use SIGN_EDITS_ALL.md, which contains all of this in manuscript order.
+% DRAFT (2026-11-22) -- what "frustrated" means for QMC versus for PP-NQS. Not pasted yet.
+% Point: the QMC sign problem is a property of the Hamiltonian (frustrating bonds join sites of the same sublattice), present for every
+% J2 > 0 and for the Shastry-Sutherland lattice, even where the ground state keeps the Marshall sign (J2 = 0.2, 0.3 here). PP-NQS samples
+% |psi|^2, so its estimator has no sign problem (variance bound, prop:var); frustration enters only through the sign structure the
+% variational state must represent: Marshall-like at weak frustration (prior), learned at J2 = 0.5 (pair product).
+
+% ---- (1) Discussion (appendix "Cost analysis and limitations" > "Learned signs at small constant cost"). After  [user's revised wording, 3 fixes]
+%        "Exchange or geometric frustration introduces a sign problem in QMC~\cite{TroyerWiese2005}."
+%      add:
+In the spin basis, antiferromagnetic $J_2$ bonds connect sites on the same sublattice, so the Marshall sublattice rotation that makes the $J_1$ off-diagonal matrix elements non-positive cannot do so for the $J_2$ terms. Conventional QMC in this basis therefore encounters a sign problem for every $J_2>0$, even when the ground-state sign remains Marshall-like, as it does on the lattices studied here at $J_2/J_1=0.2$ and $0.3$ (\cref{fig:app-marshall}).
+
+PP-NQS does not sample signed weights. Configurations are drawn from the positive distribution $|\psi|^2$, while the phases of $\psi$ and the Pauli-string coefficients are evaluated deterministically within each local estimator. The variance bound of \cref{prop:var} therefore remains valid in the frustrated regime. Frustration instead makes ground-state preparation more demanding: the variational ansatz must represent a sign structure that remains close to the Marshall rule at weak frustration and departs from it near $J_2/J_1=0.5$, where $1$--$2\,\%$ of the weight carries the opposite sign ($1.27\,\%$ on the exact $4\times4$ ground state, $1.8\,\%$ on the $10\times10$ band state), enough to shift a weak line by $0.45\,J$ when it is missed (\cref{fig:app-marshall}).
+
+% ---- (2) OPTIONAL, Results "Frustrated Heisenberg models" (sec:res-frustrated). Find
+%        "For the frustrated models, sign-free QMC is unavailable."
+%      replace by:
+For the frustrated models, sign-free QMC is unavailable, also at $J_2/J_1=0.2$, where the ground state keeps the Marshall sign but the Hamiltonian does not.

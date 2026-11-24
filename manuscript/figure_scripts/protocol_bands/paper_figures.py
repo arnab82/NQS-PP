@@ -11,6 +11,10 @@ import protocol_bands as pb
 import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 PI = np.pi; WIN = os.environ.get("WIN", "1.2"); TWIN = pb.TCODE[WIN]
+# Momenta drawn with the DOMINANT pole of the rank-2 fit instead of the lowest one (user 2026-11-24): 8x8 J2 = 0.3 at
+# Sigma = (pi/2, pi/2). The lower pole there is unstable in position (1.15-1.68 J) and weight (17-44 %) across 20/40/60/all-task
+# subsets and drops below 20 % at t <= 0.25, while the dominant pole stays at 2.14-2.26 J (scratchpad sigma_sub test).
+DOMINANT = {}   # was {"j1j2_03_8": [(2, 2)]}; removed 2026-11-24 when the 128/147-task pool brought the lower pole below 20 % (standard rule gives the same line)
 BIL_POLES = "poles_t035"      # bilayer 8x8x2: t <= 0.35 (user 2026-11-16: at t <= 0.30 rank 2 splits the k_z = 0 X line; t <= 0.35 resolves one line)
 OUTF = ps.FIGROOT   # ps.save() puts each figure in its system folder (paper_style.FOLDER)
 ps.apply()
@@ -261,9 +265,16 @@ def fig_extraction():
 # ------------------------------------------------------------------ J1–J2 6×6 (J2 = 0.2, 0.5) and 8×8 (J2 = 0.2)
 def j1j2_panel(a, name, ref):
     c = pb.SYS[name]; L = c["L"]; D = pd.read_csv(os.path.join(pb.OUT, f"{name}_lines.csv"))
+    for (m_, n_) in DOMINANT.get(name, ()):          # dominant pole instead of the lowest one (see DOMINANT)
+        P = pd.read_csv(os.path.join(pb.OUT, "poles", f"{name}_tJ{WIN}_boot_r2.csv")); P = P[P.weight > 0]
+        kx_, ky_ = 2 * PI * m_ / L, 2 * PI * n_ / L
+        g = P[np.isclose(P.kx % (2 * PI), kx_ % (2 * PI), atol=1e-4) & np.isclose(P.ky % (2 * PI), ky_ % (2 * PI), atol=1e-4)]
+        dom = lambda h: h.omega.loc[h.weight.idxmax()]
+        sel = (D.m % L == m_ % L) & (D.n % L == n_ % L)
+        D.loc[sel, f"w{WIN}"] = dom(g[g.real == 0]); D.loc[sel, f"sd{WIN}"] = np.std([dom(h) for _, h in g[g.real > 0].groupby("real")])
     im = heat(a, name, L, c["nodes"], WIN, 3.2)
     pts, xs, ticks = pb.path_points(L, c["nodes"]); kof = {mn: (r.kx, r.ky) for mn, (_, r) in zip(pts, D.iterrows())}
-    connect(a, D.x, D[f"w{WIN}"])
+    connect(a, D.x, np.where((D.m % L == 0) & (D.n % L == 0), 0.0, D[f"w{WIN}"]))   # through Γ at 0 (no weight; user 2026-11-24)
     a.errorbar(D.x, D[f"w{WIN}"], D[f"sd{WIN}"], fmt=ps.MK["ours"], color=ps.ON_OURS, ms=4.5, lw=0, elinewidth=1, mec="white", mew=0.5, label="PP-NQS, lowest line", zorder=3)
     if ref == "lanczos":
         first = True
@@ -271,12 +282,13 @@ def j1j2_panel(a, name, ref):
             for val in pb.ref_lines(c, D.kx.iloc[i], D.ky.iloc[i]):
                 a.plot(xs[i], val, ps.MK["ref"], ms=5.5, mfc="none", mec=ps.ON_REF, mew=1.3, zorder=4,
                        label="exact Lanczos, same 36 sites [Ferrari & Becca 2018]" if first else None); first = False
-    if ref in ("vmc02",):
+    if ref in ("vmc02", "vmc03"):     # VMC 22x22 (Ferrari & Becca 2018): J2 = 0 (--) and 0.3 (:) for J2 = 0.2; J2 = 0.3 (:) alone for J2 = 0.3
         sys.path.insert(0, os.path.join(H, "..", "j1j2_analysis")); from fb_path import arcpos
         FB = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/digitized/ferrari_becca_2018_fig3_peaks.csv")
-        for j2, ls in ((0.0, "--"), (0.3, ":")):
+        for j2, ls in (((0.0, "--"), (0.3, ":")) if ref == "vmc02" else ((0.3, ":"),)):
             d = FB[(FB.J2 == j2) & (FB.kind == "magnon")].copy(); d["x"] = [arcpos(p, q) for p, q in zip(d.kx, d.ky)]
             d = d[~((d.m == 0) & (d.n == 0))].dropna(subset=["x"]).sort_values("x")
+            d = pd.concat([d, pd.DataFrame({"x": [arcpos(0.0, 0.0)], "omega": [np.nan]})]).sort_values("x")   # F&B give no Γ point: break the curve there
             a.plot(d.x, d.omega, color=ps.ON_REF, lw=1.1, ls=ls, label=rf"VMC $22\times22$, $J_2={j2:g}$ [Ferrari & Becca 2018]")
     lab = {"(π/2,π/2)": r"$(\frac{\pi}{2},\frac{\pi}{2})$", "(0,π)": r"$(0,\pi)$", "X": "X", "M": "M", "Γ": "Γ"}
     ps.kpath(a, ticks, [lab.get(l, l) for l in c["labels"]]); a.grid(False); a.set_ylim(0, 3.2)
@@ -407,17 +419,25 @@ def fig_window_norm():
     b.legend(handles=h_, loc="center right", fontsize=6.2, ncol=2)
     b.set_xlabel(r"fit window $t_{\max}$"); b.set_ylabel(r"lowest line, $\omega\,/\,J$"); b.set_xticks([0.25, 0.30, 0.35, 0.40]); b.set_ylim(1.1, 2.75)
     b.set_title(r"square $8\times8$: lines vs. window", loc="left", fontsize=8.5); ps.panel(b, "b")
-    c = ax[2]; q2 = W8[W8.method == "psd2"]; om = lambda tm: q2[np.isclose(q2.tmax, tm)].set_index(["m", "n"]).omega
-    data, labs = [], []
-    for tm in (0.30, 0.35, 0.40):                       # successive windows: omega(t_max) - omega(t_max - 0.05)
-        d_ = om(tm) - om(round(tm - 0.05, 2)); data.append(d_.dropna().values); labs.append(rf"${tm - 0.05:.2f}\to{tm:.2f}$")
-    bp = c.boxplot(data, vert=False, widths=0.5, patch_artist=True, showfliers=True, medianprops=dict(color=ps.INK),
-                   flierprops=dict(marker="o", ms=3, mfc=ps.OURS, mec="none"))
-    for patch in bp["boxes"]: patch.set(facecolor="#e7e3fb", edgecolor=ps.OURS)
-    for k_, d_ in enumerate(data): c.plot(d_, np.full(len(d_), k_ + 1) + np.random.default_rng(k_).uniform(-0.12, 0.12, len(d_)), "o", ms=2.5, color=ps.OURS, alpha=0.6)
-    c.set_yticks([1, 2, 3]); c.set_yticklabels(labs, fontsize=7.5); c.axvline(0, color=ps.LIT, lw=0.8)
-    c.set_xlabel(r"$\omega(t_{\max})-\omega(t_{\max}-0.05)$, $J$, every resolved $\mathbf{k}$ (rank 2)")
-    c.set_title(r"square $8\times8$: change of the lowest line between successive windows", loc="left", fontsize=8.5); ps.panel(c, "c")
+    # (c) the window alone: exact evolution of the exact 4x4 ground state (no truncation, no sampling; superres/exact4_window.py,
+    # exact4_window_analyse.py), rank-2 lowest line on t <= t_max, every momentum of the irreducible wedge, J2 = 0, 0.2, 0.5
+    c = ax[2]; X4 = pd.read_csv(os.path.join(H, "superres", "exact4", "win_rank_lines.csv")); X4 = X4[X4["rank"] == 2]
+    om = lambda tm: X4[np.isclose(X4["T"], tm)].set_index(["J2", "kx", "ky"]).omega
+    MOD = ((0.0, r"$J_2=0$", ps.INK2, "s"), (0.2, r"$J_2=0.2$", ps.OURS, "o"), (0.5, r"$J_2=0.5$", ps.ALT, "^"))
+    labs = []
+    for k_, tm in enumerate((0.25, 0.30, 0.35, 0.40)):   # successive windows: omega(t_max) - omega(t_max - 0.05)
+        d_ = (om(tm) - om(round(tm - 0.05, 2))).dropna(); labs.append(rf"${tm - 0.05:.2f}\to{tm:.2f}$")
+        bp = c.boxplot([d_.values], positions=[k_ + 1], vert=False, widths=0.5, patch_artist=True, showfliers=False, whis=(0, 100),
+                       medianprops=dict(color=ps.INK))
+        for patch in bp["boxes"]: patch.set(facecolor="#e7e3fb", edgecolor=ps.OURS)
+        for m_, (j2, lab, col, mk) in enumerate(MOD):
+            v = d_.xs(j2, level="J2").values
+            c.plot(v, np.full(len(v), k_ + 1) + (m_ - 1) * 0.13, mk, ms=3.2, color=col, alpha=0.85, label=lab if k_ == 0 else None)
+    c.set_yticks([1, 2, 3, 4]); c.set_yticklabels(labs, fontsize=7.5); c.axvline(0, color=ps.LIT, lw=0.8); c.set_xlim(-0.01, 0.01)
+    c.legend(loc="center right", fontsize=6.6, ncol=1, frameon=False)
+    c.set_xlabel(r"$\omega(t_{\max})-\omega(t_{\max}-0.05)$, $J$, every momentum of the wedge (rank 2)")
+    c.set_title(r"$4\times4$, exact dynamics (no truncation, no sampling): change of the lowest line between windows",
+                loc="left", fontsize=8.5); ps.panel(c, "c")
     ps.save(fig, os.path.join(OUTF, "fig_window_norm")); plt.close(fig)
 
 # ------------------------------------------------------------------ heatmaps: square 8×8 and 10×10, bilayer 8×8×2

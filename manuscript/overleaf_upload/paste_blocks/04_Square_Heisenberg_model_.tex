@@ -1,0 +1,107 @@
+\subsection{Square Heisenberg model}
+\label{app:sys-square}
+
+\paragraph{Ground state.} 6$\times$6: $+0.12\,\%$ vs the exact energy \cite{SchulzZimanPoilblanc1996}, $\langle S^2\rangle=0.024$; 8$\times$8:
+$+0.16\,\%$ vs QMC \cite{Sandvik1997}, $\langle S^2\rangle=0.058$, var$/N$ 0.086.
+
+\paragraph{Magnon band.} At 8$\times$8 ($t\le0.25$ / 0.30) the zone-boundary lines are $\omega(\pi,0)=2.39(4)$ / 2.41(2)\,$J$ and
+$\omega(\pi/2,\pi/2)=2.55(2)$ / 2.58(1)\,$J$, ratios of 0.937 and 0.934; the series expansion for the infinite lattice gives 0.914
+\cite{ZhengOitmaaHamer2005} and QMC 0.90 \cite{SandvikSingh2001}; see also \cite{Shao2017}.
+The X dip is therefore resolved at 8$\times$8 at the production cap, and rank 1 would have hidden it (2.58 vs 2.60\,$J$).
+The weight-6 cap shifts X by 0.3\,$J$ while leaving $(\pi/2,\pi/2)$ unchanged: truncation acts momentum-selectively, and the zone boundary is its most sensitive point.
+\paragraph{Equal-time correlations.} The 8$\times$8 state gives $S(\pi,\pi)=3.876(17)$ against 3.7939(2) from QMC \cite{Sandvik1997},
+2.2\,\% high; the nearest-neighbour and longest-distance correlations are compared with the same QMC data in \cref{fig:app-tdvp8}a.
+The 8$\times$8 band from 190\,000 samples is shown in \cref{fig:square-sizes}c, and its lines are listed in \cref{tab:app-square}.
+The momenta closest to $\Gamma$, where $S(\mathbf k)<0.3$, carry the least weight on the path and are sampling-limited.
+
+\paragraph{Offset from the QMC magnon energy.} For $L=8$, QMC places the zone-boundary magnon at 2.273\,$J$ at $(\pi,0)$ and
+2.440\,$J$ at $(\pi/2,\pi/2)$, carrying 74\,\% and 88\,\% of the spectral weight; the rest is a continuum above the magnon
+\cite{SandvikSingh2001}. At $t\le0.30$ our lines lie 0.13--0.16\,$J$ above both values
+(\cref{tab:app-square,app:tdvp}), while the equal-time correlations of the same state agree with QMC to 2\,\%. At $t_{\max}=0.30$ a line near 2.4\,$J$ completes about one ninth of a period ($\omega t_{\max}\approx0.7$),
+and the rank-2 model cannot separate the magnon from a continuum a few tenths of $J$ above it; its lowest pole lies between the two.
+In the short-window limit the fit is fixed by the lowest moments of the spectral weight, and two poles matched to the moments of a
+non-negative weight (a two-point Gauss quadrature) place the lower pole above the lowest frequency that carries weight. The lowest
+line is therefore an upper bound to the magnon energy, approached from above as the window grows, as on 4$\times$4
+(\cref{app:window}); on 8$\times$8 it moves by at most 0.03\,$J$ between $t\le0.30$ and $t\le0.40$, so the accessible windows do not
+remove it. Because the offset is nearly the same at both momenta, the ratio $\omega(\pi,0)/\omega(\pi/2,\pi/2)=0.934$ agrees with the
+QMC ratio at the same size, $2.273/2.440=0.932$; the infinite-lattice values, 0.914 \cite{ZhengOitmaaHamer2005} and 0.90
+\cite{SandvikSingh2001}, are lower because the dip at $(\pi,0)$ deepens with $L$ (QMC: 0.905 at $L=16$). QMC also finds the magnon
+weight at $(\pi,0)$ falling to 63\,\% at $L=16$, so on larger lattices the continuum lifts the $(\pi,0)$ line further and a longer
+window is needed there than at $(\pi/2,\pi/2)$. The QMC value is the reference for the magnon pole itself; the accuracy of PP-NQS at equal window is
+tested against exact dynamics on 4$\times$4 (\cref{app:16sites}).
+
+
+\paragraph{Time signals.} \Cref{fig:square-corr} shows the 8$\times$8 data behind \cref{tab:app-square}: at X, $(\pi/2,\pi/2)$ and $(\pi,3\pi/4)$ the
+signals are smooth over the whole window $t\le0.30$ and determine the rank-2 lines to 0.01--0.02\,$J$.
+At M the signal barely decays in the window, the signature of the low tower-of-states line (0.16\,$J$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_correlations.pdf}
+\caption{Square Heisenberg model, 8$\times$8: normalised correlation functions ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at four momenta.
+Points: PP-NQS, bootstrap errors over tasks; shaded: fit window
+$t\le0.30$; lines: the rank-2 PSD-Prony model fitted in the window and continued to $t=1$, shown only to display the fitted
+frequencies.}
+\label{fig:square-corr}
+\end{figure*}
+
+\paragraph{10$\times$10 and finite size.} The 10$\times$10 state ($+0.062\,\%$ vs QMC \cite{Sandvik1997}, $V=0.0066$, \cref{app:nqs}) was
+contracted with 106\,000 samples (\cref{fig:square-sizes}d, $t\le0.35$).
+Its spectrum has the same shape as 8$\times$8: a tower-of-states line at M, which falls from 0.168(1)\,$J$ (8$\times$8) to 0.109(3)\,$J$ at $t\le0.35$, as expected for the lowest level of the Anderson tower (a strict $1/N$ scaling from 8$\times$8 gives 0.108\,$J$), and a flat zone boundary near 2.4--2.6\,$J$.
+The static structure factor follows QMC (\cref{fig:square-fss}a): $S(\pi,\pi)/N=0.0538(3)$ against 0.0531 at $L=10$ \cite{Sandvik1997}, 1.3\,\% high, and $0.0606(3)$ against 0.0593 at $L=8$, 2.2\,\% high. The zone-boundary dip of 8$\times$8 is also resolved at 10$\times$10, where $(\pi/2,\pi/2)$ is not a lattice momentum: at $t\le0.35$ the line rises along the boundary from 2.43(5)\,$J$ at X and 2.43(2)\,$J$ at $(4\pi/5,\pi/5)$ to 2.56(1)\,$J$ at $(3\pi/5,2\pi/5)$, a dip of 0.13(5)\,$J$, against 0.17(1)\,$J$ between X and $(\pi/2,\pi/2)$ on 8$\times$8 at the same window.
+QMC references exist far beyond these sizes: the ground-state energy and order parameter up to $L=96$ \cite{Sandvik1997,Sandvik2026} and the dynamical structure factor, by stochastic analytic continuation, up to $L=48$ \cite{Shao2017}.
+\Cref{fig:square-sizes} compares the 4$\times$4, 6$\times$6, 8$\times$8 and 10$\times$10 spectra. On 4$\times$4 every line lies within 0.03\,$J$ of the exact Lanczos value. With size, the tower-of-states line at M falls from 0.57\,$J$ (exact 0.58\,$J$) through 0.27 and 0.17 to 0.11\,$J$, and the zone boundary settles near 2.4\,$J$ (X: 2.72, 2.50, 2.42 and 2.42\,$J$).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_heatmaps_sizes.pdf}
+\caption{Square Heisenberg model on four lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony
+poles ($C_{\rm iso}=(2C^{xx}+C^{zz})/3$, Gaussian broadening $\sigma=0.1\,J$, log scale) with the PP-NQS lowest line (circles; bars:
+bootstrap over tasks; open circles at $\Gamma$: Goldstone mode, $\omega=0$, not fitted). (a) 4$\times$4, $C_{4v}$-projected complex RBM
+($\alpha=8$), 16\,000 samples, $t\le0.30$ (the record ends at $t=0.30$); diamonds: exact Lanczos lines (ours). (b) 6$\times$6, real RBM
+($\alpha=8$), 240\,000 samples. (c) 8$\times$8, $C_{4v}$-projected complex RBM ($\alpha=8$), 190\,000 samples. (d) 10$\times$10, $C_{4v}$-projected
+complex RBM ($\alpha=8$), 106\,000 samples. (b--d) $t\le0.35$. Cutoff $10^{-6}$ ($2\times10^{-6}$ for 10$\times$10), weight cap 8.}
+\label{fig:square-sizes}
+\end{figure*}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_fss.pdf}
+\caption{Square Heisenberg model, size dependence, PP-NQS on 8$\times$8 (190\,000 samples) and 10$\times$10 (106\,000 samples). (a) $S(\pi,\pi)/N$ against $1/L$: QMC for $L=6$--16 \cite{Sandvik1997} and PP-NQS. (b) Zone-boundary lines against $1/L$, $(\pi,0)$ (circles) and $(\pi/2,\pi/2)$ (triangles; not a momentum of 10$\times$10): PP-NQS (rank 2, $t\le0.35$), QMC magnon energies for $L=8$--32 (Sandvik and Singh~\cite{SandvikSingh2001}, read from their Fig.~2b) and, at $1/L=0$, the series expansion \cite{ZhengOitmaaHamer2005}.}
+\label{fig:square-fss}
+\end{figure}
+\Cref{fig:square-fullbz} shows the 10$\times$10 line on every momentum of the zone: the tower-of-states minimum at M, a flat
+zone boundary at 2.3--2.6\,$J$, and a linear rise from $\Gamma$. With 106\,000 samples every momentum except $\Gamma$ is fitted with a bootstrap error below 0.3\,$J$; the largest, 0.14--0.30\,$J$, are at the momenta closest to $\Gamma$, $(\pi/5,0)$, $(\pi/5,\pi/5)$ and $(2\pi/5,0)$, where $S(\mathbf k)$ is smallest.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_fullbz.pdf}
+\caption{Square Heisenberg model, 10$\times$10, full Brillouin zone (106\,000 samples, $t\le0.35$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; (a) lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$, none here), (b) $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Open circle: $\Gamma$, Goldstone mode, not measured.}
+\label{fig:square-fullbz}
+\end{figure}
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\mathbf k$ & $S(\mathbf k)$ & $t\le0.25$ & $t\le0.30$ \\
+\midrule
+$(\pi/2,\pi/2)$ & 0.67 & 2.55(2) & 2.58(1) \\
+$(3\pi/4,\pi/4)$ & 0.67 & 2.48(2) & 2.50(1) \\
+$(\pi,0)$ & 0.67 & 2.39(4) & 2.41(2) \\
+$(\pi,\pi/4)$ & 0.78 & 2.37(3) & 2.42(1) \\
+$(\pi,\pi/2)$ & 1.15 & 2.21(1) & 2.221(4) \\
+$(\pi,3\pi/4)$ & 2.09 & 1.407(5) & 1.378(4) \\
+$(\pi,\pi)$ & 15.51 & 0.13(1) & 0.163(3) \\
+$(3\pi/4,3\pi/4)$ & 1.53 & 1.865(5) & 1.860(4) \\
+$(\pi/4,\pi/4)$ & 0.26 & 1.49(11) & 1.68(3) \\
+$(0,\pi/4)$ & 0.18 & 1.20(5) & 1.25(3) \\
+$(0,\pi/2)$ & 0.37 & 2.08(5) & 2.11(2) \\
+$(0,3\pi/4)$ & 0.57 & 2.47(2) & 2.44(1) \\
+\bottomrule
+\end{tabular}
+\caption{Square lattice, 8$\times$8: lowest line in $J$ along $\Sigma$--X--M--$\Sigma$--$\Gamma$ (equivalent momenta listed once), PP-NQS on $t\le0.25$ and $t\le0.30$; bootstrap errors in the last digits; $S(\mathbf k)=C(\mathbf k,0)$.}
+\label{tab:app-square}
+\end{table*}
+\paragraph{What is resolved.} The zone boundary and M are resolved (\cref{tab:app-square}): the two windows agree within 0.05\,$J$.
+The three momenta closest to $\Gamma$, $(\pi/4,\pi/4)$, $(0,\pi/4)$ and $(0,\pi/2)$, carry the smallest weight on the path ($S(\mathbf k)<0.4$) and are
+sampling-limited: they move by up to 0.2\,$J$ between the windows.
+
+

@@ -28,8 +28,14 @@ SYS = {
                       ref="lanczos"),
     "j1j2_02_6": dict(res=f"{CR}/J1-J2/projected_c8l4/6x6_J20.2/c8l4/dyn_cut1e-6_w8/results", w="w/j1j2_6.csv", L=6,
                       nodes=FBN, labels=FBL, title="6×6 J1–J2, J2 = 0.2, C4v-projected RBM (+0.05 % vs exact), w8", ref="vmc02"),
-    "j1j2_02_8": dict(res=f"{CR}/J1-J2/projected_c8l4/8x8_J20.2/c8l4/dyn_cut1e-6_w8/results", w="w/j1j2_8.csv", L=8,
+    "j1j2_02_8": dict(res=os.environ.get("J202_RES", f"{CR}/J1-J2/projected_c8l4/8x8_J20.2/c8l4/dyn_cut1e-6_w8/results"), w="w/j1j2_8.csv", L=8,
                       nodes=FBN, labels=FBL, title="8×8 J1–J2, J2 = 0.2, C4v-projected RBM, w8", ref="vmc02"),
+    "j1j2_03_8": dict(res=os.environ.get("J203_RES", os.path.expanduser("~/arnab/workspace/NQS-PP-study/paper/NOV23-results/pooled/j1j2_8x8_J20.3/results")), w="w/j1j2_8.csv",
+                      L=8, nodes=FBN, labels=FBL, ref="vmc03",
+                      title="8×8 J1–J2, J2 = 0.3, C4v-projected RBM (warm start from 0.2), w8"),
+    "j1j2_03_6": dict(res=os.environ.get("J203_6_RES", os.path.expanduser("~/arnab/workspace/NQS-PP-study/paper/NOV24-results/x/j1j2-projected/6x6_J20.3/c8l4/dyn_cut1e-6_w8/results")),
+                      w="w/j1j2_6.csv", L=6, nodes=FBN, labels=FBL, ref="vmc03",
+                      title="6×6 J1–J2, J2 = 0.3, C4v-projected RBM, w8"),   # 2026-11-24 snapshot (Quartz)
     "j1j2_045_8": dict(res=f"{CR}/J1-J2/projected_c8l4_pp_sp1114/8x8_J20.45/c8l4_pp_sp1114/dyn_cut1e-6_w10/results", w="w/j1j2_8.csv",
                        L=8, nodes=FBN, labels=FBL, ref="vmc045",
                        title="8×8 J1–J2, J2 = 0.45, RBM × pair product (+1.74 % vs Nomura & Imada 2021), w10"),
@@ -115,6 +121,13 @@ def lowest(g):
     return c.omega.iloc[0] if len(c) else np.nan
 WMIN = 0.20
 
+def lowest_soft(g):
+    """soft mode (user 2026-11-23: plot its value, not 0): lowest pole with >= WMIN of the weight at w > -0.5 J (no 0.05 J floor)"""
+    g = g[g.weight > 0]
+    if g.empty: return np.nan
+    f = g.weight / g.weight.sum(); c = g[(f >= WMIN).values & (g.omega > -0.5).values].sort_values("omega")
+    return c.omega.iloc[0] if len(c) else np.nan
+
 def ref_lines(c, kx, ky):
     k = (kx if kx <= PI + 1e-9 else kx - 2 * PI, ky if ky <= PI + 1e-9 else ky - 2 * PI)
     if c["ref"] == "lanczos":
@@ -183,12 +196,13 @@ def plot(name):
         for i, mn in enumerate(pts):
             for v in ref_lines(c, *kof[mn]):
                 a.plot(xs[i], v, "D", ms=7, mfc="none", mec="#ffffff", mew=1.4, label="exact Lanczos, same 36 sites (Ferrari & Becca 2018)" if first else None); first = False
-    if c["ref"] in ("vmc02", "vmc045", "vmc05"):
+    if c["ref"] in ("vmc02", "vmc03", "vmc045", "vmc05"):
         sys.path.insert(0, os.path.join(H, "..", "j1j2_analysis")); from fb_path import arcpos
         FB = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/digitized/ferrari_becca_2018_fig3_peaks.csv")
-        VJ = {"vmc02": (0.0, 0.3), "vmc045": (0.45,), "vmc05": (0.45, 0.55)}[c["ref"]]   # digitized J2 values available
+        VJ = {"vmc02": (0.0, 0.3), "vmc03": (0.3,), "vmc045": (0.45,), "vmc05": (0.45, 0.55)}[c["ref"]]   # digitized J2 values available
         for j2, ls in zip(VJ, ((0, (5, 3)), (0, (1, 1.5)))):
-            d = FB[(FB.J2 == j2) & (FB.kind == "magnon")].copy(); d["x"] = [arcpos(p, q) for p, q in zip(d.kx, d.ky)]
+            ap = c.get("arcpos", arcpos)   # a system on another path (e.g. Γ–X–M–Γ) passes its own k → arc-length map
+            d = FB[(FB.J2 == j2) & (FB.kind == "magnon")].copy(); d["x"] = [ap(p, q) for p, q in zip(d.kx, d.ky)]
             d = d[~((d.m == 0) & (d.n == 0))].dropna(subset=["x"]).sort_values("x")   # M kept (22×22: ω(M) ≈ 0 at J2 ≥ 0.45)
             a.plot(d.x, d.omega, color="w", lw=1.2, ls=ls, label=f"VMC 22×22, J2 = {j2:g} (Ferrari & Becca 2018, digitized)")
     if c["ref"] == "dimer":
@@ -215,7 +229,8 @@ def plot(name):
         a_.errorbar(np.array(r.columns), m, yerr=sd, fmt="o", ms=3, color="#0072B2", capsize=1.5, zorder=3, label="data (task-bootstrap σ)")
         q = p0[np.isclose(p0.kx, kx) & np.isclose(p0.ky, ky)]
         if len(q):
-            ce = sum(w * np.exp(-1j * o * 4 * tt) for o, w in zip(q.omega, q.weight))   # ω in J, t code time: phase ω·4t; a_.plot(tt, np.real(ce / ce[0]), color="#D55E00", lw=1.2, label="rank-2 extension (fit t ≤ 0.25)")
+            ce = sum(w * np.exp(-1j * o * 4 * tt) for o, w in zip(q.omega, q.weight))   # ω in J, t code time: phase ω·4t
+            a_.plot(tt[tt <= 0.32], np.real(ce / ce[0])[tt <= 0.32], color="#D55E00", lw=1.2, label="rank-2 extension (fit t ≤ 0.25)")
         a_.axhline(0, color="#bbb", lw=0.6); a_.set_title(f"k = ({kx / PI:.2f}, {ky / PI:.2f})π, ω₀ = {D[f'w1.0'].iloc[i]:.2f} J", fontsize=8)
         a_.grid(alpha=0.2)
     for a_ in ax.flat[len(good):]: a_.axis("off")
@@ -229,7 +244,8 @@ def plot(name):
 
 if __name__ == "__main__":
     step, names = sys.argv[1], sys.argv[2:] or list(SYS)
-    import shutil; shutil.copy(os.path.join(H, "..", "j1j2_analysis", "psd_rank2_boot.jl"), os.path.join(OUT, "psd_rank2_boot.jl"))
+    import shutil; src_ = os.path.join(H, "..", "j1j2_analysis", "psd_rank2_boot.jl")
+    if os.path.isfile(src_): shutil.copy(src_, os.path.join(OUT, "psd_rank2_boot.jl"))   # else keep out/psd_rank2_boot.jl
     for n in names:
         if step in ("signals", "run"): signals(n)
         if step in ("fits", "run"): fits(n)

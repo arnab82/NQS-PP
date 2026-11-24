@@ -1,0 +1,23 @@
+ss6_0.72: 24 xx / 24 zz tasks; S(M) 7.67, <w> 0.335(17), pole +0.009(61)
+ss8_0.72: 64 xx / 64 zz tasks; S(M) 12.52, <w> 0.213(11), pole -0.177(59)
+ss6_0.80: 24 xx / 24 zz tasks; S(M) 8.23, <w> 0.339(8), pole +0.096(48)
+ss8_0.80: 63 xx / 64 zz tasks; S(M) 12.43, <w> 0.226(14), pole -0.093(49)
+j6_05: 24 xx / 18 zz tasks; S(M) 4.88, <w> 0.651(19), pole +0.500(24)
+j10_05: S(M) 6.97, <w> 0.435(34), pole +0.060(70) (t <= 0.40)
+wrote /Users/arnab/arnab/workspace/NQS-PP-study/manuscript/figures/appendix/fig_first_moment_M.png
+        sys   kind    N       S     fm   fm_e      F    F_e   pole  pole_e
+0   ss_0.72  exact   16   4.595  0.555  0.000  2.551  0.000  0.506   0.000
+1   ss_0.72  ppnqs   36   7.668  0.335  0.017  2.571  0.129  0.009   0.061
+2   ss_0.72  ppnqs   64  12.521  0.213  0.011  2.672  0.143 -0.177   0.059
+3   ss_0.80  exact   16   4.901  0.589  0.000  2.888  0.000  0.536   0.000
+4   ss_0.80  ppnqs   36   8.229  0.339  0.008  2.787  0.068  0.096   0.048
+5   ss_0.80  ppnqs   64  12.431  0.226  0.014  2.813  0.172 -0.093   0.049
+6  j1j2_0.5  exact   16   3.417  0.936  0.000  3.199  0.000  0.865   0.000
+7  j1j2_0.5  ppnqs   36   4.885  0.651  0.019  3.182  0.078  0.500   0.024
+8  j1j2_0.5  ppnqs  100   6.968  0.435  0.034  3.030  0.235  0.060   0.070
+/Users/arnab/miniconda3/envs/pyscf/lib/python3.11/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+/Users/arnab/miniconda3/envs/pyscf/lib/python3.11/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+'created' timestamp seems very low; regarding as unix timestamp
+'modified' timestamp seems very low; regarding as unix timestamp

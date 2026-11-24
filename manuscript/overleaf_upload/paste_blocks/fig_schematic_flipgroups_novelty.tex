@@ -1,0 +1,12 @@
+% Method figure: flip-group contraction (revised 2026-11-22; previous version: fig_schematic_flipgroups_novelty.tex.bak_orig).
+% Figure source: figure_scripts/protocol_bands/fig_schematic_flipgroups_novelty.tex (+ fig_schematic_novelty_sk.py for the S(k) cells)
+% Where: Theory > "Contraction with the neural-network state", directly after "\label{sec:th-contract}".
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{main/fig_schematic_flipgroups_novelty.pdf}
+\caption{Flip-group contraction of the propagated operator with the neural-network state ($xx$ channel).
+(a)~The Pauli strings of $W_c(t)$ are grouped by their flip set $F$, the sites that carry $X$ or $Y$ (coloured); strings in one group differ only in their $Z$ and $Y$ operators, which contribute the phase $\epsilon_P(\sigma)=(-i)^{|\mathcal Y|}\prod_{q\in\mathcal Y\cup\mathcal Z}\sigma_q$.
+(b)~For each sample $\sigma\sim|\psi|^2$, the coefficients and phases of a group are summed with bit operations into $A_F(\sigma)$, and the amplitude ratio $R_{F,j}(\sigma)$ of the neural-network state is evaluated once per group; the two factors multiply in the local estimator $K_j(\sigma)$ (\cref{sec:kernel}).
+(c)~The sample average gives $C_{cj}(t)$ at every site $j$ in one pass over the groups, and a Fourier sum over $j$ gives $C(\mathbf k,t)$ at every momentum.}
+\label{fig:schematic}
+\end{figure*}

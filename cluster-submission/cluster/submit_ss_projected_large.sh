@@ -25,6 +25,8 @@
 #   SIZES="8 10" ./submit_ss_projected_large.sh
 # Optional: SIZES (8 10), JPS (0.63 0.72 0.80), ALPHA, LAMBDA, ITERS, NS, S2SUB, SEGMENTS, TRAIN_TIME, TRAIN_CPUS,
 # TRAIN_MEM, PG_CHARS (default irrep1; "scan" tries the four 1D irreps), BOND_MOVES (0.5), RUN_TAG (folder c4l4_<tag>),
+# TRAIN_EXTRA / CHECK_EXTRA (2026-11-23: extra VAR=value settings put on the training / check command line, e.g.
+# TRAIN_EXTRA="PERSIST_CHAINS=1 PERSIST_BURN0=3000 PERSIST_NBURN=20" CHECK_EXTRA="NCHAINS=128 NBURN=2000"),
 # TRAIN_NCHAINS (16), TRAIN_NBURN (100): one chain per thread with 30 burn-in sweeps (the trainer default) left the
 # 64-CPU runs of 2026-11-11 at +2–4 % with ⟨S²⟩ 0.15–0.57; 16 chains is what the laptop runs used.
 set -euo pipefail
@@ -60,12 +62,12 @@ for L in $SIZES; do
             SEGJ=1; TTJ=04:00:00
         else
             lat="LATTICE=shastry_sutherland LX=$C LY=$C J1=1 J2=$JP PRIOR=neel COMPLEX=1 ALPHA=$A BOND_MOVES=$BM"
-            train="$pre; $lat ${E:+E_REF=$E} S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L VAR_SPIKE=100 PG_CHARS=${PG_CHARS:-irrep1} TRAIN_NCHAINS=${TRAIN_NCHAINS:-16} TRAIN_NBURN=${TRAIN_NBURN:-100} RESUME=1 OUT=$STEM"
+            train="$pre; $lat ${E:+E_REF=$E} S2_LAMBDA=$LAM S2_SUBSET=$S2_L N_SAMPLES=$NS_L ITERS=$IT_L VAR_SPIKE=100 PG_CHARS=${PG_CHARS:-irrep1} TRAIN_NCHAINS=${TRAIN_NCHAINS:-16} TRAIN_NBURN=${TRAIN_NBURN:-100} ${TRAIN_EXTRA:+$TRAIN_EXTRA }RESUME=1 OUT=$STEM"
             SEGJ=$SEG; TTJ=$TT
         fi
         [ "$E" = nan ] && train="${train/E_REF=nan /}"
         train+=" $JL --project=$JULIAENV -t $CPU_L $PKG/train_projected.jl"
-        chk="$pre; $lat STEM=$STEM N_SAMPLES=40000 S2_SAMPLES=10000 E_REF=$E REF_NAME=$REFNAME"
+        chk="$pre; $lat ${CHECK_EXTRA:+$CHECK_EXTRA }STEM=$STEM N_SAMPLES=40000 S2_SAMPLES=10000 E_REF=$E REF_NAME=$REFNAME"
         chk+=" $JL --project=$JULIAENV -t $CPU_L $PKG/check_projected.jl > $D/check.txt 2>&1;"
         chk+=" [ -f $STEM.done ] || echo 'WARNING: training not finished; checked the best parameters so far' >> $D/check.txt"
         echo; echo "---- Shastry–Sutherland ${L}x${L} (${C}×${C} cells) J′/J = $JP: α=$A λ=$LAM, bond moves $BM, $NS_L samples, ref $E ($REFNAME)"

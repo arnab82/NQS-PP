@@ -1,0 +1,87 @@
+\subsection{\texorpdfstring{Square bilayer, $J_\perp=J$}{Square bilayer, Jperp = J}}
+\label{app:sys-bilayer}
+\paragraph{Ground state.} C$_{4v}$-projected complex $\alpha=8$ with the spin penalty, from a cold start: $\langle S^2\rangle=0.033$ (6$\times$6) and 0.097
+(8$\times$8), and $\operatorname{var}(E)/N=0.115$, $V=0.012$ on 8$\times$8 (\cref{app:nqs}). The older $\alpha=4$ states had similar energies but
+$\langle S^2\rangle=1.41$.
+\paragraph{Acoustic and optical bands.} The common verified window is $t\le0.30$. The signals also exist to $t=0.35$, and fits to
+this longer record are shown as a sensitivity test, but they are not used as production values because the retained operator norm at
+$t=0.35$ has not been established.
+At $t\le0.30$ the rank-2 fit splits the $k_z=0$ line at X into two poles, 1.98 and 3.37\,$J$, that lie within one Fourier resolution
+($\pi/t_{\max}\approx2.6\,J$), change from one bootstrap replica to the next (1.3--3.0\,$J$) and are not supported by the data: rank 1
+fits as well within the noise ($p=0.09$ for the second pole). Every method that does not split, rank 1 and filter diagonalization in a
+window around the line at $t\le0.30$, and rank 2, rank 3 and the symmetric pencil at $t\le0.35$, gives one line at 2.85--2.98\,$J$.
+The $2\times10\times10$ lattice gives a single line at the same window, 3.06(20)\,$J$, so the split is an artifact of the short 8$\times$8 record rather than a second line.
+Against QMC with stochastic analytic continuation on 2$\times$20$\times$20 sites \cite{Lohofer2015}, the verified $t\le0.30$ values agree
+within 0.24\,$J$ away from X and $(\pi,3\pi/4,\pi)$; the Goldstone line at $(\pi,\pi,\pi)$ is 0.08(7)\,$J$ (QMC $\approx0.04\,J$).
+At 6$\times$6 ($t\le0.30$) the same comparison gives 2.91, 2.43, 2.75 and 2.42\,$J$ against 2.83, 2.34, 2.87 and 2.31\,$J$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_8x8.pdf}
+\caption{Square bilayer, $8\times8\times2$, $J_\perp=J$. (a, b) Lowest line along $\Gamma$--X--M--$\Gamma$ in the $k_z=0$ and $k_z=\pi$
+channels: PP-NQS (circles, rank-2 PSD-Prony on the exploratory extension to $t\le0.35$, bootstrap errors over tasks; open circles at $\Gamma$ of the $k_z=0$
+channel: Goldstone mode, not measured) against QMC with stochastic analytic continuation on $2\times20\times20$ sites (diamonds)
+\cite{Lohofer2015}; dashed: linear spin waves. (c, d) Static structure factor normalised as in Ref.~\cite{Lohofer2015}.}
+\label{fig:bilayer}
+\end{figure*}
+\Cref{fig:bilayer-heat} shows the full spectrum of both channels. The $k_z=\pi$ channel has its Goldstone mode at M, 0.09\,$J$, and an
+optical band at 2.5--2.9\,$J$; the $k_z=0$ channel rises from $\Gamma$ to 2.6--3.0\,$J$ at the zone boundary, with one patch per momentum.
+The exception is $(\pi,3\pi/4,\pi)$ next to the Goldstone mode, where the weight is shared by 1.03 and 2.05\,$J$ at $t\le0.35$ (one line at
+1.52\,$J$ at $t\le0.30$; QMC 1.1--1.6\,$J$ along this part of the path); this momentum is window-limited.
+The signals are shown in
+\cref{fig:bilayer-corr}.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_8x8_heatmaps.pdf}
+\caption{Square bilayer, $8\times8\times2$: $S(\mathbf k,\omega)$ in the (a) $k_z=0$ and (b) $k_z=\pi$ channels, from the pooled rank-2
+poles of the exploratory $t\le0.35$ extension ($\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (connected along the path; open circles at $\Gamma$ of
+$k_z=0$: $\omega=0$, not measured).}
+\label{fig:bilayer-heat}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_correlations.pdf}
+\caption{Square bilayer, $8\times8\times2$: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ in both channels; points: PP-NQS, bootstrap errors;
+shaded: exploratory fit window $t\le0.35$; lines: rank-2 model continued to $t=1$.}
+\label{fig:bilayer-corr}
+\end{figure*}
+Over the full zone (\cref{fig:bilayer-fullbz}) the $k_z=\pi$ channel is gapless only at M and the $k_z=0$ channel only at
+$\Gamma$; the optical band is flat at 2.6--3.0\,$J$ away from these points.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_fullbz.pdf}
+\caption{Square bilayer, $8\times8\times2$, full Brillouin zone from the exploratory $t\le0.35$ extension. All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{fig:bilayer-fullbz}
+\end{figure}
+
+% \begin{table*}[t]
+% \centering\small
+% \setlength{\tabcolsep}{4pt}
+% \begin{tabular}{@{}lcccccc@{}}
+% \toprule
+% $\mathbf k$ & $k_z=0$: $t\le0.30$ & $t\le0.35$ & QMC & $k_z=\pi$: $t\le0.30$ & $t\le0.35$ & QMC \\
+% \midrule
+% $(0,0)$ & Goldstone & Goldstone & 0 & 2.25(63) & 2.47(28) & 2.31 \\
+% $(\pi/4,0)$ & 1.20(18) & 1.13(14) & 1.34 & 2.70(11) & 2.58(13) & 2.59 \\
+% $(\pi/2,0)$ & 2.51(11) & 2.47(14) & 2.37 & 2.81(15) & 2.79(10) & 2.89 \\
+% $(3\pi/4,0)$ & 2.89(17) & 2.85(9) & 2.72 & 2.83(18) & 2.87(9) & 2.91 \\
+% $(\pi,0)$ & 1.98(67) & 2.94(25) & 2.83 & 3.01(8) & 2.84(8) & 2.87 \\
+% $(\pi,\pi/4)$ & 2.95(10) & 2.90(13) & 2.89 & 2.93(17) & 2.84(6) & 2.74 \\
+% $(\pi,\pi/2)$ & 3.05(6) & 2.96(6) & 2.81 & 2.46(16) & 2.48(4) & 2.30 \\
+% $(\pi,3\pi/4)$ & 2.70(4) & 2.65(3) & 2.57 & 1.52(7) & 1.03(30) & 1.34 \\
+% $(\pi,\pi)$ & 2.58(11) & 2.56(9) & 2.34 & 0.08(7) & 0.09(1) & 0.04 \\
+% $(3\pi/4,3\pi/4)$ & 2.80(5) & 2.77(4) & 2.72 & 2.06(15) & 2.06(4) & 1.83 \\
+% $(\pi/2,\pi/2)$ & 2.91(6) & 2.72(7) & 2.91 & 2.81(5) & 2.80(5) & 2.87 \\
+% $(\pi/4,\pi/4)$ & 1.96(20) & 1.95(26) & 1.82 & 2.85(8) & 2.88(8) & 2.75 \\
+% \bottomrule
+% \end{tabular}
+% \caption{Square bilayer, $8\times8\times2$: lowest line in $J$ in both channels, rank 2 on $t\le0.30$ and $t\le0.35$ (bootstrap errors), and QMC with stochastic analytic continuation on $2\times20\times20$ sites \cite{Lohofer2015}, read from the digitized dispersion at the same momenta ($\pm0.05\,J$). Goldstone: $\omega=0$, not measured.}
+% \label{tab:app-bilayer}
+% \end{table*}
+
+% \paragraph{What is resolved.} At the production window $t\le0.30$ the lines agree with QMC within 0.24\,$J$ except at three momenta (\cref{tab:app-bilayer}).
+% At X in the $k_z=0$ channel the fit splits the line within one Fourier resolution; the non-splitting methods, the record to $t=0.35$ (2.94(25)\,$J$) and the $2\times10\times10$ lattice at $t\le0.30$ (3.06(20)\,$J$) all give a single line near QMC (2.83\,$J$).
+% At $(\pi,3\pi/4)$ in the $k_z=\pi$ channel, next to the Goldstone mode, two lines share the weight (1.52 and 1.03\,$J$ in the two windows), so this momentum is window-limited. At $(0,0,\pi)$ the line, 2.25(63)\,$J$ (QMC 2.31\,$J$), is sampling-limited.
+% Elsewhere PP-NQS lies mostly above QMC (median offset $+0.10\,J$), part of which is the difference in lattice size.
+
+

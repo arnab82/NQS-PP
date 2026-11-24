@@ -1,0 +1,6 @@
+GS: PP-NQS state ../ours/ours_8x8.txt ({'N': 64, 'M': 512, 'L': 8, 'n_filters': 8, 'tie_err': 0.0, 'max_logpsi_dev': 1.139086659085919e-13})
+GS: E/N = -2.689642 (exact nan), fidelity nan, 0.0 s
+driver: tdvp, RK4 dt = 0.05, diag shift 0.0001, 4736 parameters, 512 samples
+t = 0.000  E/N -2.58099  fidelity vs exact nan  wall 9.1 s
+t = 0.050  E/N -2.37939  fidelity vs exact nan  wall 683.7 s
+RESULT,tdvp,8,0.0,8,1,0.05,0.05,512,0.0001,4736,-2.689642,nan,0.0,674.6,674.6360

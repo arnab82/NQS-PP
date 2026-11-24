@@ -1,0 +1,80 @@
+\section{PP-NQS versus a DMRG ground state with sampled MPS (PP-MPS)}
+\label{app:mps}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{appendix/fig_mps_vs_nqs.pdf}
+\caption{MPS against NQS as the state in the contraction. (a) Square Heisenberg 4$\times$4: contraction cost per sample and per thread
+against $t$ for the same stored $W(t)$ ($10^{-6}$ cutoff, weight cap 8, both channels), with configurations drawn by perfect sampling from
+a DMRG MPS of bond dimension $D=256$ (exact for 16 sites) and from the C$_{4v}$-projected RBM ($\alpha=8$). (b) Samples needed for a
+given statistical error relative to independent samples: $2\tau_{\rm int}$ of the Metropolis sampler used in production (16 chains,
+two sweeps between samples), measured for the local energy and for the per-sample estimators of $S(X)$ and $S(M)$; perfect sampling
+of an MPS gives independent samples (dashed line, 1).}
+\label{fig:app-mps}
+\end{figure*}
+The sampled-MPS contraction and its cost scaling are described in \cref{sec:th-why,sec:why}. Here we compare the measured cost,
+sampling efficiency, accuracy, and ground-state preparation of the MPS and NQS routes. On 4$\times$4 the PP-MPS correlators agree
+with the exactly contracted operator within 0.63 standard errors.
+\begin{itemize}
+\item \emph{Cost per sample.} On 4$\times$4, where $D=256$ is exact, the MPS route already costs more per sample than the NQS route
+(\cref{fig:app-mps}a): 3.3 times at $t=0.05$, 2.2--2.4 at $t=0.10$--0.15, 1.9 at $t=0.20$--0.25 and 1.2 at $t=0.30$. Both grow with
+$t$ as the number of string groups does; the NQS cost per group grows faster, so the ratio falls with $t$. The ratio scales as $D^2/\alpha$.
+On the 8$\times$8 torus, with the $D=2000$ ground state of the next item and the same stored $W(t)$ (\cref{fig:app-cost}b; both channels,
+timed at every step with 64 perfect samples, one per thread, on a random 2\,\% of the string groups and scaled to all groups;
+the work per sample hardly depends on the configuration), one MPS sample costs $5.1\times10^3$ core-seconds at $t=0.05$ and
+$3.4\times10^5$ (93 core-hours) at $t=0.20$, $6.3\times10^5$ (176 core-hours) at $t=0.25$ and $1.3\times10^6$ (371 core-hours) at
+$t=0.30$, 1.9--2.6$\times10^4$ times the NQS sample; carried through all steps to $t=0.30$, one MPS sample costs 685 core-hours against
+99 core-seconds for the NQS. The MPS cost per string group is nearly constant, 1.45--1.71 core-seconds, so the cost follows the number
+of groups: about 930 core-hours per sample at $t=0.40$, $2.7\times10^4$ times the NQS.
+Drawing the configurations is not the bottleneck: perfect sampling costs $O(NdD^2)$ per configuration and already gives independent samples; the cost lies in the amplitude ratios, $(b-a+1)D^2$ per string group (\cref{sec:mps-sampled}).
+Reusing partial products between string groups that share their flips along the snake order could reduce this by at most the stretch factor $2L$--$3L$, which would still leave an MPS sample about $10^3$ times as expensive as an NQS sample on 8$\times$8.
+\item \emph{Number of samples.} Perfect sampling gives independent configurations, a Markov chain does not: for the same error the NQS
+needs $2\tau_{\rm int}$ times more samples (\cref{fig:app-mps}b). Measured with the production sampler, $2\tau_{\rm int}\approx1$ for the
+local energy, 1.2--1.7 for $S(X)$, and 2.4--4.9 for $S(M)$, the slowest (staggered) mode, largest on the frustrated 6$\times$6 state
+(acceptance 0.11). The per-sample variance is the same for both, since $\Var K_j\le1$ holds for any state. This factor of at most a few
+is small next to the $D^2/\alpha$ difference in the cost of each sample, and it is absorbed by running more independent chains (64 per
+task in production, with fresh samples at every time).
+\item \emph{Accuracy on 4$\times$4.} On the same $W(t)$ of the 4$\times$4 square lattice, PP-MPS with 2000 independent samples per
+time places the lowest line within 0.10\,$J$ of the exact one (M 0.575(5) against 0.587\,$J$). PP-NQS with 2000 Markov-chain samples
+is not reliable at M: two independent runs give 0.50(12) and 0.591(4)\,$J$, so its error bar there underestimates the spread, as
+expected from $2\tau_{\rm int}\approx3$ at M. With 16\,000 samples (8 tasks of 2000) PP-NQS places every line within 0.023\,$J$ of the
+exact one (M 0.575(2), X 2.723(47) against 2.722\,$J$), and its correlators deviate from the exact dynamics by a median of 0.0039,
+against 0.0079 for PP-MPS with 2000 samples. This NQS run used 8 times the samples of the MPS run and, at 1.2--3.3 times less work per
+sample, 2.4--6.7 times its contraction cost, for line errors 4 times smaller. On 4$\times$4, where $D=256$ is exact and the MPS samples
+are independent, neither route is therefore clearly cheaper at equal accuracy; the advantage of the NQS comes from the size of the
+ground state that the MPS needs on the torus (next item), not from the cost of a sample. On 8$\times$8 the equal-accuracy test is out of
+reach. The number of samples a result needs is set by the variance of the estimator, $\Var K_j\le1$, not by the size of the
+Hilbert space: the production 8$\times$8 square-lattice bands use 5.5--6.4$\times10^5$ samples per time (a fraction $3\times10^{-13}$ of the
+$S^z=0$ sector) and give line errors of 0.003\,$J$ at M and 0.01--0.05\,$J$ elsewhere, which fall as $N_s^{-1/2}$. Independent MPS samples
+need $2\tau_{\rm int}$ times fewer, so about $2$--$5\times10^5$ for the same errors; at 685 core-hours per sample carried to
+$t=0.30$, that is of order $10^8$ core-hours, against $1.5\times10^4$ for the NQS contraction (99 core-seconds per sample to $t=0.30$). Even $10^4$ samples, enough only for M (error
+$\approx0.02\,J$), would cost $6.8\times10^6$ core-hours.
+\item \emph{Ground state on the torus.} The lattices are periodic in both directions. An MPS orders the sites along a line, so the
+periodic bonds become long-range in that order and the cut through the torus is twice as long as on a cylinder; the entanglement an MPS
+must carry, and with it $D$, grows accordingly, and $U(1)$ symmetry reduces the cost per $D$ but not the $D$ required. Already the
+6$\times$6 torus has an MPO bond dimension of 38. On 8$\times$8 the schedule $D=200$, 400, 800, 1200, 1600,
+2000 with six sweeps per stage (ITensors~\cite{ITensor2022}, $U(1)$) takes 3.9\,h on 64 cores, 252 core-hours, and ends $+0.46\,\%$ above the QMC energy
+\cite{Sandvik1997} (truncation error $1.4\times10^{-4}$; $+1.65$, 1.17, 0.80, 0.64, 0.54\,\% at the smaller $D$). The NQS used for the
+8$\times$8 bands (complex $\alpha=8$ with the spin penalty) reaches the same $+0.46\,\%$ after 108 iterations, 45 core-hours, about 5.6
+times less, and $+0.16\,\%$ (independent check, $\langle S^2\rangle=0.058$) after its full training, 378 core-hours, most of it spent on
+the last $0.04\,\%$ and on the total spin. For $D\ge800$ the DMRG error falls as $D^{-0.60}$, so $+0.16\,\%$ would need $D\approx1.2\times10^4$:
+2\,400 core-hours if the time per stage keeps its measured growth, $\propto D^{1.7}$, and 24\,000 if it grows as $D^3$
+(\cref{fig:app-cost}a), against 378 for the NQS.
+\end{itemize}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_cost_8x8.pdf}
+\caption{Cost on the 8$\times$8 square lattice. (a) Ground state: relative energy error against QMC \cite{Sandvik1997} as a function of
+core-hours, for DMRG ($D=200$--2000, six sweeps per stage, 64 cores) and for the training of the NQS used in the bands (complex
+$\alpha=8$ with the spin penalty, 32 threads); open circle: the NQS at the final DMRG energy (45 core-hours), joined by the dotted line to the DMRG point of the same accuracy (252
+core-hours, 5.6 times more); star: the final NQS,
+$+0.16\,\%$ (378 core-hours). Dashed, ending at the square: DMRG extrapolated to $+0.16\,\%$ ($D\approx1.2\times10^4$), placed at 2\,400 core-hours
+(time per stage $\propto D^{1.7}$, as measured); with the asymptotic $D^3$ scaling it would cost 24\,000. (b) Contraction: core-seconds per sample at each time step for the
+stored $W(t)$ of the 8$\times$8 square lattice ($10^{-6}$ and $w_{\max}=8$), both channels: PP-NQS (complex $\alpha=8$, measured) and PP-MPS with the
+$D=2000$ ground state (measured to $t=0.30$ on 64 cores with 64 samples per step, timed on a random 2\,\% of the string groups and
+scaled; dashed: the measured cost per string group at $t=0.30$,
+1.71 core-seconds, times the number of groups). Arrow: the ratio at $t=0.40$.}
+\label{fig:app-cost}
+\end{figure*}
+Compressing the Pauli sum into an MPO instead requires clipping the operator before contraction ($\varepsilon_{\rm clip}=10^{-3}$ in
+CAMPS-PP \cite{CAMPSPP}), whereas the sampled estimator keeps every string.
+

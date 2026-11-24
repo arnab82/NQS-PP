@@ -155,9 +155,21 @@ sym = SymRBM(l, α * l.m; σ0 = σinit, rng = rng, T = T); r = rbm_for(l, α * l
 usepp = env_bool("PP", false)
 if usepp
     T <: Complex || error("PP=1 needs COMPLEX=1")
-    PP_SINGLET[] = env_bool("PP_SINGLET", false)         # 1: singlet pairing f(x,y) = f(y,x) kept through training (4×4 J2 = 0.5: +5.2 % vs +0.68 % free; off)
+    psing = lowercase(env_str("PP_SINGLET", "0"))
+    PP_SINGLET[] = psing in ("1", "true", "marshall")    # 1: singlet pairing f(x,y) = f(y,x) kept through training (4×4 J2 = 0.5: +5.2 % vs +0.68 % free; off)
+    if psing == "marshall"                                # singlet of the full state with the Marshall prior ON (warm start from a prior-trained RBM)
+        env_bool("MARSHALL", true) || error("PP_SINGLET=marshall needs the Marshall prior (MARSHALL=1)")
+        PP_PAIRSIGN[] = [l.A[q] ? -1.0 : 1.0 for q in 1:l.N]
+        println("pair product: Marshall-singlet constraint f̃(y,x) = s(x)s(y) f̃(x,y), s = −1 on the A sublattice")
+    end
     PPF[] = PairProduct(l; Δ0 = env_float("PP_DELTA", 1.0), δs = env_float("PP_DS", 0.0), noise = env_float("PP_NOISE", 0.05),
                         singlet = PP_SINGLET[])
+    if lowercase(env_str("PP_INIT", "dwave")) == "dimer"     # valence-bond start (Shastry–Sutherland): dimers 1, J′ bonds PP_BOND_AMP
+        dimer_pp_init!(PPF[], l; Jdimer = env_float("J1", 1.0), amp_bond = env_float("PP_BOND_AMP", 0.15), noise = env_float("PP_NOISE", 0.02))
+        PP_SINGLET[] && (PP_PAIRSIGN[] = Float64[]; symmetrize_singlet!(PPF[]))     # symmetric singlet amplitude first
+        psing == "marshall" && (PP_PAIRSIGN[] = [l.A[q] ? -1.0 : 1.0 for q in 1:l.N]; apply_pair_sign!(PPF[]); symmetrize_singlet!(PPF[]))
+        println("pair product: dimer (valence-bond) start, J′-bond amplitude ", env_float("PP_BOND_AMP", 0.15))
+    end
     env_bool("MARSHALL", true) || (r.A .= false)
     open(f -> (println(f, "MARSHALL=", env_bool("MARSHALL", true) ? 1 : 0); println(f, "SINGLET=", PP_SINGLET[] ? 1 : 0)), out * ".ppmeta", "w")
     @printf("pair product: %d complex parameters (d-wave start, Δ0 = %.2f, δs = %.2f), Marshall prior %s\n", length(PPF[].φ),

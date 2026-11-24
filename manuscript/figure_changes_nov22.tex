@@ -1,0 +1,788 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{amsmath,amssymb,graphicx,float,xcolor,listings,hyperref,cleveref}
+\graphicspath{{figures/}}
+\renewcommand{\cite}[1]{[#1]}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,backgroundcolor=\color{gray!8},keepspaces=true}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.4em}
+\title{Figure changes, 22 Nov 2026: old and new blocks}
+\author{PP-NQS manuscript}\date{}
+\begin{document}\maketitle
+To undo a change: copy the \emph{old} LaTeX source of a figure back into the Overleaf file (at the place named in the section), reverse the text edits listed under it (new $\to$ old), and delete the new figure if nothing else uses it. All old figure files are still in \texttt{figures/}. Cross-references to labels that are not in this document print as ??.
+\tableofcontents\clearpage
+
+\section{TFIM appendix: 11 figures $\to$ 4}
+Ground-state benchmark and training merged into one figure (label \texttt{fig:tfim-bench} kept); the 4$\times$4 test, window scan and weight-cap test merged into \texttt{fig:app-tfim-checks}; correlations and full zone moved into the combined figures; the spectrum (duplicate of \texttt{fig:tfim}a) and the real-space figure dropped.
+
+\subsection*{OLD \texttt{fig:tfim-bench}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_benchmark.pdf}
+\caption{TFIM at $g_c$: ground states and truncation. (a) Energy per site relative to the CNN of Mendes-Santos \emph{et al.}
+\cite{MendesSantos2023} (negative: ours lower). (b) Energy variance per site, PP-NQS (RBM, $\alpha=4$) and CNN \cite{MendesSantos2023}. (c)
+$|S(\Gamma,t)|/S(\Gamma,0)$ for $L=8$--30 (shaded: $\pm2\,\%$), a check of the truncated operator on the uniform mode.}
+\label{old-fig:tfim-bench}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_benchmark.pdf}
+\caption{TFIM at $g_c$: ground states and truncation. (a) Energy per site relative to the CNN of Mendes-Santos \emph{et al.}
+\cite{MendesSantos2023} (negative: ours lower). (b) Energy variance per site, PP-NQS (RBM, $\alpha=4$) and CNN \cite{MendesSantos2023}. (c)
+$|S(\Gamma,t)|/S(\Gamma,0)$ for $L=8$--30 (shaded: $\pm2\,\%$), a check of the truncated operator on the uniform mode.}
+\label{fig:tfim-bench}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:tfim-corr}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_correlations.pdf}
+\caption{Transverse-field Ising model at $g_c=3.044$, $30\times30$: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at five momenta. Points: PP-NQS,
+24 tasks of $2\times10^4$ samples (statistical errors smaller than the symbols); shaded: fit window $t\le0.5$; line: rank-2 PSD-Prony model
+continued beyond the window.}
+\label{old-fig:tfim-corr}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_correlations.pdf}
+\caption{Transverse-field Ising model at $g_c=3.044$, $30\times30$: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at five momenta. Points: PP-NQS,
+24 tasks of $2\times10^4$ samples (statistical errors smaller than the symbols); shaded: fit window $t\le0.5$; line: rank-2 PSD-Prony model
+continued beyond the window.}
+\label{fig:tfim-corr}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:tfim-rs}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_realspace.pdf}
+\caption{TFIM, $30\times30$, $g_c$: $C(\mathbf r,t)=\langle Z_0(t)Z_{\mathbf r}\rangle$ at five separations (the largest $\times10$); points: PP-NQS,
+$t\le0.5$ (shaded); lines: rank-1 model continued to $t=2$. (a) Real, (b) imaginary part.}
+\label{old-fig:tfim-rs}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_realspace.pdf}
+\caption{TFIM, $30\times30$, $g_c$: $C(\mathbf r,t)=\langle Z_0(t)Z_{\mathbf r}\rangle$ at five separations (the largest $\times10$); points: PP-NQS,
+$t\le0.5$ (shaded); lines: rank-1 model continued to $t=2$. (a) Real, (b) imaginary part.}
+\label{fig:tfim-rs}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:tfim-fullbz}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_fullbz.pdf}
+\caption{TFIM, $30\times30$, $g_c$, full Brillouin zone: (a) dominant line of the rank-2 poles ($t\le0.5$), (b) $S^{zz}(\mathbf k)$ (log scale);
+dashed: the path of \cref{fig:tfim}.}
+\label{old-fig:tfim-fullbz}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_fullbz.pdf}
+\caption{TFIM, $30\times30$, $g_c$, full Brillouin zone: (a) dominant line of the rank-2 poles ($t\le0.5$), (b) $S^{zz}(\mathbf k)$ (log scale);
+dashed: the path of \cref{fig:tfim}.}
+\label{fig:tfim-fullbz}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:tfim-spec}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_spectrum.pdf}
+\caption{TFIM, $30\times30$, $g_c=3.044$, along $\Gamma$--X--M--$\Gamma$. (a) $S^{zz}(\mathbf k,\omega)$ from PSD-Prony rank 1 on $t\le0.5$, each $\mathbf k$
+normalised (Gaussian $\sigma=0.4\,J$); circles: pole, bars: jackknife over 8 blocks of 3 tasks. (b) Dominant pole from ranks 1, 2 and 3. (c) Static structure factor. (d) ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$: data for $t\le0.5$ (below the line), rank-1 model above.}
+\label{old-fig:tfim-spec}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_spectrum.pdf}
+\caption{TFIM, $30\times30$, $g_c=3.044$, along $\Gamma$--X--M--$\Gamma$. (a) $S^{zz}(\mathbf k,\omega)$ from PSD-Prony rank 1 on $t\le0.5$, each $\mathbf k$
+normalised (Gaussian $\sigma=0.4\,J$); circles: pole, bars: jackknife over 8 blocks of 3 tasks. (b) Dominant pole from ranks 1, 2 and 3. (c) Static structure factor. (d) ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$: data for $t\le0.5$ (below the line), rank-1 model above.}
+\label{fig:tfim-spec}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:app-tfim4}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_4x4.pdf}
+\caption{TFIM, 4$\times$4, $g_c$: (a) ${\rm Re}\,C_j(t)$ at the source, a nearest and a next-nearest neighbour, PP-NQS (points) and exact
+dynamics of the exact ground state (lines). (b) Dominant line along $\Gamma$--X--M--$\Gamma$ from $t\le0.5$: exact signal (rank 3), PP-NQS
+rank 1 and rank 2; dotted: exact gap.}
+\label{old-fig:app-tfim4}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_4x4.pdf}
+\caption{TFIM, 4$\times$4, $g_c$: (a) ${\rm Re}\,C_j(t)$ at the source, a nearest and a next-nearest neighbour, PP-NQS (points) and exact
+dynamics of the exact ground state (lines). (b) Dominant line along $\Gamma$--X--M--$\Gamma$ from $t\le0.5$: exact signal (rank 3), PP-NQS
+rank 1 and rank 2; dotted: exact gap.}
+\label{fig:app-tfim4}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:app-tfim-win}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_window.pdf}
+\caption{TFIM $\Gamma$ gap against the fit window. (a) 30$\times$30, PSD-Prony rank 1--3, jackknife errors over 24 tasks. (b) $\Delta(\Gamma)\cdot L$
+(rank 1) for $L=8$--30; dashed: the CNN value on $L\le12$ \cite{MendesSantos2023}.}
+\label{old-fig:app-tfim-win}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_window.pdf}
+\caption{TFIM $\Gamma$ gap against the fit window. (a) 30$\times$30, PSD-Prony rank 1--3, jackknife errors over 24 tasks. (b) $\Delta(\Gamma)\cdot L$
+(rank 1) for $L=8$--30; dashed: the CNN value on $L\le12$ \cite{MendesSantos2023}.}
+\label{fig:app-tfim-win}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:app-tfim-trunc}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_truncation.pdf}
+\caption{Weight cap on the TFIM, 20$\times$20, $g_c=3.044$: the same 8 tasks contracted with $W(t)$ at $w\le6$ and $w\le8$ ($10^{-6}$ cutoff).
+(a) Band, rank 1 on $t\le0.5$. (b) Paired difference $\omega_{w6}-\omega_{w8}$, jackknife errors over tasks.}
+\label{old-fig:app-tfim-trunc}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_truncation.pdf}
+\caption{Weight cap on the TFIM, 20$\times$20, $g_c=3.044$: the same 8 tasks contracted with $W(t)$ at $w\le6$ and $w\le8$ ($10^{-6}$ cutoff).
+(a) Band, rank 1 on $t\le0.5$. (b) Paired difference $\omega_{w6}-\omega_{w8}$, jackknife errors over tasks.}
+\label{fig:app-tfim-trunc}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:app-tfim-train}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_training.pdf}
+\caption{TFIM training, $L=4$--24. Top: energy per site relative to the exact energy (4$\times$4), the CNN \cite{MendesSantos2023} ($L=8$, 12,
+20, 24), or the final value (16$\times$16), in units of $10^{-4}$; bottom: variance per site; dashed: CNN variance. Faint: every
+iteration; solid: running median over 25 iterations.}
+\label{old-fig:app-tfim-train}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tfim_training.pdf}
+\caption{TFIM training, $L=4$--24. Top: energy per site relative to the exact energy (4$\times$4), the CNN \cite{MendesSantos2023} ($L=8$, 12,
+20, 24), or the final value (16$\times$16), in units of $10^{-4}$; bottom: variance per site; dashed: CNN variance. Faint: every
+iteration; solid: running median over 25 iterations.}
+\label{fig:app-tfim-train}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{tfim-gs}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_gs.pdf}
+\caption{TFIM at $g_c$: ground states. (a) Energy per site relative to the CNN of Mendes-Santos \emph{et al.} \cite{MendesSantos2023} (negative: ours lower). (b) Energy variance per site, PP-NQS (RBM, $\alpha=4$) and CNN \cite{MendesSantos2023}. (c) $|S(\Gamma,t)|/S(\Gamma,0)$ for $L=8$--30 (shaded: $\pm2\,\%$), a check of the truncated operator on the uniform mode. (d) Training, $L=4$--24: energy per site relative to the exact energy (4$\times$4), the CNN ($L=8$, 12, 20, 24) or the final value (16$\times$16), in units of $10^{-4}$ (top), and variance per site (bottom; dashed: CNN). Faint: every iteration; solid: running median over 25 iterations.}
+\label{new-fig:tfim-bench}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_gs.pdf}
+\caption{TFIM at $g_c$: ground states. (a) Energy per site relative to the CNN of Mendes-Santos \emph{et al.} \cite{MendesSantos2023} (negative: ours lower). (b) Energy variance per site, PP-NQS (RBM, $\alpha=4$) and CNN \cite{MendesSantos2023}. (c) $|S(\Gamma,t)|/S(\Gamma,0)$ for $L=8$--30 (shaded: $\pm2\,\%$), a check of the truncated operator on the uniform mode. (d) Training, $L=4$--24: energy per site relative to the exact energy (4$\times$4), the CNN ($L=8$, 12, 20, 24) or the final value (16$\times$16), in units of $10^{-4}$ (top), and variance per site (bottom; dashed: CNN). Faint: every iteration; solid: running median over 25 iterations.}
+\label{fig:tfim-bench}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{tfim-checks}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_checks.pdf}
+\caption{TFIM checks at $g_c$. (a, b) 4$\times$4 against exact dynamics of the exact ground state: ${\rm Re}\,C_j(t)$ at the source, a nearest and a next-nearest neighbour (points: PP-NQS; lines: exact), and the dominant line along $\Gamma$--X--M--$\Gamma$ from $t\le0.5$ (exact signal, rank 3; PP-NQS, ranks 1 and 2; dotted: exact gap). (c) $\Gamma$ gap on 30$\times$30 against the fit window, ranks 1--3, jackknife errors over 24 tasks. (d) $\Delta(\Gamma)\cdot L$ (rank 1) for $L=8$--30; dashed: CNN on $L\le12$ \cite{MendesSantos2023}. (e, f) Weight cap on 20$\times$20: the same 8 tasks contracted with $W(t)$ at $w\le6$ and $w\le8$ ($10^{-6}$ cutoff), band (rank 1, $t\le0.5$) and paired difference $\omega_{w6}-\omega_{w8}$, jackknife errors.}
+\label{new-fig:app-tfim-checks}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_checks.pdf}
+\caption{TFIM checks at $g_c$. (a, b) 4$\times$4 against exact dynamics of the exact ground state: ${\rm Re}\,C_j(t)$ at the source, a nearest and a next-nearest neighbour (points: PP-NQS; lines: exact), and the dominant line along $\Gamma$--X--M--$\Gamma$ from $t\le0.5$ (exact signal, rank 3; PP-NQS, ranks 1 and 2; dotted: exact gap). (c) $\Gamma$ gap on 30$\times$30 against the fit window, ranks 1--3, jackknife errors over 24 tasks. (d) $\Delta(\Gamma)\cdot L$ (rank 1) for $L=8$--30; dashed: CNN on $L\le12$ \cite{MendesSantos2023}. (e, f) Weight cap on 20$\times$20: the same 8 tasks contracted with $W(t)$ at $w\le6$ and $w\le8$ ($10^{-6}$ cutoff), band (rank 1, $t\le0.5$) and paired difference $\omega_{w6}-\omega_{w8}$, jackknife errors.}
+\label{fig:app-tfim-checks}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\textbf{TFIM text}
+\begin{lstlisting}
+OLD: (\cref{fig:tfim-corr})
+NEW: (\cref{fig:corr-all}i)
+\end{lstlisting}
+
+\textbf{TFIM text}
+\begin{lstlisting}
+OLD: In real space (\cref{fig:tfim-rs}) the autocorrelation $C(0,t)$ crosses zero at $t\approx0.27$ and the longest-range correlation, $(L/2,L/2)$, is constant over the window.
+NEW: (sentence deleted)
+\end{lstlisting}
+
+\textbf{TFIM text}
+\begin{lstlisting}
+OLD: Over the full zone (\cref{fig:tfim-fullbz}) the line rises isotropically from the $\Gamma$ gap, the cone of the critical point, to 9.7\,$J$ at M, and $S^{zz}(\mathbf k)$ is concentrated at $\Gamma$.
+NEW: Over the full zone (\cref{fig:fullbz-all}h) the line rises isotropically from the $\Gamma$ gap, the cone of the critical point, to 9.7\,$J$ at M.
+\end{lstlisting}
+
+\textbf{TFIM text}
+\begin{lstlisting}
+OLD: \Cref{fig:tfim-spec} collects the 30$\times$30 spectrum: one pole carries the weight at every momentum (ranks 1--3 coincide), $S^{zz}(\mathbf k)$ falls by a factor 50 from $\Gamma$ to M, and the time--momentum map shows the data ($t\le0.5$) continuing smoothly into the one-pole model.
+NEW: On 30$\times$30 one pole carries the weight at every momentum: ranks 1--3 coincide, and $S^{zz}(\mathbf k)$ falls by a factor 50 from $\Gamma$ to M.
+\end{lstlisting}
+
+\textbf{TFIM checks}
+\begin{lstlisting}
+OLD: \cref{fig:app-tfim4}a
+NEW: \cref{fig:app-tfim-checks}a
+\end{lstlisting}
+
+\textbf{TFIM checks}
+\begin{lstlisting}
+OLD: \cref{fig:app-tfim-win}a
+NEW: \cref{fig:app-tfim-checks}c
+\end{lstlisting}
+
+\textbf{TFIM checks}
+\begin{lstlisting}
+OLD: \cref{fig:app-tfim-win}b
+NEW: \cref{fig:app-tfim-checks}d
+\end{lstlisting}
+
+\textbf{TFIM checks}
+\begin{lstlisting}
+OLD: (\cref{fig:app-tfim-trunc})
+NEW: (\cref{fig:app-tfim-checks}e, f)
+\end{lstlisting}
+
+\textbf{TFIM checks}
+\begin{lstlisting}
+OLD: (\cref{fig:app-tfim-train})
+NEW: (\cref{fig:tfim-bench}d)
+\end{lstlisting}
+
+\clearpage
+
+\section{Correlation functions: 5 figures $\to$ 1}
+All per-system correlation figures replaced by \texttt{fig:corr-all} (placed after the System-by-system intro). The TFIM one is listed above.
+
+\subsection*{OLD \texttt{fig:square-corr}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_correlations.pdf}
+\caption{Square Heisenberg model, 8$\times$8: normalised correlation functions ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at four momenta.
+Points: PP-NQS, bootstrap errors over tasks; shaded: fit window
+$t\le0.30$; lines: the rank-2 PSD-Prony model fitted in the window and continued to $t=1$, shown only to display the fitted
+frequencies.}
+\label{old-fig:square-corr}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_correlations.pdf}
+\caption{Square Heisenberg model, 8$\times$8: normalised correlation functions ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at four momenta.
+Points: PP-NQS, bootstrap errors over tasks; shaded: fit window
+$t\le0.30$; lines: the rank-2 PSD-Prony model fitted in the window and continued to $t=1$, shown only to display the fitted
+frequencies.}
+\label{fig:square-corr}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:bilayer-corr}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_correlations.pdf}
+\caption{Square bilayer, $8\times8\times2$: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ in both channels; points: PP-NQS, bootstrap errors;
+shaded: exploratory fit window $t\le0.35$; lines: rank-2 model continued to $t=1$.}
+\label{old-fig:bilayer-corr}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_correlations.pdf}
+\caption{Square bilayer, $8\times8\times2$: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ in both channels; points: PP-NQS, bootstrap errors;
+shaded: exploratory fit window $t\le0.35$; lines: rank-2 model continued to $t=1$.}
+\label{fig:bilayer-corr}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:ss-corr}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_correlations.pdf}
+\caption{Shastry--Sutherland model, 8$\times$8: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at three momenta for $J'/J=0.63$, 0.72, 0.80
+(at 0.63 $S(M)=0$, so $(\pi/2,\pi/2)$ is shown instead of M); points: PP-NQS, bootstrap errors; shaded: fit window; lines: rank-2 model
+continued to $t=1$.}
+\label{old-fig:ss-corr}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_correlations.pdf}
+\caption{Shastry--Sutherland model, 8$\times$8: ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at three momenta for $J'/J=0.63$, 0.72, 0.80
+(at 0.63 $S(M)=0$, so $(\pi/2,\pi/2)$ is shown instead of M); points: PP-NQS, bootstrap errors; shaded: fit window; lines: rank-2 model
+continued to $t=1$.}
+\label{fig:ss-corr}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:j1j2-corr}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_correlations.pdf}
+\caption{$J_1$--$J_2$ model, 6$\times$6, $J_2=0.2$ (top) and 0.5 (bottom): ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at X,
+$(2\pi/3,\pi/3)$, $(\pi,\pi/3)$ and M; points: PP-NQS, bootstrap errors; shaded: fit window; lines: rank-2 model continued to $t=1$.}
+\label{old-fig:j1j2-corr}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_correlations.pdf}
+\caption{$J_1$--$J_2$ model, 6$\times$6, $J_2=0.2$ (top) and 0.5 (bottom): ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ at X,
+$(2\pi/3,\pi/3)$, $(\pi,\pi/3)$ and M; points: PP-NQS, bootstrap errors; shaded: fit window; lines: rank-2 model continued to $t=1$.}
+\label{fig:j1j2-corr}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{corr-all}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_correlations_all.pdf}
+\caption{Normalised correlation functions ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ for every model, with the momenta of each lattice overlaid. Points: PP-NQS in the fit window (shaded), bootstrap errors over tasks; lines: the rank-2 PSD-Prony model fitted in the window and continued to $t=1$, shown only to display the fitted frequencies. (a) Square, 8$\times$8; (b, c) bilayer, $2\times8\times8$, $k_z=0$ and $\pi$ (window $t\le0.35$); (d--f) Shastry--Sutherland, 8$\times$8, $J'/J=0.63$ (exact dimer state, no sampling; $S(\mathrm M)=0$, so $(\pi/2,\pi/2)$ is shown), 0.72 and 0.80; (g, h) $J_1$--$J_2$, 6$\times$6, $J_2=0.2$ and 0.5; (i) TFIM, 30$\times$30, $g_c$ (window $t\le0.5$).}
+\label{new-fig:corr-all}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_correlations_all.pdf}
+\caption{Normalised correlation functions ${\rm Re}\,C(\mathbf k,t)/C(\mathbf k,0)$ for every model, with the momenta of each lattice overlaid. Points: PP-NQS in the fit window (shaded), bootstrap errors over tasks; lines: the rank-2 PSD-Prony model fitted in the window and continued to $t=1$, shown only to display the fitted frequencies. (a) Square, 8$\times$8; (b, c) bilayer, $2\times8\times8$, $k_z=0$ and $\pi$ (window $t\le0.35$); (d--f) Shastry--Sutherland, 8$\times$8, $J'/J=0.63$ (exact dimer state, no sampling; $S(\mathrm M)=0$, so $(\pi/2,\pi/2)$ is shown), 0.72 and 0.80; (g, h) $J_1$--$J_2$, 6$\times$6, $J_2=0.2$ and 0.5; (i) TFIM, 30$\times$30, $g_c$ (window $t\le0.5$).}
+\label{fig:corr-all}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\textbf{square}
+\begin{lstlisting}
+OLD: \Cref{fig:square-corr}
+NEW: \Cref{fig:corr-all}a
+\end{lstlisting}
+
+\textbf{bilayer}
+\begin{lstlisting}
+OLD: \cref{fig:bilayer-corr}
+NEW: \cref{fig:corr-all}b, c
+\end{lstlisting}
+
+\textbf{Shastry--Sutherland}
+\begin{lstlisting}
+OLD: \Cref{fig:ss-corr}
+NEW: \Cref{fig:corr-all}d--f
+\end{lstlisting}
+
+\textbf{J1--J2 0.5}
+\begin{lstlisting}
+OLD: \cref{fig:j1j2-corr}
+NEW: \cref{fig:corr-all}g, h
+\end{lstlisting}
+
+\clearpage
+
+\section{Full-zone maps: 5 figures $\to$ 1}
+All per-system full-zone figures replaced by \texttt{fig:fullbz-all} (lowest-line maps only; the $S(\mathbf k)$ maps are dropped). The TFIM one is listed above.
+
+\subsection*{OLD \texttt{fig:square-fullbz}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_fullbz.pdf}
+\caption{Square Heisenberg model, 10$\times$10, full Brillouin zone (106\,000 samples, $t\le0.35$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; (a) lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$, none here), (b) $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Open circle: $\Gamma$, Goldstone mode, not measured.}
+\label{old-fig:square-fullbz}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_fullbz.pdf}
+\caption{Square Heisenberg model, 10$\times$10, full Brillouin zone (106\,000 samples, $t\le0.35$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; (a) lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$, none here), (b) $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Open circle: $\Gamma$, Goldstone mode, not measured.}
+\label{fig:square-fullbz}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:bilayer-fullbz}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_fullbz.pdf}
+\caption{Square bilayer, $8\times8\times2$, full Brillouin zone from the exploratory $t\le0.35$ extension. All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{old-fig:bilayer-fullbz}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_fullbz.pdf}
+\caption{Square bilayer, $8\times8\times2$, full Brillouin zone from the exploratory $t\le0.35$ extension. All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{fig:bilayer-fullbz}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:ss-fullbz}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_fullbz.pdf}
+\caption{Shastry--Sutherland model, 10$\times$10, full Brillouin zone ($t\le0.30$): (a, d) $J'/J=0.63$, $W(t)$ contracted with the exact dimer state (no sampling); (b, e) 0.72 and (c, f) 0.80, PP-NQS. All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Grey: $\Gamma$, and M at 0.63, where $S(\mathbf k)=0$.}
+\label{old-fig:ss-fullbz}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_fullbz.pdf}
+\caption{Shastry--Sutherland model, 10$\times$10, full Brillouin zone ($t\le0.30$): (a, d) $J'/J=0.63$, $W(t)$ contracted with the exact dimer state (no sampling); (b, e) 0.72 and (c, f) 0.80, PP-NQS. All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Grey: $\Gamma$, and M at 0.63, where $S(\mathbf k)=0$.}
+\label{fig:ss-fullbz}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:j1j2-fullbz}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_fullbz.pdf}
+\caption{$J_1$--$J_2$ model, 8$\times$8, $J_2=0.2$, full Brillouin zone ($t\le0.30$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Open circle: $\Gamma$, not measured.}
+\label{old-fig:j1j2-fullbz}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_fullbz.pdf}
+\caption{$J_1$--$J_2$ model, 8$\times$8, $J_2=0.2$, full Brillouin zone ($t\le0.30$). All $L^2$ momenta of the site grid fitted independently by rank-2 PSD-Prony; top: lowest line (white: $\omega\to0$; hatched: bootstrap error above 0.3\,$J$), bottom: $S(\mathbf k)=C(\mathbf k,0)$ (log scale); dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures. Open circle: $\Gamma$, not measured.}
+\label{fig:j1j2-fullbz}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fullbz-all}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_fullbz_all.pdf}
+\caption{Lowest line on every momentum of the lattice, all $L^2$ momenta fitted independently by rank-2 PSD-Prony: (a) square, 10$\times$10 (106\,000 samples, $t\le0.35$); (b, c) bilayer, $2\times8\times8$, $k_z=0$ and $\pi$ ($t\le0.35$); (d) $J_1$--$J_2$, 8$\times$8, $J_2=0.2$ ($t\le0.30$); (e--g) Shastry--Sutherland, 10$\times$10, $J'/J=0.63$ (exact dimer state, no sampling), 0.72 and 0.80 ($t\le0.30$); (h) TFIM, 30$\times$30, $g_c$ (dominant line, $t\le0.5$). Hatched: bootstrap error above 0.3\,$J$; open circle at $\Gamma$: Goldstone mode, not measured; dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{new-fig:fullbz-all}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_fullbz_all.pdf}
+\caption{Lowest line on every momentum of the lattice, all $L^2$ momenta fitted independently by rank-2 PSD-Prony: (a) square, 10$\times$10 (106\,000 samples, $t\le0.35$); (b, c) bilayer, $2\times8\times8$, $k_z=0$ and $\pi$ ($t\le0.35$); (d) $J_1$--$J_2$, 8$\times$8, $J_2=0.2$ ($t\le0.30$); (e--g) Shastry--Sutherland, 10$\times$10, $J'/J=0.63$ (exact dimer state, no sampling), 0.72 and 0.80 ($t\le0.30$); (h) TFIM, 30$\times$30, $g_c$ (dominant line, $t\le0.5$). Hatched: bootstrap error above 0.3\,$J$; open circle at $\Gamma$: Goldstone mode, not measured; dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{fig:fullbz-all}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\textbf{square}
+\begin{lstlisting}
+OLD: \Cref{fig:square-fullbz}
+NEW: \Cref{fig:fullbz-all}a
+\end{lstlisting}
+
+\textbf{bilayer}
+\begin{lstlisting}
+OLD: (\cref{fig:bilayer-fullbz})
+NEW: (\cref{fig:fullbz-all}b, c)
+\end{lstlisting}
+
+\textbf{Shastry--Sutherland}
+\begin{lstlisting}
+OLD: (\cref{fig:ss-fullbz})
+NEW: (\cref{fig:fullbz-all}e--g)
+\end{lstlisting}
+
+\textbf{Shastry--Sutherland}
+\begin{lstlisting}
+OLD: with the soft mode at M, and $S(\mathbf k)$ moves its weight from the zone edge (0.63) to M.
+NEW: with the soft mode at M.
+\end{lstlisting}
+
+\textbf{J1--J2 0.2}
+\begin{lstlisting}
+OLD: (\cref{fig:j1j2}); \cref{fig:j1j2-fullbz} gives
+NEW: (\cref{fig:j1j2}b, c); \cref{fig:fullbz-all}d gives
+\end{lstlisting}
+
+\clearpage
+
+\section{Square bilayer: heat map $\to$ three sizes}
+\texttt{fig:bilayer-heat} replaced by \texttt{fig:bilayer-sizes}; \texttt{fig:bilayer} kept and cited for its $S(\mathbf k)$ panels.
+
+\subsection*{OLD \texttt{fig:bilayer-heat}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_8x8_heatmaps.pdf}
+\caption{Square bilayer, $8\times8\times2$: $S(\mathbf k,\omega)$ in the (a) $k_z=0$ and (b) $k_z=\pi$ channels, from the pooled rank-2
+poles of the exploratory $t\le0.35$ extension ($\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (connected along the path; open circles at $\Gamma$ of
+$k_z=0$: $\omega=0$, not measured).}
+\label{old-fig:bilayer-heat}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_8x8_heatmaps.pdf}
+\caption{Square bilayer, $8\times8\times2$: $S(\mathbf k,\omega)$ in the (a) $k_z=0$ and (b) $k_z=\pi$ channels, from the pooled rank-2
+poles of the exploratory $t\le0.35$ extension ($\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (connected along the path; open circles at $\Gamma$ of
+$k_z=0$: $\omega=0$, not measured).}
+\label{fig:bilayer-heat}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{bilayer-sizes}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_sizes.pdf}
+\caption{Square bilayer, $J_\perp=J$, on three lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ in the $k_z=0$ (top) and $k_z=\pi$ (bottom) channels from the pooled rank-2 PSD-Prony poles ($\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (circles; bars: bootstrap over tasks; open circles at $\Gamma$ of $k_z=0$: Goldstone mode, not fitted). (a, d) $2\times6\times6$, $(2C^{xx}+C^{zz})/3$, $t\le0.30$ (the record ends at $t=0.30$); (b, e) $2\times8\times8$, $(2C^{xx}+C^{zz})/3$, exploratory extension to $t\le0.35$; (c, f) $2\times10\times10$, $C^{zz}$ only (equal to $C^{xx}$ for a singlet; the channel that reaches $t=0.35$), 8000 samples, $t\le0.35$. Black lines: QMC with stochastic analytic continuation on $2\times20\times20$ sites \cite{Lohofer2015}.}
+\label{new-fig:bilayer-sizes}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_sizes.pdf}
+\caption{Square bilayer, $J_\perp=J$, on three lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ in the $k_z=0$ (top) and $k_z=\pi$ (bottom) channels from the pooled rank-2 PSD-Prony poles ($\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (circles; bars: bootstrap over tasks; open circles at $\Gamma$ of $k_z=0$: Goldstone mode, not fitted). (a, d) $2\times6\times6$, $(2C^{xx}+C^{zz})/3$, $t\le0.30$ (the record ends at $t=0.30$); (b, e) $2\times8\times8$, $(2C^{xx}+C^{zz})/3$, exploratory extension to $t\le0.35$; (c, f) $2\times10\times10$, $C^{zz}$ only (equal to $C^{xx}$ for a singlet; the channel that reaches $t=0.35$), 8000 samples, $t\le0.35$. Black lines: QMC with stochastic analytic continuation on $2\times20\times20$ sites \cite{Lohofer2015}.}
+\label{fig:bilayer-sizes}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\textbf{bilayer}
+\begin{lstlisting}
+OLD: \Cref{fig:bilayer-heat} shows the full spectrum of both channels. The $k_z=\pi$ channel
+NEW: \Cref{fig:bilayer-sizes} shows the spectrum of both channels on all three lattices. On 2$\times$8$\times$8 the $k_z=\pi$ channel
+\end{lstlisting}
+
+\clearpage
+
+\section{Shastry--Sutherland: \texttt{fig:ss} dropped}
+Duplicate of the main \texttt{fig:bands-frustrated}(a--c).
+
+\subsection*{OLD \texttt{fig:ss}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_8x8.pdf}
+\caption{Shastry--Sutherland model, 8$\times$8, at $J'/J=0.63$ (dimer phase), 0.72 and 0.80: $S(\mathbf k,\omega)$ on the site grid
+along $\Gamma$--X--M--$\Gamma$ (rank-2 PSD-Prony on $t\le0.30$, Gaussian broadening $\sigma=0.1\,J$, log scale) with the lowest
+line, connected along the path. (a) $J'/J=0.63$: $W(t)$ contracted with the exact dimer-product ground state, no sampling (diamonds).
+(b, c) PP-NQS, bootstrap errors over tasks (circles). At M the dominant pole (60--72\,\% of the weight) lies at $|\omega|\lesssim0.2\,J$, zero within the
+resolution of the window: it is drawn at $\omega=0$ (large open circle), and the next line, at 0.95 and 1.08\,$J$, as a small open circle.}
+\label{old-fig:ss}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Shastry-Sutherland/fig_ss_8x8.pdf}
+\caption{Shastry--Sutherland model, 8$\times$8, at $J'/J=0.63$ (dimer phase), 0.72 and 0.80: $S(\mathbf k,\omega)$ on the site grid
+along $\Gamma$--X--M--$\Gamma$ (rank-2 PSD-Prony on $t\le0.30$, Gaussian broadening $\sigma=0.1\,J$, log scale) with the lowest
+line, connected along the path. (a) $J'/J=0.63$: $W(t)$ contracted with the exact dimer-product ground state, no sampling (diamonds).
+(b, c) PP-NQS, bootstrap errors over tasks (circles). At M the dominant pole (60--72\,\% of the weight) lies at $|\omega|\lesssim0.2\,J$, zero within the
+resolution of the window: it is drawn at $\omega=0$ (large open circle), and the next line, at 0.95 and 1.08\,$J$, as a small open circle.}
+\label{fig:ss}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\textbf{Shastry--Sutherland}
+\begin{lstlisting}
+OLD: (\cref{fig:ss}a)
+NEW: (\cref{fig:bands-frustrated}a)
+\end{lstlisting}
+
+\clearpage
+
+\section{$J_1$--$J_2$: 6$\times$6 $\to$ all sizes}
+\texttt{fig:j1j2} keeps its label; the image becomes the six-panel sizes figure.
+
+\subsection*{OLD \texttt{fig:j1j2}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_6x6.pdf}
+\caption{$J_1$--$J_2$ model, 6$\times$6: $S(\mathbf k,\omega)$ (rank-2 PSD-Prony on $t\le0.30$, log scale) with the PP-NQS lowest lines
+(circles, bootstrap errors). (a) $J_2=0.2$; lines: VMC on 22$\times$22 at $J_2=0$ (dashed) and 0.3 (dotted) \cite{FerrariBecca2018}.
+(b) $J_2=0.5$; open diamonds: exact Lanczos peaks of the same 36-site lattice \cite{FerrariBecca2018}.}
+\label{old-fig:j1j2}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_6x6.pdf}
+\caption{$J_1$--$J_2$ model, 6$\times$6: $S(\mathbf k,\omega)$ (rank-2 PSD-Prony on $t\le0.30$, log scale) with the PP-NQS lowest lines
+(circles, bootstrap errors). (a) $J_2=0.2$; lines: VMC on 22$\times$22 at $J_2=0$ (dashed) and 0.3 (dotted) \cite{FerrariBecca2018}.
+(b) $J_2=0.5$; open diamonds: exact Lanczos peaks of the same 36-site lattice \cite{FerrariBecca2018}.}
+\label{fig:j1j2}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{j1j2-sizes}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_sizes.pdf}
+\caption{$J_1$--$J_2$ model on all lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony poles (log scale) with the PP-NQS lowest line (circles; bars: bootstrap over tasks where available; open circles at $\Gamma$: $S(\Gamma)=0$ for a singlet, not fitted). Top, $J_2=0.2$: (a) 4$\times$4, (b) 6$\times$6, (c) 8$\times$8; bottom, $J_2=0.5$: (d) 4$\times$4, (e) 6$\times$6, (f) 10$\times$10. Windows $t\le0.30$, and $t\le0.35$ for 10$\times$10 ($(2C^{xx}+C^{zz})/3$ from the tasks that reach $t=0.35$: 36\,500 $xx$ and 52\,800 $zz$ samples). Open diamonds: exact Lanczos lines of the same lattice (4$\times$4, ours; 6$\times$6 at $J_2=0.5$, \cite{FerrariBecca2018}); dashed and dotted: VMC on 22$\times$22 at $J_2=0$ and 0.3 \cite{FerrariBecca2018}.}
+\label{new-fig:j1j2}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_sizes.pdf}
+\caption{$J_1$--$J_2$ model on all lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony poles (log scale) with the PP-NQS lowest line (circles; bars: bootstrap over tasks where available; open circles at $\Gamma$: $S(\Gamma)=0$ for a singlet, not fitted). Top, $J_2=0.2$: (a) 4$\times$4, (b) 6$\times$6, (c) 8$\times$8; bottom, $J_2=0.5$: (d) 4$\times$4, (e) 6$\times$6, (f) 10$\times$10. Windows $t\le0.30$, and $t\le0.35$ for 10$\times$10 ($(2C^{xx}+C^{zz})/3$ from the tasks that reach $t=0.35$: 36\,500 $xx$ and 52\,800 $zz$ samples). Open diamonds: exact Lanczos lines of the same lattice (4$\times$4, ours; 6$\times$6 at $J_2=0.5$, \cite{FerrariBecca2018}); dashed and dotted: VMC on 22$\times$22 at $J_2=0$ and 0.3 \cite{FerrariBecca2018}.}
+\label{fig:j1j2}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\textbf{J1--J2 0.5}
+\begin{lstlisting}
+OLD: is the reference (\cref{fig:j1j2})
+NEW: is the reference (\cref{fig:j1j2}e)
+\end{lstlisting}
+
+\clearpage
+
+\section{Earlier replacements (21--22 Nov), for reference}
+Square appendix (PP-QMC removed, 10$\times$10 at 106k samples) and the 8$\times$8 TDVP section (PP-QMC reference replaced by published QMC). Old blocks from the 20--21 Nov Overleaf copies.
+
+\subsection*{OLD \texttt{fig:ppqmc}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_8x8.pdf}
+\caption{Square Heisenberg model, 8$\times$8. (a) Lowest line along $\Gamma$--X--M--$\Gamma$ from one Pauli-propagated $W(t)$
+($10^{-6}$+w8) contracted with the NQS (PP-NQS, circles) and with a valence-bond projector QMC ground state (PP-QMC, squares); rank-2 PSD-Prony on $t\le0.30$, bootstrap errors over tasks; $\Gamma$ is not measured ($C(\Gamma,t)=0$ for a singlet) and the band is drawn to $\omega=0$ there. Dashed and dotted lines: series expansion for the infinite lattice, $\omega(\pi/2,\pi/2)$ and  $\omega(\pi,0)$\cite{ZhengOitmaaHamer2005}. (b) Static structure factor $S(\mathbf k)=C(\mathbf k,0)$.}
+\label{old-fig:ppqmc}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.47\linewidth]{Heisenberg/fig_square_8x8.pdf}
+\caption{Square Heisenberg model, 8$\times$8. (a) Lowest line along $\Gamma$--X--M--$\Gamma$ from one Pauli-propagated $W(t)$
+($10^{-6}$+w8) contracted with the NQS (PP-NQS, circles) and with a valence-bond projector QMC ground state (PP-QMC, squares); rank-2 PSD-Prony on $t\le0.30$, bootstrap errors over tasks; $\Gamma$ is not measured ($C(\Gamma,t)=0$ for a singlet) and the band is drawn to $\omega=0$ there. Dashed and dotted lines: series expansion for the infinite lattice, $\omega(\pi/2,\pi/2)$ and  $\omega(\pi,0)$\cite{ZhengOitmaaHamer2005}. (b) Static structure factor $S(\mathbf k)=C(\mathbf k,0)$.}
+\label{fig:ppqmc}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:square-heat}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_heatmaps.pdf}
+\caption{Square Heisenberg model: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony poles
+($t\le0.30$, Gaussian broadening $\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (circles, connected along the path; open
+circles at $\Gamma$: $\omega=0$, not measured). (a) 8$\times$8, (b) 10$\times$10 (6000 samples). Dashed, dotted: series expansion for the
+infinite lattice \cite{ZhengOitmaaHamer2005}.}
+\label{old-fig:square-heat}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_heatmaps.pdf}
+\caption{Square Heisenberg model: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony poles
+($t\le0.30$, Gaussian broadening $\sigma=0.1\,J$, log scale), with the PP-NQS lowest line (circles, connected along the path; open
+circles at $\Gamma$: $\omega=0$, not measured). (a) 8$\times$8, (b) 10$\times$10 (6000 samples). Dashed, dotted: series expansion for the
+infinite lattice \cite{ZhengOitmaaHamer2005}.}
+\label{fig:square-heat}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:app-tdvp8}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/appendix/fig_tdvp_vs_pp_8x8.pdf}
+\caption{TDVP-NQS against PP-NQS on the 8$\times$8 square Heisenberg torus, $zz$ channel, $t\le0.30$. Reference: PP-QMC, the same
+stored $W(t)$ ($10^{-6}$, $w_{\max}=8$) contracted with a valence-bond QMC ground state (200\,000 samples); PP-NQS: the same $W(t)$ with
+the C$_{4v}$ RBM ($\alpha=8$, 190\,000 samples); TDVP-NQS: NetKet TDVP and its signal-to-noise regularised version
+\cite{SchmittHeyl2020}, 4096 samples, one run each from the same seed. (a) $\mathrm{Re}\,C^{zz}(\mathbf k,t)$ at M, X and
+$(\pi/2,\pi/2)$, normalised by the PP-QMC $S^{zz}(\mathbf k)$; bars: bootstrap error. (b) Deviation from PP-QMC, root mean square over
+the 64 sites; dotted: the combined statistical error of PP-NQS and PP-QMC. (c) Energy of the TDVP state, which the exact evolution
+conserves. (d) Lowest line along $\Gamma$--X--M--$\Gamma$ (rank 2, $t\le0.30$, $zz$ only). (e) Cumulative core-hours of the dynamics
+to time $t$: TDVP (64 cores allocated) and the PP-NQS contraction for 190\,000 and 4096 samples; the propagation of $W(t)$, 23\,min on
+one node per channel and shared by all samples and states, is not included.}
+\label{old-fig:app-tdvp8}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/appendix/fig_tdvp_vs_pp_8x8.pdf}
+\caption{TDVP-NQS against PP-NQS on the 8$\times$8 square Heisenberg torus, $zz$ channel, $t\le0.30$. Reference: PP-QMC, the same
+stored $W(t)$ ($10^{-6}$, $w_{\max}=8$) contracted with a valence-bond QMC ground state (200\,000 samples); PP-NQS: the same $W(t)$ with
+the C$_{4v}$ RBM ($\alpha=8$, 190\,000 samples); TDVP-NQS: NetKet TDVP and its signal-to-noise regularised version
+\cite{SchmittHeyl2020}, 4096 samples, one run each from the same seed. (a) $\mathrm{Re}\,C^{zz}(\mathbf k,t)$ at M, X and
+$(\pi/2,\pi/2)$, normalised by the PP-QMC $S^{zz}(\mathbf k)$; bars: bootstrap error. (b) Deviation from PP-QMC, root mean square over
+the 64 sites; dotted: the combined statistical error of PP-NQS and PP-QMC. (c) Energy of the TDVP state, which the exact evolution
+conserves. (d) Lowest line along $\Gamma$--X--M--$\Gamma$ (rank 2, $t\le0.30$, $zz$ only). (e) Cumulative core-hours of the dynamics
+to time $t$: TDVP (64 cores allocated) and the PP-NQS contraction for 190\,000 and 4096 samples; the propagation of $W(t)$, 23\,min on
+one node per channel and shared by all samples and states, is not included.}
+\label{fig:app-tdvp8}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\end{document}

@@ -1,0 +1,5 @@
+rbm_8x8_alpha8_c_s2_sym.bin  L=8 α=8 complex  samples 20000 acc 0.22
+  E/N = -2.68959 ± 0.00026 (Pauli)  = -0.672399 (S·S)
+  var(E)/N = 0.0855   V-score N·var/E² = 1.18e-02
+  ⟨S²⟩ = 0.0582 ± 0.0059 (all pairs, 20000 samples)
+  ACCEPT: S² < 0.05 ✗, E/N ≤ -2.68859 ✓  ->  REJECTED

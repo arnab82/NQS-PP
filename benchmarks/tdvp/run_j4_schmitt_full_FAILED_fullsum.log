@@ -1,0 +1,36 @@
+Automatic SR on_the_fly choice: False
+GS: E/N = -2.113545 (exact -2.114481), fidelity 0.99926, 433.8 s
+driver: schmitt, RK4 dt = 0.005, diag shift 0.0001, 352 parameters, exact sums
+t = 0.000  E/N -1.76152  fidelity vs exact 0.99926  wall 0.7 s
+Traceback (most recent call last):
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/tdvp/tdvp_corr.py", line 186, in <module>
+    td.run(T=tmax, callback=cb, tstops=list(out_times[1:]), show_progress=False, out=nk.logging.RuntimeLog())
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/netket/.venv/lib/python3.11/site-packages/netket/experimental/driver/tdvp_common.py", line 250, in run
+    return super().run(
+           ^^^^^^^^^^^^
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/netket/.venv/lib/python3.11/site-packages/netket/_src/driver/abstract_variational_driver.py", line 516, in run
+    raise error
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/netket/.venv/lib/python3.11/site-packages/netket/_src/driver/abstract_variational_driver.py", line 468, in run
+    self._loss_stats, self._dp = self.compute_loss_and_update()
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/netket/.venv/lib/python3.11/site-packages/netket/experimental/driver/tdvp_common.py", line 289, in compute_loss_and_update
+    integrator.step(max_dt=self._max_dt)
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/netket/.venv/lib/python3.11/site-packages/netket/experimental/dynamics/_integrator.py", line 152, in step
+    self._state = self._step_fixed(
+                  ^^^^^^^^^^^^^^^^^
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/netket/.venv/lib/python3.11/site-packages/netket/experimental/dynamics/_integrator.py", line 248, in _step_fixed
+    y_tp1, solver_state = solver.step(
+                          ^^^^^^^^^^^^
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/netket/.venv/lib/python3.11/site-packages/netket/experimental/dynamics/_rk/_solver.py", line 139, in step
+    k = self._compute_slopes(f, t, dt, y_t)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/netket/.venv/lib/python3.11/site-packages/netket/experimental/dynamics/_rk/_solver.py", line 130, in _compute_slopes
+    k_l = f(times[l], y_l, stage=l)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/netket/.venv/lib/python3.11/site-packages/netket/experimental/driver/tdvp_common.py", line 279, in f
+    dw = odefun(self.state, self, t, w, stage=stage)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/plum/_function.py", line 502, in __call__
+  File "/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/netket/.venv/lib/python3.11/site-packages/netket/experimental/driver/tdvp_common.py", line 518, in odefun
+    raise NotImplementedError(f"odefun not implemented for {type(state)}")
+NotImplementedError: odefun not implemented for <class 'netket.vqs.full_summ.state.FullSumState'>

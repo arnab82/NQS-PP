@@ -1,0 +1,55 @@
+% 2026-11-23 -- first moment at M (new appendix figure), Shastry-Sutherland M-point text, literature for the S-S phases.
+% Figure: figures/appendix/fig_first_moment_M.pdf (script figure_scripts/protocol_bands/superres/first_moment_M.py; numbers in
+% superres/exact4/first_moment_M.csv). 10x10 S-S deliberately left out (user).
+% Not uploaded. Four pieces: (1) figure block, (2) appendix paragraph, (3) table row, (4) bib entries.
+
+%------------------------------------------------------------------------------
+% (1) FIGURE -- appendix, Shastry-Sutherland subsection (app:sys-ss), right after the "Softening at M" paragraph below.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_first_moment_M.pdf}
+\caption{First moment of the spectrum at M against $1/N$ for (a) the Shastry--Sutherland model at $J'/J=0.72$ (violet) and 0.80 (magenta) and (b) the $J_1$--$J_2$ model at $J_2/J_1=0.5$.
+Triangles: first moment $\langle\omega\rangle_{\rm M}=\int\omega\,S(\mathrm M,\omega)\,d\omega/S(\mathrm M)$, from the slope of $\mathrm{Im}\,C(\mathrm M,t)$ at $t=0$, without a fit; for the exact ground state it is an upper bound on the lowest level that carries weight at M.
+Circles: lowest pole of the rank-2 fit ($t\le0.30$; $t\le0.40$ for $10\times10$).
+Open symbols: exact ground state and exact dynamics on 16 sites (triangle: first moment; diamond: lowest level); open diamond at $N=36$ in (b): exact Lanczos lowest level of the same lattice \cite{FerrariBecca2018}.
+(c) $\langle\omega\rangle_{\rm M}S(\mathrm M)$, which depends only on equal-time bond correlations (f-sum rule); dashed: $J_1$--$J_2$.
+Error bars: bootstrap over contraction tasks.}
+\label{fig:app-first-moment}
+\end{figure*}
+
+%------------------------------------------------------------------------------
+% (2) APPENDIX app:sys-ss -- REPLACES the paragraph that starts "\paragraph{Softening at M.} At 0.72 and 0.80 the line at M drops to zero
+%     within error at both sizes ..." and runs to "... whether the plaquette phase survives at larger $L$ is not decided by our data."
+\paragraph{Softening at M.} At 0.72 and 0.80 most of the weight at M (66--80\,\%) lies in a pole within $|\omega|\lesssim0.2\,J$: $0.01(6)$ and $0.10(5)\,J$ on 6$\times$6, $-0.18(6)$ and $-0.09(5)\,J$ on 8$\times$8 ($t\le0.30$), while $S(\mathrm M)/N$ is 0.19--0.23, a tower-of-states signal of N\'eel correlations, not a resolved gap.
+On 8$\times$8 the position of this pole does not change with the number of samples (10\,000 to 32\,000 per channel) or with the window up to $t=0.40$, the $xx$ and $zz$ channels agree, and the exact 16-site signal gives a single line at 0.51 and 0.54\,$J$ (98\,\% of the weight) at every window; the small negative shift therefore comes from the 8$\times$8 variational states, whose V-scores, 0.060 and 0.045, are the largest in this work (\cref{tab:app-nqs}), not from the sampling or the window.
+The first moment needs no fit (\cref{fig:app-first-moment}): it is $0.213(11)$ and $0.226(14)\,J$ on 8$\times$8, $0.335(17)$ and $0.339(8)\,J$ on 6$\times$6, and 0.555 and 0.589\,$J$ on 16 sites, and $\langle\omega\rangle_{\rm M}S(\mathrm M)$ stays at 2.6--2.9\,$J$ for all three sizes, as the sum rule requires, so the fall of $\langle\omega\rangle_{\rm M}$ follows the growth of $S(\mathrm M)$.
+The X line rises with $J'$: 0.72(4)$\to$0.93(7)$\to$1.05(7)\,$J$ at 6$\times$6 for 0.63$\to$0.72$\to$0.80 (16 sites, exact: 0.62, 1.00, 1.23\,$J$).
+$S(\mathrm M)/N$ falls from 0.29 to 0.20 (0.72) and from 0.31 to 0.19 (0.80) between 16 and 64 sites.
+In the thermodynamic limit $J'/J=0.72$ lies in the plaquette-singlet phase \cite{CorbozMila2013,LeeYouSachdevVishwanath2019}, and 0.80 inside the narrow window, $0.785(5)\le J'/J\le0.82(1)$, where a gapless spin liquid has been proposed between the plaquette and N\'eel phases \cite{YangSandvikWang2022,CorbozZhangPonsioenMila2026}.
+On 16 to 64 sites both states carry N\'eel correlations of comparable strength, and our lattices do not distinguish these phases.
+We are not aware of a published dynamical structure factor of the isotropic model at these couplings; the exact 16-site spectrum is the reference used here.
+% NOTE: the old paragraph cited \cref{fig:ssfss} for the 16/36/64 S(M)/N data, but \label{fig:ssfss} (line 2787) sits on the TFIM
+% ground-state figure. The sentence above no longer cites it; fix or remove that label separately.
+
+%------------------------------------------------------------------------------
+% (3) TABLE tab:app-nqs -- ADD this row directly ABOVE the existing "Shastry--Sutherland $8\times8$, $J'/J=0.80$" row
+%     (values: median of the last 100 training iterations, rbm_ss_8x8_jp0.72_proj_a4_l4.log.csv; same definitions as the 0.80 row)
+Shastry--Sutherland $8\times8$, $J'/J=0.72$ & 64 & -- & -- & -- & 0.147 & 0.060 & 0.11 \\
+
+%------------------------------------------------------------------------------
+% (4) BIBTEX -- add to references2.bib (CorbozMila2013 is already there). Journal data checked on arXiv 2026-11-23.
+% @article{YangSandvikWang2022,
+%   author  = {Yang, Jianwei and Sandvik, Anders W. and Wang, Ling},
+%   title   = {Quantum criticality and spin liquid phase in the {Shastry-Sutherland} model},
+%   journal = {Phys. Rev. B}, volume = {105}, pages = {L060409}, year = {2022},
+%   doi     = {10.1103/PhysRevB.105.L060409}}
+% @article{CorbozZhangPonsioenMila2026,
+%   author  = {Corboz, Philippe and Zhang, Yining and Ponsioen, Boris and Mila, Fr\'{e}d\'{e}ric},
+%   title   = {Quantum spin liquid phase in the {Shastry-Sutherland} model revealed by high-precision infinite projected entangled-pair states},
+%   journal = {Phys. Rev. Lett.}, volume = {136}, pages = {186701}, year = {2026},
+%   doi     = {10.1103/67xm-5d8v}}
+% @article{LeeYouSachdevVishwanath2019,
+%   author  = {Lee, Jong Yeon and You, Yi-Zhuang and Sachdev, Subir and Vishwanath, Ashvin},
+%   title   = {Signatures of a deconfined phase transition on the {Shastry-Sutherland} lattice: Applications to quantum critical {SrCu$_2$(BO$_3$)$_2$}},
+%   journal = {Phys. Rev. X}, volume = {9}, pages = {041037}, year = {2019},
+%   doi     = {10.1103/PhysRevX.9.041037}}

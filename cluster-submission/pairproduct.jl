@@ -63,7 +63,47 @@ function PairProduct(l; Δ0 = 1.0, δs = 0.0, noise = 0.05, seed = 7, singlet = 
     return pp
 end
 
-"Enforce f(x,y)=f(y,x), which makes the projected pair product a total-spin singlet."
+"""
+    dimer_pp_init!(pp, l; Jdimer = 1.0, amp_bond = 0.15, noise = 0.02, seed = 7)
+
+Valence-bond start for lattices with a dimer coupling (Shastry–Sutherland, user 2026-11-23): φ = 1 on the displacement
+classes of the J = `Jdimer` bonds, `amp_bond` on all other bonds (J′), 0 elsewhere, plus complex noise. With amp_bond = 0
+and no noise the projected pair product is exactly the product of dimer singlets (each site has one partner), the exact
+ground state for J′/J < 0.675; amp_bond > 0 lets singlets resonate (plaquette phase). Call before symmetrize_singlet!.
+"""
+function dimer_pp_init!(pp::PairProduct, l; Jdimer = 1.0, amp_bond = 0.15, noise = 0.02, seed = 7)
+    pp.φ .= 0
+    nd = 0
+    for (k, (x, y)) in enumerate(l.bonds)
+        v = abs(l.J[k] - Jdimer) < 1e-12 ? (nd += 1; 1.0) : amp_bond
+        for (a, b) in ((x, y), (y, x))
+            c = pp.disp[a, b]; abs(pp.φ[c]) < v && (pp.φ[c] = v)
+        end
+    end
+    nd == l.N ÷ 2 || error("dimer_pp_init!: found $nd bonds with J = $Jdimer, expected N/2 dimers")
+    rng = Random.Xoshiro(seed); pp.φ .+= noise .* complex.(randn(rng, length(pp.φ)), randn(rng, length(pp.φ)))
+    return pp
+end
+
+"""
+Per-site Marshall sign for PP_SINGLET=marshall (user 2026-11-23): s(x) = −1 on the A sublattice of the Marshall prior, +1 else.
+With the prior on, ψ = (−1)^{n↑A} · PP(f̃) = PP(f) with f(x, y) = s(x) f̃(x, y) (the sign scales the rows of F), so the product is
+a singlet when f is symmetric, i.e. f̃(y, x) = s(x) s(y) f̃(x, y). Empty: plain singlet constraint f(y, x) = f(x, y).
+"""
+const PP_PAIRSIGN = Ref{Vector{Float64}}(Float64[])
+
+"Sign s(x)s(y) of each displacement class (must be the same for all pairs of the class); all +1 without PP_PAIRSIGN."
+function pp_class_sign(pp::PairProduct)
+    sg = zeros(length(pp.φ)); s = PP_PAIRSIGN[]
+    for x in 1:pp.N, y in 1:pp.N
+        c = pp.disp[x, y]; v = isempty(s) ? 1.0 : s[x] * s[y]
+        sg[c] == 0 || sg[c] == v || error("PP_SINGLET=marshall: the sublattice is not fixed by the basis site (class $c)")
+        sg[c] = v
+    end
+    return sg
+end
+
+"Enforce f(x,y)=f(y,x), which makes the projected pair product a total-spin singlet (with PP_PAIRSIGN: f̃(y,x) = s(x)s(y) f̃(x,y))."
 function symmetrize_singlet!(pp::PairProduct)
     rev=zeros(Int,length(pp.φ))
     for x in 1:pp.N, y in 1:pp.N
@@ -71,11 +111,25 @@ function symmetrize_singlet!(pp::PairProduct)
         rev[c]==0 || rev[c]==r || error("inconsistent reverse displacement class")
         rev[c]=r
     end
+    sg = pp_class_sign(pp)
     for c in eachindex(pp.φ)
         r=rev[c]; r==0 && continue
-        z=(pp.φ[c]+pp.φ[r])/2; pp.φ[c]=z; pp.φ[r]=z
+        z=(pp.φ[c]+sg[c]*pp.φ[r])/2; pp.φ[c]=z; pp.φ[r]=sg[c]*z
     end
     pp
+end
+
+"Multiply φ by s(x) of the first site x of each class: turns a symmetric (singlet) amplitude f into f̃ = s(x) f (PP_SINGLET=marshall)."
+function apply_pair_sign!(pp::PairProduct)
+    s = PP_PAIRSIGN[]; isempty(s) && return pp
+    sx = zeros(length(pp.φ))
+    for x in 1:pp.N, y in 1:pp.N
+        c = pp.disp[x, y]
+        sx[c] == 0 || sx[c] == s[x] || error("PP_SINGLET=marshall: s(x) not fixed by the class")
+        sx[c] = s[x]
+    end
+    pp.φ .*= ifelse.(sx .== 0, 1.0, sx)
+    return pp
 end
 
 mutable struct PPState

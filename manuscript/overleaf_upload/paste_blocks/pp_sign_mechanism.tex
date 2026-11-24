@@ -1,0 +1,57 @@
+% SUPERSEDED (2026-11-22): use SIGN_EDITS_ALL.md, which contains all of this in manuscript order.
+% DRAFT (2026-11-22) -- how the RBM x pair product represents the J1-J2 sign structure. Not pasted yet.
+% UPDATE: items (3) and (4) below are SUPERSEDED by fig_marshall_edits.tex (C1) and (B2); paste only items (1) and (2) from this file.
+% New numbers (4x4, J2 = 0.5, exact sums over the S^z = 0 basis, s2_eval.jl; phase files in local_4x4_checks/data/j1j2_J2_0.5/exactdyn/phases/):
+%   exact ground state                 <s>_M 0.97454   Marshall-violating weight 1.27 %
+%   alpha=4 C4v RBM                    <s>_M 0.99331   0.33 %   dE +0.284 %
+%   alpha=4 C4v x pair product         <s>_M 0.96939   1.48 %   dE +0.683 %   (spinparity/pp_sp0)
+%   alpha=4 C4v x PP x spin parity     <s>_M 0.97110   1.45 %   dE +0.319 %   (spinparity/pp_sp1)
+%   alpha=8 C4v x pair product         <s>_M 0.9771    1.14 %   dE +0.157 %
+% => at the same alpha = 4, the pair product alone moves the sign structure from near-Marshall to the exact level.
+% Factor test (exactdyn/factor_sign.jl, trained states, factors switched off one at a time, projected, aligned to the exact state):
+%   alpha=8 x PP : sign agreement with exact (exact weight)  full 0.99970 | PP alone 0.95134 | RBM alone 0.48417
+%                  Marshall-violating weight (product weight) full 1.145 % | PP alone 3.567 % | RBM alone 51.1 %
+%   alpha=4 x PP : agreement full 0.99835 | PP alone 0.92771 | RBM alone 0.51535;  W_anti full 1.483 % | PP 6.164 % | RBM 48.2 %
+
+% ======================================================================================================================
+% (1) APPENDIX "RBM \times pair product" (\label{sec:pp-factor}), end of \subsubsection{Initialization}.
+%     After the sentence
+%       "The boundary condition affects only the initial state, since any $\phi$ indexed by displacement classes gives a translation-invariant factor."
+%     and BEFORE "\subsubsection{Fast updates}", insert:
+
+\subsubsection{Sign structure}
+The two factors represent the sign in different ways.
+In the RBM, the phase of $\pr(\sigma)$ is a sum of contributions $\arg\cosh\theta_h(\sigma)$, each a function of a single linear combination $\theta_h$ of the spins.
+In the pair product, $s(\sigma)\det\mathcal F(\sigma)$ is the amplitude of a Gutzwiller-projected BCS state, a superposition of pairings of up with down spins with amplitudes $f$ (singlets when $f(x,y)=f(y,x)$), that is, a resonating-valence-bond state; exchanging two spins changes its sign through the antisymmetry of the determinant.
+No sublattice structure is imposed on $\phi$, so the Marshall rule is not built into the product.
+The d-wave initialization starts from the projected BCS state that describes the $J_1$--$J_2$ model near $J_2/J_1=0.5$~\cite{Hu2013}, and $\phi$ and the RBM are then trained together without a sign prior ($s_0=1$).
+On 4$\times$4, the exact ground state puts $1.27\,\%$ of its weight on configurations with the sign opposite to the Marshall sign.
+The projected $\alpha=4$ RBM puts only $0.33\,\%$ there, whereas the same RBM multiplied by the pair product puts $1.45\,\%$ there (with spin parity, at a comparable energy, $+0.32$ against $+0.28\,\%$), and the $\alpha=8$ product $1.14\,\%$ (\cref{tab:app-ansatz,fig:app-marshall}).
+The departure from the Marshall rule therefore comes from the pair product rather than from the size of the RBM.
+Switching off one factor of the trained $\alpha=8$ product shows how the sign is shared.
+The projected pair product alone has the sign of the exact ground state on $95.1\,\%$ of the exact weight, including the Marshall part, for which no prior is used; the projected RBM alone agrees on $48\,\%$, i.e., it carries no sign information by itself; the product agrees on $99.97\,\%$.
+Under the weights of the product, the RBM lowers the Marshall-violating weight of the pair product from $3.6\,\%$ to $1.1\,\%$, close to the exact $1.27\,\%$: the pair product supplies the sign structure, and the RBM corrects it where it is wrong.
+
+% ======================================================================================================================
+% (2) THEORY "Neural-network ground states" (\subsection{Neural-network ground states}).
+%     After the sentence
+%       "At $J_2/J_1=0.5$, we set $s_0=1$ and multiply the complex RBM by a variational pair-product factor, so that the sign structure is learned without imposing the Marshall rule~\cite{Nomura2017,NomuraImada2021}."
+%     add:
+
+The determinant is the amplitude of a superposition of pairings of up with down spins (a Gutzwiller-projected BCS wavefunction), whose sign changes under spin exchange through the antisymmetry of the determinant; it is initialized in the d-wave form~\cite{Hu2013} and trained together with the RBM, which corrects its sign where it is wrong.
+On 4$\times$4 the pair product alone already has the sign of the exact ground state on $95\,\%$ of the exact weight, and the product reproduces the weight of the exact state on Marshall-violating configurations ($1.14$ against $1.27\,\%$, compared with $0.33\,\%$ for an RBM without the pair product; \cref{sec:pp-factor}).
+
+% ======================================================================================================================
+% (3) TABLE tab:app-ansatz (appendix, "Ansatz, symmetry and sign structure"): fill the two empty <s>_M cells.
+%     find:     & $\alpha=4$, C$_{4v}$ $\times$ pair product & $+0.683\,\%$ & 0.443 & 0.0357 & 0.9901 & -- \\
+%     replace:  & $\alpha=4$, C$_{4v}$ $\times$ pair product & $+0.683\,\%$ & 0.443 & 0.0357 & 0.9901 & 0.9694 \\
+%     find:     & $\alpha=4$, C$_{4v}$ $\times$ pair product $\times$ spin parity & $+0.319\,\%$ & 0.162 & 0.0142 & 0.9929 & -- \\
+%     replace:  & $\alpha=4$, C$_{4v}$ $\times$ pair product $\times$ spin parity & $+0.319\,\%$ & 0.162 & 0.0142 & 0.9929 & 0.9711 \\
+
+% ======================================================================================================================
+% (4) APPENDIX Marshall paragraph (the one defining \langle s\rangle_M, eq:marshall-overlap).
+%     After its last sentence
+%       "The relevant difference is therefore not apparent from the energy or $\langle S^2\rangle$ alone, but is visible in the fidelity and sign structure."
+%     add:
+
+The difference comes from the pair product, not from the larger $\alpha$: at the same $\alpha=4$, multiplying the projected RBM by the pair product raises the Marshall-violating weight from $0.33$ to $1.48\,\%$ ($\langle s\rangle_M=0.9694$), and to $1.45\,\%$ ($0.9711$) with spin parity, at an energy ($+0.32\,\%$) comparable to that of the RBM alone.

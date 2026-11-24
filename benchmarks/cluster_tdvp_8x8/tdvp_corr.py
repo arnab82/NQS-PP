@@ -23,6 +23,7 @@ Output (CSV, prefix out_L{L}_J2{J2}_dt{dt}_ns{ns}): *_corr.csv (t, site, re, im,
 import sys, time, os
 import numpy as np
 import jax, jax.numpy as jnp
+if os.environ.get("OURS_STATE"): jax.config.update("jax_enable_x64", True)   # the ported PP-NQS state is complex128
 import flax.linen as nn
 import netket as nk
 import netket.experimental as nkx
@@ -34,10 +35,13 @@ gs_iters = int(sys.argv[9]) if len(sys.argv) > 9 else 600
 seed = int(sys.argv[10]) if len(sys.argv) > 10 else 1
 FULL = ns == 0
 N = L * L; c = 0                                   # source site (0-based)
-tag = f"out_L{L}_J2{J2}_dt{dt}_ns{ns}_{os.environ.get('DRIVER', 'tdvp').lower()}" + (f"_s{seed}" if seed != 1 else "")   # seed 1 keeps the old name
+OURS = os.environ.get("OURS_STATE", "")          # 2026-11-18: start from the PP-NQS ground state (ours_rbm.py), no GS training
+tag = f"out_L{L}_J2{J2}_dt{dt}_ns{ns}_{os.environ.get('DRIVER', 'tdvp').lower()}" + ("_ours" if OURS else "") + (f"_s{seed}" if seed != 1 else "")   # seed 1 keeps the old name
 g = nk.graph.Square(L, max_neighbor_order=2, pbc=True) if J2 != 0 else nk.graph.Square(L, pbc=True)
 hi = nk.hilbert.Spin(s=0.5, N=N, total_sz=0)
 H = nk.operator.Heisenberg(hi, g, J=[1.0, J2] if J2 != 0 else 1.0, sign_rule=[True, False] if J2 != 0 else True)
+if OURS:   # our state carries the Marshall sign itself, so the Hamiltonian is the plain (unrotated) one
+    H = nk.operator.Heisenberg(hi, g, J=[1.0, J2] if J2 != 0 else 1.0, sign_rule=False)
 
 def make_state(model, n_samples, variables=None, sd=seed):
     if FULL:
@@ -52,11 +56,18 @@ sym = nk.models.RBMSymm(symmetries=g.translation_group(), alpha=alpha, param_dty
                         use_hidden_bias=False, use_visible_bias=False,
                         kernel_init=jax.nn.initializers.normal(0.02 * min(1.0, 64 / N)))
 gs_model = nk.nn.blocks.SymmExpSum(module=sym, symm_group=g.point_group())
-vs0 = make_state(gs_model, max(ns, 2000))
-import optax
-sched = optax.piecewise_constant_schedule(0.01, {int(0.3 * gs_iters): 0.4, int(0.7 * gs_iters): 0.375})
-drv = nk.driver.VMC_SR(H, nk.optimizer.Sgd(learning_rate=sched), diag_shift=1e-3, variational_state=vs0)
-t0 = time.time(); drv.run(n_iter=gs_iters, out=nk.logging.RuntimeLog(), show_progress=False); t_gs = time.time() - t0
+if OURS:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from ours_rbm import load_ours
+    gs_model, gs_params, info = load_ours(OURS, g.positions)
+    print(f"GS: PP-NQS state {OURS} ({info})", flush=True)
+    assert info["tie_err"] < 1e-12 and info["max_logpsi_dev"] < 1e-8, "port does not reproduce the PauliNQS amplitudes"
+    vs0 = make_state(gs_model, max(ns, 2000), variables={"params": gs_params}); t_gs = 0.0
+else:
+    vs0 = make_state(gs_model, max(ns, 2000))
+    import optax
+    sched = optax.piecewise_constant_schedule(0.01, {int(0.3 * gs_iters): 0.4, int(0.7 * gs_iters): 0.375})
+    drv = nk.driver.VMC_SR(H, nk.optimizer.Sgd(learning_rate=sched), diag_shift=1e-3, variational_state=vs0)
+    t0 = time.time(); drv.run(n_iter=gs_iters, out=nk.logging.RuntimeLog(), show_progress=False); t_gs = time.time() - t0
 E0v = vs0.expect(H); E0 = float(np.real(E0v.mean))
 
 # exact reference (only where the Hilbert space fits)

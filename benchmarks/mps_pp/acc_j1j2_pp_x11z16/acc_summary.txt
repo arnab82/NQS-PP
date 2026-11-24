@@ -1,0 +1,11 @@
+correlations, C_iso(r,t), t = 0.05-0.30 (16 sites x 6 times):
+  PP×exact  |C - exact| max 0.0060 median 0.0004
+  PP-NQS    |C - exact| max 0.0134 median 0.0035 | |C - PP×exact| median 0.0033, median σ 0.0051, rms(Δ/σ) 1.02
+
+lowest line (J), rank-2 PSD-Prony, t <= 0.30:
+  (π/2,0)    exact 1.893  PP×exact 1.923  PP-NQS 2.091(0.230)
+  X          exact 1.221  PP×exact 1.208  PP-NQS 1.243(0.037)
+  (π/2,π/2)  exact 1.939  PP×exact 1.950  PP-NQS 1.915(0.174)
+  (π,π/2)    exact 1.159  PP×exact 1.148  PP-NQS 1.147(0.017)
+  M          exact 0.877  PP×exact 0.872  PP-NQS 0.873(0.005)
+  PP-NQS: max |ω - exact| 0.198 J, max |ω - PP×exact| 0.167 J

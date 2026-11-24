@@ -1,0 +1,9 @@
+STARTED 2026-11-18 20:53:41 | square 4x4 | CompositeTruncation{Tuple{CoeffTruncation, WeightTruncation}}((CoeffTruncation(1.0e-6), WeightTruncation(8))) | dt 0.0050, save every 10 steps, t <= 0.30 | 4 threads
+t = 0.000  |W| = 1  norm 1.00000000  RSS 0.4 GB  wall 2 s
+t = 0.050  |W| = 5853  norm 0.99999997  RSS 0.5 GB  wall 5 s
+t = 0.100  |W| = 37011  norm 0.99999959  RSS 0.5 GB  wall 15 s
+t = 0.150  |W| = 159728  norm 0.99999728  RSS 0.5 GB  wall 47 s
+t = 0.200  |W| = 580773  norm 0.99998690  RSS 0.8 GB  wall 131 s
+t = 0.250  |W| = 1679319  norm 0.99994545  RSS 1.3 GB  wall 330 s
+t = 0.300  |W| = 3271090  norm 0.99975330  RSS 1.7 GB  wall 631 s
+COMPLETED 2026-11-18 21:04:13

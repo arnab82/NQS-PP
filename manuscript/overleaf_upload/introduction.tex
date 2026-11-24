@@ -1,12 +1,20 @@
 \documentclass[10pt,twocolumn]{article}
 
 \usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
-\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{microtype}
 \usepackage{xcolor}
-\usepackage{xr-hyper}
 \usepackage{hyperref}
 \usepackage{cleveref}
 \usepackage{orcidlink}
@@ -14,25 +22,61 @@
 \usepackage{physics}
 \usepackage[numbers,sort&compress]{natbib}
 \hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
-\externaldocument{theory_main}
+\graphicspath{{figures/}}
+% float placement: let large figures sit near their text
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+
 \setlength{\parindent}{1.1em}
 \setlength{\parskip}{0.15em}
+\makeatletter
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\Var}{\operatorname{Var}}
 \providecommand{\tov}[1][]{\textcolor{red!70!black}{\small[to verify#1]}}
+\providecommand{\bra}[1]{\langle #1|}
+\providecommand{\ket}[1]{|#1\rangle}
+\providecommand{\braket}[2]{\langle #1|#2\rangle}
+\providecommand{\pr}{\psi_{\rm RBM}}
+\providecommand{\pP}{\psi_{P}}
+\@ifundefined{proposition}{\newtheorem{proposition}{Proposition}}{}
+\@ifundefined{lemma}{\newtheorem{lemma}{Lemma}}{}
+\@ifundefined{proposition*}{%
+  \newenvironment{proposition*}[1][]{\par\medskip\noindent\textbf{Proposition}%
+    \if\relax\detokenize{#1}\relax\else\ (#1)\fi\textbf{.}\ \itshape}{\par\medskip}}{}
+\@ifundefined{proof}{%
+  \newenvironment{proof}{\par\noindent\emph{Proof.}\ }{\hfill$\square$\par\medskip}}{}
+\@ifundefined{crefname}{}{\crefname{proposition}{Proposition}{Propositions}\crefname{lemma}{Lemma}{Lemmas}}
+\makeatother
+
+\newcommand{\tushar}[1]{\textcolor{magenta!75!black}{\textbf{[Tushar: #1]}}}
 \newcommand{\draftnote}[1]{\textcolor{red!70!black}{\textbf{[Draft note: #1]}}}
+
+\newcommand{\src}[1]{\textcolor{gray}{\small(#1)}}
+\newcommand{\done}{\textcolor{green!45!black}{\small[done]}}
+\newcommand{\running}{\textcolor{orange!80!black}{\small[running]}}
+\newcommand{\todo}{\textcolor{red!70!black}{\small[to do]}}
 \newcommand{\IU}{Department of Chemistry, Indiana University, Bloomington, IN 47405, USA}
-\newcommand{\NCSU}{Department of Physics and Astronomy, North Carolina State University, Raleigh, NC 27607, United States}
+\newcommand{\NCSU}{Department of Physics and Astronomy, North Carolina State University, Raleigh, NC 27607, USA}
+\newcommand{\code}[1]{\texttt{\small #1}}
 \title{Pauli Propagation on Neural Quantum States:\\Spin Dynamics, Magnon Bands and Error Control\\from Bipartite to Frustrated Lattices}
 \begin{document}
 \author[1]{Arnab Bachhar\orcidlink{0009-0000-1170-0078}}
 \author[1]{Tushar Kumar Jain\orcidlink{0009-0003-6843-2870}}
-\author[2]{Alexander~F.~Kemper\orcidlink{0000-0002-5426-5181}}
+\author[2]{NCState Folks\orcidlink{0000-0002-5426-5181}}
 \author[1]{Nicholas J. Mayhall\orcidlink{0000-0002-1312-9781}}
-
 \affil[1]{\IU}
 \affil[2]{\NCSU}
 \date{\today}
 \maketitle
 
+%==============================================================================
+% Introduction (from introduction.tex)
+%==============================================================================
 \section{Introduction}
 \label{sec:intro}
 
@@ -60,10 +104,10 @@ Linear spin-wave theory predicts a flat magnon dispersion along the magnetic zon
 However, in near-ideal experimental realisations, the energy at $(\pi,0)$ is 7(1)\,\% lower than at $(\pi/2,\pi/2)$, and 54(15)\,\% of the classically expected magnon intensity is absent at $(\pi,0)$ \cite{Christensen2007,DallaPiazza2015}.  Series expansions \cite{ZhengOitmaaHamer2005}, quantum Monte Carlo (QMC)
 followed by analytic continuation \cite{SandvikSingh2001,Shao2017}, continuous similarity transformations \cite{Powalski2015},
 and tensor-network calculations on cylinders \cite{Verresen2018} all recover aspects of this zone-boundary anomaly.
-However, they describe the additional spectral weight in different languages.
+These approaches do not, however, agree on the nature of the redistributed spectral weight. Magnon-based analyses associate it with multimagnon excitations and magnon--Higgs scattering \cite{ZhengOitmaaHamer2005,SandvikSingh2001,Powalski2015}, whereas other studies interpret the continuum as evidence for pairs of nearly deconfined spinons \cite{DallaPiazza2015,Shao2017}.
 Related questions arise throughout two-dimensional magnetism.
 In the square bilayer, the layer-symmetric and layer-antisymmetric response channels connect the low-energy Goldstone modes of the ordered phase to gapped triplon excitations in the quantum-disordered phase \cite{Lohofer2015}.
-In the dimer phase of the Shastry--Sutherland model, geometric frustration strongly suppresses single-triplon hopping and produces an almost flat excitation band \cite{Kageyama2000}.
+In the dimer phase of the Shastry--Sutherland model, geometric frustration strongly suppresses single-triplon hopping and produces an almost flat excitation band \cite{MiyaharaUeda1999,Kageyama2000}.
 Increasing frustration in the $J_1$--$J_2$ model softens the
 zone-boundary modes until broad continua dominate near $J_2\simeq0.5$ \cite{FerrariBecca2018}.
 These spectra provide a stringent test for numerical methods because the dominant energy scale is easy to identify, whereas the momentum-dependent renormalisation and
@@ -82,8 +126,7 @@ for periodic two-dimensional clusters, which are the natural geometry for resolv
 
 Neural quantum states (NQS) offer a complementary representation of the ground state \cite{CarleoTroyer2017}.  They can encode long-range correlations beyond the usual matrix-product-state area-law structure \cite{DengLiDasSarma2017}, learn complex sign patterns, and incorporate lattice symmetries explicitly.
 Convolutional NQS \cite{Choo2019}, RBM--pair-product states with quantum-number projection \cite{NomuraImada2021}, and deep group-convolutional networks with space-group symmetry
-\cite{Roth2023} have all reached high accuracy for the frustrated $J_1$--$J_2$ model near $J_2=0.5$, and transformer states have been
-optimised on 20$\times$20 $J_1$--$J_2$ and 42$\times$42 triangular clusters \cite{Viteritti2026}.
+\cite{Roth2023} have all reached high accuracy for the frustrated $J_1$--$J_2$ model near $J_2=0.5$, and transformer states have been optimised on 20×20 J1–J2 and 42×42 triangular clusters \cite{Viteritti2026}.
 Their flexibility does not remove the need for validation: stochastic optimisation can settle in a low-energy state with an incorrect symmetry sector, and a small energy error alone need not imply a small wavefunction error.
 We therefore assess each ground state using its energy, energy variance, and total spin before using it for dynamics.
 
@@ -93,7 +136,7 @@ This requires a sampled quantum geometric tensor at every time step.
 Errors in its estimation and inversion feed back into the subsequent evolution, while the variational error accumulates with time.
 Near exact or approximate zeros of the wavefunction, conventional time-dependent VMC can also develop systematic statistical bias or exponential sample complexity \cite{Sinibaldi2023}.
 Prominent two-dimensional demonstrations have consequently focused on comparatively favourable Ising-type models
-\cite{SchmittHeyl2020,MendesSantos2023,Nys2024}, reaching 24$\times$24 spins \cite{MendesSantos2023}.
+\cite{SchmittHeyl2020,MendesSantos2023,Nys2024},reaching 24×24 spins \cite{MendesSantos2023}.
 
 Here we take a different route and evolve the operator rather than the state.
 In the Heisenberg picture, with Pauli operators $\sigma^a=2S^a$ and $H$ written in Pauli form (Section~\ref{sec:theory}),
@@ -102,55 +145,55 @@ In the Heisenberg picture, with Pauli operators $\sigma^a=2S^a$ and $H$ written 
 &=\bra{\psi_0}W(t)\sigma^a_j\ket{\psi_0},\\
 W(t)&=e^{iHt}\sigma^a_c e^{-iHt}.
 \end{align}
-Pauli propagation expands $W(t)$ in Pauli strings, applies the Trotterised Hamiltonian one Pauli rotation at a time, and removes small-coefficient or high-weight strings according to a prescribed truncation rule \cite{shrikhande2026pauli,kemper2026efficient,Rudolph2025,BegusicChan2025}.
+Pauli propagation expands $W(t)$ in Pauli strings, applies the Trotterised Hamiltonian one Pauli rotation at a time, and removes small-coefficient or high-weight strings according to a prescribed truncation rule \cite{shrikhande2026pauli,CAMPSPP,Rudolph2025,BegusicChan2025}.
 The propagation is independent of the ground state, and its cost is governed by the operator light cone rather than by state entanglement.
 It also provides a direct truncation diagnostic, as Pauli rotations preserve the Hilbert--Schmidt norm, so the norm discarded during truncation can be monitored.
 The remaining challenge is contraction.
-At the times of interest, a propagated local spin operator may contain $10^8$--$10^9$ strings, whose expectation values in a correlated state cannot be evaluated one at a time.
+At the times of interest, a propagated local spin operator may contain $10^8$--$10^9$ strings.
+For product or stabilizer states each string has a closed-form expectation value, but in a correlated ground state each string would need its own contraction with the state, for example a full MPS contraction, which is prohibitive for this many strings; estimating the strings separately by Monte Carlo instead lets the statistical error grow with their number.
+
 
 % (5) Why combine the two pictures
 The correlator itself suggests how to close this gap.
 Its time dependence is confined to $W(t)$, whereas all information about the phase and correlations of the ground state remains in $\ket{\psi_0}$.
-We therefore propagate the operator once and contract
-it with a separately optimised NQS.
-The expensive ground-state optimisation is completed only once, and the same stored operator can subsequently be evaluated with different states or independent Monte Carlo samples.
+% We therefore propagate the operator once and compute the expectation value of it (contraction) with a separately optimised NQS.
+We therefore propagate the operator once and contract it with a separately optimised NQS.
+The expensive ground-state optimisation is completed only once, and the stored operator can be reused for any number of independent Monte Carlo samples.
 This division also keeps the approximations conceptually distinct.
 Pauli-string truncation belongs to the dynamics, while variational and sampling errors belong to the state and its contraction.
-In earlier work we used Clifford-augmented matrix-product states for the contraction \cite{kemper2026efficient}; here we replace that final step by a Monte Carlo expectation value over an NQS.
+In recent work, we contracted the propagated operator with Clifford-augmented matrix-product states~\cite{CAMPSPP}; here, we instead evaluate the contraction by Monte Carlo sampling from an NQS.
 
 % (6) Why this is more efficient than a fully NQS treatment (ground state + TDVP)
-For an NQS, the contraction has a particularly simple form.  In the standard variational Monte Carlo estimator, every Pauli string contributes a phase and one amplitude ratio $\psi(\sigma')/\psi(\sigma)$.
-A restricted Boltzmann machine (RBM) obtains this ratio from cached hidden activations in $O(\alpha N|F|)$ operations, where $|F|$ is the number of flipped spins. Strings with the same spin-flip pattern share the ratio,
-and their coefficients are summed before the Monte Carlo average is taken.
-Unlike TDVP, no neural-network parameters are evolved.
-The state is trained and certified once; its translation and point-group symmetries remain exact, and sampling noise does not feed back into later times.
+% For an NQS, the contraction has a particularly simple form.
+% The configurations $\sigma$ are sampled from $|\psi(\sigma)|^2$, and a Pauli string maps $\sigma$ to a single configuration $\sigma'$, flipped wherever the string acts with $X$ or $Y$ and hence its contribution to the Monte Carlo average is a phase times one amplitude ratio $\psi(\sigma')/\psi(\sigma)$, exactly as in the local-energy estimator of variational Monte Carlo.
+% A restricted Boltzmann machine (RBM) obtains this ratio from cached hidden activations in $O(\alpha N|F|)$ operations, where $|F|$ is the number of flipped spins. Strings with the same spin-flip pattern share the ratio,
+% and their coefficients are summed before the Monte Carlo average is taken.
+For an NQS, the contraction naturally takes the form of a standard variational Monte Carlo average.
+An RBM evaluates the required wavefunction-amplitude ratios efficiently using cached hidden activations.
+The estimator and its computational scaling details are given in \cref{sec:th-contract}.
+% Unlike TDVP, no neural-network parameters are evolved.
+% The state is trained and certified once; its translation and point-group symmetries remain exact, and sampling noise does not feed back into later times.
+Unlike TDVP, PP--NQS does not evolve the neural-network parameters.
+Sampling noise therefore does not propagate between time steps, and the spatial symmetries of the trained state remain fixed throughout the calculation.
 A single source site therefore yields all crystal momenta.  For the exact propagated Pauli operator, the corresponding real-space local estimator has variance at most one, independent of the number of strings.
 The trade-off is that the retained Pauli expansion grows with the operator light cone, so the method is naturally restricted to short and intermediate times.
-Benchmarks against TDVP on the same lattices quantify this crossover \tov[: insert the final 8$\times$8 TDVP benchmark].
 
-% (7) Why an NQS and not a QMC or MPS ground state
-The stored operator is not tied to an NQS, and we exploit this flexibility for validation.
-On sign-free lattices, we contract it with a valence-bond QMC ground state, and in the dimer phase of the Shastry--Sutherland model, the exact product state isolates the
-propagation error.
-Neither of them is a general solution, as QMC encounters a sign problem in the frustrated systems of interest, and the
-dimer product is exact only in one phase.
-An MPS avoids the sign problem but makes both stages costly. Preparing an accurate periodic two-dimensional state requires a large bond dimension, and each sampled amplitude ratio involves a sequence of $D\times D$ matrix contractions rather than the cached RBM update.
-Direct contraction additionally requires the Pauli sum to be
-compressed into a matrix-product operator \cite{kemper2026efficient}.
-Final wall-time and per-sample comparisons are reported with the benchmarks \tov[: insert verified DMRG and contraction timings].
-The NQS therefore supplies the combination needed here, i.e.,
-learned signs on frustrated lattices, exact spatial symmetry, and inexpensive amplitude ratios.
+% 
+This separation also permits comparisons across ground-state representations.
+Whenever an exact or independently controlled reference state is available, we can contract the same propagated operator with both the reference and variational states.
+No such reference is available for the large frustrated lattices considered here, where the NQS provides the required combination of a learned sign structure, exact spatial symmetries, and inexpensive amplitude ratios.
+To compare the Monte Carlo contraction across different state representations, we also prepare MPS ground states, draw computational-basis configurations from them by perfect sampling~\cite{FerrisVidal2012}, and evaluate the propagated operator using the same amplitude-ratio estimator as for the NQS.
+This sampled-MPS calculation provides a complementary benchmark of the contraction cost and statistical accuracy; details are given in the appendices.
 
 % (8) This work
-We call the resulting method PP--NQS.
-It combines a reusable Heisenberg-picture operator evolution with a symmetry-resolved, Monte Carlo representation of the ground state, and it keeps separate error estimates for ground-state preparation, Pauli-string truncation, sampling, and spectral extraction.
-We apply one protocol to six settings: the square-lattice Heisenberg model and the square bilayer, for which QMC supplies unbiased references; the TFIM at its critical point, compared with the convolutional NQS of Ref.~\cite{MendesSantos2023}; the Shastry--Sutherland model at three couplings, including a regime with an exact dimer ground state; and the frustrated $J_1$--$J_2$ model at $J_2=0.2$ and $0.5$, where sign-free QMC is not
-available.
-The working hypotheses are that the same controlled short-time protocol can recover the square-lattice zone-boundary anomaly, separate the acoustic and optical bilayer modes, follow the evolution of the Shastry--Sutherland triplon
-spectrum towards N\'eel order, and resolve the softening and redistribution of spectral weight in the $J_1$--$J_2$ model. For the 36-site clusters, we further test whether the extracted low-energy lines agree with exact Lanczos spectra within the combined sampling and spectral-extraction uncertainties.
-{\color{red}These statements are retained as hypotheses until the corresponding production runs and error analyses are complete.}
-Section~\ref{sec:theory} introduces the method, where the subsequent sections present its validation and applications; and the appendices give the derivations, error analysis, and comparisons with DMRG and TDVP.
+Throughout this work, we refer to the combination of Pauli propagation with Monte Carlo contraction over an NQS ground state as PP--NQS.
+We apply a common PP--NQS protocol to five model families spanning eight parameter settings: the square-lattice Heisenberg model and square bilayer, for which published QMC results provide controlled references; the TFIM at its critical point, compared with the convolutional NQS results of Ref.~\cite{MendesSantos2023}; the Shastry--Sutherland model at three couplings, including one with an exact dimer ground state; and the frustrated $J_1$--$J_2$ model at $J_2/J_1=0.2$ and $0.5$, where sign-free QMC is unavailable.
 
-\bibliographystyle{achemso}
-\bibliography{theory-appendix}
+Across these systems, we examine the square-lattice zone-boundary anomaly, the acoustic and optical modes of the bilayer, the evolution of the Shastry--Sutherland triplon spectrum toward N\'eel order, and the frustration-induced softening and redistribution of spectral weight in the $J_1$--$J_2$ model.
+On the square lattice the method resolves the zone-boundary dip between $(\pi,0)$ and $(\pi/2,\pi/2)$ on $8\times8$ and $10\times10$ clusters, with the $8\times8$ ratio $\omega(\pi,0)/\omega(\pi/2,\pi/2)=0.934$ matching QMC on the same cluster (0.932~\cite{SandvikSingh2001}); the bilayer bands follow QMC~\cite{Lohofer2015} to within about $0.1\,J$ on average, and the TFIM gap on $24\times24$ agrees with the convolutional NQS to 2\,\%.
+For the $J_1$--$J_2$ model at $J_2/J_1=0.5$ on the $6\times6$ lattice, the extracted low-energy lines agree with the exact Lanczos peaks~\cite{FerrariBecca2018} within the uncertainties from sampling and spectral extraction (largest difference $0.11\,J$, at X), and in the dimer phase of the Shastry--Sutherland model the exact dimer state gives the nearly flat triplon band at 0.61--0.63\,$J$.
+Section~\ref{sec:theory} introduces the method, the subsequent sections present its validation and applications, and the appendices provide the derivations, error analysis, and comparison with the sampled-MPS contraction and TDVP-based NQS dynamics.
+\nocite{apsrev42Control}
+\bibliographystyle{apsrev4-2}
+\bibliography{theory_refs}
 \end{document}

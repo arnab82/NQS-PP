@@ -9,12 +9,11 @@
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{xr-hyper}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage{hyperref}
 \usepackage{cleveref}
 \hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
 \graphicspath{{figures/}}
-\externaldocument{theory_main}
-\externaldocument{results_appendix}
 \newcommand{\code}[1]{\texttt{\small #1}}
 % ---- shared macros (identical in theory_main, theory_appendix, results_discussion) ----
 \makeatletter
@@ -35,6 +34,8 @@
   \newenvironment{proof}{\par\noindent\emph{Proof.}\ }{\hfill$\square$\par\medskip}}{}
 \@ifundefined{crefname}{}{\crefname{proposition}{Proposition}{Propositions}\crefname{lemma}{Lemma}{Lemmas}}
 \makeatother
+\externaldocument{theory_main}
+\externaldocument{results_appendix}
 
 \title{PP-NQS: Secs.~4--5, results and discussion (draft)}
 \author{}
@@ -287,6 +288,7 @@ and the 8$\times$8 $J_1$--$J_2$ states are limited by their sampler. The next st
 pair-product networks, samplers that move between basins, a convergence test in $\delta t$, and split propagation to longer windows, which
 together would extend the method from quasiparticle lines toward continua and more strongly frustrated two-dimensional magnets.
 
-\bibliographystyle{unsrt}
+\nocite{apsrev42Control}
+\bibliographystyle{apsrev4-2}
 \bibliography{theory_refs}
 \end{document}

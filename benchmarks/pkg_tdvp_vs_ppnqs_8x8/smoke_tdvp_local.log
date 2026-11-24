@@ -1,0 +1,5 @@
+GS: PP-NQS state /Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/pkg_tdvp_vs_ppnqs_8x8/state/ours_8x8.txt ({'N': 64, 'M': 512, 'L': 8, 'n_filters': 8, 'tie_err': 0.0, 'max_logpsi_dev': 1.139086659085919e-13})
+GS: E/N = -2.689642 (exact nan), fidelity nan, 0.0 s
+driver: tdvp, RK4 dt = 0.005, diag shift 0.0001, 4736 parameters, 256 samples
+t = 0.000  E/N -2.57447  fidelity vs exact nan  wall 7.5 s
+RESULT,tdvp,8,0.0,8,1,0.005,0.005,256,0.0001,4736,-2.689642,nan,0.0,545.0,545.0218

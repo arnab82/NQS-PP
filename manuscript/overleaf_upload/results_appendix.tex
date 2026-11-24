@@ -114,15 +114,16 @@ and X), which are reported as sampling- or window-limited. The line is therefore
 \caption{Window sensitivity and the norm rule. (a) Retained Hilbert--Schmidt norm $\sum_S|c_S(t)|^2$ of every stored operator
 (\cref{eq:norm}), $x$ channel; dashed: the 98\,\% acceptance threshold. (b) Square Heisenberg 8$\times$8, PP-NQS: lowest line at X,
 $(\pi/2,\pi/2)$ and $(\pi,3\pi/4)$ against the fit window $t_{\max}$, for PSD-Prony rank 2 (filled, bootstrap errors over tasks),
-rank 3 (open, dotted) and the symmetric matrix pencil (open, dashed). (c) Change of the rank-2 line between successive windows,
-$\omega(t_{\max})-\omega(t_{\max}-0.05)$, for every resolved momentum of the same cluster (12); box: quartiles, whiskers: 5--95\,\%,
-points: momenta.}
+rank 3 (open, dotted) and the symmetric matrix pencil (open, dashed). (c) The window alone: exact time evolution of the exact
+4$\times$4 ground state at $J_2=0$, 0.2 and 0.5 (no truncation, no sampling); change of the rank-2 line between successive windows,
+$\omega(t_{\max})-\omega(t_{\max}-0.05)$, for every momentum of the irreducible wedge (15); box: quartiles, whiskers: full range,
+markers: momenta.}
 \label{fig:app-window}
 \end{figure*}
 Applying the retained-norm criterion of \cref{sec:extract}, every operator keeps more than 99.6\,\% of its norm at $t=0.25$ and more
 than 98\,\% at $t=0.30$; the lowest value is 98.27\,\% for the bilayer (\cref{fig:app-window}a). We therefore use $t\le0.30$ as the
 longest common production window. Longer records are used only as sensitivity tests unless their retained norm has been verified.
-\emph{Window scan, square 8$\times$8} (\cref{fig:app-window}b,c). The PP-NQS signals of this cluster exist to $t=0.40$, so the
+\emph{Window scan, square 8$\times$8} (\cref{fig:app-window}b). The PP-NQS signals of this cluster exist to $t=0.40$, so the
 three checks can be made at four windows. (i) \emph{Window sensitivity}: between successive windows the rank-2 line changes by a median of
 $+0.025$ ($0.25\to0.30$), $+0.005$ ($0.30\to0.35$) and $-0.014\,J$ ($0.35\to0.40$) over the 12 resolved momenta, with median
 magnitudes 0.029, 0.014 and 0.014\,$J$; after the first step no momentum moves by more than 0.06\,$J$. X goes 2.394, 2.414, 2.417,
@@ -135,6 +136,16 @@ record that motivates the longest verified window. The norm of the 8$\times$8 op
 (\cref{fig:app-window}a). The $t=0.35$ and 0.40 points are shown only as window-sensitivity tests. Over the other systems, where the data stop at $t=0.30$, the line moves by
 a median of 0.02--0.15\,$J$ from $t\le0.25$ to $t\le0.30$, mostly downward and within the bootstrap errors; the largest spreads are the
 8$\times$8 Shastry--Sutherland model at $J'/J=0.80$ and $J_1$--$J_2$ at $J_2=0.2$, where several momenta carry two lines.
+
+\emph{The window alone, 4$\times$4} (\cref{fig:app-window}c). On 8$\times$8 the change between windows mixes the window with the
+sampling noise and the truncation of $W(t)$. On 4$\times$4 the exact ground state can be evolved exactly to $t=0.40$, without
+truncation or sampling, which isolates the window. Between successive windows the rank-2 line then moves by a median of
+0.0003\,$J$ and by at most 0.006\,$J$ over the 15 momenta of $J_2=0$, 0.2 and 0.5. The largest move is at $(0,\pi/2)$ for $J_2=0.5$,
+where the lowest line carries only 31\,\% of $S(\mathbf k)$. The small downward drift is the rank-2 line approaching the exact line
+from above: its median distance to the exact Lanczos line falls from 0.0074\,$J$ at $t\le0.20$ to 0.0061\,$J$ at $t\le0.40$, while
+the rank-1 frequency falls from 0.090 to 0.041\,$J$. The changes of 0.01--0.03\,$J$ on 8$\times$8 are therefore not a property of the
+window as such; they come from the sampling and truncation of the data and from the denser spectrum of the larger cluster, where
+more lines lie within $\pi/t_{\max}$ of the lowest one.
 
 
 %==============================================================================
@@ -1005,6 +1016,7 @@ scaled; dashed: the measured cost per string group at $t=0.30$,
 Compressing the Pauli sum into an MPO instead requires clipping the operator before contraction ($\varepsilon_{\rm clip}=10^{-3}$ in
 CAMPS-PP \cite{CAMPSPP}), whereas the sampled estimator keeps every string.
 
+\nocite{apsrev42Control}
 \bibliographystyle{apsrev4-2}
 \bibliography{theory_refs}
 \end{document}

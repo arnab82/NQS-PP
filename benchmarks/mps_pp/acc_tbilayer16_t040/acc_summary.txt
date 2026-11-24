@@ -1,0 +1,9 @@
+tbilayer16: PP-NQS 7 xx / 7 zz tasks; |C - exact| median 0.0101
+lowest line (J), rank-2 spectral fit, t <= 0.30:
+  (0,0,π)      S 0.283  exact 2.771  PPxexact 1.813  PP-NQS 1.955(0.099)
+  X, k_z=0     S 0.551  exact 3.224  PPxexact 3.183  PP-NQS 3.193(0.020)
+  X, k_z=π     S 0.806  exact 3.218  PPxexact 3.093  PP-NQS 3.076(0.008)
+  M, k_z=0     S 1.397  exact 2.588  PPxexact 2.579  PP-NQS 2.575(0.006)
+  M, k_z=π     S 6.181  exact 0.701  PPxexact 0.852  PP-NQS 0.838(0.006)
+  (π/2,π/2,0)  S 0.551  exact 3.232  PPxexact 3.190  PP-NQS 3.200(0.012)
+  (π/2,π/2,π)  S 0.806  exact 3.228  PPxexact 3.103  PP-NQS 3.103(0.005)

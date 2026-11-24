@@ -147,13 +147,15 @@ For the $J_1$--$J_2$ model at $J_2/J_1=0.2$, we retain the Marshall factor as a 
 Translating $\sigma$ then only permutes the hidden
 units, so $\pr(T\sigma)=\pr(\sigma)$ for every choice of parameters (\cref{prop:transl}).
 The approximate ground state therefore has the exact translation symmetry of the true one, whatever its energy error.
-For the dynamics this means that $C_{cj}$ depends only on $\mathbf r_j-\mathbf r_c$, so one source site and one operator $W(t)$ give $C(\mathbf k,t)$ at every momentum of the cluster (\cref{sec:th-contract}).
+For the dynamics this means that $C_{cj}$ depends only on $\mathbf r_j-\mathbf r_c$.
+We therefore propagate a single operator $W(t)$ from one source site $c$ and evaluate it against $\sigma^a_j$ at every site $j$ of the lattice; for a point-group-projected state only one site per point-group orbit around $c$ is evaluated and the others take its value (\cref{sec:pg}).
+The resulting $C_{cj}(t)$ covers all separations $\mathbf r_j-\mathbf r_c$, and its Fourier sum gives $C(\mathbf k,t)$ at every momentum of the lattice (\cref{sec:th-contract}).
 
 A useful point of comparison is the matrix-product state (MPS), a widely used and systematically improvable variational ansatz.
 On a two-dimensional torus, however, mapping the lattice onto a one-dimensional MPS path makes one of the lattice translations a non-local permutation of the tensors.
 Two-dimensional translation symmetry is therefore not naturally enforced at the tensor level, and a finite-bond-dimension, DMRG state generally preserves it only approximately unless an additional symmetry projection is performed.
 Moreover, the bond dimension required at fixed accuracy grows rapidly with the cylinder width~\cite{StoudenmireWhite2012}; the \(8\times8\) reference state of Ref.~\cite{CAMPSPP}, for example, used \(D=2000\).(see MPS vs NQS ground state preparation comparison in Appendix ....)
-The symmetry-projected RBM used here provides a complementary representation as its cluster-spanning filters can support volume-law entanglement~\cite{DengLiDasSarma2017}, while parameter sharing under lattice translations keeps the number of independent parameters linear in \(N\).
+The symmetry-projected RBM used here is complementary: each filter $f_\ell$ couples a hidden unit to every site of the lattice, so the RBM can support volume-law entanglement~\cite{DengLiDasSarma2017}, while sharing $f_\ell$ under translations keeps the number of independent couplings at $\alpha N$, linear in $N$ (512 for $\alpha=8$ on $8\times8$).
 
 \subsubsection{Point-group projection}
 Translation-tied filters place the RBM in a chosen crystal-momentum sector but do not determine its transformation under rotations and reflections.
@@ -324,8 +326,8 @@ Previous applications have used product and stabilizer states, tensor networks, 
 Product states apply only in special limits, such as the exact dimer phase of the Shastry--Sutherland model.
 For sign-free bipartite magnets, valence-bond QMC provides numerically exact reference data~\cite{Sandvik2005}, but exchange or geometric frustration introduces a sign problem~\cite{TroyerWiese2005}.
 Moreover, conventional QMC naturally produces imaginary-time correlations, whose continuation to real frequency is ill-conditioned~\cite{JarrellGubernatis1996,Shao2017}.
-An MPS can also close the contraction, although in two dimensions both the required bond dimension and the cost of contracting a large Pauli sum become substantial.
-In this work, we contract the same stored $(W(t)$) with NQS, MPS, and valence-bond QMC states where available (see Appendix..).
+An MPS can also close the contraction, but in two dimensions both stages become costly: a periodic lattice requires a large bond dimension, each sampled amplitude ratio requires a sequence of $D\times D$ matrix--vector products along the one-dimensional ordering instead of a cached RBM update (\cref{sec:mps-sampled}), and contracting $W(t)$ directly requires compressing the Pauli sum into a matrix-product operator~\cite{CAMPSPP}.
+In this work, we contract the same stored $W(t)$ with NQS and MPS states, with valence-bond projector-QMC samples of the ground state, and with the exact dimer product where available (\cref{sec:ref,sec:compare}); the QMC samples isolate the error of the variational state, the dimer product that of the propagation.
 Their accuracy, computational cost, and additional contraction approximations are compared in \cref{sec:compare}.
 
 An RBM represents the two-dimensional lattice without introducing a one-dimensional path or site ordering.
@@ -418,8 +420,9 @@ Statistical uncertainties are obtained by bootstrapping the independent contract
 A momentum is reported as unresolved if the pole is not stable under the rank, window, and extraction-method checks.
 The detailed selection criteria, finite-size interpretation, and window-convergence tests are given in \cref{sec:band-assignment}.
 
-\bibliographystyle{achemso}
-\bibliography{theory-appendix}
+\nocite{apsrev42Control}
+\bibliographystyle{apsrev4-2}
+\bibliography{theory_refs}
 %==============================================================================
 % Appendices 
 %==============================================================================
@@ -494,7 +497,7 @@ With $\rho_h=1/(1+e^{-2\theta_h})$,
 \end{equation}
 where $e^{\pm d_h}=\prod_{q\in F}e^{\mp2W_{hq}\sigma_q}$ is assembled from tables of $e^{\pm2W_{hq}}$ that are built once per parameter update.
 A ratio then requires only a few complex multiply--add operations per hidden unit.
-To avoid overflow, the products over $h$ are accumulated in blocks of 64 hidden units with one logarithm per block.
+To avoid overflow, the products over $h$ are accumulated in blocks of 64 hidden units, with one logarithm per block: a fixed block size independent of $M$, the last block holding the remaining $M \bmod 64$ units, so a ratio takes $\lceil M/64\rceil$ logarithms.
 The resulting ratios agree with the direct log-cosh evaluation to $10^{-13}$.
 
 \subsection{Translation symmetry by weight sharing}
@@ -837,6 +840,7 @@ We quote only an independent check on fresh samples, with $10^5$ samples and the
 This check records the energy per site relative to a named reference, $\operatorname{var}(E)/N$, which vanishes for an eigenstate, and $\langle S^2\rangle$, which vanishes for a singlet.
 It also records robust energy estimates, namely a clipped mean and a median of means, which distinguish a poor state from a heavy-tailed estimator.
 A state is retained for the dynamics only if these quantities satisfy the prescribed tolerances.
+We also quote the V-score $V=N\operatorname{var}(E)/E^2$~\cite{Wu2024VarBench}, a form of the variance that is independent of the energy unit and of the system size; the Hamiltonians are traceless, so no energy offset is needed.
 The dynamical data provide further checks, namely $C(\Gamma,t)=0$ for a singlet (\cref{sec:variance}), $C^{xx}=C^{zz}$, and the first-moment sum rule.
 Together, these checks ensure that the state is close to an eigenstate and sufficiently pure in the singlet sector.
 
@@ -858,7 +862,13 @@ The first $m$ bonds act on $V_0$ to give $V_R$, and the last $m$ give $V_L$.
 Acting on a covering, $P_b$ returns a factor 1 if $(i,k)$ is already a valence bond, and otherwise rewires $(i,l)(n,k)\to(i,k)(n,l)$ with a factor $\tfrac12$.
 With all bonds oriented from A to B, every amplitude and overlap is positive (Marshall sign rule).
 The weight of a configuration is $\prod J_b\prod(\text{factors})\,\braket{V_L}{V_R}$, with $\braket{V_L}{V_R}=2^{N_{\rm loops}-N/2}$, where $N_{\rm loops}$ is the number of loops in the transition graph, and there is no sign problem.
-Updates replace one bond, proposed with probability proportional to $J_b$, and are accepted by the Metropolis rule on $\prod(\text{factors})\,2^{N_{\rm loops}}$.
+Configurations are sampled with the loop updates of Ref.~\cite{SandvikEvertz2010}.
+The projection power is $m=20N$ on each side; on 4$\times$4 the results do not change for $m=10N$--$40N$.
+Each task runs 2000 equilibration sweeps and then takes one sample per sweep; its error is estimated from ten bins.
+The projector gives no amplitude $\psi_0(\sigma)$: the ground state is represented only through the sampled pairs $(V_L,V_R)$, and only expectation values are accessible.
+The amplitude-ratio estimator of \cref{eq:K} therefore does not apply, and each Pauli string is instead evaluated between $V_L$ and $V_R$ (\cref{sec:ppqmc}).
+For the same reason the VB-QMC state cannot be evolved in time or compared with another state through their overlap.
+It serves as a numerically exact reference ground state for the sign-free models, not as an alternative variational state.
 
 \subsubsection{Pauli strings in a valence-bond basis}
 For a Pauli string $P=\bigotimes_u\sigma^{\mu_u}_u$,
@@ -935,6 +945,10 @@ Each rotation $e^{i\phi Q}\,\cdot\,e^{-i\phi Q}$ is applied with PauliOperators.
 The symmetric product is time reversible, so by the Baker--Campbell--Hausdorff expansion its local error contains no $\delta t^2$ term and starts at $O(\delta t^3)$, through nested commutators of the terms.
 Over $t/\delta t$ steps the global error is therefore $O(t\,\delta t^2)$.
 We use $\delta t=0.05$ ($\delta t\,J=0.2$).
+On 4$\times$4, where the Trotter product can be evaluated without truncation, this step changes the correlators by a root mean square of 0.002--0.003 over the sites relative to $\delta t=0.005$, and the lowest lines by a median of 0.004\,$J$ (at most 0.02\,$J$) relative to the exact evolution (\cref{sec:compare}).
+A smaller step is not more accurate at a fixed coefficient cutoff.
+Each rotation then produces smaller new coefficients, more of them fall below $\varepsilon$, and on 4$\times$4 at $\varepsilon=10^{-6}$ and $w=8$ the error of the truncated propagation at $t=0.30$ grows from 0.014 at $\delta t=0.05$ to 0.033 at $\delta t=0.005$.
+The cutoff must therefore be reduced together with the step.
 
 The terms are applied in an order sorted by Pauli string, so the $XX$, $YY$ and $ZZ$ rotations of one bond are not applied consecutively.
 Consequently, a Trotter step is not $SU(2)$ invariant, although each bond factor $e^{i\phi(XX+YY+ZZ)}$ alone would be.
@@ -1382,25 +1396,83 @@ The first evolves the state with time-dependent VMC, and the second replaces the
 
 \subsection{TDVP-NQS against PP-NQS on 4$\times$4}
 In \cref{sec:th-why} we noted that the errors of time-dependent VMC can accumulate during the evolution, whereas PP-NQS keeps the state fixed.
-We test this on 4$\times$4 clusters, where the exact dynamics is available.
-TDVP-NQS starts from a point-group-projected complex RBM ground state with $\alpha=4$, and PP-NQS contracts $W(t)$ with the $C_{4v}$-projected complex RBM with $\alpha=8$.
-For TDVP-NQS, the locally excited state $Z_c\ket{\psi_0}$ is written exactly into the network through a visible bias $i\pi/2$ at the source.
-A non-symmetric RBM is added to represent the evolving state, which breaks translation symmetry, and all parameters follow the TDVP equations~\cite{SchmittHeyl2020,MendesSantos2023}.
-These are integrated with a fourth-order Runge--Kutta scheme at $\delta t=0.005$ and a regularized quantum geometric tensor, as implemented in NetKet.
-The correlator $C^{zz}_j(t)=e^{iE_0t}\bra{Z_j\psi_0}e^{-iHt}\ket{Z_c\psi_0}$ is evaluated at the output times of PP-NQS.
-We compare two TDVP runs, one with exact sums over all configurations, which has no sampling noise, and one with 2000 samples.
-PP-NQS also uses 2000 samples, with $w=8$ at $J_2/J_1=0$ and $w=10$ at $J_2/J_1=0.5$.
-Contracting the same $W(t)$ with the exact ground state isolates its truncation error.
+We test this on 4$\times$4 clusters at $J_2/J_1=0$ and 0.5, where the exact dynamics is available, with the two methods on equal footing.
+Both start from the same ground state, a $C_{4v}$-projected complex RBM with $\alpha=4$ trained once with NetKet and stored (fidelity with the exact ground state 0.99999 and 0.9966).
+Both use the same time step, $\delta t=0.005$, and the same number of samples, four independent runs of 2000 samples per time, and the errors are obtained by resampling the four runs.
+Both are also evaluated with exact sums over all configurations, which removes the sampling error.
+The reference is the exact evolution $e^{-iHt}$ of the exact ground state.
 
-We compare the rms error of $C^{zz}_j(t)$ over the sites.
-With exact sums, the TDVP error reaches about 0.03 at $t=0.3$ for both couplings, growing steadily at $J_2/J_1=0.5$ and with oscillations at $J_2/J_1=0$.
-This error is systematic, so additional samples do not remove it.
-Over the same window, the fidelity of the TDVP state with the exact evolved state decreases by 2\,\% at $J_2/J_1=0$ and by 14\,\% at $J_2/J_1=0.5$, so the frustrated case is considerably harder for the network to follow.
-The truncation error of $W(t)$ remains below 0.014 for $w=8$ and 0.003 for $w=10$.
-With 2000 samples, the PP-NQS error lies at its own $1\sigma$ sampling noise of about 0.02, which decreases as $1/\sqrt{N_s}$.
-At $J_2/J_1=0$ and this sample size, it is comparable to the TDVP error.
-The two methods therefore differ mainly in the nature of their errors.
-PP-NQS has a statistical error that decreases with more samples and a truncation error that is measured separately, whereas the TDVP error is systematic and grows with time in this test.
+TDVP-NQS follows the standard time-dependent VMC route~\cite{SchmittHeyl2020,MendesSantos2023}.
+NetKet~\cite{NetKet3} is used only for this baseline: it trains the ground state and integrates the evolution.
+PP-NQS uses our own code (PauliNQS.jl); here it is evaluated on the NetKet ground state.
+One evolution, $\ket{\psi(t)}=e^{-iHt}Z_c\ket{\psi_0}$, gives every correlator, $C^{zz}_j(t)=e^{iE_0t}\braket{Z_j\psi_0|\psi(t)}$.
+The evolving network is
+\begin{equation}
+\log\psi_\theta(\sigma)=\log\psi_0(\sigma)+\sum_i a_i\sigma_i+\log\psi_{\rm RBM}(\sigma).
+\label{eq:tdvp-ansatz}
+\end{equation}
+Here $\psi_0$ is the stored symmetric ground state.
+The visible biases start at $a_i=i\tfrac{\pi}{2}\delta_{ic}$, so that $e^{a_c\sigma_c}=i\sigma_c$ and the evolution starts exactly from $iZ_c\ket{\psi_0}$.
+The additional RBM $\psi_{\rm RBM}$ has no symmetry ($\alpha_x=1$, small random initial weights) and supplies the freedom that the translation-broken state needs.
+All parameters $\theta$ evolve.
+Projecting the Schr\"odinger equation on the tangent space of \cref{eq:tdvp-ansatz} gives the TDVP equations
+\begin{equation}
+\sum_q S_{pq}\,\dot\theta_q=-iF_p,\quad
+S_{pq}=\langle O_p^*O_q\rangle-\langle O_p^*\rangle\langle O_q\rangle,\quad
+F_p=\langle O_p^*E_{\rm loc}\rangle-\langle O_p^*\rangle\langle E_{\rm loc}\rangle.
+\label{eq:tdvp}
+\end{equation}
+Here $O_p(\sigma)=\partial_{\theta_p}\log\psi_\theta(\sigma)$, $E_{\rm loc}(\sigma)=\braket{\sigma|H|\psi_\theta}/\psi_\theta(\sigma)$, and the averages are over $|\psi_\theta|^2$, either Monte Carlo samples or exact sums.
+\Cref{eq:tdvp} is integrated by fixed-step fourth-order Runge--Kutta (RK4), which needs four solutions per step.
+The quantum geometric tensor $S$ is ill-conditioned, so each solution is regularised, and this is the only place where the two drivers differ.
+Both drivers are NetKet's own; neither regularisation is ours.
+\begin{itemize}
+\item The standard driver (\texttt{TDVP}) adds a diagonal shift, $S\to S+10^{-4}\,\mathbb 1$, and solves the system by a pseudo-inverse with a smooth cutoff of the small singular values.
+\item The second driver (\texttt{TDVPSchmitt}) is NetKet's implementation of the method of Schmitt and Heyl~\cite{SchmittHeyl2020}. It diagonalises $S$ and estimates from the samples the signal-to-noise ratio of each component of $F$ in that eigenbasis. Components with a ratio below 1 are suppressed, in addition to the singular-value cutoff.
+\end{itemize}
+NetKet does not evolve the global phase and norm, which \cref{eq:tdvp} leaves undetermined.
+We track them with a constant $c$, $\psi=e^{c}\psi_\theta$, integrating $\dot c=-i\langle E_{\rm loc}\rangle-\sum_p\dot\theta_p\langle O_p\rangle$ alongside each step.
+The correlator is $C^{zz}_j(t)=e^{iE_0t}e^{i\,{\rm Im}\,c(t)}\,\braket{Z_j\psi_0|\psi_\theta}/(\|\psi_0\|\,\|\psi_\theta\|)$, normalised so that $C^{zz}_c(0)=1$.
+On samples of $|\psi_\theta|^2$, the overlap is estimated as $\mathbb E[\sigma_j e^{d}]/\mathbb E[|e^{d}|^2]^{1/2}$ with $d=\overline{\log\psi_0-\log\psi_\theta}$; on 4$\times$4 it is also evaluated exactly.
+For PP-NQS, $W(t)$ is the second-order Trotter product of \cref{sec:pp} at the same step, here evaluated without truncation on the full $2^{16}$-dimensional space, so that only the state and the sampling enter.
+
+The time step is set by TDVP (\cref{fig:tdvp-dt}).
+With exact sums and fixed-step Runge--Kutta integration, the TDVP state keeps 98\,\% of its fidelity with the exact evolved state at $t=0.30$ for both $\delta t=0.005$ and $0.0025$, so $\delta t=0.005$ is converged.
+At $\delta t=0.01$, 0.02, 0.025 and 0.05 it keeps 97, 83, 52 and 15\,\%.
+The loss occurs in the first step, together with a jump of the energy, which the exact evolution conserves, by $4\times10^{-3}$ to 15\,\%.
+TDVP therefore needs about ten times as many steps as the Trotter step of PP-NQS, $\delta t=0.05$, each with four solutions of the geometric-tensor equations; whether an adaptive integrator relaxes this was not tested.
+For PP-NQS the step enters only through the Trotter error: at $\delta t=0.05$ the correlators differ from those at $\delta t=0.005$ by a root mean square of 0.002--0.003 over the sites, against a sampling error of 0.010 with 8000 samples.
+
+\Cref{fig:tdvp-vs-ppnqs} compares the two methods.
+The PP-NQS error of $C^{zz}_j(t)$ stays at its sampling level, about 0.010, at all times and at both couplings; with exact sums it is below $3\times10^{-3}$, the error of the ground state.
+The TDVP error grows with time, to 0.02--0.04 at $J_2/J_1=0$ and 0.055 at $J_2/J_1=0.5$ at $t=0.40$, and it does not decrease with exact sums.
+It is systematic, as the decreasing fidelity of the TDVP state shows: about 3\,\% at $J_2/J_1=0$ and 18\,\% at $J_2/J_1=0.5$ are lost by $t=0.40$.
+In one of the four sampled runs at $J_2/J_1=0.5$, both drivers diverged between $t=0.10$ and 0.15, with energy drifts of 23 and 31\,\%.
+For the lowest lines (rank 2, $t\le0.40$), compared with the same fit to the exact signal, the median deviation is 0.010\,$J$ for PP-NQS and 0.029\,$J$ for TDVP at $J_2/J_1=0$, and 0.034\,$J$ against 0.11 and 0.08\,$J$ (standard and regularized TDVP) at $J_2/J_1=0.5$.
+At equal state, time step and samples, PP-NQS is therefore about three times more accurate on these clusters.
+Its error is statistical and decreases as $1/\sqrt{N_s}$, whereas the TDVP error is systematic and grows with time.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/appendix/fig_tdvp_dt_4x4.pdf}
+\caption{Time-step sensitivity of TDVP-NQS on 4$\times$4 at $J_2/J_1=0$: exact sums, one stored ground state (fidelity 0.99999),
+fixed-step fourth-order Runge--Kutta. (a) Infidelity of the TDVP state with the exact evolved state; (b) relative change of its energy,
+which the exact evolution conserves; (c) infidelity at $t=0.30$ against $\delta t$ (top axis: steps to $t=0.30$); dotted: the
+Trotter step of PP-NQS.}
+\label{fig:tdvp-dt}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/appendix/fig_tdvp_vs_ppnqs.pdf}
+\caption{TDVP-NQS against PP-NQS on 4$\times$4 from the same ground state (a $C_{4v}$-projected complex RBM with $\alpha=4$), the same time step
+$\delta t=0.005$ and the same samples (four runs of 2000 per time; bars: bootstrap over the runs). (a, b) Root-mean-square error of
+$C^{zz}_j(t)$ against the exact evolution of the exact ground state at $J_2/J_1=0$ and 0.5: sampled (filled), exact sums (open, dotted),
+and PP-NQS with exact sums at the production Trotter step $\delta t=0.05$ (open squares). (c) Infidelity of the TDVP state. (d, e) Lowest
+line (rank-2 PSD-Prony, $t\le0.40$): exact Lanczos line (open diamonds), the same fit applied to the exact signal (bars), and the two
+methods with four runs of 2000 samples.}
+\label{fig:tdvp-vs-ppnqs}
+\end{figure*}
 
 \subsection{MPS ground states and MPS contraction}
 \subsubsection{Ground-state preparation}
@@ -1418,14 +1490,47 @@ The MPS was therefore truncated to $D\le1200$, and strings with coefficients bel
 In PP-NQS, by contrast, all strings of $W(t)$ enter the contraction, for example all $1.95\times10^8$ strings of the 8$\times$8 operator with $\varepsilon=10^{-6}$ and $w=8$.
 
 \subsubsection{Contraction with sampled MPS configurations}
-In the second route, configurations are sampled from the MPS~\cite{FerrisVidal2012}, and the estimator of \cref{eq:K} is evaluated with MPS amplitude ratios.
-This avoids the matrix-product operator but not the ratios.
-The ratio $\psi(\sigma\oplus F)/\psi(\sigma)$ requires contracting the chain again between the first and the last flipped site along the MPS path, at a cost of $O(D^2)$ per site of that stretch.
-Sites that are neighbours on an $L\times L$ lattice can be up to $2L$ apart along the path, and the flip sets of $W(t)$ fill a two-dimensional light cone.
-The stretch therefore grows with the width of the cluster whenever $F$ spans more than one row.
-We compare this route with the RBM on 4$\times$4, using the same $W(t)$.
-Even there, where an MPS with $D=256$ is exact, each sample costs 3.5--6 times as much as with the RBM ($\alpha=8$), because every flip group requires the chain to be contracted again.
-This ratio grows as $D^2/\alpha$ with the bond dimension that a larger torus requires.
+\label{sec:mps-sampled}
+In the second route, configurations are drawn from the MPS and the estimator of \cref{eq:K} is evaluated with MPS amplitude ratios.
+This avoids the matrix-product operator, but each sample costs far more than with an NQS.
+The difference lies in the cost of one amplitude ratio, which we derive step by step.
+
+\emph{Amplitudes and environments.} With the $N$ sites ordered along a one-dimensional path (row by row, every other row reversed), the MPS amplitude is a product of $N$ matrices,
+\begin{equation}
+\psi(\sigma)=A^{[1]\sigma_1}A^{[2]\sigma_2}\cdots A^{[N]\sigma_N},\qquad A^{[k]\sigma_k}\in\mathbb C^{D_{k-1}\times D_k},\quad D_k\le D .
+\label{eq:mps}
+\end{equation}
+For a fixed configuration, the left environments $L_k=L_{k-1}A^{[k]\sigma_k}$ ($L_0=1$) and the right environments $R_k=A^{[k]\sigma_k}R_{k+1}$ ($R_{N+1}=1$) are vectors of length at most $D$.
+Building all of them costs $O(ND^2)$, and $\psi(\sigma)=L_kR_{k+1}$ for every $k$.
+
+\emph{Sampling.} In right-canonical form, $\sum_sA^{[k]s}A^{[k]s\,\dagger}=\mathbb 1$, the sum of $|\psi(\sigma)|^2$ over the spins to the right of site $k$ reduces to $\|L_k\|^2$.
+Drawing $\sigma_k$ site by site from $p(\sigma_k\,|\,\sigma_1\ldots\sigma_{k-1})=\|L_{k-1}A^{[k]\sigma_k}\|^2/\|L_{k-1}\|^2$ therefore gives exact and independent samples of $|\psi|^2$~\cite{FerrisVidal2012}, at a cost of $O(ND^2)$ per sample.
+Sampling is a small part of the cost for both routes; the cost lies in the contraction, which needs one amplitude ratio per flip group of $W(t)$ and per sample.
+
+\emph{One amplitude ratio.} For a flip set $F$ whose first and last sites along the path are $a$ and $b$,
+\begin{equation}
+\frac{\psi(\sigma\oplus F)}{\psi(\sigma)}=\frac{1}{\psi(\sigma)}\,L_{a-1}\Big[\prod_{k=a}^{b}A^{[k](\sigma\oplus F)_k}\Big]R_{b+1},
+\label{eq:mps-ratio}
+\end{equation}
+a vector passed through $b-a+1$ matrices, $(b-a+1)D^2$ operations.
+In the $x$ channel the flip at each target site $j$ is added by building the flipped left and right vectors once per group and joining them at $j$, $O\big((N+n_j)D^2\big)$ per group for $n_j$ target sites.
+For the RBM the same ratio follows from the $M=\alpha N$ hidden-unit angles, which change by $-2\sum_{q\in F}W_{hq}\sigma_q$, and from the product of $\cosh\theta_h(\sigma\oplus F)/\cosh\theta_h(\sigma)$: $O(M|F|)$ operations, times $|G|$ for the point-group projection.
+
+\emph{Length of the stretch.} The flip sets of $W(t)$ are compact in two dimensions, but two lattice neighbours in adjacent rows are up to $2L$ sites apart along the path.
+A flip set that covers two or three rows therefore gives $b-a+1\sim2L$--$3L$, tens of sites on 8$\times$8.
+
+\emph{Cost ratio.} Both routes evaluate the same flip groups, whose number is fixed by $W(t)$, so the ratio of the costs per sample is the ratio of the costs per group,
+\begin{equation}
+\frac{\text{cost}_{\rm MPS}}{\text{cost}_{\rm NQS}}\simeq\frac{(b-a+1)\,D^2}{|G|\,M\,|F|}\sim\frac{D^2}{|G|\,\alpha\,w}.
+\label{eq:mps-cost}
+\end{equation}
+On 8$\times$8, with $D=2000$, $|G|=8$, $\alpha=8$ and $w=8$, this estimate is about $8\times10^3$, about $10^8$ operations per ratio against $10^4$.
+The measured ratio, 1.9--2.7$\times10^4$ per sample at $t=0.05$--0.30, is larger because the $x$ channel joins the chain at every target site and the stretch exceeds the flip set.
+Perfect sampling makes the MPS samples independent, which saves the factor $2\tau_{\rm int}\lesssim5$ of the Markov chain used for the NQS, small next to \cref{eq:mps-cost}.
+
+\emph{Growth with system size.} At fixed accuracy the bond dimension grows exponentially with the length $2L$ of a cut through the torus~\cite{StoudenmireWhite2012}, and the cost of a ratio grows as $D^2$, whereas the RBM cost grows only through $M=\alpha N$.
+On 4$\times$4, where $D=256$ is exact, one MPS sample already costs 1.2--3.3 times one NQS sample.
+On 8$\times$8 the bond dimension for 0.45\,\% of the QMC energy is $D=2000$, and one MPS sample carried through all steps to $t=0.30$ costs 685 core-hours, against 99 core-seconds for the NQS.
 
 \subsubsection{Time to solution}
 For the 8$\times$8 square Heisenberg model, PP-NQS takes about 1.5\,h in total.

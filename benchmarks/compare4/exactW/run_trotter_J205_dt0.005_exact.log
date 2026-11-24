@@ -1,0 +1,11 @@
+J2=0.5 dt=0.005 state exact   : E/N = -0.528620 (S.S), dE +0.0000 %, fidelity 1.000000
+  exact: t = 0.00 done
+  exact: t = 0.05 done
+  exact: t = 0.10 done
+  exact: t = 0.15 done
+  exact: t = 0.20 done
+  exact: t = 0.25 done
+  exact: t = 0.30 done
+  exact: t = 0.35 done
+  exact: t = 0.40 done
+wrote /Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/compare4/exactW/trotterW_J205_dt0.005_exact.csv

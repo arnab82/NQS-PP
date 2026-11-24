@@ -13,8 +13,9 @@ H = os.path.dirname(os.path.abspath(__file__)); O = os.environ.get("ACCOUT", os.
 PKG = os.path.expanduser("~/arnab/workspace/NQS-PP"); FIT = os.path.join(PKG, "scripts/analysis/psd_fit.jl")
 SYS = os.environ.get("SYS", "square")      # square | j1j2 (cmp4/<route>_<SYS>.csv); MPS=none skips the PP-MPS route
 STAR = os.environ.get("STAR", "0") == "1"   # 1: average C(k,t) over the C4v star of k before the fit
+EXDIR = os.environ.get("EXDIR", os.path.join(H, "cmp4"))   # exact / PP x exact / geometry files (e.g. cmp4_j1j2_03 for J2 = 0.3)
 MPS = os.environ.get("MPS", os.path.join(H, "out_sq4_acc_corr.csv")); NB = 100; TMAX = 0.30; PI = np.pi; rng = np.random.default_rng(5)
-geo = pd.read_csv(os.path.join(H, "cmp4", f"geometry_ztz_{SYS}.csv")).set_index("site"); SITES = np.arange(1, 17)
+geo = pd.read_csv(os.path.join(EXDIR, f"geometry_ztz_{SYS}.csv")).set_index("site"); SITES = np.arange(1, 17)
 X, Y = geo.loc[SITES, "x"].values, geo.loc[SITES, "y"].values
 K = {"(π/2,0)": (PI / 2, 0), "X": (PI, 0), "(π/2,π/2)": (PI / 2, PI / 2), "(π,π/2)": (PI, PI / 2), "M": (PI, PI)}
 
@@ -27,7 +28,7 @@ def grid(d, tcol, re, im, err=None):
 
 def routes():
     R = {}
-    ex = pd.read_csv(os.path.join(H, "cmp4", f"exact_{SYS}.csv")); pe = pd.read_csv(os.path.join(H, "cmp4", f"ppexact_{SYS}.csv"))
+    ex = pd.read_csv(os.path.join(EXDIR, f"exact_{SYS}.csv")); pe = pd.read_csv(os.path.join(EXDIR, f"ppexact_{SYS}.csv"))
     for name, d in (("exact", ex), ("PP×exact", pe)):
         ts, cx, _ = grid(d, "time", "xx_re", "xx_im"); _, cz, _ = grid(d, "time", "zz_re", "zz_im"); R[name] = (ts, cx, cz, None, None)
     ND = os.environ.get("NQSDIR", os.path.join(H, "cmp4"))

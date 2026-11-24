@@ -1,0 +1,96 @@
+\section{Large-lattice comparison with TDVP-NQS}
+\label{app:tdvp}
+The TDVP procedure and the controlled 4$\times$4 comparison with exact dynamics are given in \cref{sec:compare}.
+Here both methods are run on the 8$\times$8 square Heisenberg torus from the same ground state and compared with the QMC results published for this lattice.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tdvp_vs_literature_qmc_8x8.pdf}
+\caption{TDVP-NQS and PP-NQS on the 8$\times$8 square Heisenberg torus against published QMC for the same lattice, $zz$ channel.
+Both methods start from the same ground state (translation-symmetric complex RBM, $\alpha=8$, $+0.16\,\%$ above QMC).
+PP-NQS: stored $W(t)$ ($10^{-6}$, $w_{\max}=8$), 190\,000 samples, task-bootstrap errors.
+TDVP-NQS: the standard and the signal-to-noise regularised NetKet drivers, RK4 at $\delta t=0.005$, three trajectories of 4096 samples each, seed-bootstrap errors.
+(a) Equal-time correlations at $t=0$ against the SSE QMC values for $L=8$ of Sandvik~\cite{Sandvik1997}: nearest-neighbour $\langle ZZ\rangle$, $\langle Z_0Z_{(4,4)}\rangle$ and $S^{zz}(\mathrm M)$; open triangles: single TDVP trajectories.
+At $t=0$ the two TDVP drivers are identical.
+(b, c) Lowest line at $(\pi,0)$ and $(\pi/2,\pi/2)$ against the fit window $t_{\max}$; solid line: QMC magnon energy for $L=8$, dotted: its $L\to\infty$ extrapolation (Sandvik and Singh~\cite{SandvikSingh2001}, read from their Fig.~2b); windows beyond $t=0.30$ (shaded) are sensitivity tests only.
+(d) Lowest line along $\Gamma$--X--M--$\Gamma$ (rank-2 PSD-Prony, $t\le0.30$); stars: QMC magnon energies for $L=8$.}
+\label{fig:app-tdvp8}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tdvp_vs_ppnqs_timing_8x8.pdf}
+\caption{Cost of $C^{zz}_j(t)$ on the 8$\times$8 torus, TDVP-NQS against PP-NQS from the same ground state: core-hours to time $t$ at equal numbers of samples per time.
+(a) 4096 samples: one TDVP trajectory (band: three seeds) and one PP-NQS task.
+(b) 12\,288 samples: three TDVP trajectories and three PP-NQS tasks of 4096 samples.
+(c) 190\,000 samples: PP-NQS measured (19 tasks); TDVP estimated from the 4096-sample runs, as 46 independent trajectories (lines) down to one trajectory with 190\,000 samples per step if half of each step, the linear solve, does not grow with the number of samples (band).
+TDVP: wall time on 64 cores.
+PP-NQS: one propagation of $W(t)$ (64 threads), string grouping per task and contraction per sample, from the production timings.
+Shaded: beyond the production window.}
+\label{fig:app-tdvp8-cost}
+\end{figure*}
+
+\emph{Setup.}
+Both methods start from the PP-NQS ground state: a complex RBM with $\alpha=8$, filters shared over translations (512 parameters) and the Marshall sign, $E/N=-2.68959(26)$, $+0.16\,\%$ above QMC.
+The state is exported to NetKet, where $\log\psi$ agrees with ours to $10^{-13}$, so neither method trains its own state and the comparison isolates the treatment of the dynamics.
+TDVP evolves $Z_c\ket{\psi_0}$ with an added non-symmetric RBM ($\alpha_x=1$, 4736 parameters in total) by RK4 at $\delta t=0.005$, with 4096 samples per step, a diagonal shift $10^{-4}$ and the two drivers of \cref{sec:compare}.
+Each driver is run three times with different seeds to $t=0.40$; the spread of the three trajectories gives TDVP an error estimate.
+TDVP measures the $zz$ channel only, so PP-NQS is compared on $zz$ as well.
+The reference is the QMC published for the 8$\times$8 torus: the equal-time correlations of Sandvik~\cite{Sandvik1997} and the zone-boundary magnon energies of Sandvik and Singh~\cite{SandvikSingh2001}, obtained by analytic continuation of imaginary-time data with a small staggered field.
+
+\emph{Time step.}
+At $\delta t=0.005$ the energy of the evolving state, which the exact evolution conserves, stays within $\pm0.3\,\%$ in all six runs.
+At the Trotter step of PP-NQS, $\delta t=0.05$, it changes by $-57\,\%$ (standard driver) and $-74\,\%$ (regularised) in the first step and by $-151\,\%$ and $-79\,\%$ by $t=0.40$, as on 4$\times$4 (\cref{fig:tdvp-dt}).
+
+\emph{Equal-time correlations.}
+At $t=0$, PP-NQS evaluates the stored state with 190\,000 samples and agrees with the QMC values within its errors: $-0.25(44)\,\%$ for the nearest-neighbour correlation, $+0.7(17)\,\%$ for $\langle Z_0Z_{(4,4)}\rangle$ and $+1.0(11)\,\%$ for $S^{zz}(\mathrm M)$ (\cref{fig:app-tdvp8}a).
+TDVP obtains the same quantities from the overlap estimator of \cref{sec:compare} with the 4096 samples of one trajectory.
+A single trajectory deviates by up to 18\,\% ($\langle Z_0Z_{(4,4)}\rangle$) and 11\,\% ($S^{zz}(\mathrm M)$), and the mean of three by $-3.7(16)\,\%$, $+2.9(64)\,\%$ and $-4.9(31)\,\%$.
+This error is present before any evolution: it is set by the sample size of each trajectory, not by the dynamics.
+
+\emph{Lines.}
+In the production window $t\le0.30$, all lines lie above the QMC magnon energies for $L=8$, 2.273\,$J$ at $(\pi,0)$ and 2.440\,$J$ at $(\pi/2,\pi/2)$ (\cref{fig:app-tdvp8}b--d): PP-NQS by 0.16(3) and 0.15(1)\,$J$, TDVP by 0.09(9) and 0.09(19)\,$J$, and the regularised driver by 0.26(6) and 0.24(9)\,$J$.
+The common offset comes from the short window.
+The rank-2 fit does not separate the magnon from the transverse continuum above it, which carries 26\,\% of the transverse weight at $(\pi,0)$ and 12\,\% at $(\pi/2,\pi/2)$ for $L=8$ (\cite{SandvikSingh2001}, Fig.~2a).
+As the window grows, the PP-NQS lines move towards the QMC values: 2.43, 2.40 and 2.40\,$J$ at $(\pi,0)$, and 2.59, 2.59 and 2.57\,$J$ at $(\pi/2,\pi/2)$, for $t_{\max}=0.30$, 0.35 and 0.40.
+The TDVP lines reach the QMC values within their errors at $t\le0.30$, but those errors are 2--20 times larger than for PP-NQS.
+The TDVP lines also change by up to 0.5\,$J$ between windows, and the two drivers differ by up to 0.24\,$J$ at the same window.
+A single trajectory, the usual way TDVP is run, gives lines that differ between seeds by 0.12\,$J$ (median; 0.09\,$J$ for the regularised driver).
+Along the path (\cref{fig:app-tdvp8}d), the methods agree within the TDVP errors except near M.
+There, both TDVP drivers place the line at 0.27--0.33\,$J$ in every trajectory and PP-NQS at 0.16\,$J$; no published QMC value for $L=8$ is available at M.
+
+\emph{Fidelity of the evolving state.}
+The fidelity of the TDVP state with the exactly evolved state, $F(t)=|\langle\psi_{\rm exact}(t)|\psi_{\rm TDVP}(t)\rangle|^2$, needs the exact state.
+It cannot be measured on 8$\times$8 and is shown for 4$\times$4 in \cref{fig:app-tdvp-fid}.
+At $\delta t=0.005$ it decreases steadily with time, from 0.99999 to 0.981 at $t=0.30$ and 0.971 at $t=0.40$ for $J_2=0$, the model of the 8$\times$8 comparison, and from 0.9966 to 0.866 and 0.821 for $J_2=0.5$.
+The loss is the same with exact sums and with 2000 samples, so it is systematic and does not average out with more samples or trajectories.
+In one of four sampled runs at $J_2=0.5$, both drivers fall to $F=0.64$--0.70 by $t=0.40$.
+The loss also depends strongly on the time step: at $t=0.30$, $F=0.98$ for $\delta t\le0.005$, 0.97 for 0.01, 0.83 for 0.02, 0.52 for 0.025 and 0.15 for 0.05, the Trotter step of PP-NQS, where most of it occurs in the first step.
+PP-NQS never evolves the state, so the fidelity of its state stays that of the ground state at all times; its time error enters only through the truncation of $W(t)$ and the Trotter step.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_tdvp_fidelity_4x4.pdf}
+\caption{Fidelity of the TDVP-NQS state with the exactly evolved state, $F(t)=|\langle\psi_{\rm exact}(t)|\psi_{\rm TDVP}(t)\rangle|^2$, on the 4$\times$4 torus, the only size with an exact reference.
+TDVP-NQS: NetKet, $C_{4v}$-projected complex RBM ($\alpha=4$) plus a non-symmetric RBM ($\alpha_x=1$), RK4.
+(a) $J_2=0$, $\delta t=0.005$: exact sums (thick) and four runs with 2000 samples (thin).
+(b) $J_2=0.5$, $\delta t=0.005$: exact sums and four seeds with 2000 samples for each driver (standard: solid; signal-to-noise regularised: dashed).
+(c) $J_2=0$, exact sums: fidelity after the first output step ($t=0.05$) and at $t=0.30$ against the RK4 time step; dotted: the Trotter step of PP-NQS.
+Dotted horizontal lines in (a, b): fidelity of the ground state, which PP-NQS keeps at all times because it does not evolve the state.}
+\label{fig:app-tdvp-fid}
+\end{figure*}
+
+\emph{Cost.}
+One TDVP trajectory costs 45--52 core-hours per interval $\Delta t=0.05$ (ten RK4 steps) at every $t$, 4--5.5\,h on 64 cores to $t=0.30$ (\cref{fig:app-tdvp8-cost}).
+PP-NQS pays once for the propagation of $W(t)$, 25 core-hours to $t=0.30$ and 131 to $t=0.40$.
+It then pays per sample for a contraction whose cost follows the number of string groups, which roughly doubles per step: 20 core-seconds per sample summed to $t=0.30$, and 64 to $t=0.40$.
+At equal samples to $t=0.30$, TDVP costs 280 core-hours (318 regularised) against 49 for PP-NQS with 4096 samples.
+With 12\,288 samples it costs 841 (955) against 97.
+With 190\,000 samples it costs an estimated 6600--13\,000 (7500--14\,800) against the measured 1111.
+TDVP is therefore 6--13 times more expensive.
+To $t=0.40$ the factor drops to 2--5, because the PP-NQS cost grows with time and the TDVP cost does not.
+PP-NQS is thus cheapest for the short-time signal from which the lines are extracted (\cref{app:extract}).
+The TDVP cost per step grows with the number of parameters and samples; because the evolving state breaks translation symmetry, the parameter count grows with $N$.
+The string groups of PP-NQS are set by the light cone of $W(t)$, not by $N$.
+
+%==============================================================================

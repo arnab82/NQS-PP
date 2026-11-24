@@ -10,7 +10,7 @@ import os, sys, numpy as np, pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "j1j2_analysis"))
 from fb_path import fb_path
 R, L = sys.argv[1], int(sys.argv[2]); NB = int(os.environ.get("NB", "100"))
-H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(H, f"c8l4_{L}x{L}"); os.makedirs(OUT, exist_ok=True)
+H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(H, f"c8l4_{L}x{L}" + os.environ.get("OUTTAG", "")); os.makedirs(OUT, exist_ok=True)   # OUTTAG: separate folder for another state/run
 fx = [f for f in os.listdir(R) if f.startswith("nqs_corr_xtx") and f.endswith("combined.csv")][0]
 geo = pd.read_csv(os.path.join(R, [f for f in os.listdir(R) if f.startswith("geometry_xtx")][0])).set_index("site")
 d = {ch: pd.read_csv(os.path.join(R, fx.replace("xtx", ch))) for ch in ("xtx", "ztz")}

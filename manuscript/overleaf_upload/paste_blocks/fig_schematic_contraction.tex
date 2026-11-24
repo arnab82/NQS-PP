@@ -1,0 +1,16 @@
+% DRAFT (2026-11-22) -- new method figure centred on the flip-group contraction (replaces the CAMPS-PP-style five-stage schematic).
+% Figure file: overleaf_upload/figures/main/fig_schematic_contraction.pdf (script: figure_scripts/protocol_bands/fig_schematic_contraction.py)
+% Where: Theory > "Contraction with the neural-network state", directly after "\label{sec:th-contract}".
+% Numbers in (d): 8x8 J1-J2, J2 = 0.2, 1e-6 + w8, xx channel (pooled results file): 2.91e8 strings, 1.52e6 groups at t = 0.4 (ratio 192).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{main/fig_schematic_contraction.pdf}
+\caption{Flip-group contraction of the Heisenberg operator with the neural-network state.
+(a)~The operator $W(t)=U^\dagger\sigma^a_cU$ of one source site $c$ is a sum of Pauli strings $P$ with coefficients $c_P$; one string is shown on the support of $W(t)$, with the source site $c$ outlined.
+(b)~A string flips the sites where it carries $X$ or $Y$, its flip set $F$, and multiplies the configuration by the signs of the spins where it carries $Z$ or $Y$.
+Strings with the same $F$ form one group ($F_1$, $F_2$): their coefficients and signs are summed with bit operations into $A_F(\sigma)=\sum_{F(P)=F}p_P(\sigma)$, and the amplitude ratio $\psi(\sigma\oplus F)/\psi(\sigma)$ is evaluated once per group and sample.
+(c)~With the hidden fields $\theta_h$ of the RBM stored for $\sigma$, a group shifts them once through the weights of the flipped spins (violet), $\theta^F=\theta+d^F$, at a cost of $O(M|F|)$, and every target site $j$ adds one flip at a cost of $O(M)$ (dashed), so a single pass over the groups gives $C_{cj}(t)$ at every site and $C(\mathbf k,t)$ at every momentum (\cref{sec:kernel}).
+(d)~Number of Pauli strings and of flip groups, that is, of amplitude ratios per sample, for the $8\times8$ $J_1$--$J_2$ lattice at $J_2=0.2$ ($10^{-6}$, $w\le8$, $xx$ channel); at $t=0.4$, $2.9\times10^8$ strings fall into $1.5\times10^6$ groups.}
+\label{fig:schematic}
+\end{figure*}

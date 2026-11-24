@@ -1,0 +1,44 @@
+% ============================================================================
+% PASTE BLOCK (2026-11-23): last subsection of the appendix 'Pauli propagation: derivations and truncation', after
+% 'Growth, locality and storage' (overleaf-Nov22.tex line ~1555) and before 'Contraction: estimator, variance and kernels'.
+% Cited from the main text as \cref{tab:norm} and \cref{app:truncation}. Includes the Shastry--Sutherland rows
+% (the separate tab:app-ss-norm is no longer used; app_ss_merged.tex cites tab:norm).
+% ============================================================================
+\subsection{Truncation settings of the production operators}
+\label{app:truncation}
+
+\Cref{tab:norm} lists, for every production operator, the lattice sizes, the truncation and the fraction of the Hilbert--Schmidt norm retained at the end of the windows used.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c l c c@{}}
+\toprule
+ & & & \multicolumn{2}{c}{retained norm} \\
+\cmidrule(l){4-5}
+system & \(L\) & truncation & \(t=0.25\) & \(t=0.30\) \\
+\midrule
+TFIM, \(g=g_c\) & 8--30 & \(10^{-6}+w_6\) & 1.0000 & 1.0000 \\
+2D Heisenberg & 8 & \(10^{-6}+w_8\) & 0.9996 & 0.9972 \\
+ & 10 & \(2\times10^{-6}+w_8\) & 0.9995 & 0.9970 \\
+Heisenberg bilayer, \(J_\perp=J\) & 6, 8, 10 & \(10^{-6}+w_8\) & 0.9964 & 0.9827 \\
+\multicolumn{5}{@{}l}{\(J_1\)--\(J_2\)} \\
+\quad \(J_2/J_1=0.20\) & 6, 8 & \(10^{-6}+w_8\) & 0.9996 & 0.9975 \\
+% TODO(J2=0.3): add "\quad \(J_2/J_1=0.30\) & 6, 8 & \(10^{-6}+w_8\) & ... & ... \\" once w_norm.jl has run on the 6x6/8x8 operators
+\quad \(J_2/J_1=0.50\) & 6 & \(10^{-6}+w_{10}\) & 0.9990 & 0.9957 \\
+ & 10 & \(2\times10^{-6}+w_{10}\) & 0.9983 & 0.9944 \\
+\multicolumn{5}{@{}l}{Shastry--Sutherland (\cref{app:ss})} \\
+\quad \(J'/J=0.63\) & 8 & \(10^{-6}+w_8\) & 1.0000 & 0.9998 \\
+\quad \(J'/J=0.72\) & 8 & \(10^{-6}+w_8\) & 0.9999 & 0.9995 \\
+\quad \(J'/J=0.80\) & 8 & \(10^{-6}+w_8\) & 0.9998 & 0.9987 \\
+\bottomrule
+\end{tabular}
+\caption{Fraction of the Hilbert--Schmidt norm
+\(\mathcal N_W(t)=\sum_P|c_P(t)|^2\) retained by the truncated \(x\)-channel operator; the \(z\)-channel values agree within \(10^{-4}\).
+Where several sizes are listed, their fractions agree to the precision shown.
+\(\varepsilon+w_n\) denotes a coefficient cutoff \(\varepsilon\) with a Pauli-weight cap \(w_{\max}=n\).
+For the \(10\times10\) operator at \(J_2/J_1=0.5\) the fraction is 0.9850 at \(t=0.35\) and 0.9651 at \(t=0.40\).
+The TFIM operator (\(Z\) channel, time step \(0.025\)) keeps 0.9995 at the end of its window, \(t=0.5\); with weight \(\le6\) its strings are local, so the fraction, computed on \(10\times10\), holds for every \(L\) used.}
+\label{tab:norm}
+\end{table}

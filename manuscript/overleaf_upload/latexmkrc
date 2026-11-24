@@ -1,6 +1,8 @@
-# Overleaf: theory_main, theory_appendix and results_discussion refer to each other through xr-hyper
-# (\externaldocument). Before compiling whichever is the main document, write the .aux of all three with one
-# draft-mode pdflatex pass so those references resolve. outline.tex does not need it.
-foreach my $f ('theory_main', 'theory_appendix', 'results_discussion') {
-    system("pdflatex -interaction=batchmode -draftmode $f.tex > /dev/null 2>&1");
+# latexmkrc -- lets results_discussion_standalone.tex (and other standalone parts) read main.aux through xr-hyper on Overleaf:
+# before compiling a file that calls \externaldocument{main}, latexmk first compiles main.tex so main.aux exists.
+add_cus_dep('tex', 'aux', 0, 'makeexternaldocument');
+sub makeexternaldocument {
+    if (!($root_filename eq $_[0])) {
+        system("latexmk -cd -pdf \"$_[0]\"");
+    }
 }

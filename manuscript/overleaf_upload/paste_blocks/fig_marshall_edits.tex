@@ -1,0 +1,92 @@
+% SUPERSEDED (2026-11-22): use SIGN_EDITS_ALL.md, which contains all of this in manuscript order.
+% fig_marshall edits (2026-11-22): sign structure at J2 = 0.2, 0.3 and 0.5, with the 8x8 and 10x10 band states and the same-alpha
+% pair-product test. Figure: overleaf_upload/figures/appendix/fig_marshall.pdf (now two-column). Not pasted yet.
+% Numbers (4x4: exact sums, s2_eval.jl; larger lattices: 40 000 samples, marshall_sampled.jl; 8x8 with 64 chains, 3000 burn-in sweeps):
+%   J2 = 0.2  exact 1.00000 | a8 prior 4x4 1.00000 (dE +0.0004 %) | a8 x PP no prior 4x4 0.99998 | 6x6 0.9999 | 8x8 0.9996, 0 violating
+%   J2 = 0.3  exact 1.00000 | a8 prior 4x4 0.99998 (dE +0.004 %, F 0.99995) | a8 x PP no prior 4x4 0.99980 (dE +0.060 %, F 0.9991) | 8x8 0.9994, 0 violating
+%   J2 = 0.5  exact 0.9745 (1.27 %) | a4 0.9933 (0.33 %) | a4 x PP 0.9694 (1.48 %) | a4 x PP x SP 0.9711 (1.45 %) | a8 x PP 0.9771 (1.14 %)
+%             6x6 0.979(1) (1.05(5) %) | 10x10 0.9636(17) (1.81(8) %)
+% NOTE: this block supersedes items (3) and (4) of pp_sign_mechanism.tex; paste items (1) and (2) of that file as before.
+
+% ======================================================================================================================
+% (A) APPENDIX, figure fig:app-marshall: replace the whole block
+%       \begin{figure}[t] ... \includegraphics[width=0.8\linewidth]{appendix/fig_marshall.pdf} ... \label{fig:app-marshall} \end{figure}
+%     by:
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_marshall.pdf}
+\caption{Sign structure of the $J_1$--$J_2$ states relative to the Marshall sign $M(\sigma)=(-1)^{N_\uparrow^A}$.
+(a--c)~Probability-weighted distribution of the phase difference $|\phi(\sigma)|=|\arg\psi(\sigma)-\arg M(\sigma)|$, after removal of the global phase, at (a)~$J_2=0.2$, (b)~$J_2=0.3$ and (c)~$J_2=0.5$; $|\phi|=0$ is the Marshall sign and $|\phi|=\pi$ the opposite sign.
+The $4\times4$ distributions are evaluated over the complete basis; the $6\times6$, $8\times8$ and $10\times10$ band states are sampled from $|\psi|^2$ (40\,000 samples each).
+(d)~Weight with $|\phi|>\pi/2$, on configurations whose sign is opposite to the Marshall sign. Hatched bars denote sampled states, with errors from 20 sample blocks; values shown as $0.00\,\%$ are below $0.005\,\%$, and no violating configuration was found among the samples of the $6\times6$ and $8\times8$ states at $J_2=0.2$ and $0.3$.
+At $J_2=0.2$ and $0.3$ the exact and all trained states obey the Marshall sign, including pair products trained without a Marshall prior; at $J_2=0.5$ the pair-product states reproduce the non-Marshall weight of the exact $4\times4$ ground state and keep it on $6\times6$ and $10\times10$.}
+\label{fig:app-marshall}
+\end{figure*}
+
+% ======================================================================================================================
+% (B) APPENDIX, sign-structure text (the paragraphs after eq:marshall-overlap)
+%
+% (B1) J2 = 0.5 paragraph. After
+%        "Its $6\times6$ counterpart gives $\langle s\rangle_M=0.979(1)$ and a violating weight of $1.05(5)\,\%$."
+%      add:
+The $10\times10$ band state gives $\langle s\rangle_M=0.964(2)$ and a violating weight of $1.81(8)\,\%$, with the violating configurations spread evenly over the sample blocks; no exact reference exists at this size.
+%
+% (B2) Same paragraph. After its last sentence
+%        "The relevant difference is therefore not apparent from the energy or $\langle S^2\rangle$ alone, but is visible in the fidelity and sign structure."
+%      add:
+The difference comes from the pair product, not from the larger $\alpha$: at the same $\alpha=4$, multiplying the projected RBM by the pair product raises the violating weight from $0.33$ to $1.48\,\%$ ($\langle s\rangle_M=0.9694$), and to $1.45\,\%$ ($0.9711$) with spin parity, at an energy ($+0.32\,\%$) comparable to that of the RBM alone.
+%
+% (B3) J2 = 0.2 paragraph. Find
+%        "For the sampled $6\times6$ band state, $\langle s\rangle_M=0.9999$, and no Marshall-violating configurations were observed among 40\,000 samples. Thus, on the lattices examined here, the Marshall prior is consistent with the ground-state sign structure at $J_2=0.2$, whereas at $J_2=0.5$ the physically relevant departure from that rule must be represented explicitly."
+%      replace by:
+For the sampled band states, $\langle s\rangle_M=0.9999$ on $6\times6$ and $0.9996$ on $8\times8$, and no Marshall-violating configurations were observed among 40\,000 samples of either.
+The same holds at $J_2=0.3$: the exact $4\times4$ ground state has $\langle s\rangle_M=1.00000$, the $\alpha=8$ state with the Marshall prior reaches fidelity 0.99995, a pair-product state trained without the prior recovers the Marshall sign by itself ($\langle s\rangle_M=0.99980$, fidelity 0.9991), and the sampled $8\times8$ band state shows no violating configuration ($\langle s\rangle_M=0.9994$).
+Thus, on the lattices examined here, the Marshall prior is consistent with the ground-state sign structure at $J_2=0.2$ and $0.3$, whereas at $J_2=0.5$ the physically relevant departure from that rule must be represented explicitly.
+
+% ======================================================================================================================
+% (C) TABLE tab:app-ansatz
+%
+% (C1) Fill the two empty <s>_M cells:
+%   find:    & $\alpha=4$, C$_{4v}$ $\times$ pair product & $+0.683\,\%$ & 0.443 & 0.0357 & 0.9901 & -- \\
+%   replace: & $\alpha=4$, C$_{4v}$ $\times$ pair product & $+0.683\,\%$ & 0.443 & 0.0357 & 0.9901 & 0.9694 \\
+%   find:    & $\alpha=4$, C$_{4v}$ $\times$ pair product $\times$ spin parity & $+0.319\,\%$ & 0.162 & 0.0142 & 0.9929 & -- \\
+%   replace: & $\alpha=4$, C$_{4v}$ $\times$ pair product $\times$ spin parity & $+0.319\,\%$ & 0.162 & 0.0142 & 0.9929 & 0.9711 \\
+%
+% (C2) New J2 = 0.2 and 0.3 blocks. Insert directly BEFORE the line
+%        $J_1$--$J_2$ 4$\times$4, $J_2=0.5$ & $\alpha=8$, no projection & $+0.72\,\%$ & -- & -- & -- & -- \\
+$J_1$--$J_2$ 4$\times$4, $J_2=0.2$ & $\alpha=8$, C$_{4v}$, Marshall prior & $+0.0004\,\%$ & 0.0004 & $<10^{-4}$ & 1.0000 & 1.00000 \\
+ & $\alpha=8$, C$_{4v}$ $\times$ pair product & $+0.077\,\%$ & 0.065 & 0.0012 & 0.9990 & 0.99998 \\
+ & exact ground state & 0 & 0 & 0 & 1 & 1.00000 \\
+\midrule
+$J_1$--$J_2$ 4$\times$4, $J_2=0.3$ & $\alpha=8$, C$_{4v}$, Marshall prior & $+0.004\,\%$ & 0.0036 & 0.0002 & 0.99995 & 0.99998 \\
+ & $\alpha=8$, C$_{4v}$ $\times$ pair product & $+0.060\,\%$ & 0.044 & 0.0009 & 0.9991 & 0.99980 \\
+ & exact ground state & 0 & 0 & 0 & 1 & 1.00000 \\
+\midrule
+%
+% (C3) New 10x10 row. Insert directly AFTER the line
+%        & $\alpha=8$, C$_{4v}$ $\times$ pair product & $+0.170\,\%$ & 0.039 & 0.0030 & -- & 0.979(1) \\
+\midrule
+$J_1$--$J_2$ 10$\times$10, $J_2=0.5$ & $\alpha=8$, C$_{4v}$ $\times$ pair product & $+0.240\,\%$ & 0.060 & 0.019 & -- & 0.964(2) \\
+%
+% (C4) Table caption. Find
+%        "6$\times$6 against \cite{SchulzZimanPoilblanc1996})."
+%      replace by:
+%        "6$\times$6 against \cite{SchulzZimanPoilblanc1996}, 10$\times$10 against \cite{NomuraImada2021}; $\langle s\rangle_M$ on 10$\times$10 from 40\,000 samples)."
+
+% ======================================================================================================================
+% (D) MAIN TEXT
+%
+% (D1) Discussion, paragraph "Ground-state acceptance". After
+%        "... whereas the $\alpha=8$ pair-product state reproduces the violation (1.14\,\%) and every line within 0.05\,$J$."
+%      add:
+The pair product, not the larger $\alpha$, supplies this sign: at the same $\alpha=4$ it raises the violating weight from 0.33 to 1.45\,\%, and the $10\times10$ band state keeps 1.8\,\%.
+%
+% (D2) Same paragraph. Find
+%        "At $J_2=0.2$ all states, exact and trained, obey the Marshall sign (\cref{fig:app-marshall})."
+%      replace by:
+At $J_2=0.2$ and $0.3$ all states, exact and trained, obey the Marshall sign, including pair products trained without the prior and the sampled 8$\times$8 band states (\cref{fig:app-marshall}).
+%
+% (D3) ONLY if the J2 = 0.3 bands go into the paper: Theory "Neural-network ground states" and Appendix sec:nqs both say
+%        "For the $J_1$--$J_2$ model at $J_2/J_1=0.2$ ..."  (Marshall prior)  ->  "at $J_2/J_1=0.2$ and $0.3$".
+%      The 8x8 J2 = 0.3 band state was trained with the Marshall prior, as at 0.2. Leave unchanged otherwise.

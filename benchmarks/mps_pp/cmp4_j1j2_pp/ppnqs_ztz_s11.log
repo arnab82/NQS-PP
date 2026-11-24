@@ -1,0 +1,13 @@
+point group |G| = 8, irrep characters 1,1,1,1,1,1,1,1
+pair-product factor loaded from /Users/arnab/arnab/workspace/NQS-PP-study/local_4x4_checks/data/j1j2_J2_0.5/c8l4_pp_4x4/rbm_j1j2_4x4_J2_0.5_pp_a8.pp (no Marshall prior)
+STARTED 2026-11-23 19:02:17 | J1J2 square 4x4 J1=1.0 J2=0.5 ztz, source 1 | CompositeTruncation{Tuple{CoeffTruncation, WeightTruncation}}((CoeffTruncation(1.0e-6), WeightTruncation(6))) | t ≤ 0.30 dt 0.05 | RBM α=8 rbm_j1j2_4x4_J2_0.5_pp_a8.bin | chunk 11/16, 2000 samples (seed 22007) in 2.5s, acc 0.189 | 3 threads
+OUT=cmp4_j1j2_pp/nqs_corr_ztz_j1j2_t1_s11.csv
+     t        |W|   groups     prop    group  contract                 C_c(t)  RSS GB
+ 0.000          1        1     0.0s     0.2s      2.5s    1.00000  +0.00000i     0.7
+ 0.050      59887     1829     0.0s     0.1s     10.8s    0.95213  -0.27726i     0.7
+ 0.100     485198     5652     0.0s     0.7s     45.8s    0.81888  -0.51096i     0.7
+ 0.150    2387137    11371     0.0s     3.1s    131.3s    0.63643  -0.68280i     0.9
+ 0.200    8920732    18015     0.0s    13.8s    434.0s    0.40913  -0.77826i     1.8
+ 0.250   26692434    24422     0.0s   270.6s   1502.8s    0.19870  -0.81674i     3.8
+ 0.300   64801718    27667     0.0s   102.3s   1189.0s    0.00666  -0.78716i     8.5
+COMPLETED 2026-11-23 20:04:11

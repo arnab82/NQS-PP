@@ -1,0 +1,92 @@
+% fig_schematic_flipgroups_novelty.tex -- PP-NQS flip-group contraction (xx channel, plain-RBM kernel of sec:kernel).
+%   (a) strings of W_c(t), grouped by their flip set F (X/Y sites); Z/Y only give a phase
+%   (b) per sample sigma ~ |psi|^2: A_F (coefficients x phases, bit operations) and the NQS ratio R_{F,j} (once per group)
+%       are independent factors; they multiply in the local estimator K_j  [highlighted: this work]
+%   (c) C_cj(t) = <K_j>_sigma at every site j in one pass, then a Fourier sum gives C(k,t) at every k
+%       (grid: S(k) = C(k,0) of PP-NQS, 8x8 J1-J2 at J2 = 0.2, paper heat-map scale; cells from fig_schematic_novelty_sk.py)
+% Colours: flip groups blue / magenta (as fig_schematic_flipgroups); violet = PP-NQS (this work), as in the data figures;
+%          neutral grey arrows; white -> green = correlator, as in the spectra.
+% Compile: python3 fig_schematic_novelty_sk.py && pdflatex -interaction=nonstopmode fig_schematic_flipgroups_novelty.tex
+\documentclass{article}
+\usepackage[paperwidth=7.15in,paperheight=2.12in,margin=0in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,fit,positioning,backgrounds}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\definecolor{fgViolet}{HTML}{6250D6}
+\definecolor{fgBlue}{HTML}{2A9DF4}
+\definecolor{fgMag}{HTML}{E87BA4}
+\definecolor{fgInk}{HTML}{0B0B0B}
+\definecolor{fgMid}{HTML}{52514E}
+\definecolor{fgZ}{HTML}{D9D9D9}
+\definecolor{fgLight}{HTML}{F3F1FC}
+\definecolor{fgLine}{HTML}{CFCFCF}
+
+\begin{document}
+\noindent
+\begin{tikzpicture}[x=1in,y=1in,
+  every node/.style={font=\sffamily\footnotesize,text=fgInk},
+  flow/.style={-{Stealth[length=1.9mm,width=1.4mm]},line width=0.75pt,draw=fgMid},
+  cell/.style={minimum width=0.168in,minimum height=0.168in,inner sep=0pt,rounded corners=1.1pt,line width=0.35pt},
+  icell/.style={cell,draw=fgLine,fill=white},
+  zcell/.style={cell,draw=none,fill=fgZ,font=\sffamily\scriptsize\bfseries},
+  gOne/.style={cell,draw=none,fill=fgBlue,text=white,font=\sffamily\scriptsize\bfseries},
+  gTwo/.style={cell,draw=none,fill=fgMag,text=white,font=\sffamily\scriptsize\bfseries},
+  eqbox/.style={draw=fgInk,rounded corners=3pt,fill=white,line width=0.6pt,align=center,inner xsep=4pt,inner ysep=4pt},
+  note/.style={font=\sffamily\scriptsize,text=fgMid},
+]
+\def\px{0.195}\def\symI{I}\def\symZ{Z}
+
+% ------------------------------------------------------------------ headings
+\node[anchor=west,font=\sffamily\small] at (0.02,2.02) {\textbf{(a)} $W_c(t)=\sum_P c_P\,P$};
+\node[anchor=west,font=\sffamily\small] at (2.15,2.02) {\textbf{(b)} flip-group contraction};
+\node[anchor=west,font=\sffamily\small] at (5.30,2.02) {\textbf{(c)} every $j$ and $\mathbf{k}$};
+
+% ------------------------------------------------------------------ (a) strings grouped by flip set (coloured = X/Y, grey = Z)
+\foreach \row/\y in {{I,X,Z,I,Y,I,I,Z}/1.62, {Z,Y,I,I,X,I,Z,I}/1.40, {I,X,I,Z,X,I,I,I}/1.18}{
+  \foreach \op [count=\q from 0] in \row {
+    \ifx\op\symI \node[icell] at (0.14+\px*\q,\y) {};
+    \else\ifx\op\symZ \node[zcell] at (0.14+\px*\q,\y) {Z};
+    \else \node[gOne] at (0.14+\px*\q,\y) {\op}; \fi\fi }}
+\foreach \row/\y in {{I,I,X,Z,I,Y,I,I}/0.84, {Z,I,Y,I,I,X,I,Z}/0.62}{
+  \foreach \op [count=\q from 0] in \row {
+    \ifx\op\symI \node[icell] at (0.14+\px*\q,\y) {};
+    \else\ifx\op\symZ \node[zcell] at (0.14+\px*\q,\y) {Z};
+    \else \node[gTwo] at (0.14+\px*\q,\y) {\op}; \fi\fi }}
+\node[text=fgMid] at (0.14+3.5*\px,0.42) {$\vdots$};
+\draw[fgBlue,line width=0.9pt] (1.62,1.71) -- (1.69,1.71) -- (1.69,1.09) -- (1.62,1.09);
+\draw[fgMag,line width=0.9pt]  (1.62,0.93) -- (1.69,0.93) -- (1.69,0.53) -- (1.62,0.53);
+\node[anchor=west] (f1) at (1.74,1.40) {$F_1$};
+\node[anchor=west] (f2) at (1.74,0.73) {$F_2$};
+
+% ------------------------------------------------------------------ (b) the contraction of this work (violet panel)
+\begin{scope}[on background layer]
+  \node[fill=fgLight,rounded corners=5pt,draw=fgViolet!45,line width=0.6pt,fit={(2.13,0.20) (5.12,1.90)},inner sep=0pt] {};
+\end{scope}
+\node[anchor=west,note] at (2.20,1.79) {sample $\sigma\sim|\psi|^2$};
+
+\node[eqbox] (agg) at (2.93,1.25) {\scriptsize$\displaystyle A_F(\sigma)=\!\!\sum_{F(P)=F}\!\! c_P\,\epsilon_P(\sigma)$};
+\node[note,above=0.03in of agg] {bit operations};
+\node[eqbox,draw=fgViolet,line width=0.9pt] (rat) at (4.33,1.25) {\scriptsize$\displaystyle R_{F,j}(\sigma)=\frac{\psi(\sigma\oplus F\oplus j)}{\psi(\sigma)}$};
+\node[above=0.03in of rat,font=\sffamily\scriptsize\bfseries,text=fgViolet] {one NQS ratio per group};
+
+\node[eqbox,minimum width=2.05in] (ker) at (3.63,0.55) {$\displaystyle K_j(\sigma)=\sum_F A_F(\sigma)\,R_{F,j}(\sigma)$};
+\draw[flow] (agg.south) -- ($(ker.north)+(-0.62,0)$);
+\draw[flow] (rat.south) -- ($(ker.north)+(0.62,0)$);
+\draw[-{Stealth[length=1.6mm,width=1.2mm]},fgBlue,line width=0.75pt] (f1.east) to[out=0,in=180] ($(agg.west)+(0,0.07)$);
+\draw[-{Stealth[length=1.6mm,width=1.2mm]},fgMag,line width=0.75pt]  (f2.east) to[out=0,in=180] ($(agg.west)+(0,-0.07)$);
+
+% ------------------------------------------------------------------ (c) every site, then every momentum
+\node[eqbox] (ccj) at (5.80,0.55) {$C_{cj}(t)=\langle K_j\rangle_\sigma$};
+\draw[flow] (ker.east) -- (ccj.west);
+\node[note,below=0.04in of ccj] {all $j$ in one pass};
+\def\skx{6.38} \def\sky{0.80} \def\skp{0.072}
+\input{fig_schematic_novelty_sk.tex}
+\node at (6.38+4*0.072,0.68) {\scriptsize$C(\mathbf{k},t)$};
+\draw[flow] (ccj.north) |- (6.33,1.09) node[pos=0.25,left,font=\sffamily\scriptsize] {$\mathcal{F}_j$};
+
+\end{tikzpicture}
+\end{document}
