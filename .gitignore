@@ -55,3 +55,11 @@ manuscript/figure_scripts/bilayer_analysis/**/*_signals.csv
 # page renders of published figures used for digitizing (copyrighted); the digitized CSVs stay tracked
 paper/**/digitized/*.svg
 paper/**/digitized/*.png
+
+# local-only VB-QMC / PP-QMC code and data (never distributed)
+cluster-submission/qmc/
+cluster-submission/cluster/pp_qmc_contract.jl
+cluster-submission/cluster/submit_pp_qmc.sh
+manuscript/figure_scripts/heisenberg_sizes/ppqmc*
+paper/tdvp_8x8_quartz/analysis/ppqmc_*
+paper/tdvp_8x8_quartz/analysis/poles/ppqmc_*
