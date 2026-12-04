@@ -1,0 +1,4 @@
+T=0.30: 366 xx tasks (258000 samples), 361 zz tasks (254000 samples)
+T=0.35: 69 xx tasks (108000 samples), 69 zz tasks (108000 samples)
+T=0.40: 58 xx tasks (86000 samples), 69 zz tasks (108000 samples)
+wrote /Users/arnab/arnab/workspace/NQS-PP-study/manuscript/figure_scripts/protocol_bands/out/pool_nov27_j1j2_03_8/pool_lines.csv

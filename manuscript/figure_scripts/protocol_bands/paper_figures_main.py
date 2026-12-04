@@ -9,6 +9,7 @@ import paper_style as ps, protocol_bands as pb, paper_figures as pf
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
+from matplotlib.colors import LogNorm
 PI = np.pi; WIN = pf.WIN; ps.apply()
 OUT = os.path.join(ps.FIGROOT, "main")
 
@@ -47,13 +48,14 @@ def p_tfim(a):
     po = pd.read_csv(f"{T}/PP-NQS-TFIM-rerun__tfim_30x30_g3.044/completed_raw_csv/tfim_30x30_g3.044_poles.csv"); po = po[po["rank"] == 2]
     L = 30; k = lambda m: 2 * PI * m / L
     path = [(m, 0) for m in range(0, L // 2 + 1)] + [(L // 2, n) for n in range(1, L // 2 + 1)] + [(m, m) for m in range(L // 2 - 1, -1, -1)]
-    OMe = np.linspace(0, 11, 221); OM = 0.5 * (OMe[1:] + OMe[:-1]); Z = np.zeros((len(OM), len(path))); dom = []
+    OMe = np.linspace(0, 11, 221); OM = 0.5 * (OMe[1:] + OMe[:-1]); Z = np.zeros((len(OM), len(path))); dom = []; tcols = []
     for i, (m, n) in enumerate(path):
         p = po[(np.abs(po.kx - k(m)) < 1e-4) & (np.abs(po.ky - k(n)) < 1e-4)]
         p = p[(p.weight > 1e-3 * p.weight.sum()) & (p.omega > -1) & (p.omega < 14)]
         for om, wt in zip(p.omega, p.weight): Z[:, i] += wt * np.exp(-0.5 * ((OM - om) / 0.15) ** 2)
-        Z[:, i] /= max(Z[:, i].max(), 1e-12); dom.append(p.omega.values[np.argmax(p.weight.values)] if len(p) else np.nan)
+        Z[:, i] /= max(Z[:, i].max(), 1e-12); dom.append(p.omega.values[np.argmax(p.weight.values)] if len(p) else np.nan); tcols.append(p)
     x = np.arange(len(path)); a.set_facecolor(ps.HEAT_BG)
+    if pf.LOWEST_ONLY: pf.STASH[id(a)] = dict(ax=a, e=np.r_[x - 0.5, x[-1] + 0.5], OMe=OMe, xs=x.astype(float), cols=tcols, sig=0.15, dots=(x.astype(float), np.array(dom)))
     a.pcolormesh(np.r_[x - 0.5, x[-1] + 0.5], OMe, Z, cmap=ps.SEQ, shading="flat", rasterized=True)
     pf.connect(a, x, dom, lw=0.8); a.plot(x[::2], np.array(dom)[::2], ps.MK["ours"], ms=2.6, color=ps.ON_OURS, mec="white", mew=0.3, zorder=4)
     ps.kpath(a, [0, L // 2, L, len(path) - 1], ["Γ", "X", "M", "Γ"]); a.set_ylim(0, 11)
@@ -66,6 +68,15 @@ def p_square(a):
     im, xs, ticks, low = pf.heat_poles(a, P10, L, pb.GXM, 3.2)
     isg = np.array([(m % L, n % L) == (0, 0) for m, n in pb.path_points(L, pb.GXM)[0]])
     ours(a, xs, low, isg); ps.kpath(a, ticks, pb.GXML); a.set_ylim(0, 3.2)
+    # task-bootstrap error bars of the lowest line (user 2026-11-25: caption says "with bootstrap errors"); star representative may be (ky, kx)
+    err = np.full(len(xs), np.nan)
+    for i_, (m, n) in enumerate(pb.path_points(L, pb.GXM)[0]):
+        kx, ky = (2 * PI * m / L) % (2 * PI), (2 * PI * n / L) % (2 * PI)
+        g = P10[(P10.real > 0) & ((np.isclose(P10.kx % (2 * PI), kx, atol=1e-4) & np.isclose(P10.ky % (2 * PI), ky, atol=1e-4)) |
+                                  (np.isclose(P10.kx % (2 * PI), ky, atol=1e-4) & np.isclose(P10.ky % (2 * PI), kx, atol=1e-4)))]
+        if len(g): err[i_] = np.nanstd([pb.lowest(h) for _, h in g.groupby("real")])
+    ok = np.isfinite(low) & np.isfinite(err) & ~isg & BAND_ERR
+    a.errorbar(xs[ok], low[ok], err[ok], fmt="none", ecolor=ps.ON_OURS, elinewidth=0.8, capsize=0, zorder=3)
     # QMC + SAC magnon pole, L = 48 (Shao et al. 2017, Fig. 5; digitized from the vector figure, 0.05 J grid); no points at M and Γ
     SH = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/1_square_heisenberg/digitized/shao_2017_fig5_L48.csv")
     for lo, hi, t0, t1 in ((60, 84, ticks[0], ticks[1]), (12, 36, ticks[1], ticks[2]), (36, 60, ticks[2], ticks[3])):
@@ -81,8 +92,10 @@ def p_square(a):
 BIL_SRC = {   # bilayer poles per size (rank-2 PSD-Prony, task bootstrap)
     6: lambda ch: os.path.join(H, "..", "bilayer_analysis", "c8l4_6x6", "poles_t030", f"bilayer_6_{ch}_boot_r2.csv"),      # (2xx+zz)/3, t <= 0.30
     8: lambda ch: os.path.join(H, "..", "bilayer_analysis", "c8l4_8x8", pf.BIL_POLES, f"bilayer_8_{ch}_boot_r2.csv"),      # (2xx+zz)/3, t <= 0.35
-    10: lambda ch: os.path.join(pb.OUT, "poles", f"bil10iso_{ch}_t{os.environ.get('BIL10WIN', '0.30')}_boot_r2.csv")}   # BIL10WIN = 0.25 / 0.30 (comparison 2026-11-24)                                      # (2xx+zz)/3, t <= 0.30 (19 xx + 27 zz, 22 Nov); -> t <= 0.35 when xx reaches it
-BOOTMED_10 = {"Cminus": [(0, 0)], "Cplus": [(1, 0), (0, 1)]}   # 2x10x10 momenta drawn at the bootstrap median (see bilayer panel)
+    10: lambda ch: os.path.join(pb.OUT, "poles", f"{os.environ.get('BIL10TAG', 'bil10iso035')}_{ch}_t{os.environ.get('BIL10WIN', '0.35')}_boot_r2.csv")}   # user 2026-11-29: bilayer 2x10x10 production window t <= 0.35   # BIL10TAG=bil10iso035: t <= 0.35 pool (29 Nov)   # BIL10WIN = 0.25 / 0.30 (comparison 2026-11-24)                                      # (2xx+zz)/3, t <= 0.30 (19 xx + 27 zz, 22 Nov); -> t <= 0.35 when xx reaches it
+DOM10 = []   # 10x10 J1-J2 momenta drawn at the dominant pole (> 0.05 J); fig_bands_j1j2 sets Gamma-X'
+BAND_ERR = True   # error bars on the band panels; fig_signfree switches them off (user 2026-11-25: QMC references carry none)
+BOOTMED_10 = {"Cminus": [], "Cplus": []}   # 2x10x10: no bootstrap-median points (user 2026-11-25: show (pi/5,0,0) and (3pi/5,0,0) as fitted, like every other momentum)
 BIL_MAIN_L = int(os.environ.get("BIL_MAIN_L", "10"))  # user 2026-11-23: main figure shows 2x10x10 (t <= 0.30); re-pool when tasks 17-48 are in
 
 def p_bilayer(a, ch, L=None, title=None):
@@ -124,24 +137,42 @@ def p_bilayer(a, ch, L=None, title=None):
                     f = w / max(w.sum(), 1e-300); c = [o for o, ff in sorted(zip(om, f)) if ff >= pb.WMIN and o > 0.05]; return c[0] if c else np.nan
                 b_ = np.array([lw_(*smp_(pv.loc[r].values)) for r in pv.index if r > 0], float)
             else:   # rank-2 fit, bootstrap over tasks, on the BOOTMED_WIN window (default t <= 0.25; user 2026-11-24: revisit 0.30 when all tasks are in)
-                Pb = pd.read_csv(os.path.join(pb.OUT, "poles", f"bil10iso_{ch}_t{os.environ.get('BOOTMED_WIN', '0.25')}_boot_r2.csv"))
+                Pb = pd.read_csv(os.path.join(pb.OUT, "poles", f"bil10iso_{ch}_t{os.environ.get('BOOTMED_WIN', '0.30')}_boot_r2.csv"))
                 g = Pb[(Pb.real > 0) & ((np.isclose(Pb.kx % (2 * PI), kx, atol=1e-4) & np.isclose(Pb.ky % (2 * PI), ky, atol=1e-4)) |
                                         (np.isclose(Pb.kx % (2 * PI), ky, atol=1e-4) & np.isclose(Pb.ky % (2 * PI), kx, atol=1e-4)))]
                 b_ = np.array([pb.lowest(h) for _, h in g.groupby("real")], float)
             b_ = b_[np.isfinite(b_)]
             if len(b_): bm[i_] = True; lo_[i_], low[i_], hi_[i_] = np.percentile(b_, [16, 50, 84])
+        # M = (pi,pi,pi), k_z = pi (user 2026-11-25): draw the fitted near-zero line at its value (0.049 J at t <= 0.30) with the
+        # 16-84 % bootstrap range, not as an open circle at 0 (lowest_soft: no 0.05 J floor)
+        if ch == "Cminus":
+            for i_, (m, n) in enumerate(pb.path_points(L, pb.GXM)[0]):
+                if (m % L, n % L) != (L // 2, L // 2): continue
+                g = P[np.isclose(P.kx % (2 * PI), PI, atol=1e-4) & np.isclose(P.ky % (2 * PI), PI, atol=1e-4)]
+                b_ = np.array([pb.lowest_soft(h) for _, h in g[g.real > 0].groupby("real")], float); b_ = b_[np.isfinite(b_)]
+                v_ = pb.lowest_soft(g[g.real == 0])
+                if len(b_) and np.isfinite(v_):
+                    soft[i_] = zero[i_] = False; bm[i_] = True; low[i_] = v_; lo_[i_], hi_[i_] = np.percentile(b_, [16, 84])
     ours(a, xs, low, zero, gamma_zero=True)
+    if L == 10 and os.path.isfile(os.path.join(pb.OUT, f"bil10iso_{ch}_signals.csv")):   # Lex 2026-11-29: weak momenta open grey, as in the J1-J2 figure
+        Sg = pd.read_csv(os.path.join(pb.OUT, f"bil10iso_{ch}_signals.csv")); Sg = Sg[(Sg.real == 0) & np.isclose(Sg.t, 0)]
+        def S_(kx, ky):
+            q = Sg[(np.isclose(Sg.kx % (2 * PI), kx, atol=1e-4) & np.isclose(Sg.ky % (2 * PI), ky, atol=1e-4)) | (np.isclose(Sg.kx % (2 * PI), ky, atol=1e-4) & np.isclose(Sg.ky % (2 * PI), kx, atol=1e-4))]
+            return q.Re.iloc[0] if len(q) else np.inf   # same normalization as S(k) quoted in the text (e.g. 0.28 at (pi/5,0,0))
+        wk = np.array([S_((2 * PI * m / L) % (2 * PI), (2 * PI * n / L) % (2 * PI)) < 0.5 for m, n in pb.path_points(L, pb.GXM)[0]]) & np.isfinite(low) & ~zero & ~isg
+        if wk.any() and WEAK_GREY: a.plot(xs[wk], low[wk], ps.MK["ours"], ms=3.8, mfc="white", mec="0.45", mew=0.9, zorder=6); WEAK_AXES.add(id(a))
     # task-bootstrap error bars of the lowest line (spread over replicas)
     err = np.full(len(xs), np.nan)
     for i_, (m, n) in enumerate(pb.path_points(L, pb.GXM)[0]):
         kx, ky = (2 * PI * m / L) % (2 * PI), (2 * PI * n / L) % (2 * PI)
-        g = P[(P.real > 0) & np.isclose(P.kx % (2 * PI), kx, atol=1e-4) & np.isclose(P.ky % (2 * PI), ky, atol=1e-4)]
+        g = P[(P.real > 0) & ((np.isclose(P.kx % (2 * PI), kx, atol=1e-4) & np.isclose(P.ky % (2 * PI), ky, atol=1e-4)) |
+                              (np.isclose(P.kx % (2 * PI), ky, atol=1e-4) & np.isclose(P.ky % (2 * PI), kx, atol=1e-4)))]   # star representative may be (ky, kx)
         if len(g): err[i_] = np.nanstd([pb.lowest(h) for _, h in g.groupby("real")])
-    ok = np.isfinite(low) & np.isfinite(err) & ~zero & ~bm
+    ok = np.isfinite(low) & np.isfinite(err) & ~zero & ~bm & BAND_ERR
     a.errorbar(xs[ok], low[ok], err[ok], fmt="none", ecolor=ps.ON_OURS, elinewidth=0.8, capsize=0, zorder=3)
     if bm.any():
         import matplotlib.patheffects as pe_
-        eb = a.errorbar(xs[bm], low[bm], [low[bm] - lo_[bm], hi_[bm] - low[bm]], fmt="none", ecolor=ps.ON_OURS, elinewidth=1.0, capsize=2.0, zorder=6, clip_on=False)
+        eb = a.errorbar(xs[bm], low[bm], [low[bm] - lo_[bm], hi_[bm] - low[bm]] if BAND_ERR else None, fmt="none", ecolor=ps.ON_OURS, elinewidth=1.0, capsize=2.0, zorder=6, clip_on=False)
         for art in eb.lines[1] + eb.lines[2]: art.set_path_effects([pe_.Stroke(linewidth=2.6, foreground="white"), pe_.Normal()])   # visible on the dark heat map
         a.plot(xs[bm], low[bm], ps.MK["ours"], ms=3.8, color=ps.ON_OURS, mec="white", mew=0.5, zorder=7, clip_on=False)
     ps.kpath(a, ticks, pb.GXML); a.set_ylim(0, 3.6)
@@ -189,6 +220,46 @@ def p_j1j2(a, name, ref, title):
                  "vmc03": [(":", None, r"VMC $22\times22$, $J_2=0.3$")]}.get(ref, [(None, ps.MK["ref"], r"exact Lanczos, $6\times6$")]))
     return im
 
+def p_j1j2_6new(a, title):
+    """6x6 J2 = 0.5 panel of fig_bands_j1j2 (user 2026-12-01): interim pool 70 xx / 70 zz, t <= 0.30 (pool_j1j2_05_6_t030_dec01.py, NX=70 NZ=70);
+    exact Lanczos lowest level (solid, open diamonds), the exact spectrum fitted the same way (magenta diamonds; rebuilt from the digitized Lanczos
+    intensities, poles/synfull70_t0.30_boot_r2.csv) and VMC on the same lattice (dotted, open squares), all from Ferrari & Becca 2018 Suppl. Fig. 5."""
+    L = 6; TAG = os.environ.get("J205_6_TAG", "j1j2_05_6_dec02_x58z58")   # 2 Dec (user): 6x6 window t <= 0.35, 58 xx / 58 zz tasks
+    TM6 = float(os.environ.get("J205_6_TMAX", "0.35")); SYN6 = os.environ.get("J205_6_SYN", "synfull58")
+    P = pd.read_csv(os.path.join(pb.OUT, "poles", f"{TAG}_t{TM6:.2f}_boot_r2.csv"))
+    D = pd.read_csv(os.path.join(pb.OUT, f"{TAG}_lines.csv")); D = D[np.isclose(D.tmax, TM6)]
+    lit = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/digitized/lit_j205_peaks.csv"); lit = lit[lit.source.str.startswith("Ferrari")]
+    def look(T, kx, ky, col):
+        for a_, b_ in ((kx, ky), (ky, kx), ((-kx) % (2 * PI), ky), (kx, (-ky) % (2 * PI)), ((-ky) % (2 * PI), kx), (ky, (-kx) % (2 * PI))):
+            q = T[np.isclose(T.kx % (2 * PI), a_, atol=1e-3) & np.isclose(T.ky % (2 * PI), b_, atol=1e-3)]
+            if len(q): return q[col].iloc[0]
+        return np.nan
+    im, xs, ticks, _ = pf.heat_poles(a, P, L, pb.FBN, 3.2); pts = pb.path_points(L, pb.FBN)[0]
+    ks = [((2 * PI * m / L) % (2 * PI), (2 * PI * n / L) % (2 * PI)) for m, n in pts]; isg = np.array([(m % L, n % L) == (0, 0) for m, n in pts])
+    low = np.array([np.nan if g else look(D, kx, ky, "omega") for (kx, ky), g in zip(ks, isg)])
+    lan = np.array([np.nan if g else look(lit[lit.method == "Lanczos"], kx, ky, "omega") for (kx, ky), g in zip(ks, isg)])
+    vmc = np.array([np.nan if g else look(lit[lit.method == "VMC"], kx, ky, "omega") for (kx, ky), g in zip(ks, isg)])
+    SYN = [(2*PI/3, PI/3), (PI, 0), (PI, PI/3), (PI, 2*PI/3), (PI, PI), (2*PI/3, 2*PI/3), (PI/3, PI/3), (0, PI/3), (0, 2*PI/3)]
+    Q = pd.read_csv(os.path.join(pb.OUT, "poles", f"{SYN6}_t{TM6:.2f}_boot_r2.csv"))   # exact spectrum fitted on the same window
+    W = pd.DataFrame([dict(kx=kx, ky=ky, omega=(pb.lowest_soft if (kx, ky) == (PI, PI) else pb.lowest)(Q[np.isclose(Q.kx, i) & (Q.real == 0)])) for i, (kx, ky) in enumerate(SYN)])
+    win = np.array([np.nan if g else look(W, kx, ky, "omega") for (kx, ky), g in zip(ks, isg)])
+    LS_LAN, LS_VMC = (0, (4, 1.6, 1, 1.6)), ":"   # user 2026-12-01: two kinds of dotted line, no markers; Lanczos dash-dot, VMC dotted (as VMC in a, b, d)
+    LAN6 = "#b5410f"   # user 2026-12-02: exact Lanczos in its own colour (dark orange of the paper palette)
+    a.plot(xs, np.where(isg, 0.0, lan), ls=LS_LAN, color=LAN6, lw=1.3, zorder=3)
+    a.plot(xs, np.where(isg, 0.0, vmc), ls=LS_VMC, color=ps.ON_REF, lw=1.2, zorder=3)   # VMC black, as in panels a, b, d (user 2026-12-02)
+    pf.connect(a, xs, np.where(isg, 0.0, low))
+    a.plot(xs[~isg], win[~isg], ps.MK["ref"], color=ps.ALT, mec=ps.INK, mew=0.6, ms=4.2, zorder=4, clip_on=False)
+    a.plot(xs[~isg], low[~isg], ps.MK["ours"], color=ps.ON_OURS, ms=3.8, mec="white", mew=0.5, zorder=5, clip_on=False)
+    # exact Lanczos as a line only, no markers (user 2026-12-01: less crowded)
+    a.plot(xs[isg], 0 * xs[isg], ps.MK["ours"], ms=4.2, mfc="white", mec=ps.ON_OURS, mew=1.0, zorder=8, clip_on=False)
+    lab = {"(π/2,π/2)": r"$(\frac{\pi}{2},\frac{\pi}{2})$", "(0,π)": r"$(0,\pi)$"}
+    ps.kpath(a, ticks, [lab.get(l, l) for l in pb.FBL]); a.grid(False); a.set_ylim(0, 3.2); tag(a, title)
+    ref_note(a, "-· Lanczos, ⋯ VMC, ◆ exact fitted as PP-NQS, same lattice [F&B 2018]")
+    REFLEG[id(a)] = [Line2D([], [], color="#b5410f", lw=1.3, ls=(0, (4, 1.6, 1, 1.6)), label=r"exact Lanczos, $6\times6$"),
+                     Line2D([], [], color=ps.ALT, ls="none", marker=ps.MK["ref"], ms=4.2, mec=ps.INK, mew=0.6, label=r"exact, fitted as PP-NQS"),
+                     Line2D([], [], color=ps.ON_REF, ls=":", lw=1.2, label=r"VMC, $6\times6$")]
+    return im
+
 def p_j1j2_10(a, title):
     """10x10 J1-J2, J2 = 0.5 (pp1118, 2e-6 + w10), (2C_xx + C_zz)/3 from the tasks that reach the window end (J10WIN, default 0.40);
     Ferrari-Becca path; a pole with >= 20 % of the weight at -0.5 < w <= 0.05 J is a soft mode, drawn at its value with its bootstrap spread (user 2026-11-23; was drawn at 0)."""
@@ -203,26 +274,45 @@ def p_j1j2_10(a, title):
         g0 = g[(g.real == 0) & (g.weight > 0)]
         soft[i_] = len(g0) > 0 and ((g0.omega > -0.5) & (g0.omega <= 0.05) & (g0.weight / g0.weight.sum() >= 0.2)).any()
         fn = pb.lowest_soft if soft[i_] else pb.lowest          # soft mode: its own (near-zero) pole and bootstrap spread, not 0
+        if (m % L, n % L) in DOM10 or ((n % L, m % L) in DOM10):   # dominant pole above 0.05 J (user 2026-11-25, Gamma-X')
+            fn = lambda h: (lambda q: q.omega.loc[q.weight.idxmax()] if len(q) else np.nan)(h[(h.weight > 0) & (h.omega > 0.05)]); low[i_] = fn(g0)
         if soft[i_]: low[i_] = fn(g0)
         err[i_] = np.nanstd([fn(h) for _, h in g[g.real > 0].groupby("real")])
     low = np.where(isg, 0.0, low)
     pf.connect(a, xs, low)   # through Γ at 0, as panels a-c (user 2026-11-24)
     ok = ~isg & np.isfinite(low)
-    a.errorbar(xs[ok], low[ok], np.where(np.isfinite(err[ok]), err[ok], 0), fmt=ps.MK["ours"], color=ps.ON_OURS, ms=3.8, lw=0, elinewidth=0.9,
+    a.errorbar(xs[ok], low[ok], np.where(np.isfinite(err[ok]), err[ok], 0) if pf.J1J2_ERR else None, fmt=ps.MK["ours"], color=ps.ON_OURS, ms=3.8, lw=0, elinewidth=0.9,
                mec="white", mew=0.5, zorder=3)
     a.plot(xs[ok & soft], low[ok & soft], ps.MK["ours"], ms=3.8, color=ps.ON_OURS, mec="white", mew=0.5, zorder=5, clip_on=False)
+    if pf.J1J2_WEAK:   # weak momenta (S(k) below the threshold, from the t = 0 signal): open/grey, as panels a-c
+        Sg = pd.read_csv(os.path.join(pb.OUT, f"{os.environ.get('J10POOL', 'pool_nov23b')}_T{w.replace('.', '')[:3]}", "j1j2_05_10c_iso_signals.csv"))
+        Sg = Sg[(Sg.real == 0) & np.isclose(Sg.t, 0)]
+        def S_(kx, ky):
+            q = Sg[(np.isclose(Sg.kx % (2 * PI), kx, atol=1e-4) & np.isclose(Sg.ky % (2 * PI), ky, atol=1e-4)) |
+                   (np.isclose(Sg.kx % (2 * PI), ky, atol=1e-4) & np.isclose(Sg.ky % (2 * PI), kx, atol=1e-4))]
+            return q.Re.iloc[0] if len(q) else np.inf
+        wk = ok & np.array([S_((2 * PI * m / L) % (2 * PI), (2 * PI * n / L) % (2 * PI)) < pf.J1J2_WEAK for m, n in pts])
+        a.plot(xs[wk], low[wk], ps.MK["ours"], ms=3.8, mfc="white", mec="0.45", mew=0.9, zorder=5)
     a.plot(xs[isg], 0 * xs[isg], ps.MK["ours"], ms=4.2, mfc="white", mec=ps.ON_OURS, mew=1.0, zorder=5, clip_on=False)
     sys.path.insert(0, os.path.join(H, "..", "j1j2_analysis")); from fb_path import arcpos
     FB = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/digitized/ferrari_becca_2018_fig3_peaks.csv")
-    for j2, ls in ((0.45, "--"), (0.55, ":")):
+    for j2, ls in ((0.45, "--"), (0.55, ":")):   # band shape along the whole path (other size and coupling; C&H give M only)
         d = FB[(FB.J2 == j2) & (FB.kind == "magnon")].copy(); d["x"] = [arcpos(p, q) for p, q in zip(d.kx, d.ky)]
         d = d[~((d.m == 0) & (d.n == 0))].dropna(subset=["x"]).sort_values("x")
         d = pd.concat([d, pd.DataFrame({"x": [arcpos(0.0, 0.0)], "omega": [np.nan]})]).sort_values("x")   # F&B give no Γ point: break the curve there
         a.plot(d.x, d.omega, color=ps.ON_REF, lw=1.1, ls=ls)
+    CH = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/literature/chen_heyl_2024_gap_M_J2_0.5.csv", comment="#")
+    gM = CH[CH.L == 10].Delta.iloc[0]   # S = 1 gap at M on the same 10x10 lattice and coupling (Chen & Heyl 2024, Zenodo data of Fig. 3)
+    FB20 = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/literature/ferrari_becca_2020_triplet_gap_M.csv", comment="#")
+    gV = FB20[(FB20.L == 10) & np.isclose(FB20.J2, 0.5)].Delta.iloc[0]   # VMC S = 1 gap at M, same 10x10 lattice and coupling (Ferrari & Becca 2020, Fig. 4)
+    dM = 0.18   # the two same-lattice gaps differ by 0.005 J: drawn slightly apart along the path (user 2026-12-01) so both stay visible
+    a.plot([arcpos(PI, PI) - dM], [gM], "*", ms=7.5, mfc="white", mec=ps.ON_REF, mew=1.1, zorder=7, clip_on=False)
+    a.plot([arcpos(PI, PI) + dM], [gV], ps.MK["ref2"], ms=4.2, mfc="white", mec=ps.ON_REF, mew=1.1, zorder=7, clip_on=False)
     lab = {"(π/2,π/2)": r"$(\frac{\pi}{2},\frac{\pi}{2})$", "(0,π)": r"$(0,\pi)$"}
     ps.kpath(a, ticks, [lab.get(l, l) for l in pb.FBL]); a.grid(False); a.set_ylim(0, 3.2); tag(a, title)
-    ref_note(a, r"-- / ⋯ VMC $22\times22$, $J_2=0.45$ / 0.55 [F&B 2018]", "upper right")
-    ref_leg(a, ("--", None, r"VMC $22\times22$, $J_2=0.45$"), (":", None, r"VMC $22\times22$, $J_2=0.55$"))
+    ref_note(a, r"-- / ⋯ VMC $22\times22$, $J_2=0.45$ / 0.55 [F&B 2018]; ☆ / □ $S=1$ gap at M, $10\times10$ [C&H 2024; F&B 2020]", "upper right")
+    ref_leg(a, ("--", None, r"VMC $22\times22$, $J_2=0.45$"), (":", None, r"VMC $22\times22$, $J_2=0.55$"),
+            (None, "*", r"NQS, $S=1$ gap at M [C&H]"), (None, ps.MK["ref2"], r"VMC, $S=1$ gap at M [F&B]"))
     return im
 
 def fig_overview():
@@ -247,6 +337,88 @@ def fig_overview():
     os.makedirs(OUT, exist_ok=True); fig.savefig(os.path.join(OUT, "fig_overview.pdf"), bbox_inches="tight"); fig.savefig(os.path.join(OUT, "fig_overview.png"), dpi=220, bbox_inches="tight")
     plt.close(fig)
 
+WEAK_AXES = set()   # axes with open-grey weak momenta (legend entry in _finish)
+WEAK_GREY = False   # user 2026-11-29: no grey weak-momentum markers
+
+# ---------------------------------------------------------------- lowest pole only + weight strip (user 2026-12-01)
+LOWEST_ONLY = os.environ.get("LOWEST_ONLY", "0") == "1"; pf.LOWEST_ONLY = LOWEST_ONLY
+STRIP_SHARED = True    # one log scale for all strips of a figure, labelled on the first panel only
+STRIP_H, STRIP_GAP = 0.30, 0.05   # strip height / gap below the band panel, in axes fractions
+def _dots(a):
+    """(x, omega) of the plotted PP-NQS line points (filled violet circles), merged over all artists of the panel"""
+    if "dots" in pf.STASH[id(a)]: return pf.STASH[id(a)]["dots"]
+    pts = {}
+    for ln in a.get_lines():
+        if ln.get_marker() != ps.MK["ours"] or str(ln.get_color()).lower() != ps.ON_OURS.lower(): continue
+        fc = ln.get_markerfacecolor()
+        if isinstance(fc, str) and fc.lower() in ("white", "none", "#ffffff"): continue
+        for x, y in zip(np.asarray(ln.get_xdata(), float), np.asarray(ln.get_ydata(), float)):
+            if np.isfinite(y): pts[round(x, 6)] = y
+    xs = np.array(sorted(pts)); return xs, np.array([pts[k] for k in xs.round(6)]) if len(xs) else np.array([])
+def apply_lowest_only(a):
+    """replace the panel's heat map by the plotted pole only (nearest pole to each drawn point); returns (x, w_sel, S_tot) per column"""
+    st = pf.STASH[id(a)]; dx, dy = _dots(a); OMe = st["OMe"]; OM = 0.5 * (OMe[1:] + OMe[:-1]); sig = st["sig"]
+    Z = np.zeros((len(OM), len(st["xs"]))); xw, ws, St = [], [], []
+    for i, (x, g) in enumerate(zip(st["xs"], st["cols"])):
+        if g is None or len(g) == 0: continue
+        j = np.where(np.isclose(dx, x, atol=1e-4))[0]
+        if not len(j): continue
+        g = g[g.weight > 0]; k = np.argmin(np.abs(g.omega.values - dy[j[0]])); o, w = g.omega.values[k], g.weight.values[k]
+        Z[:, i] = w * np.exp(-0.5 * ((OM - o) / sig) ** 2) / (sig * np.sqrt(2 * PI)); xw.append(x); ws.append(w); St.append(g.weight.sum())
+    for c in list(a.collections):
+        if c.__class__.__name__ == "QuadMesh": c.remove()
+    vmax = max(Z.max(), 1e-12)
+    st["mesh"] = a.pcolormesh(st["e"], OMe, np.maximum(Z, vmax * 1e-3), cmap=ps.SEQ, norm=LogNorm(vmin=vmax * 1e-3, vmax=vmax), shading="flat", rasterized=True, zorder=0)
+    st["xall"] = np.asarray(st["xs"], float)
+    return np.array(xw), np.array(ws), np.array(St)
+STRIP_MODE = os.environ.get("STRIP_MODE", "lines")   # user 2026-12-01: "lines" = weight of the drawn line (violet) and full S(k) (black) as two lines, log scale   # user 2026-12-01: "share" = line weight / S(k), linear 0-1 (bars of the absolute weight repeated the heat map); "weight" = old bars + S(k) ticks
+def add_strip(a, xw, ws, St, ylim=None, ylabel=True):
+    b = a.inset_axes([0, -STRIP_GAP - STRIP_H, 1, STRIP_H]); b.set_xlim(a.get_xlim())
+    if STRIP_MODE == "lines":
+        o = np.argsort(xw); x_, w_, S_ = xw[o], ws[o], St[o]
+        xa = np.sort(pf.STASH[id(a)].get("xall", x_)); Sa = np.full(len(xa), np.nan)   # every path momentum; NaN where nothing is fitted
+        for xi, si in zip(x_, S_): Sa[np.argmin(np.abs(xa - xi))] = si                  # -> the dotted line breaks at Gamma of a singlet (S = 0)
+        b.plot(xa, Sa, ":", color=ps.ON_REF, lw=1.1, zorder=3)                  # full S(k): dotted line (user 2026-12-01)
+        b.plot(x_, w_, ps.MK["ours"], color=ps.ON_OURS, ms=3.0, mec="white", mew=0.3, zorder=5, clip_on=False)   # weight of the line: points, not connected
+        b.set_yscale("log"); b.set_ylim(*(ylim or (10 ** np.floor(np.log10(max(min(ws), 1e-4))), 10 ** np.ceil(np.log10(max(St))))))
+        b.yaxis.set_major_locator(__import__("matplotlib.ticker", fromlist=["LogLocator"]).LogLocator(base=10, numticks=3))
+        b.yaxis.set_minor_formatter(__import__("matplotlib.ticker", fromlist=["NullFormatter"]).NullFormatter())
+        lab = "weight"
+    elif STRIP_MODE == "share":
+        o = np.argsort(xw); x_, f_ = xw[o], (ws / St)[o]
+        # no line at the 0.2 minimum share (user 2026-12-01)
+        b.plot(x_, f_, "-", color=ps.ON_OURS, lw=0.9, zorder=3)
+        b.plot(x_, f_, ps.MK["ours"], color=ps.ON_OURS, ms=2.8, mec="white", mew=0.3, zorder=4, clip_on=False)
+        b.set_ylim(0, 1.05); b.set_yticks([0, 0.5, 1]); b.set_yticklabels(["0", "0.5", "1"])
+        lab = "share"
+    else:
+        wbar = 0.6 * (np.min(np.diff(np.sort(xw))) if len(xw) > 1 else 1.0)
+        b.bar(xw, ws, width=wbar, color=ps.ON_OURS, alpha=0.85, zorder=3, linewidth=0)
+        b.plot(xw, St, "_", ms=max(3.0, min(7.0, 40 * wbar / max(np.ptp(a.get_xlim()), 1e-9) * 7)), mew=1.2, color=ps.ON_REF, zorder=4, clip_on=False)
+        b.set_yscale("log"); b.set_ylim(*(ylim or (10 ** np.floor(np.log10(max(min(ws), 1e-4))), 10 ** np.ceil(np.log10(max(St))))))
+        b.yaxis.set_major_locator(__import__("matplotlib.ticker", fromlist=["LogLocator"]).LogLocator(base=10, numticks=3))
+        b.yaxis.set_minor_formatter(__import__("matplotlib.ticker", fromlist=["NullFormatter"]).NullFormatter())
+        lab = "weight"
+    b.set_xticks(a.get_xticks()); b.set_xticklabels([t.get_text() for t in a.get_xticklabels()], fontsize=6.6)
+    for lab_, lb in zip(a.get_xticklabels(), b.get_xticklabels()): lb.set_horizontalalignment(lab_.get_horizontalalignment())
+    a.tick_params(labelbottom=False); b.tick_params(labelsize=6.0, which="both"); b.grid(False)
+    if ylabel: b.set_ylabel(lab, fontsize=6.6)
+    else: b.tick_params(labelleft=False)
+    for v in a.get_xticks(): b.axvline(v, color=ps.GRID, lw=0.6, zorder=0)
+    return b
+def lowest_strips(axes, shared=False):
+    got = {id(a): apply_lowest_only(a) for a in axes if id(a) in pf.STASH}
+    if not got: return
+    lim = None
+    if shared:
+        allw = np.concatenate([g[1] for g in got.values()]); allS = np.concatenate([g[2] for g in got.values()])
+        lim = (10 ** np.floor(np.log10(max(allw.min(), 1e-4))), 10 ** np.ceil(np.log10(allS.max())))
+    for i, a in enumerate(axes):
+        if id(a) in got: add_strip(a, *got[id(a)], ylim=lim, ylabel=(i == 0 or not shared))
+    # weight of every drawn line (printed for the caption/text)
+    for a in axes:
+        if id(a) in got: xw, ws, St = got[id(a)]; print(f"  strip {HEAD.get(id(a), [''])[0]}: line weight / S(k) median {np.median(ws / St):.2f}, min {np.min(ws / St):.2f}")
+
 def _finish(fig, axes, letters, im, name, j1j2_axes=(), legend_y=1.0, zero_label="zero mode", outdir=None, below=False):
     for a, l_ in zip(axes, letters):
         a.grid(False); heading(a, l_, below); a.tick_params(labelsize=6.6)
@@ -255,28 +427,49 @@ def _finish(fig, axes, letters, im, name, j1j2_axes=(), legend_y=1.0, zero_label
         if lg: lg.remove()
     for a in j1j2_axes:    # J1-J2 path: Σ = (π/2,π/2), X' = (0,π)
         a.set_xticklabels([{"(π/2,π/2)": "Σ", "(0,π)": "X′"}.get(l_, l_) for l_ in pb.SYS["j1j2_02_8"]["labels"]], fontsize=6.6)
+    if LOWEST_ONLY: lowest_strips(axes, shared=STRIP_SHARED)
     hl = [Line2D([], [], color=ps.ON_OURS, marker=ps.MK["ours"], ms=4, mec="white", label="PP-NQS, lowest line"),
           Line2D([], [], color="none", marker=ps.MK["ours"], ms=4.5, mfc="white", mec=ps.ON_OURS, label=zero_label),
           Line2D([], [], color=ps.ON_REF, marker=ps.MK["ref"], ms=4, mfc="white", label="reference (see caption)")]
+    if LOWEST_ONLY and STRIP_MODE == "lines":
+        hl += [Line2D([], [], color=ps.ON_OURS, ls="none", marker=ps.MK["ours"], ms=3.4, mec="white", label="weight of the line"),
+               Line2D([], [], color=ps.ON_REF, ls=":", lw=1.1, label=r"full $S(\mathbf{k})$")]
+    elif LOWEST_ONLY and STRIP_MODE == "share":
+        hl += [Line2D([], [], color=ps.ON_OURS, lw=0.9, marker=ps.MK["ours"], ms=2.8, mec="white", label=r"share of $S(\mathbf{k})$ in the line")]
+    elif LOWEST_ONLY: hl += [Line2D([], [], color=ps.ON_OURS, lw=5, alpha=0.85, label="weight of the line"),
+                           Line2D([], [], color=ps.ON_REF, ls="none", marker="_", ms=7, mew=1.2, label=r"total $S(\mathbf{k})$")]
+    if any(id(a) in WEAK_AXES for a in axes):   # Lex 2026-11-29: weak (sampling/window-limited) momenta drawn open grey
+        hl.insert(2, Line2D([], [], color="none", marker=ps.MK["ours"], ms=4.5, mfc="white", mec="0.45", mew=0.9, label=r"weak, $S(\mathbf{k})<0.5$"))
     if any(id(a) in REFLEG for a in axes):
-        hl = hl[:2]
+        hl = [h for h in hl if h.get_label() != "reference (see caption)"]
         for a in axes:
             if id(a) in REFLEG:
-                a.legend(handles=REFLEG[id(a)], loc="upper center", bbox_to_anchor=(0.5, -0.13), fontsize=5.9, frameon=False,
+                a.legend(handles=REFLEG[id(a)], loc="upper center", bbox_to_anchor=(0.5, -0.13 - ((STRIP_GAP + STRIP_H) if LOWEST_ONLY else 0)), fontsize=5.9, frameon=False,
                          handlelength=2.2, handletextpad=0.5, labelspacing=0.25, borderaxespad=0)
     fig.legend(handles=hl, loc="lower center", bbox_to_anchor=(0.46, legend_y), ncol=len(hl), fontsize=6.6, frameon=False)
-    cb = fig.colorbar(im, ax=list(axes), pad=0.012, fraction=0.018); cb.set_label(r"$S(\mathbf{k},\omega)$ (arb. units)", fontsize=7)
-    cb.ax.tick_params(labelsize=6)
+    if LOWEST_ONLY:   # colour bar of the line-only heat map (user 2026-12-01: keep the intensity scale), beside the band panels only
+        ms_ = [pf.STASH[id(a)]["mesh"] for a in axes if id(a) in pf.STASH and "mesh" in pf.STASH[id(a)]]
+        if ms_:
+            cb = fig.colorbar(ms_[-1], ax=list(axes), pad=0.012, fraction=0.018); cb.set_label(r"$S(\mathbf{k},\omega)$ of the line (arb. units)", fontsize=7)
+            cb.ax.tick_params(labelsize=6)
+    else:
+        cb = fig.colorbar(im, ax=list(axes), pad=0.012, fraction=0.018); cb.set_label(r"$S(\mathbf{k},\omega)$ (arb. units)", fontsize=7)
+        cb.ax.tick_params(labelsize=6)
+    if LOWEST_ONLY: name = name.replace("_v2", "") + "_strips"   # new designs never reuse the Overleaf file names; no dates in names (user)
+    for a in axes:   # empty unclipped plots (e.g. no zero-frequency point in a panel) sit at the figure origin and widen the tight bbox
+        for ln in list(a.get_lines()):
+            if len(ln.get_xdata()) == 0: ln.remove()
     od = outdir or OUT; os.makedirs(od, exist_ok=True)
     fig.savefig(os.path.join(od, f"{name}.pdf"), bbox_inches="tight"); fig.savefig(os.path.join(od, f"{name}.png"), dpi=220, bbox_inches="tight")
     plt.close(fig)
 
 def fig_signfree():
+    global BAND_ERR; BAND_ERR = False
     """sign-problem-free models, each against an unbiased reference (QMC) on the same or a larger cluster"""
     fig, ax = plt.subplots(1, 4, figsize=(ps.WIDTH_2COL, 2.25), gridspec_kw=dict(wspace=0.28))
     p_tfim(ax[0]); p_square(ax[1]); p_bilayer(ax[2], "Cplus"); im = p_bilayer(ax[3], "Cminus")
     ax[0].set_ylabel(r"$\omega\,/\,J$")
-    _finish(fig, ax, "abcd", im, "fig_bands_signfree", legend_y=0.97, zero_label="Goldstone mode")
+    _finish(fig, ax, "abcd", im, "fig_bands_signfree", legend_y=0.97, zero_label=r"$\Gamma$ (no weight)")   # Lex 2026-11-29: was "Goldstone mode"
 
 def fig_bilayer_sizes():
     """appendix: square bilayer J_perp = J on 2x6x6 (t <= 0.30), 2x8x8 (t <= 0.35) and 2x10x10 ((2xx+zz)/3, t <= 0.30); rows k_z = 0, pi"""
@@ -286,7 +479,7 @@ def fig_bilayer_sizes():
         for i, ch in enumerate(("Cplus", "Cminus")):
             im = p_bilayer(ax[i, j], ch, L=L, title=rf"$2\times{L}\times{L}$, " + (r"$k_z=0$" if ch == "Cplus" else r"$k_z=\pi$"))
     for a in ax[:, 0]: a.set_ylabel(r"$\omega\,/\,J$")
-    _finish(fig, list(ax.flat), "abcdef", im, "fig_bilayer_sizes", legend_y=0.95, zero_label="Goldstone mode", outdir=os.path.join(ps.FIGROOT, "bilayer-heis"))
+    _finish(fig, list(ax.flat), "abcdef", im, "fig_bilayer_sizes" + os.environ.get("SFX", ""), legend_y=0.95, zero_label=r"$\Gamma$ (no weight)", outdir=os.path.join(ps.FIGROOT, "bilayer-heis"))
 
 def fig_frustrated():
     """frustrated models (QMC sign problem): Shastry-Sutherland at three couplings (top), J1-J2 at J2 = 0.2 and 0.5 (bottom)"""
@@ -313,6 +506,7 @@ def fig_frustrated_v2():
     top[0].set_ylabel(r"$\omega\,/\,J$"); bot[0].set_ylabel(r"$\omega\,/\,J$")
     _finish(fig, top + bot, "abcdef", im, "fig_bands_frustrated_v2", j1j2_axes=[top[2]] + bot, legend_y=0.93, zero_label="soft mode")
 
+V3F = os.environ.get("V3", "0") == "1"   # 2 Dec: fig_fss_noss_v2 (titles above the panels)
 def fig_fss3():
     """size dependence without Shastry-Sutherland (user 2026-11-23): (a) TFIM, (b) square, (c) bilayer; labels and legends inside
     each panel, no shared legend. Writes main/fig_fss_noss."""
@@ -335,19 +529,21 @@ def fig_fss3():
     B8 = pd.read_csv(os.path.join(H, "..", "heisenberg_sizes", "ppqmc8", "bands_compare.csv")); B8 = B8[np.isclose(B8.tJ, 1.2)]
     S8n = B8[(B8.method == "nqs") & np.isclose(B8.kx, PI) & np.isclose(B8.ky, PI)].iloc[0]
     D10 = pd.read_csv(os.path.join(H, "square", "sq10", "sq10_100k_lines.csv")); S10 = D10[(D10.m == 5) & (D10.n == 5)].S.iloc[0]
-    def s0(f, N):
-        q = pd.read_csv(os.path.join(H, "out", f)); q = q[(q.real == 0) & (q.t.round(4) == 0) & np.isclose(q.kx, PI) & np.isclose(q.ky, PI)]
-        return q.Re.iloc[0] / 4 / N
-    S4, S6 = s0("sq4s_t0.30_signals.csv", 16), s0("sq6s_t0.35_signals.csv", 36)
+    def s0(f, N):   # value and bootstrap error over tasks (user 2026-11-25: error bars in (b))
+        q = pd.read_csv(os.path.join(H, "out", f)); q = q[(q.t.round(4) == 0) & np.isclose(q.kx, PI) & np.isclose(q.ky, PI)]
+        return q[q.real == 0].Re.iloc[0] / 4 / N, q[q.real > 0].Re.std() / 4 / N
+    (S4, E4), (S6, E6) = s0("sq4s_t0.30_signals.csv", 16), s0("sq6s_t0.35_signals.csv", 36)
+    E8, E10 = S8n.S_sd / 4 / 64, D10[(D10.m == 5) & (D10.n == 5)].S_sd.iloc[0] / 4 / 100
     a.plot(np.r_[1 / 4, 1 / SV.L], np.r_[0.092176, SV.S / SV.L ** 2], ps.MK["ref"] + "-", color=ps.ON_REF, mfc="white", ms=3.8, lw=0.9,
            label=r"QMC, exact $4\times4$")
-    a.plot([1 / 4, 1 / 6, 1 / 8, 1 / 10], [S4, S6, S8n.S / 4 / 64, S10 / 4 / 100], ps.MK["ours"] + "-", color=ps.OURS, ms=4.2, mec="white", mew=0.4,
-           lw=0.9, label="PP-NQS")
-    a.set_xlim(0, 0.27); a.set_ylim(0.04, 0.106); a.set_xlabel(r"$1/L$"); a.set_ylabel(r"$S(\pi,\pi)/N$")
+    a.errorbar([1 / 4, 1 / 6, 1 / 8, 1 / 10], [S4, S6, S8n.S / 4 / 64, S10 / 4 / 100], [E4, E6, E8, E10], fmt=ps.MK["ours"] + "-", color=ps.OURS, ms=4.2,
+               mec="white", mew=0.4, lw=0.9, elinewidth=0.8, label="PP-NQS")
+    a.set_xlim(0, 0.27); a.set_ylim(0, 0.106);   # Lex 2026-11-29: axes from zero
+    a.set_xlabel(r"$1/L$"); a.set_ylabel(r"$S(\pi,\pi)/N$")
     # (c) bilayer J_perp = J: staggered structure factor S(pi,pi,pi)/N (z component), PP-NQS only
     NB = pd.read_csv(os.path.join(H, "..", "bilayer_analysis", "bilayer_Sstag_fss.csv"))
     d.errorbar(1 / NB.L, NB.S_N, NB.S_N_sd, fmt=ps.MK["ours"] + "-", color=ps.OURS, ms=4.2, mec="white", mew=0.4, lw=0.9, elinewidth=0.8, label="PP-NQS")
-    d.set_xlim(0, 0.18); d.set_ylim(0.055, 0.071); d.set_xlabel(r"$1/L$"); d.set_ylabel(r"$S(\pi,\pi,\pi)/N$")
+    d.set_xlim(0, 0.18); d.set_ylim(0, 0.106); d.set_xlabel(r"$1/L$"); d.set_ylabel(r"$S(\pi,\pi,\pi)/N$")
     # (d) J1-J2: S(M)/N against 1/L in the normalization of (b) (Pauli / 4); open: exact 4x4 ground state, filled: PP-NQS
     def lineS(name, N):
         q = pd.read_csv(os.path.join(pb.OUT, f"{name}_lines.csv")); q = q[np.isclose(q.kx % (2 * PI), PI) & np.isclose(q.ky % (2 * PI), PI)]
@@ -357,9 +553,9 @@ def fig_fss3():
     q10 = pd.read_csv(os.path.join(pb.OUT, f"{os.environ.get('J10POOL', 'pool_nov23b')}_T030", "j1j2_05_10c_iso_signals.csv"))
     q10 = q10[np.isclose(q10.t, 0) & np.isclose(q10.kx % (2 * PI), PI) & np.isclose(q10.ky % (2 * PI), PI)]
     s10, e10 = q10[q10.real == 0].Re.iloc[0] / 4 / 100, q10[q10.real > 0].Re.std() / 4 / 100
-    series = (("0.2", ps.OURS, "^", "j1j2_02_4", [(6, "j1j2_02_6", 36), (8, "j1j2_02_8", 64)]),
-              ("0.3", ps.REF, "<", "j1j2_03_4", [(8, "j1j2_03_8", 64)]),
-              ("0.5", ps.ALT, "v", "j1j2_05_4", [(6, "j1j2_05_6", 36)]))
+    series = (("0.2", "#a99ff0", "^", "j1j2_02_4", [(6, "j1j2_02_6", 36), (8, "j1j2_02_8", 64)]),
+              ("0.3", ps.OURS, "<", "j1j2_03_4", [(8, "j1j2_03_8", 64)]),
+              ("0.5", "#35279a", "v", "j1j2_05_4", [(6, "j1j2_05_6", 36)]))
     for lab, col, mk, st4, pts in series:
         Ls = [4]; Ss = [ex4(st4)]; Es = [0.0]
         for L, nm, N in pts:
@@ -372,25 +568,36 @@ def fig_fss3():
     jj.set_xlim(0, 0.27); jj.set_ylim(0, 0.106); jj.set_xlabel(r"$1/L$"); jj.set_ylabel(r"$S(\mathrm{M})/N$")
     for p_, (l_, name), (loc, anc) in zip((t, a, d, jj), (("a", "TFIM"), ("b", "2D Heisenberg"), ("c", "Heisenberg\nbilayer, " + r"$J_\perp=J$"), ("d", r"$J_1$–$J_2$")),
                                          (("lower right", None), ("upper left", (0.0, 0.88)), ("lower right", None), ("upper left", (0.0, 0.88)))):
-        p_.text(0.04, 0.95, rf"$\bf({l_})$ {name}", transform=p_.transAxes, ha="left", va="top", fontsize=7.3, color=ps.INK)
+        if V3F:   # 2 Dec (reviewer): titles above the frame, so they no longer run into the data or the spine
+            p_.set_title(rf"$\bf({l_})$ " + name.replace("\n", " ").replace("Heisenberg bilayer", "bilayer"), fontsize=7.3, loc="left", color=ps.INK, pad=3)
+            anc = (0.0, 1.0) if anc else None
+        else:
+            p_.text(0.04, 0.95, rf"$\bf({l_})$ {name}", transform=p_.transAxes, ha="left", va="top", fontsize=7.3, color=ps.INK)
         p_.legend(loc=loc, bbox_to_anchor=anc, fontsize=5.9, frameon=False, handletextpad=0.4, borderaxespad=0.3)
         p_.tick_params(labelsize=6.4); p_.xaxis.label.set_size(7.5); p_.yaxis.label.set_size(7.5); p_.grid(False)
-    jj.legend(loc="upper left", bbox_to_anchor=(0.0, 0.88), title=r"$J_2/J_1$", title_fontsize=6.0, fontsize=5.9, frameon=False, handletextpad=0.3, borderaxespad=0.3)
+    for p_ in (a, d, jj): p_.set_ylim(0, 0.106); p_.set_yticks([0, 0.02, 0.04, 0.06, 0.08, 0.10])   # user 2026-11-29: same y scale in (b)-(d)
+    jj.legend(loc="upper left", bbox_to_anchor=(0.0, 1.0 if V3F else 0.88), title=r"$J_2/J_1$", title_fontsize=6.0, fontsize=5.9, frameon=False, handletextpad=0.3, borderaxespad=0.3)
     os.makedirs(OUT, exist_ok=True)
-    for e in ("pdf", "png"): fig.savefig(os.path.join(OUT, f"fig_fss_noss.{e}"), dpi=220, bbox_inches="tight")
+    for e in ("pdf", "png"): fig.savefig(os.path.join(OUT, f"fig_fss_noss{'_v2' if V3F else ''}.{e}"), dpi=220, bbox_inches="tight")
     plt.close(fig)
 
 def fig_bands_j1j2():
     """main text (user 2026-11-23, Shastry-Sutherland moved to the appendix): J1-J2 only, one row:
     (a) 8x8 J2 = 0.2, (b) 8x8 J2 = 0.3, (c) 6x6 J2 = 0.5, (d) 10x10 J2 = 0.5 (t <= 0.40). Writes main/fig_bands_j1j2."""
+    pf.J1J2_ERR = False   # user 2026-11-25: no error bars on the main J1-J2 band figure
+    global STRIP_SHARED; STRIP_SHARED = True   # one model: one weight scale for the four strips
+    pf.J1J2_WEAK = None   # user 2026-11-29: no grey markers (kept all violet, as on 25 Nov)
+    pf.DOMINANT = {}; global DOM10; DOM10 = []   # user 2026-11-25: lowest line everywhere (dominant pole at Gamma-X' tested, not stable; J2 = 0.3 points under study)
     fig, ax = plt.subplots(1, 4, figsize=(ps.WIDTH_2COL, 2.3), gridspec_kw=dict(wspace=0.12))
     p_j1j2(ax[0], "j1j2_02_8", "vmc02", r"$J_2=0.2$, $8\times8$")
     p_j1j2(ax[1], "j1j2_03_8", "vmc03", r"$J_2=0.3$, $8\times8$")
-    im = p_j1j2(ax[2], "j1j2_05_6", "lanczos", r"$J_2=0.5$, $6\times6$")
+    J6NEW = os.environ.get("J205_6_NEW", "1") == "1"   # user 2026-12-01: updated 6x6 panel (70/70 pool, Lanczos + fitted-as-PP-NQS + VMC)
+    im = p_j1j2_6new(ax[2], r"$J_2=0.5$, $6\times6$") if J6NEW else p_j1j2(ax[2], "j1j2_05_6", "lanczos", r"$J_2=0.5$, $6\times6$")
     p_j1j2_10(ax[3], r"$J_2=0.5$, $10\times10$")
+    for a in ax: a.set_ylim(0, 2.6)   # user 2026-11-29: shorter y axis (highest feature: VMC J2 = 0 at Sigma, 2.39 J)
     for a in ax[1:]: a.set_yticklabels([])
     ax[0].set_ylabel(r"$\omega\,/\,J$")
-    _finish(fig, list(ax), "abcd", im, "fig_bands_j1j2", j1j2_axes=list(ax), legend_y=0.98, zero_label=r"$\Gamma$ (no weight)")
+    _finish(fig, list(ax), "abcd", im, "fig_bands_j1j2_v2" if J6NEW else "fig_bands_j1j2", j1j2_axes=list(ax), legend_y=0.98, zero_label=r"$\Gamma$ (no weight)")   # new 6x6 panel: own name
 
 def fig_ss_appendix():
     """appendix (user 2026-11-23): Shastry-Sutherland 8x8 bands at J'/J = 0.63, 0.72, 0.80 and S(M)/N against 1/L.
@@ -453,7 +660,7 @@ def accuracy_pairs():
         e = A[(A.route == "exact") & (A.k == k)].omega.iloc[0]; n = A[(A.route == "PP-NQS") & (A.k == k)].iloc[0]
         rows.append(("j1j2_03_4", e, n.omega, n.sd, _sig0(os.path.join(AJ3, "sig_exact.csv"), *q)))
     # 16-site Heisenberg bilayer, two tilted sqrt8 layers (user 2026-11-23; benchmarks/mps_pp/accuracy_tbilayer16.py), if fitted
-    TB = os.path.join(STUDY, "benchmarks/mps_pp", "acc_tbilayer16", "acc_lines.csv")
+    TB = os.path.join(STUDY, "benchmarks/mps_pp", os.environ.get("ACC_TB16", "acc_tbilayer16_w10_nqs"), "acc_lines.csv")   # 1e-6 + w10, all 4 xx + 4 zz tasks (8 000 samples), t <= 0.30 (user 2026-11-25)
     if os.path.isfile(TB):
         B = pd.read_csv(TB)
         for k in B.k.unique():
@@ -487,9 +694,9 @@ def fig_accuracy(row=False, name="fig_accuracy"):
     else:     # stacked: two square panels of equal size
         fig, (a, b) = plt.subplots(2, 1, figsize=(2.55, 5.0), gridspec_kw=dict(hspace=0.32))
     lim = (0, 3.0); xx = np.linspace(*lim, 2)   # panel (a): PP-NQS line against reference line (user 2026-11-23); inset: full range with the TFIM
-    a.fill_between(xx, xx - 0.1, xx + 0.1, color=ps.GRID, alpha=0.6, lw=0, zorder=0); a.plot(xx, xx, color=ps.INK2, lw=0.8, zorder=1)
+    (a.plot(xx, xx - 0.1, xx, xx + 0.1, color=ps.INK2, ls="--", lw=0.6, zorder=1) if os.environ.get("NOGREY") == "1" else a.fill_between(xx, xx - 0.1, xx + 0.1, color=ps.GRID, alpha=0.6, lw=0, zorder=0)); a.plot(xx, xx, color=ps.INK2, lw=0.8, zorder=1)
     ins = a.inset_axes([0.58, 0.07, 0.38, 0.38]); xi = np.linspace(0, 10.5, 2)
-    ins.fill_between(xi, xi - 0.1, xi + 0.1, color=ps.GRID, alpha=0.6, lw=0, zorder=0); ins.plot(xi, xi, color=ps.INK2, lw=0.6, zorder=1)
+    (ins.plot(xi, xi - 0.1, xi, xi + 0.1, color=ps.INK2, ls="--", lw=0.5, zorder=1) if os.environ.get("NOGREY") == "1" else ins.fill_between(xi, xi - 0.1, xi + 0.1, color=ps.GRID, alpha=0.6, lw=0, zorder=0)); ins.plot(xi, xi, color=ps.INK2, lw=0.6, zorder=1)
     for s_, (col, mk, lab) in ACC_STYLE.items():
         q = D[D.set == s_]
         if q.empty: continue   # no legend entry for systems without data yet (e.g. 16-site bilayer still running)
@@ -503,6 +710,8 @@ def fig_accuracy(row=False, name="fig_accuracy"):
     ins.text(0.5, 0.97, "full range", transform=ins.transAxes, ha="center", va="top", fontsize=5.2)
     b.legend( loc="upper right", fontsize=5.0, handletextpad=0.3, borderaxespad=0.3, framealpha=0.9)
     b.set_xscale("log"); b.axhline(0.1, color=ps.INK2, ls=":", lw=0.8); b.set_ylim(-0.1, 0.5)
+    c_ = np.nanmedian((D.w - D.ref).abs() * np.sqrt(D.S)); Sx = np.geomspace(0.12, 22, 50)   # Lex 2026-11-29: guide for the sampling scaling
+    b.plot(Sx, c_ / np.sqrt(Sx), color=ps.INK2, ls="--", lw=0.8, zorder=1, label=r"$\propto S(\mathbf{k})^{-1/2}$")
     b.set_xlabel(r"$S(\mathbf{k})$"); b.set_ylabel(r"$|\omega-\omega_{\rm ref}|\,/\,J$")
     from matplotlib.ticker import FixedLocator, FixedFormatter, NullLocator
     b.xaxis.set_major_locator(FixedLocator([0.2, 0.5, 1, 2, 5, 10])); b.xaxis.set_major_formatter(FixedFormatter(["0.2", "0.5", "1", "2", "5", "10"]))
@@ -597,7 +806,19 @@ def fig_fss():
     fig.savefig(os.path.join(OUT, f"fig_fss{sfx}.pdf"), bbox_inches="tight"); fig.savefig(os.path.join(OUT, f"fig_fss{sfx}.png"), dpi=220, bbox_inches="tight")
     plt.close(fig)
 
-FIGS = {"overview": fig_overview, "signfree": fig_signfree, "bilayer_sizes": fig_bilayer_sizes, "frustrated": fig_frustrated, "frustrated_v2": fig_frustrated_v2, "accuracy": fig_accuracy, "accuracy_row": lambda: fig_accuracy(row=True, name="fig_accuracy_row"), "fss": fig_fss, "bands_j1j2": fig_bands_j1j2, "fss3": fig_fss3, "ss_appendix": fig_ss_appendix}
+
+def fig_bilayer10(win="0.30"):
+    """user 2026-11-29: stand-alone 2x10x10 bilayer figure, k_z = 0 and k_z = pi, one file per fit window (BIL10WIN):
+    main/fig_bilayer10_t030 and main/fig_bilayer10_t035."""
+    global BAND_ERR; BAND_ERR = False; os.environ["BIL10WIN"] = win
+    os.environ["BIL10TAG"] = "bil10iso035" if win == "0.35" else "bil10iso"   # t <= 0.35 pool: tasks reaching 0.35 (21 xx / 75 zz, 29 Nov)
+    fig, ax = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL * 0.62, 2.4), gridspec_kw=dict(wspace=0.28))
+    p_bilayer(ax[0], "Cplus"); im = p_bilayer(ax[1], "Cminus")
+    ax[0].set_ylabel(r"$\omega\,/\,J$")
+    for a_ in ax: a_.text(0.97, 0.03, rf"$t\leq{win}$", transform=a_.transAxes, ha="right", va="bottom", fontsize=6.6, color=ps.INK)
+    _finish(fig, list(ax), "ab", im, f"fig_bilayer10_t{win.replace('.', '')}", legend_y=0.97, zero_label=r"$\Gamma$ (no weight)")
+
+FIGS = {"overview": fig_overview, "signfree": fig_signfree, "bilayer_sizes": fig_bilayer_sizes, "frustrated": fig_frustrated, "frustrated_v2": fig_frustrated_v2, "accuracy": fig_accuracy, "accuracy_row": lambda: fig_accuracy(row=True, name="fig_accuracy_row" + os.environ.get("SFX", "")), "fss": fig_fss, "bands_j1j2": fig_bands_j1j2, "fss3": fig_fss3, "ss_appendix": fig_ss_appendix, "bilayer10_t030": lambda: fig_bilayer10("0.30"), "bilayer10_t035": lambda: fig_bilayer10("0.35")}
 if __name__ == "__main__":
     for n in sys.argv[1:] or list(FIGS):
         FIGS[n](); print("wrote", n)

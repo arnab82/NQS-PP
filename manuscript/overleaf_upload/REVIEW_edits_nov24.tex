@@ -1,0 +1,368 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx,booktabs,xcolor,physics}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\newcommand{\draftnote}[1]{\textcolor{red!70!black}{\textbf{[Draft note: #1]}}}
+\renewcommand{\cite}[1]{[\texttt{#1}]}
+\renewcommand{\cref}[1]{\texttt{\textbackslash cref\{#1\}}}
+\renewcommand{\Cref}[1]{\texttt{\textbackslash Cref\{#1\}}}
+\newenvironment{prevbox}{\begin{quote}\color{black!55}}{\end{quote}}
+\newenvironment{propbox}{\begin{quote}\color{green!35!black}}{\end{quote}}
+\setlength{\parindent}{0pt}
+\begin{document}
+\section*{PP-NQS — proposed edits, 24 Nov 2026}
+Previous = your Overleaf recopy of 24 Nov 11:03 (\texttt{results\_discussion\_standalone.tex}); Proposed = text to paste.
+B: Results section, in file order. D/E/F: appendix blocks and open items (see \texttt{EDITS\_nov24.md} for the find strings).
+Table rows are shown as \LaTeX{} source. F1 (16-site bilayer) is waiting for the $w_{10}$, $t\le0.40$ fit.
+\subsection*{B1. Results, line 108 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+The TFIM uses $C^{zz}$ ($80\,000$ samples per time step), whereas the Heisenberg models use $C_{\mathrm{iso}}$ averaged over the star of $\mathbf k$, with $16\,000$ samples per time step for the 2D Heisenberg model and the $J_1$--$J_2$ model at $J_2/J_1=0.3$, and $8\,000$ at $J_2/J_1=0.5$.
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+The TFIM uses $C^{zz}$ ($80\,000$ samples per time step), whereas the Heisenberg models use $C_{\mathrm{iso}}$ averaged over the star of $\mathbf k$, with $16\,000$ samples per time step for the 2D Heisenberg model and the $J_1$--$J_2$ model at $J_2/J_1=0.3$, and $28\,000$ ($C^{xx}$) and $32\,000$ ($C^{zz}$) at $J_2/J_1=0.5$.
+\end{propbox}
+
+
+\subsection*{B2. Results, line 129 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\emph{(nothing — new text)}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\begin{verbatim}
+& $10\times10$ / $10\times10$ & $\omega(\pi,0)$ & $2.42(5)$ & $2.22$ & QMC + SAC
+    \cite{Shao2017} \\
+\end{verbatim}
+\end{propbox}
+
+
+\subsection*{B3. Results, line 131 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\begin{verbatim}
+Heisenberg bilayer, & $2\times10\times10$ / $2\times20\times20$ & $\omega(\pi,\pi,0)$
+    & $2.52(10)$ & $2.34$ & QMC + SAC \cite{Lohofer2015} \\
+$J_\perp=J$ & & $\omega(\pi,0,\pi)$ & $2.93(17)$ & $2.87$ & QMC + SAC
+    \cite{Lohofer2015} \\
+ & & $\omega(\pi,0,0)$ & $2.94(13)$ & $2.83$ & QMC + SAC \cite{Lohofer2015} \\
+ & & median $\omega-\omega_{\rm QMC}$ & $0.12$ & -- & \\
+\end{verbatim}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\begin{verbatim}
+Heisenberg bilayer, & $2\times10\times10$ / $2\times20\times20$ & $\omega(\pi,\pi,0)$
+    & $2.54(10)$ & $2.34$ & QMC + SAC \cite{Lohofer2015} \\
+$J_\perp=J$ & & $\omega(\pi,0,\pi)$ & $2.89(7)$ & $2.87$ & QMC + SAC
+    \cite{Lohofer2015} \\
+ & & $\omega(\pi,0,0)$ & $2.97(11)$ & $2.83$ & QMC + SAC \cite{Lohofer2015} \\
+ & & median $\omega-\omega_{\rm QMC}$ & $0.11$ & -- & \\
+\end{verbatim}
+\end{propbox}
+
+
+\subsection*{B4. Results, line 136 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\begin{verbatim}
+$J_1$--$J_2$, $J_2/J_1=0.2$ & $8\times8$ / -- & $\omega(\pi,0)$ & $1.26(25)$ & $2.25$;
+    $1.07^{a}$ & VMC at 0; 0.3 \cite{FerrariBecca2018} \\
+ & & $\omega(\pi/2,\pi/2)$ & $2.17(13)$ & $2.38$; $1.91^{a}$ & VMC at 0; 0.3
+    \cite{FerrariBecca2018} \\
+$J_1$--$J_2$, $J_2/J_1=0.3$ & $8\times8$ / $22\times22$ & $\omega(\pi/2,\pi/2)$ &
+    $1.34(34)^{b}$ & $1.93$ & VMC \cite{FerrariBecca2018} \\
+\end{verbatim}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\begin{verbatim}
+$J_1$--$J_2$, $J_2/J_1=0.2$ & $8\times8$ / -- & $\omega(\pi,0)$ & $1.35(18)$ & $2.25$;
+    $1.07^{a}$ & VMC at 0; 0.3 \cite{FerrariBecca2018} \\
+ & & $\omega(\pi/2,\pi/2)$ & $2.16(10)$ & $2.38$; $1.91^{a}$ & VMC at 0; 0.3
+    \cite{FerrariBecca2018} \\
+$J_1$--$J_2$, $J_2/J_1=0.3$ & $8\times8$ / $22\times22$ & $\omega(\pi/2,\pi/2)$ &
+    $2.32(35)^{b}$ & $1.93$ & VMC \cite{FerrariBecca2018} \\
+\end{verbatim}
+\end{propbox}
+
+
+\subsection*{B5. Results, line 143 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\begin{verbatim}
+& $10\times10$ / -- & $\omega(\pi,0)$ & $\le0.83(13)$ & $(0.44;\ 0.36)^{d}$ & VMC at
+    0.45; 0.55 \cite{FerrariBecca2018} \\
+\end{verbatim}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\begin{verbatim}
+& $10\times10$ / -- & $\omega(\pi,0)$ & $\le0.97(9)$ & $(0.44;\ 0.36)^{d}$ & VMC at
+    0.45; 0.55 \cite{FerrariBecca2018} \\
+\end{verbatim}
+\end{propbox}
+
+
+\subsection*{B6. Results, line 152 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+$^{b}$Sampling-limited: the pole carries $24\,\%$ of the spectral weight.
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+$^{b}$Sampling-limited ($S(\mathbf k)=0.66$); a weaker pole below the line carries $18\,\%$ of the weight and is not stable across task subsets.
+\end{propbox}
+
+
+\subsection*{B7. Results, line 165 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+For the $J_1$--$J_2$ model, the median deviations at this window are $0.04\,J$ at $J_2/J_1=0.2$ and $0.01\,J$ at $J_2/J_1=0.5$ with the $\alpha=8$ pair-product state, the largest being $0.23(29)\,J$ at the weak momentum $(\pi/2,0)$ (\cref{fig:accuracy}).
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+For the $J_1$--$J_2$ model, the median deviations at this window are $0.04\,J$ at $J_2/J_1=0.2$ and $0.015\,J$ at $J_2/J_1=0.5$ with the $\alpha=8$ pair-product state, the largest being $0.15(28)\,J$ at the weak momentum $(\pi/2,0)$ (\cref{fig:accuracy}).
+\end{propbox}
+
+
+\subsection*{B8. Results, line 172 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+Weak momenta are less accurate, as expected from a sampling error that scales as $\sqrt{N/[N_s S(\mathbf k)]}$ (\cref{sec:variance}): the largest deviation, $0.23(29)\,J$ at $(\pi/2,0)$ on the $4\times4$ $J_1$--$J_2$ lattice at $J_2/J_1=0.5$ where $S(\mathbf k)=0.26$, lies within its statistical uncertainty, and exact time evolution of the same variational state brings this line within $0.05\,J$ of the exact-state result (\cref{tab:4x4}).
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+Weak momenta are less accurate, as expected from a sampling error that scales as $\sqrt{N/[N_s S(\mathbf k)]}$ (\cref{sec:variance}): the largest deviation, $0.15(28)\,J$ at $(\pi/2,0)$ on the $4\times4$ $J_1$--$J_2$ lattice at $J_2/J_1=0.5$ where $S(\mathbf k)=0.26$, lies within its statistical uncertainty, and exact time evolution of the same variational state brings this line within $0.05\,J$ of the exact-state result (\cref{tab:4x4}).
+\end{propbox}
+
+
+\subsection*{B9. Results, line 194 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+Panel (b) compares with the magnon pole from QMC and stochastic analytic continuation on $48\times48$ sites \cite{Shao2017}, digitized from Fig.~5 of that reference (cell centres of the vector figure, $0.05\,J$ grid, $\pm0.025\,J$; no points at M and $\Gamma$).
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+Panel (b) compares with the magnon pole from QMC and stochastic analytic continuation on $48\times48$ sites \cite{Shao2017}, digitized from Fig.~5 of that reference (cell centres of the vector figure, $0.05\,J$ grid, $\pm0.025\,J$; no points at M and $\Gamma$). The open diamond marks the QMC + SAC magnon energy at $(\pi,0)$ on the same $10\times10$ lattice, $2.22\,J$, from Fig.~7(a) of Ref.~\cite{Shao2017}.
+\end{propbox}
+
+
+\subsection*{B10. Results, line 196 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+Panels (c) and (d) compare the symmetric ($k_z=0$) and antisymmetric ($k_z=\pi$) bilayer channels with QMC and stochastic analytic continuation on $2\times20\times20$ sites \cite{Lohofer2015}, digitized from Fig.~3 of that reference (marker centres of the vector figure, better than $0.01\,J$).
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+Panels (c) and (d) compare the symmetric ($k_z=0$) and antisymmetric ($k_z=\pi$) bilayer channels with QMC and stochastic analytic continuation on $2\times20\times20$ sites \cite{Lohofer2015}, digitized from Fig.~3 of that reference (marker centres of the vector figure, better than $0.01\,J$). At $(0,0,\pi)$ and $(\pi/5,0,0)$, where $S(\mathbf k)$ is small and the $t\le0.30$ fit is unstable, the symbol shows the median of the task bootstrap on $t\le0.25$ and the bar its 16--84\,\% range; $(\pi/5,0,0)$, next to $\Gamma$, remains window-limited.
+\end{propbox}
+
+
+\subsection*{B11. Results, line 236 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+(d) $10\times10$, $J_2/J_1=0.5$, $t\le0.40$ (retained norm $96.5\,\%$; see text), with the VMC magnon on $22\times22$ at $J_2/J_1=0.45$ (dashed) and $0.55$ (dotted) \cite{FerrariBecca2018}; the near-zero pole at M is drawn at its fitted value, $-0.06(14)\,J$.
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+(d) $10\times10$, $J_2/J_1=0.5$, $t\le0.40$ (retained norm $96.5\,\%$; see text), with the VMC magnon on $22\times22$ at $J_2/J_1=0.45$ (dashed) and $0.55$ (dotted) \cite{FerrariBecca2018}; the near-zero pole at M is drawn at its fitted value, $0.06(7)\,J$.
+\end{propbox}
+
+
+\subsection*{B12. Results, line 248 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+Along the path, PP-NQS lies a median $0.12\,J$ above the QMC values (\cref{tab:compare}).
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+Along the path, PP-NQS lies a median $0.11\,J$ above the QMC values (\cref{tab:compare}).
+\end{propbox}
+
+
+\subsection*{B13. Results, line 251 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+Nearly all momenta agree with QMC within $0.24\,J$, with only two exceptions: $(\pi,\pi/5,0)$ sits $0.25(11)\,J$ higher, and $(0,0,\pi)$ is sampling-limited with an uncertainty of $0.8\,J$ (\cref{app:sys-bilayer}).
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+All momenta but one agree with QMC within $0.24\,J$. The exception, $(0,0,\pi)$, is sampling-limited: on $t\le0.30$ the bootstrap replicas split between two poles, while on $t\le0.25$ the line is $2.35\,J$ ($16$--$84\,\%$ range $2.16$--$2.53\,J$) against $2.31\,J$ from QMC (\cref{app:sys-bilayer}).
+\end{propbox}
+
+
+\subsection*{B14. Results, line 258 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+A longer window, a rank-1 fit, or the larger lattice gives a single pole consistent with QMC (\cref{app:sys-bilayer}).
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+A longer window, a rank-1 fit, or the larger lattice gives a single pole consistent with QMC; on $2\times10\times10$ it is $2.97(11)\,J$ against $2.83\,J$ (\cref{app:sys-bilayer}).
+\end{propbox}
+
+
+\subsection*{B15. Results, line 262 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+{\color{orange}re-check the 2x10x10 X value against the iso t<=0.30 pool before upload}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\emph{(nothing — deleted)}
+\end{propbox}
+
+
+\subsection*{B16. Results, line 291 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+At $J_2/J_1=0.3$, the spectrum lies above the VMC band (\cref{fig:bands-frustrated}b), consistent with the combined effects of the short-window bias and finite-size differences. It also shows a softened mode at $M$.
+Along the path, only $\Sigma=(\pi/2,\pi/2)$ is sampling-limited; there, the dominant mode carries one quarter of the spectral weight (\cref{tab:compare}).
+{\color{orange}update with the pooled extra samples; add the 6x6 J2=0.3 band}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+At $J_2/J_1=0.3$, the $8\times8$ line follows the VMC band at $X$, $1.04(25)\,J$ against $1.07\,J$, and between $X$ and $M$ (\cref{fig:bands-frustrated}b); between $\Gamma$ and $X'$, where the weight is small, it lies below the band with large uncertainties. It also shows a softened mode at $M$.
+At $\Sigma=(\pi/2,\pi/2)$ the line is $2.32(35)\,J$, between the exact $4\times4$ value ($2.17\,J$) and VMC on $22\times22$ ($1.93\,J$); this momentum is sampling-limited (\cref{tab:compare}).
+\end{propbox}
+
+
+\subsection*{B17. Results, line 302 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+{\color{orange}update X and S(M)/N at J2 = 0.5 after the extra samples are pooled.}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\emph{(nothing — deleted)}
+\end{propbox}
+
+
+\subsection*{B18. Results, line 310 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+The softening at $X$ is systematic across the three couplings: the line falls from $1.26(25)\,J$ at $J_2/J_1=0.2$ to at most $0.83(13)\,J$ at $J_2/J_1=0.5$ (\cref{fig:bands-frustrated}).
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+The line at $X$ decreases with frustration, from $1.35(18)\,J$ at $J_2/J_1=0.2$ through $1.04(25)\,J$ at $0.3$ to at most $0.97(9)\,J$ at $0.5$ (\cref{fig:bands-frustrated}); neighbouring values agree within their uncertainties, so the trend rests on the three couplings together.
+\end{propbox}
+
+
+\subsection*{B19. Results, line 312 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+That makes the size dependence clearer. I’d write:
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\emph{(nothing — deleted)}
+\end{propbox}
+
+
+\subsection*{B20. Results, line 314 of your recopy}
+\noindent\textbf{Previous}\par\begin{prevbox}
+{\color{orange}update X and S(M)/N at J2 = 0.3 after the extra samples are pooled.}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\emph{(nothing — deleted)}
+\end{propbox}
+
+
+\subsection*{D. Appendix — J1–J2, J2 = 0.2 — block 1}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\emph{(new text — check the current Overleaf paragraph; previous version in your Overleaf)}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\begin{verbatim}
+$(\pi/2,\pi/2)$ & 0.70 & 2.10(22) & 2.16(10) & 2.20 \\
+$(3\pi/4,\pi/4)$ & 0.67 & 1.84(11) & 1.89(6) & 1.89 \\
+$(\pi,0)$ & 0.66 & 1.09(40) & 1.35(18) & 1.26 \\
+$(\pi,\pi/4)$ & 0.82 & 1.73(15) & 1.74(9) & 1.74 \\
+$(\pi,\pi/2)$ & 1.23 & 1.78(6) & 1.77(4) & 1.77 \\
+$(\pi,3\pi/4)$ & 2.24 & 1.26(1) & 1.25(1) & 1.23 \\
+$(\pi,\pi)$ & 13.86 & 0.10(2) & 0.12(1) & 0.12 \\
+$(3\pi/4,3\pi/4)$ & 1.62 & 1.64(2) & 1.62(1) & 1.62 \\
+$(\pi/4,\pi/4)$ & 0.24 & 0.91(45) & 1.24(22) & 1.22 \\
+$(0,\pi/4)$ & 0.20 & 0.51(30) & 0.61(18) & 0.57 \\
+$(0,\pi/2)$ & 0.35 & 1.66(13) & 1.70(7) & 1.71 \\
+$(0,3\pi/4)$ & 0.56 & 1.28(35) & 1.59(12) & 1.64 \\
+\end{verbatim}
+\end{propbox}
+
+
+\subsection*{D. Appendix — J1–J2, J2 = 0.2 — block 2}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\emph{(new text — check the current Overleaf paragraph; previous version in your Overleaf)}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\textbf{What is resolved.} Five momenta are resolved to 0.06\,$J$ or better (\cref{tab:app-j1j2-02}): $(3\pi/4,\pi/4)$ 1.89(6),
+$(\pi,\pi/2)$ 1.77(4), $(\pi,3\pi/4)$ 1.25(1), M 0.12(1) and $(3\pi/4,3\pi/4)$ 1.62(1)\,$J$, with the windows and the pencil within
+0.05\,$J$. At $(\pi/2,\pi/2)$, $(\pi,\pi/4)$ and $(0,\pi/2)$ the windows and the pencil agree within 0.10\,$J$, with errors of 0.07--0.10\,$J$ on $t\le0.30$.
+At X the two windows give 1.09(40) and 1.35(18)\,$J$ and the pencil 1.26\,$J$, consistent within the errors of the shorter window. At $(0,3\pi/4)$ the shorter window lies 0.3\,$J$ lower, and $(\pi/4,\pi/4)$ and $(0,\pi/4)$, where $S(\mathbf k)\le0.25$, remain sampling-limited.
+\end{propbox}
+
+
+\subsection*{E. Appendix — J1–J2, J2 = 0.3 — block 1}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\emph{(new text — check the current Overleaf paragraph; previous version in your Overleaf)}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\begin{verbatim}
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$\mathbf k$ & $S(\mathbf k)$ & $t\le0.25$ & $t\le0.30$ & pencil, $t\le0.30$ \\
+\midrule
+$(\pi/2,\pi/2)$ & 0.66 & 2.26(29) & 2.32(35) & 1.88 \\
+$(3\pi/4,\pi/4)$ & 0.69 & 1.11(27) & 1.43(13) & 1.73 \\
+$(\pi,0)$ & 0.69 & 0.97(35) & 1.04(25) & 1.53 \\
+$(\pi,\pi/4)$ & 0.84 & 1.46(12) & 1.48(8) & 1.49 \\
+$(\pi,\pi/2)$ & 1.32 & 1.63(5) & 1.61(3) & 1.61 \\
+$(\pi,3\pi/4)$ & 2.32 & 1.16(2) & 1.15(1) & 1.15 \\
+$(\pi,\pi)$ & 12.39 & $-0.01(5)$ & 0.07(3) & 0.07 \\
+$(3\pi/4,3\pi/4)$ & 1.65 & 1.46(5) & 1.46(3) & 1.47 \\
+$(\pi/4,\pi/4)$ & 0.25 & 0.50(57) & 0.78(31) & 0.70 \\
+$(0,\pi/4)$ & 0.28 & 0.36(45) & 0.06(66) & 1.30 \\
+$(0,\pi/2)$ & 0.33 & 0.48(63) & 0.78(31) & 1.05 \\
+$(0,3\pi/4)$ & 0.54 & 0.85(35) & 1.15(18) & 1.31 \\
+\bottomrule
+\end{tabular}
+\caption{$J_1$--$J_2$ model, $J_2/J_1=0.3$, $8\times8$: lowest line in $J$ along
+    $\Sigma$--X-- M--$\Sigma$--$\Gamma$ (equivalent momenta listed once), rank 2 on
+    $t\le0.25$ and $t\le0.30$ (bootstrap errors) and the symmetric matrix pencil on
+    $t\le0.30$; at M the near-zero pole.}
+\label{tab:app-j1j2-03}
+\end{table}
+\end{verbatim}
+\end{propbox}
+
+
+\subsection*{E. Appendix — J1–J2, J2 = 0.3 — block 2}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\emph{(new text — check the current Overleaf paragraph; previous version in your Overleaf)}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\begin{verbatim}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_03_sizes.pdf}
+\caption{$J_1$--$J_2$ model at $J_2/J_1=0.3$: $S(\mathbf k,\omega)$ along $\Gamma$--X
+    --M--$\Gamma$ on (a) $4\times4$, (b) $6\times6$ and (c) $8\times8$ lattices,
+    rank-2 spectral fit on $t\le0.30$, with the PP-NQS lowest line and task-bootstrap
+    errors. Grey open symbols: $S(\mathbf k)<0.5$, sampling- limited. Diamonds in (a):
+    exact Lanczos lines of the same lattice; dotted in (b, c): VMC on $22\times22$ at
+    the same coupling \cite{FerrariBecca2018}.}
+\label{fig:app-j1j2-03-sizes}
+\end{figure*}
+\end{verbatim}
+\end{propbox}
+
+
+\subsection*{E. Appendix — J1–J2, J2 = 0.3 — block 3}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\emph{(new text — check the current Overleaf paragraph; previous version in your Overleaf)}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+\textbf{Bands and size dependence.} On $8\times8$ the zone-boundary and diagonal lines are resolved to $0.03\,J$ or better: $(\pi,\pi/2)$ 1.61(3), $(\pi,3\pi/4)$ 1.15(1) and $(3\pi/4,3\pi/4)$ 1.46(3)\,$J$, with the windows and the pencil within $0.02\,J$ (\cref{tab:app-j1j2-03}). Momenta with $S(\mathbf k)\lesssim0.7$, including $\Sigma$ and X, carry errors of 0.13--0.35\,$J$ and differ between the windows and the pencil by up to 0.6\,$J$; they are sampling-limited. Across lattice sizes (\cref{fig:app-j1j2-03-sizes}) the line at X is 1.72(11)\,$J$ on $4\times4$ (exact 1.69\,$J$), 1.34(6)\,$J$ on $6\times6$ and 1.04(25)\,$J$ on $8\times8$, against 1.07\,$J$ from VMC on $22\times22$, and the line at M softens from 0.64 to 0.32 to 0.07\,$J$, as expected for the tower of states of the N\'eel state.
+\end{propbox}
+
+
+\subsection*{F. Still open — block 1}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\emph{(new text — check the current Overleaf paragraph; previous version in your Overleaf)}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+On the 16-site bilayer, where the exact dynamics is available, the production truncation ($10^{-6}+w_8$) shifts the two slowest and weakest lines, $(0,0,\pi)$ and the Goldstone-like line at $(\pi,\pi,\pi)$, by 0.37 and 0.25\,$J$ on $t\le0.30$, while the other five lines agree with the exact ones within $0.04\,J$; a weight cap of 10 reduces these shifts to 0.06 and 0.08\,$J$. On $2\times10\times10$ these are the momenta we treat as sampling- or window-limited.
+\end{propbox}
+
+
+\subsection*{F. Still open — block 2}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\emph{(new text — check the current Overleaf paragraph; previous version in your Overleaf)}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+At $(\pi,\pi,\pi)$ the line lies far below the frequency resolution of the window on all three lattices, as expected for the Goldstone mode; the window does not resolve its finite-size gap.
+\end{propbox}
+
+
+\subsection*{F. Still open — block 3}
+\noindent\textbf{Previous}\par\begin{prevbox}
+\emph{(new text — check the current Overleaf paragraph; previous version in your Overleaf)}
+\end{prevbox}
+\noindent\textbf{Proposed}\par\begin{propbox}
+On $10\times10$ at $J_2/J_1=0.5$ ($t\le0.40$), the symmetric matrix pencil and filter diagonalization applied to the same task-bootstrap replicas reproduce the rank-2 lines within $0.05\,J$ at all resolved momenta, including $\omega(\pi,0)=0.95$--$1.00\,J$.
+\end{propbox}
+
+
+\end{document}

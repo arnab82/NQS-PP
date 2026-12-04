@@ -143,6 +143,8 @@ def step_figs(tag):
 # ---------------------------------------------------------------- numbers
 def lowest_at(P, kx, ky):
     g = P[np.isclose(P.kx % (2 * PI), kx % (2 * PI), atol=1e-4) & np.isclose(P.ky % (2 * PI), ky % (2 * PI), atol=1e-4)]
+    if g.empty:   # C4v: the pole files store one representative of (kx, ky) / (ky, kx), e.g. Gamma-X as (0, k) (fix 2026-11-25)
+        g = P[np.isclose(P.kx % (2 * PI), ky % (2 * PI), atol=1e-4) & np.isclose(P.ky % (2 * PI), kx % (2 * PI), atol=1e-4)]
     if g.empty: return np.nan, np.nan
     reps = [pb.lowest(h) for _, h in g[g.real > 0].groupby("real")]
     return pb.lowest(g[g.real == 0]), (np.nanstd(reps) if reps else np.nan)

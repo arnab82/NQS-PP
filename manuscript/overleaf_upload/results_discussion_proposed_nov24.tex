@@ -1,0 +1,341 @@
+
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{cleveref}
+\usepackage{physics}
+\graphicspath{{figures/}}
+\IfFileExists{main.aux}{\externaldocument{main}}{}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{0.15em}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\Var}{\operatorname{Var}}
+\providecommand{\pr}{\psi_{\rm RBM}}
+\newcommand{\draftnote}[1]{\textcolor{red!70!black}{\textbf{[Draft note: #1]}}}
+\crefname{appendix}{Appendix}{Appendices}
+
+\title{Results and discussion (standalone draft)}
+\author{}
+\date{23 November 2026}
+
+\begin{document}
+\maketitle
+
+%==============================================================================
+% MAIN PAPER
+%==============================================================================
+
+\section{Results and discussion}
+\label{sec:results}
+\label{sec:discussion}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{main/fig_lattices.pdf}
+\caption{Models studied in the main text.
+(a)~TFIM on the square lattice, $H=-J\sum_{\langle i,j\rangle}Z_iZ_j-g\sum_iX_i$, near the critical coupling $g_c\approx 3.044$~\cite{BloteDeng2002}.
+(b)~Square-lattice Heisenberg model, \cref{eq:H}, with nearest-neighbor coupling $J$.
+(c)~Heisenberg bilayer: two square-lattice layers with intralayer coupling $J$ and interlayer coupling $J_\perp=J$ (blue).
+(d)~$J_1$--$J_2$ model with nearest-neighbor $J_1$ and next-nearest-neighbor $J_2$ (blue) couplings at $J_2/J_1=0.2$, $0.3$, and $0.5$.
+(e)~Brillouin zone and paths used in the spectral figures: $\Gamma$--X--M--$\Gamma$ (solid; TFIM, square Heisenberg, and bilayer) and $\Sigma$--X--M--$\Sigma$--$\Gamma$--$\mathrm{X}'$ (dashed; $J_1$--$J_2$, following Ref.~\cite{FerrariBecca2018}), with $\Sigma=(\pi/2,\pi/2)$ and $\mathrm{X}'=(0,\pi)$.
+Lattice sizes and truncation settings are listed in \cref{tab:norm}.}
+\label{fig:lattices}
+\end{figure*}
+
+We apply PP-NQS to four models on periodic $L\times L$ lattices (\cref{fig:lattices}): the transverse-field Ising model (TFIM) at its critical point ($g_c \approx 3.044$), the square-lattice Heisenberg model, the square bilayer Heisenberg at $J_\perp=J$, and the $J_1$--$J_2$ model at $J_2/J_1=0.2$, $0.3$, and $0.5$.
+The Shastry--Sutherland model, benchmarked without sampling against an exact dimer-product state, is treated in Appendix \cref{app:ss}.
+We first explain the protocol and error budget, then validate the procedure against exact or same-lattice references, and finally examine the sign-problem-free and frustrated regimes in detail.
+% \Cref{fig:bands-signfree,fig:bands-frustrated} show the resulting band structures, while \cref{fig:accuracy,fig:fss} compare them with reference data and track finite-size scaling.
+% Full line cuts, time signals, spectra, Brillouin-zone maps, and finite-size data are reported system by system in \cref{app:systems}.
+
+
+%------------------------------------------------------------------------------
+\subsection{Protocol and error budget}
+\label{sec:res-protocol}
+\label{sec:res-truncation}
+
+Unless stated otherwise, all spectra are obtained with the same workflow (\cref{sec:th-extract,sec:extract}).
+We first optimize a complex RBM with the appropriate lattice symmetries, multiplied by a pair-product factor for the $J_1$--$J_2$ model at $J_2/J_1=0.5$.
+Before a state is used for dynamics, its energy, energy variance and, where applicable, $\langle S^2\rangle$ are evaluated on fresh samples and compared with an exact, QMC, or established variational reference.
+
+$W(t)$ is propagated with a combination of coefficient and weight cutoff truncation values ($\varepsilon, w_{\max}$) (see \ref{tab:norm} for details) as the norm of the propagated operator is retained throughout the evolution.
+For the Heisenberg models, the independently contracted channels are combined as $C_{\mathrm{iso}}=(2C^{xx}+C^{zz})/3$, while the TFIM uses only $C^{zz}$.
+Each momentum is fit using a rank-2 Prony decomposition over the longest time window that retains at least $95\,\%$ of the operator norm; all production trajectories reach $t_{\max}=0.30$, with longer windows used when needed, provided this norm threshold is still met.
+
+For each band, we test the extracted low-energy pole against a shorter window, $t_{\max}=0.25$, a rank-3 fit, and the symmetric matrix pencil.
+Statistical uncertainties are obtained by bootstrapping the independent tasks.
+We report every momentum except $\Gamma$, where $S(\mathbf k)=0$ for a singlet, and call a line resolved when the two windows, rank 3 and the matrix pencil, agree with it within their errors.
+\Cref{fig:bands-signfree,fig:bands-frustrated} summarize the resulting bands, while \cref{fig:accuracy,fig:fss} compare them with available references and examine their size dependence. Complete line values, time signals, spectra, full-zone maps, and finite-size data are given system by system in \cref{app:systems}.
+
+%------------------------------------------------------------------------------
+\subsection{Stability of the spectral extraction}
+\label{sec:res-extraction}
+
+When the low-energy line carries most of the spectral weight, rank-2
+Prony, rank 3, and the symmetric matrix pencil give consistent
+frequencies.
+A rank-1 fit instead combines the low-energy line with the spectral weight above it into one effective frequency, which lies $0.1$--$0.4\,J$ above the rank-2 line.
+Allowing damped poles produces the opposite shift, lowering the extracted frequency by $0.4$--$0.9\,J$, because damping and frequency cannot be distinguished reliably over the available short window(\cref{app:rank,app:pencil}).
+These comparisons motivate the use of the stable rank-2 lowest pole for the reported bands.
+Momenta with small $S(\mathbf k)$ are sampling-limited: their bootstrap errors are larger, as expected from the $\sqrt{N/[N_sS(\mathbf k)]}$ scaling of \cref{sec:variance}, and shrink with more samples.
+Where two lines of comparable weight lie within $\pi/t_{\max}$, a momentum is window-limited, and the rank-2 value is reported with the spread of the extraction methods as its uncertainty.
+%------------------------------------------------------------------------------
+\subsection{Validation and accuracy}
+\label{sec:res-validation16}
+\label{sec:res-accuracy}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=1.0\linewidth]{main/fig_accuracy_row.pdf}
+\caption{Accuracy of the extracted lowest excitation energy against reference results on the same lattice (rank-2 spectral fit, $t\le0.30$).
+(a)~PP-NQS excitation energy against the reference value: exact time evolution of the exact ground state on $4\times4$ lattices (violet; TFIM at $g_c$, 2D Heisenberg model, and $J_1$--$J_2$ model at $J_2/J_1=0.2$, $0.3$, and $0.5$).
+The diagonal marks exact agreement, and the shaded band indicates deviations below $0.1\,J$; the inset shows the full range, including the TFIM lines up to $10\,J$.
+The TFIM uses $C^{zz}$ ($80\,000$ samples per time step), whereas the Heisenberg models use $C_{\mathrm{iso}}$ averaged over the star of $\mathbf k$, with $16\,000$ samples per time step for the 2D Heisenberg model and the $J_1$--$J_2$ model at $J_2/J_1=0.3$, and $28\,000$ ($C^{xx}$) and $32\,000$ ($C^{zz}$) at $J_2/J_1=0.5$.
+Error bars denote PP-NQS bootstrap uncertainties (unavailable for the $4\times4$, $J_2/J_1=0.2$ data).
+(b)~Absolute energy deviation plotted against the static structure factor $S(\mathbf k)$ at the same momentum.}
+\label{fig:accuracy}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l l l l l l@{}}
+\toprule
+model & lattice (PP-NQS / ref.) & quantity & PP-NQS & reference & source \\
+\midrule
+TFIM, $g=g_c$ & $24\times24$ / $24\times24$ & gap $\Delta(\Gamma)$ & $0.208(7)$ & $0.212$ & CNN \cite{MendesSantos2023} \\
+ & $30\times30$ / -- & gap $\Delta(\Gamma)$ & $\le0.183(5)$ & -- & \\
+\midrule
+2D Heisenberg & $8\times8$ / $8\times8$ & $\omega(\pi,0)$ & $2.41(2)$ & $2.273$ & QMC \cite{SandvikSingh2001} \\
+ & & $\omega(\pi/2,\pi/2)$ & $2.58(1)$ & $2.440$ & QMC \cite{SandvikSingh2001} \\
+ & & $\omega(\pi,0)/\omega(\pi/2,\pi/2)$ & $0.934$ & $0.932$ & QMC \cite{SandvikSingh2001} \\
+ & -- / $L\to\infty$ & $\omega(\pi,0)/\omega(\pi/2,\pi/2)$ & -- & $0.914$; $0.89$--$0.90$ & series \cite{ZhengOitmaaHamer2005}; QMC \cite{SandvikSingh2001,Shao2017} \\
+ & $10\times10$ / $10\times10$ & $\omega(\pi,0)$ & $2.42(5)$ & $2.22$ & QMC + SAC \cite{Shao2017} \\
+ & $10\times10$ / $10\times10$ & $S(\pi,\pi)/N$ & $0.0538(3)$ & $0.0531$ & QMC \cite{Sandvik1997} \\
+\midrule
+Heisenberg bilayer, & $2\times10\times10$ / $2\times20\times20$ & $\omega(\pi,\pi,0)$ & $2.54(10)$ & $2.34$ & QMC + SAC \cite{Lohofer2015} \\
+$J_\perp=J$ & & $\omega(\pi,0,\pi)$ & $2.89(7)$ & $2.87$ & QMC + SAC \cite{Lohofer2015} \\
+ & & $\omega(\pi,0,0)$ & $2.97(11)$ & $2.83$ & QMC + SAC \cite{Lohofer2015} \\
+ & & median $\omega-\omega_{\rm QMC}$ & $0.11$ & -- & \\
+\midrule
+$J_1$--$J_2$, $J_2/J_1=0.2$ & $8\times8$ / -- & $\omega(\pi,0)$ & $1.35(18)$ & $2.25$; $1.07^{a}$ & VMC at 0; 0.3 \cite{FerrariBecca2018} \\
+ & & $\omega(\pi/2,\pi/2)$ & $2.16(10)$ & $2.38$; $1.91^{a}$ & VMC at 0; 0.3 \cite{FerrariBecca2018} \\
+$J_1$--$J_2$, $J_2/J_1=0.3$ & $8\times8$ / $22\times22$ & $\omega(\pi/2,\pi/2)$ & $2.32(35)^{b}$ & $1.93$ & VMC \cite{FerrariBecca2018} \\
+$J_1$--$J_2$, $J_2/J_1=0.5$ & $6\times6$ / $6\times6$ & $\omega(\pi,\pi)$ & $0.50(2)$ & $0.50$ & Lanczos \cite{FerrariBecca2018} \\
+ & & $\omega(2\pi/3,\pi/3)$ & $1.47(8)$ & $1.45$ & Lanczos \cite{FerrariBecca2018} \\
+ & & $\omega(\pi,0)$ & $0.89(8)$ & $0.78$, $1.33^{c}$ & Lanczos \cite{FerrariBecca2018} \\
+ & $10\times10$ / $10\times10$ & $E/N$ & $+0.24\,\%$ & -- & VMC \cite{NomuraImada2021} \\
+ & $10\times10$ / -- & $\omega(\pi,0)$ & $\le0.97(9)$ & $(0.44;\ 0.36)^{d}$ & VMC at 0.45; 0.55 \cite{FerrariBecca2018} \\
+ & & six further momenta$^{e}$ & within $1.3\sigma$ of & $(0.45;\ 0.55)^{d}$ & VMC at 0.45; 0.55 \cite{FerrariBecca2018} \\
+ & $10\times10$ / -- & $\langle\omega\rangle_{\rm M}$ (first moment) & $\le0.42(4)$ & -- & \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of PP-NQS with published results. Frequencies are in units of $J$ (or $J_1$ for the $J_1$--$J_2$ model), obtained from the rank-2 spectral fit over $t\le0.30$ ($t\le0.40$ for the $10\times10$ lattice at $J_2/J_1=0.5$; values give upper bounds where a momentum is window-limited, see \cref{sec:res-extraction}).
+Where lattice sizes differ, part of the discrepancy reflects finite-size effects.
+Bilayer: \draftnote{$2\times10\times10$, $t\le0.30$, provisional until the remaining tasks are pooled}.
+$^{a}$VMC results at $J_2/J_1=0$ and $0.3$, which bracket $J_2/J_1=0.2$.
+$^{b}$Sampling-limited ($S(\mathbf k)=0.66$); a weaker pole below the line carries $18\,\%$ of the weight and is not stable across task subsets.
+$^{c}$Two levels lie within $\pi/t_{\max}$.
+$^{d}$Not a direct benchmark at $J_2/J_1=0.5$, as no large-lattice spectrum has been published at this coupling; values in parentheses show $22\times22$ VMC results at the neighboring couplings $J_2/J_1=0.45$ (N\'eel) and $0.55$ (gapless spin liquid), straddling the transition at $J_2/J_1\approx0.48$ \cite{FerrariBecca2018}, for reference only.
+$^{e}$Averaged over $(\pi,\pi/5)$--$(\pi,4\pi/5)$, $(4\pi/5,4\pi/5)$, and $(3\pi/5,3\pi/5)$.}
+\label{tab:compare}
+\end{table*}
+
+
+
+We validate the complete procedure on 16-site lattices, where both the ground state and its real-time dynamics can be computed exactly.
+For each model, a variational state is trained from a cold start, and the resulting band is compared with that obtained from the exact ground-state signal using the same extraction procedure (\cref{tab:4x4,app:16sites}).
+With data extending to $t=1$, the extracted low-energy lines differ from the exact results by $0.007$--$0.024\,J$.
+Restricting the data to the production window $t\le0.30$ increases the deviations to approximately $0.016$--$0.11\,J$.
+For the $J_1$--$J_2$ model, the median deviations at this window are $0.04\,J$ at $J_2/J_1=0.2$ and $0.015\,J$ at $J_2/J_1=0.5$ with the $\alpha=8$ pair-product state, the largest being $0.15(28)\,J$ at the weak momentum $(\pi/2,0)$ (\cref{fig:accuracy}).
+
+These benchmarks quantify the combined effects of the approximate ground state and the short fitting window.
+They provide an empirical accuracy scale for the production calculations, rather than a general error bound based solely on the variational energy.
+\Cref{fig:accuracy} collects every momentum for which a reference exists on the same lattice: the 16-site lattices of the TFIM, the 2D Heisenberg model, and the $J_1$--$J_2$ model at three couplings—where the ground state can be evolved exactly—as well as the $6\times6$ $J_1$--$J_2$ lattice at $J_2/J_1=0.5$.
+The resulting accuracy is governed by the spectral weight of the mode rather than by the model or excitation frequency.
+Whenever a momentum carries appreciable equal-time weight, $S(\mathbf k)\ge 0.5$, the PP-NQS excitation energy lies within $0.1\,J$ of the reference in all but one case, with a typical deviation of $0.02\,J$ spanning from the $1\,J$ critical gap of the TFIM to its $10\,J$ zone boundary.
+Weak momenta are less accurate, as expected from a sampling error that scales as $\sqrt{N/[N_s S(\mathbf k)]}$ (\cref{sec:variance}): the largest deviation, $0.15(28)\,J$ at $(\pi/2,0)$ on the $4\times4$ $J_1$--$J_2$ lattice at $J_2/J_1=0.5$ where $S(\mathbf k)=0.26$, lies within its statistical uncertainty, and exact time evolution of the same variational state brings this line within $0.05\,J$ of the exact-state result (\cref{tab:4x4}).
+
+A low variational energy does not by itself make a state reliable for dynamics, because small admixtures of wrong symmetry sectors or long-range correlations can barely affect the energy while severely distorting the dynamical structure factor.
+Spin contamination is a clear example: an $\alpha=4$ RBM within $0.2\,\%$ of the QMC energy on the $8\times8$ square lattice has $\langle S^2\rangle=0.49$, and in a spin-contaminated $J_1$--$J_2$ state ($\langle S^2\rangle=0.82$), admixed components can relax into lower levels, pushing more than half of the weight at $\mathrm{M}$ to $\omega<0$.
+Long-range correlations behave the same way: on the $30\times30$ TFIM at $g_c$, $E/N$ changes by less than $3\times10^{-6}$ while a uniform Jastrow factor shifts $S^{zz}(\Gamma)$ from $26$ to $34$.
+Similarly, sign structure matters just as much: on $4\times4$ at $J_2/J_1=0.5$, an $\alpha=4$ RBM of comparable energy that stays too close to the Marshall sign misses the weak $(\pi/2,0)$ line by $0.45\,J$ even under exact evolution, whereas the pair-product state gets it right (\cref{fig:app-marshall,tab:app-ansatz}).
+Sampling adds another layer of complexity.
+When Markov chains are too short, a state whose training samples look converged can still hide weight in a high-energy, spin-contaminated region that only long, well-mixed chains reach (\cref{app:ss}).
+We therefore check energy, variance, total spin, and symmetry sector together using long chains.
+Spectral weight at $\omega<0$ flags a bad state for free, and wherever exact states or published QMC exist, we compare the correlators directly.
+
+%------------------------------------------------------------------------------
+\subsection{Sign-problem-free benchmarks}
+\label{sec:res-signfree}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{main/fig_bands_signfree.pdf}
+\caption{Low-energy excitation bands of the sign-problem-free models: (a) TFIM on $30\times30$, (b) 2D Heisenberg model on $10\times10$, (c), (d) Heisenberg bilayer on $2\times10\times10$.
+Violet symbols show the PP-NQS line with bootstrap errors, from the rank-2 spectral fit (\cref{sec:psdprony}) on $t\le0.30$, except for the 2D Heisenberg model ($t\le0.35$, 106\,000 samples), the bilayer (\draftnote{$2\times10\times10$, $(2C_{xx}+C_{zz})/3$ on $t\le0.30$, provisional until the remaining tasks are pooled}), and the TFIM, whose dominant line is extracted on $t\le0.5$.
+The green background is $S(\mathbf k,\omega)$ reconstructed from the fitted poles, on a logarithmic scale normalized in each panel.
+Open markers at zero frequency are not extracted lines: at $\Gamma$ the singlet has no weight, and in the $k_z=\pi$ bilayer channel the lowest pole at $(\pi,\pi,\pi)$, the Goldstone mode, lies at $\omega\le0.05\,J$.
+Panel (b) compares with the magnon pole from QMC and stochastic analytic continuation on $48\times48$ sites \cite{Shao2017}, digitized from Fig.~5 of that reference (cell centres of the vector figure, $0.05\,J$ grid, $\pm0.025\,J$; no points at M and $\Gamma$). The open diamond marks the QMC + SAC magnon energy at $(\pi,0)$ on the same $10\times10$ lattice, $2.22\,J$, from Fig.~7(a) of Ref.~\cite{Shao2017}.
+The 2D Heisenberg model from $4\times4$ to $10\times10$ is compared in \cref{fig:square-sizes}.
+Panels (c) and (d) compare the symmetric ($k_z=0$) and antisymmetric ($k_z=\pi$) bilayer channels with QMC and stochastic analytic continuation on $2\times20\times20$ sites \cite{Lohofer2015}, digitized from Fig.~3 of that reference (marker centres of the vector figure, better than $0.01\,J$). At $(0,0,\pi)$ and $(\pi/5,0,0)$, where $S(\mathbf k)$ is small and the $t\le0.30$ fit is unstable, the symbol shows the median of the task bootstrap on $t\le0.25$ and the bar its 16--84\,\% range; $(\pi/5,0,0)$, next to $\Gamma$, remains window-limited.
+The TFIM $\Gamma$ gap and static structure factor are compared with the CNN results of Ref.~\cite{MendesSantos2023} in \cref{fig:tfim}.}
+\label{fig:bands-signfree}
+\end{figure*}
+
+\Cref{tab:compare} collects the comparisons with published data for all models of the main text, and the bands are shown in \cref{fig:bands-signfree,fig:bands-frustrated}; the discussion below concentrates on what they show.
+The TFIM, the square-lattice Heisenberg model and the Heisenberg bilayer are sign-problem-free in quantum Monte Carlo (QMC), so for the two Heisenberg models published QMC spectra are an unbiased reference; for the TFIM we compare with the neural-network results of Ref.~\cite{MendesSantos2023}.
+
+\subsubsection{Transverse-field Ising model.}
+At the critical point, the RBM states have lower energies and several times smaller energy variances than the CNN states of Ref.~\cite{MendesSantos2023} (\cref{app:tfim}).
+They also capture the growth of the critical correlations: \(S^{zz}(\Gamma)\) follows the three-dimensional Ising scaling $(L^{1-\eta}$) through $(L=24$), and the RBM value at $(L=24$) exceeds the CNN result (\cref{fig:fss}a).
+The $(L=30$) state retains strong correlations, although its structure factor falls below the power-law extrapolation.
+
+The gap shows consistent finite-size scaling over $(L=8$)--24: $(\Delta(\Gamma)L$) varies by less than $(10\,\%$), consistent with a $(1/L$) gap closing and dynamical exponent $(z=1$).
+At $(L=24$), the gap agrees with the CNN result (\cref{tab:compare}).
+We treat the $(L=30$) gap as an upper bound. Away from $(\Gamma$), the band is nearly size-independent; the strongest size dependence is at the critical mode
+
+\subsubsection{Square-lattice Heisenberg model.}
+The magnon band follows the QMC dispersion across the full path (\cref{fig:bands-signfree}b).
+The short fitting window shifts the extracted excitation energies upward by nearly the same amount across the band.
+The ground state carries the N\'eel order: $S(\pi,\pi)/N$ agrees with QMC within about $2\,\%$ from $L=6$ to 10 and decreases with $1/L$ toward a finite value, as for an ordered antiferromagnet (\cref{fig:fss}b, \cref{tab:compare}).
+On the \(8\times8\) lattice, the shift is about \(0.14\,J\) at both \((\pi,0)\) and \((\pi/2,\pi/2)\) (\cref{tab:compare,app:sys-square}), so their difference is more accurate than either absolute energy.
+This matters at the zone boundary: linear spin-wave theory predicts equal energies at these momenta, but quantum fluctuations lower the \((\pi,0)\) energy. PP-NQS reproduces the resulting dip, in agreement with QMC on the same lattice (\cref{tab:compare}).
+The PP-NQS bands show the zone-boundary dip emerging with system size.\cref{fig:square-sizes}
+It is nearly absent on $(4\times4$), where $(\omega(\pi/2,\pi/2)-\omega(\pi,0)=0.003\,J$), and is $(0.17(1)\,J$) on $(8\times8$).
+The $(10\times10$) lattice does not contain $((\pi/2,\pi/2)$); using the nearest zone-boundary momentum, $((3\pi/5,2\pi/5)$), gives a dip of $(0.13(5)\,J$), consistent with the $(8\times8$) result.
+Thus, no further change is resolved between $(L=8$) and $(L=10$).
+
+The low-energy magnon carries less spectral weight at $((\pi,0)$) than at $((\pi/2,\pi/2)$), with additional weight at $(4$--$(5\,J$), consistent with the zone-boundary redistribution seen in neutron scattering \cite{Christensen2007,DallaPiazza2015}.
+Our rank-2 fit over a short time record cannot determine the nature of this higher-energy weight, so we do not identify it as a multimagnon or spinon continuum.
+However, A rank-1 fit averages the low-energy line with this higher-energy weight and obscures the dip (\cref{app:sys-square}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{main/fig_bands_j1j2.pdf}
+\caption{Low-energy excitation bands of the $J_1$--$J_2$ model, from the rank-2 spectral fit (\cref{sec:psdprony}) on $t\le0.30$ except for panel (d) ($t\le0.40$).
+Symbols and spectral intensities follow \cref{fig:bands-signfree}; the open marker at $\Gamma$ marks the singlet's zero weight, not a fitted line.
+(a) $8\times8$, $J_2/J_1=0.2$, with the VMC dispersions on $22\times22$ at $J_2/J_1=0$ (dashed) and $0.3$ (dotted) \cite{FerrariBecca2018}.
+(b) $8\times8$, $J_2/J_1=0.3$, with the VMC dispersion on $22\times22$ at the same coupling (dotted) \cite{FerrariBecca2018}.
+(c) $6\times6$, $J_2/J_1=0.5$, with the exact Lanczos peaks of the same 36-site lattice (diamonds) \cite{FerrariBecca2018}.
+(d) $10\times10$, $J_2/J_1=0.5$, $t\le0.40$ (retained norm $96.5\,\%$; see text), with the VMC magnon on $22\times22$ at $J_2/J_1=0.45$ (dashed) and $0.55$ (dotted) \cite{FerrariBecca2018}; the near-zero pole at M is drawn at its fitted value, $0.06(7)\,J$.
+$\Sigma=(\pi/2,\pi/2)$ and $\mathrm X'=(0,\pi)$.
+The VMC dispersions are the lowest intensity maxima digitized from the heat maps of Fig.~3 of Ref.~\cite{FerrariBecca2018} (about $\pm0.03\,J$), and the Lanczos peaks are read from its Supplemental Fig.~5.}
+\label{fig:bands-frustrated}
+\end{figure*}
+
+\subsubsection{Heisenberg bilayer.}
+At $J_\perp = J$, the Heisenberg bilayer has a N\'eel-ordered ground state. Layer parity separates the excitation spectrum into a gapless acoustic branch at $k_z = \pi$--hosting the Goldstone mode at $(\pi, \pi, \pi)$--and a gapped optical branch at $k_z = 0$, whose minimum occurs at $(\pi, \pi, 0)$ with an energy gap governed by the interlayer exchange.
+The bilayer probes two capabilities of PP-NQS beyond the single-layer limit: it must resolve a gapped optical branch alongside the gapless Goldstone mode, and its interlayer couplings drive the fastest operator growth among all unfrustrated models studied.
+% Consequently, the retained norm drops to its lowest value, $0.983$ at $t = 0.30$ (\cref{tab:norm}), making the $200$-spin bilayer the most stringent truncation benchmark in this study.
+
+On the $2\times10\times10$ lattice, PP-NQS resolves both branches and tracks the QMC dispersion (\cref{fig:bands-signfree}c,d), even though the QMC reference is evaluated on the larger $2\times20\times20$ lattice.
+Along the path, PP-NQS lies a median $0.11\,J$ above the QMC values (\cref{tab:compare}).
+Because the two calculations are performed on different lattice sizes, this shift conflates two contributions that cannot be cleanly disentangled here: the upward bias of the short fitting window--which on the single layer, relative to QMC on the same $8\times8$ lattice, is $+0.14\,J$--and finite-size differences between the two lattices.
+Both PP-NQS and QMC place the optical gap roughly $0.3\,J$ above linear spin-wave theory, reflecting renormalization from quantum fluctuations.
+All momenta but one agree with QMC within $0.24\,J$. The exception, $(0,0,\pi)$, is sampling-limited: on $t\le0.30$ the bootstrap replicas split between two poles, while on $t\le0.25$ the line is $2.35\,J$ ($16$--$84\,\%$ range $2.16$--$2.53\,J$) against $2.31\,J$ from QMC (\cref{app:sys-bilayer}).
+
+Results on the $2\times8\times8$ lattice follow the same qualitative trend, with a median offset of $0.10\,J$, and provide a first look at the size dependence.
+From $2\times8\times8$ to $2\times10\times10$, the optical minimum and the line at $(\pi,0,\pi)$ both shift toward the larger-lattice QMC values, although the changes are within the statistical uncertainties (\cref{app:sys-bilayer}).
+This trend is consistent with a finite-size contribution to the offset.
+
+At $X$ in the $k_z=0$ sector on $2\times8\times8$, the short-window rank-2 fit splits the spectral weight into two poles that are closer than the frequency resolution.
+A longer window, a rank-1 fit, or the larger lattice gives a single pole consistent with QMC; on $2\times10\times10$ it is $2.97(11)\,J$ against $2.83\,J$ (\cref{app:sys-bilayer}).
+The Goldstone-mode gap at $(\pi,\pi,\pi)$ also decreases with lattice size. Together with the staggered structure factor approaching a finite value with increasing $L$ (\cref{fig:fss}c), these results are consistent with long-range N\'eel order at $J_\perp=J$.
+This coupling lies deep in the ordered phase, which ends at $(J_\perp/J)_c\approx2.52$, the transition to an interlayer-singlet phase \cite{WangBeachSandvik2006}.
+Beyond the transition, the acoustic mode becomes the gapped rung triplet; studying that regime is beyond the scope of this work.
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.99\linewidth]{main/fig_fss_noss.pdf}
+\caption{Size dependence of the equal-time structure factors.
+(a) TFIM: $S^{zz}(\Gamma)$ against $L$, PP-NQS (jackknife errors) and the CNN of Ref.~\cite{MendesSantos2023}; dashed: $A\,L^{1-\eta}$ with the 3D Ising $\eta$~\cite{Kos2016}, $A$ fixed at $L=8$ and 12.
+(b) 2D Heisenberg model: $S(\pi,\pi)/N$ against $1/L$, PP-NQS from $4\times4$ to $10\times10$, QMC for $L=6$--16 \cite{Sandvik1997} and exact diagonalisation for $L=4$.
+(c) Heisenberg bilayer, $J_\perp=J$: staggered structure factor $S(\pi,\pi,\pi)/N$ ($z$ component) against $1/L$, PP-NQS for $L=6$--10 (bootstrap errors over tasks); no independent reference is used.
+(d) $J_1$--$J_2$ model: $S(\mathrm M)/N$ at $\mathrm M=(\pi,\pi)$ against $1/L$, in the normalization of (b), for $J_2/J_1=0.2$, 0.3 and 0.5; open symbols: exact $4\times4$ ground state, filled: PP-NQS (bootstrap errors).}
+\label{fig:fss}
+\end{figure*}
+
+%------------------------------------------------------------------------------
+\subsection{Frustrated \texorpdfstring{$J_1$--$J_2$}{J1-J2} model}
+\label{sec:res-frustrated}
+
+For $J_2 > 0$, quantum Monte Carlo in the $S^z$ basis suffers from a sign problem.
+QMC in the $S^z$ basis requires all off-diagonal matrix elements of $H$ to be non-positive.
+On a bipartite lattice, the Marshall rotation, a sign $(-1)^{N_\uparrow^A}$ that counts up spins on one sublattice, achieves this for the nearest-neighbour bonds, which all join the two sublattices.
+Whereas, the $J_2$ bonds join sites of the same sublattice, so their exchange elements keep a positive sign, and no such rotation removes the sign problem for any $J_2>0$.
+The sign problem therefore occurs even at $(J_2/J_1=0.2$) and $(0.3$), where the ground state still obeys the Marshall sign rule (\cref{fig:app-marshall}).
+A Marshall-positive ground state does not guarantee non-negative QMC weights.
+PP-NQS instead samples $\vert{}\psi\vert{}^2$ and computes phases deterministically, treating the sign structure solely as a feature to be represented by the variational ansatz.
+Here, exact diagonalization spectra on the same lattice and variational Monte Carlo (VMC) results on larger lattices serve as our benchmarks.\cite{FerrariBecca2018}
+
+Frustration reshapes the excitation spectrum in a characteristic manner: it softens the zone boundary near $X$ and redistributes equal-time spectral weight away from the N\'eel wave vector $M$.
+At $J_2/J_1 = 0.2$, the $8\times8$ PP-NQS dispersion falls between the VMC bands at $J_2/J_1 = 0$ and $0.3$ (\cref{fig:bands-frustrated}a), evolving smoothly with frustration.
+At $J_2/J_1=0.3$, the $8\times8$ line follows the VMC band at $X$, $1.04(25)\,J$ against $1.07\,J$, and between $X$ and $M$ (\cref{fig:bands-frustrated}b); between $\Gamma$ and $X'$, where the weight is small, it lies below the band with large uncertainties. It also shows a softened mode at $M$.
+At $\Sigma=(\pi/2,\pi/2)$ the line is $2.32(35)\,J$, between the exact $4\times4$ value ($2.17\,J$) and VMC on $22\times22$ ($1.93\,J$); this momentum is sampling-limited (\cref{tab:compare}).
+
+At $J_2/J_1=0.5$, the most strongly frustrated coupling studied here, the ground-state sign structure departs from the Marshall sign rule.
+On the $6\times6$ lattice, the PP-NQS spectrum reproduces the exact Lanczos energies at $M$ and $(2\pi/3, \pi/3)$ (\cref{fig:bands-frustrated}c, \cref{tab:compare}).
+At $X$, two exact eigenstates lie closer than the frequency resolution of the time window, and the extracted line, $0.89(8)\,J$, lies close to the lower of them ($0.78\,J$), within $1.4$ standard errors.
+Capturing these excitations requires the correct phase structure. The variational state violates the Marshall rule over $1.05(5)\,\%$ of its weight, close to the $1.27\,\%$ violation in the exact $4\times4$ ground state; the pair-product factor carries this non-Marshall component (\cref{sec:pp-factor,fig:app-marshall}).
+On $4\times4$, an RBM without the pair product has a comparable ground-state energy but misses the weak $(\pi/2,0)$ excitation by $0.45\,J$, even with exact time evolution (\cref{sec:res-accuracy}).
+
+On $10\times10$, the variational energy is $0.24\,\%$ above the reference of Ref.~\cite{NomuraImada2021}, and $\langle S^2\rangle=0.02$ indicates a near-singlet state. As the fitting window widens, the extracted frequencies shift downward, consistent with a diminishing short-window bias. We therefore use $t\le0.40$: the propagated operator retains $96.5\,\%$ of its norm, the only case below our $98\,\%$ threshold, and no resolved line shifts by more than $0.09\,J$ between $t\le0.35$ and $t\le0.40$.
+Along the zone boundary and the diagonal approaching $M$, the $J_2/J_1=0.5$ line follows the VMC dispersions that bracket this coupling (\cref{fig:bands-frustrated}d, \cref{tab:compare}).
+At $M$, most spectral weight lies near $\omega=0$.
+The first moment, which requires no fit and bounds the lowest excitation from above, is $0.42(4)\,J$ (\cref{fig:app-first-moment}).
+Together with the exact lowest level falling from $0.87\,J$ on 16 sites to $0.50\,J$ on 36 sites, this is consistent with a small or vanishing gap.
+At $X$, the fitted line is window-limited and should be treated as an upper bound: it shifts downward as the window widens while its spectral weight decreases.
+The available data do not separate window and finite-size effects (\cref{app:sys-j1j2-05}).
+
+The line at $X$ decreases with frustration, from $1.35(18)\,J$ at $J_2/J_1=0.2$ through $1.04(25)\,J$ at $0.3$ to at most $0.97(9)\,J$ at $0.5$ (\cref{fig:bands-frustrated}); neighbouring values agree within their uncertainties, so the trend rests on the three couplings together.
+The equal-time weight at $M$ also reflects the change (\cref{fig:fss}d): $S(\mathrm M)/N$ is $0.054$ and $0.048$ on $8\times8$ at $J_2/J_1=0.2$ and $0.3$, respectively, while at $0.5$ it falls from $0.034$ on $6\times6$ to $0.0175(3)$ on $10\times10$.
+At $J_2/J_1=0.2$ and $0.3$, $S(\mathrm M)/N$ decreases with $1/L$ toward a finite value, as on the unfrustrated square lattice. At $J_2/J_1=0.5$, it is smaller at every size and decreases roughly linearly with $1/L$ toward zero, consistent with the absence of N\'eel order at this coupling \cite{NomuraImada2021}.
+
+
+
+
+%------------------------------------------------------------------------------
+\subsection{Choice of contraction state}
+The operator $W(t)$ can be contracted with any state that provides Pauli expectation values, and the choice sets the computational cost.
+On $4\times4$, a bond-dimension-$D=256$ MPS is exact and can be sampled independently, making the MPS and NQS approaches comparable in cost (\cref{app:mps}).
+On the $8\times8$ torus, however, DMRG takes several times more compute yet gives a higher energy than NQS.
+An MPS sample also costs about $2\times10^4$ NQS samples for the same operator, outweighing the few-fold benefit of independent sampling.
+We have discussed the details in Appendix \cref{app:mps}.
+Evolving the state with the time-dependent variational principle requires a tenfold smaller time step, is sensitive to the regulariser, and costs 6--13 times more than PP-NQS to reach the same time (\cref{app:tdvp}).
+Thus, NQS is the practically more feasible contraction state for two-dimensional tori, with QMC providing a reference where the model is sign-problem-free.
+
+%------------------------------------------------------------------------------
+\subsection{Scope and outlook}
+
+Our method currently resolves the lowest excitation at each momentum from short- and intermediate-time dynamics; it does not reconstruct broad continua.
+Its reach is limited by three factors: memory restricts the time window as $W(t)$ grows; sampling makes weak momenta noisy, with relative error scaling as $\sqrt{N/[N_sS(\mathbf k)]}$ (\cref{fig:accuracy}b); and ground-state quality limits frustrated systems.
+Without the pair-product factor, the projected RBM remains $6.6\,\%$ above the ground-state energy on the $6\times6$ lattice at $J_2/J_1=0.5$ (\cref{sec:pp-factor}).
+On the Shastry--Sutherland lattice, near the plaquette and proposed spin-liquid phases, it develops a hidden high-energy component (\cref{app:ss}).
+
+These limitations suggest several next steps: deeper equivariant or pair-product networks, tests of $\delta t$ convergence on larger lattices, and split propagation to reach longer times.
+Together, these could extend the method from quasiparticle lines toward continua and more strongly frustrated two-dimensional magnets. Since the stored $W(t)$ is independent of the contraction state, it can also be contracted with projector QMC on sign-free lattices or with tensor networks, separating variational-state errors from propagation errors on large lattices.
+
+
+\nocite{apsrev42Control}
+\bibliographystyle{apsrev4-2}
+\bibliography{references2}
+
+\end{document}

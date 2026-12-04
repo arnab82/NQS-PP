@@ -1,0 +1,9 @@
+\begin{abstract}
+Pauli propagation evolves Heisenberg-picture operators efficiently but needs a state in which to evaluate them, whereas neural quantum states (NQS) represent two-dimensional ground states accurately but are costly to evolve in time.
+We bring the two together: a Pauli-propagated source operator is evaluated by Monte Carlo sampling of a fixed, symmetry-projected NQS ground state, so the variational state is never evolved in time.
+Because the network is invariant under the translations and point-group operations of the torus, a single propagated operator gives the dynamical structure factor at every momentum.
+The estimator uses only amplitude ratios of the ground state; for the exact propagated operator its variance is bounded by one, independent of time and of the number of Pauli strings, and the truncation and sampling errors are controlled separately.
+On 16-site lattices, the lowest excitation energies agree with exact dynamics to a median deviation of 0.013--0.033\,$J$.
+For sign-problem-free models---the transverse-field Ising model at its critical point on $30\times30$ sites, the square-lattice Heisenberg antiferromagnet, and the Heisenberg bilayer on $2\times10\times10$ sites---the extracted bands follow quantum Monte Carlo results, including the zone-boundary dip at $(\pi,0)$.
+For the frustrated $J_1$--$J_2$ model, where quantum Monte Carlo has a sign problem, we obtain bands at $J_2/J_1=0.2$, $0.3$ and $0.5$ on lattices up to $10\times10$; at $J_2/J_1=0.5$ the excitation at $(\pi,0)$ is bounded by $0.94(8)\,J$ and the spectral weight at $(\pi,\pi)$ lies near zero frequency, consistent with a small or vanishing gap.
+\end{abstract}

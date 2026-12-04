@@ -24,7 +24,10 @@ def arc(kx, ky):                      # position on Γ–X–M–Γ in the units
     if abs(a - b) < 1e-6: return 2 * PI + np.sqrt(2) * (PI - a)
     return None
 
+NEW6 = os.environ.get("J205_6_NEW", "1") == "1"   # new 6x6 J2 = 0.5 pool -> output fig_j1j2_sizes_v2 (the Overleaf file name is never overwritten)
 def poles(j2, L):
+    if (j2, L) == (0.5, 4):                      # 4x4 J2 = 0.5: same fit as fig:accuracy (14 xx / 16 zz tasks, user 2026-11-24)
+        q = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/mps_pp/acc_j1j2_pp_x14z16/poles_PP-NQS.csv"); return q[q["rank"] == 2]
     if (j2, L) == (0.3, 4):                      # 4x4 J2 = 0.3: benchmarks/mps_pp/acc_j1j2_03 (16 000 samples, task bootstrap)
         q = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/benchmarks/mps_pp/acc_j1j2_03/poles_PP-NQS.csv"); return q[q["rank"] == 2]
     if L == 4:
@@ -32,6 +35,8 @@ def poles(j2, L):
     if (j2, L) == (0.5, 10):                     # user 2026-11-22: t <= 0.40 pool (J10WIN = "0.35" for the t <= 0.35 pool)
         w = os.environ.get("J10WIN", "0.40")
         return pd.read_csv(os.path.join(pb.OUT, f"{os.environ.get('J10POOL', 'pool_nov23b')}_T{w.replace('.', '')[:3]}", f"j1j2_05_10c_iso_t{w}_boot_r2.csv"))
+    if (j2, L) == (0.5, 6) and NEW6:            # user 2026-12-02: 6x6 J2 = 0.5 window t <= 0.35, 58 xx / 58 zz tasks
+        return pd.read_csv(os.path.join(pb.OUT, "poles", "j1j2_05_6_dec02_x58z58_t0.35_boot_r2.csv"))
     f = {(0.2, 6): "j1j2_02_6_tJ1.2", (0.2, 8): "j1j2_02_8_tJ1.2", (0.5, 6): "j1j2_05_6_tJ1.2",
          (0.3, 6): "j1j2_03_6_tJ1.2", (0.3, 8): "j1j2_03_8_tJ1.2"}[(j2, L)]
     return pd.read_csv(os.path.join(pb.OUT, "poles", f + "_boot_r2.csv"))
@@ -113,26 +118,38 @@ def panel(a, j2, L, title, weak=False):
         for jj, ls in (((0.0, "--"), (0.3, ":")) if j2 == 0.2 else ((0.45, "--"), (0.55, ":"))):
             d = F[(F.J2 == jj) & (F.kind == "magnon")].copy(); d["x"] = [arc(p, q) for p, q in zip(d.kx, d.ky)]
             d = d.dropna(subset=["x"]).sort_values("x"); a.plot(d.x, d.omega, color=ps.ON_REF, lw=1.0, ls=ls, zorder=3)
+    if j2 == 0.5 and L == 10:        # S = 1 gap at M on the same lattice and coupling (Chen & Heyl 2024, Zenodo data of Fig. 3)
+        CH = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/literature/chen_heyl_2024_gap_M_J2_0.5.csv", comment="#")
+        FB20 = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/literature/ferrari_becca_2020_triplet_gap_M.csv", comment="#")
+        dM = 0.15   # C&H 0.221 and F&B 2020 VMC 0.216 J: drawn slightly apart along the path (user 2026-12-01) so both stay visible
+        a.plot([arc(PI, PI) - dM], [CH[CH.L == 10].Delta.iloc[0]], "*", ms=7.5, mfc="white", mec=ps.ON_REF, mew=1.1, zorder=7, clip_on=False)
+        a.plot([arc(PI, PI) + dM], [FB20[(FB20.L == 10) & np.isclose(FB20.J2, 0.5)].Delta.iloc[0]], ps.MK["ref2"], ms=4.2, mfc="white", mec=ps.ON_REF,
+               mew=1.1, zorder=7, clip_on=False)   # VMC S = 1 gap at M, same 10x10 lattice and coupling (Ferrari & Becca 2020, Fig. 4)
     ps.kpath(a, ticks, ["Γ", "X", "M", "Γ"]); a.grid(False); a.set_ylim(0, 3.0)
     a.set_title(title, loc="left", fontsize=8)
     return im
 
+def _drop_empty(fig):   # empty unclipped plots sit at the figure origin and widen the tight bbox (white strip on the left)
+    for a in fig.axes:
+        for ln in list(a.get_lines()):
+            if len(ln.get_xdata()) == 0: ln.remove()
+
 def main03():
-    """appendix: J1-J2 at J2 = 0.3 on 4x4 (exact Lanczos, same lattice), 6x6 and 8x8 (VMC 22x22 at J2 = 0.3); t <= 0.30"""
+    """appendix: J1-J2 at J2 = 0.3 on 4x4 (exact Lanczos, same lattice), 6x6 and 8x8 (VMC 22x22 at J2 = 0.3); t <= 0.30, 8x8 t <= 0.40 (27 Nov pool)"""
     ps.apply()
     fig, ax = plt.subplots(1, 3, figsize=(ps.WIDTH_2COL, 2.3), sharey=True, gridspec_kw=dict(wspace=0.08))
     for k, (a, L) in enumerate(zip(ax, (4, 6, 8))):
-        im = panel(a, 0.3, L, rf"$\bf ({'abc'[k]})$ ${L}\times{L}$, $J_2=0.3$", weak=True)
+        im = panel(a, 0.3, L, rf"$\bf ({'abc'[k]})$ ${L}\times{L}$, $J_2=0.3$", weak=False)   # user 2026-11-25: no grey points
     ax[0].set_ylabel(r"$\omega\,/\,J$")
     for a in ax: a.tick_params(labelsize=6.6)
     hl = [Line2D([], [], color=ps.ON_OURS, marker=ps.MK["ours"], ms=4, mec="white", label="PP-NQS, lowest line"),
           Line2D([], [], color="none", marker=ps.MK["ours"], ms=4.5, mfc="white", mec=ps.ON_OURS, label=r"$\Gamma$ ($S=0$, not fitted)"),
           Line2D([], [], color="none", marker=ps.MK["ref"], ms=5, mfc="none", mec=ps.ON_REF, label="exact Lanczos, same lattice (a)"),
-          Line2D([], [], color=ps.ON_REF, ls=":", lw=1.0, label=r"VMC $22\times22$, $J_2=0.3$ (b, c)"),
-          Line2D([], [], color="none", marker=ps.MK["ours"], ms=4, mfc="white", mec="0.45", mew=0.9, label=r"$S(\mathbf{k})<0.5$, sampling-limited")]
-    fig.legend(handles=hl, loc="lower center", bbox_to_anchor=(0.46, 0.98), ncol=3, fontsize=6.3, frameon=False)
+          Line2D([], [], color=ps.ON_REF, ls=":", lw=1.0, label=r"VMC $22\times22$, $J_2=0.3$ (b, c)")]
+    fig.legend(handles=hl, loc="lower center", bbox_to_anchor=(0.46, 0.98), ncol=4, fontsize=6.3, frameon=False)
     cb = fig.colorbar(im, ax=list(ax), pad=0.012, fraction=0.018); cb.set_label(r"$S(\mathbf{k},\omega)$ (arb. units)", fontsize=7)
     cb.ax.tick_params(labelsize=6)
+    _drop_empty(fig)
     out = os.path.join(ps.FIGROOT, "J1J2"); os.makedirs(out, exist_ok=True)
     fig.savefig(os.path.join(out, "fig_j1j2_03_sizes.pdf"), bbox_inches="tight"); fig.savefig(os.path.join(out, "fig_j1j2_03_sizes.png"), dpi=220, bbox_inches="tight")
     plt.close(fig); print("wrote", os.path.join(out, "fig_j1j2_03_sizes.pdf"))
@@ -149,14 +166,45 @@ def main():
           Line2D([], [], color="none", marker=ps.MK["ours"], ms=4.5, mfc="white", mec=ps.ON_OURS, label=r"$\Gamma$ ($S=0$, not fitted)"),
           Line2D([], [], color="none", marker=ps.MK["ref"], ms=5, mfc="none", mec=ps.ON_REF, label="exact Lanczos, same lattice"),
           Line2D([], [], color=ps.ON_REF, ls="--", lw=1.0, label=r"VMC $22\times22$, $J_2=0$ (b, c) / 0.45 (f)"),
-          Line2D([], [], color=ps.ON_REF, ls=":", lw=1.0, label=r"VMC $22\times22$, $J_2=0.3$ (b, c) / 0.55 (f)")]
-    hl = [hl[0], hl[1], hl[3], hl[4], hl[2]]          # column-major fill: (PP-NQS, Γ/soft) | (VMC --, VMC :) | (exact Lanczos)
+          Line2D([], [], color=ps.ON_REF, ls=":", lw=1.0, label=r"VMC $22\times22$, $J_2=0.3$ (b, c) / 0.55 (f)"),
+          Line2D([], [], color="none", marker="*", ms=7, mfc="white", mec=ps.ON_REF, mew=1.1, label=r"NQS, $S=1$ gap at M, same lattice (f) [C&H 2024]"),
+          Line2D([], [], color="none", marker=ps.MK["ref2"], ms=4.2, mfc="white", mec=ps.ON_REF, mew=1.1, label=r"VMC, $S=1$ gap at M, same lattice (f) [F&B 2020]")]
+    nb = lambda: Line2D([], [], color="none", label=" ")   # blank cell
+    hl = [hl[0], hl[1], nb(), hl[3], hl[4], nb(), hl[2], hl[5], hl[6]]   # column-major, 3 rows: (PP-NQS, Γ) | (VMC --, VMC :) | (exact Lanczos, C&H, F&B 2020)
     fig.legend(handles=hl, loc="lower center", bbox_to_anchor=(0.46, 0.94), ncol=3, fontsize=6.3, frameon=False)
     cb = fig.colorbar(im, ax=list(ax.flat), pad=0.012, fraction=0.018); cb.set_label(r"$S(\mathbf{k},\omega)$ (arb. units)", fontsize=7)
     cb.ax.tick_params(labelsize=6)
+    _drop_empty(fig)
     out = os.path.join(ps.FIGROOT, "J1J2"); os.makedirs(out, exist_ok=True)
-    fig.savefig(os.path.join(out, "fig_j1j2_sizes.pdf"), bbox_inches="tight"); fig.savefig(os.path.join(out, "fig_j1j2_sizes.png"), dpi=220, bbox_inches="tight")
-    plt.close(fig); print("wrote", os.path.join(out, "fig_j1j2_sizes.pdf"))
+    nm = "fig_j1j2_sizes_v2" if NEW6 else "fig_j1j2_sizes"
+    fig.savefig(os.path.join(out, f"{nm}.pdf"), bbox_inches="tight"); fig.savefig(os.path.join(out, f"{nm}.png"), dpi=220, bbox_inches="tight")
+    plt.close(fig); print("wrote", os.path.join(out, f"{nm}.pdf"))
+
+def main_all():
+    """user 2026-12-02: the J2 = 0.3 figure merged into the sizes figure; rows J2 = 0.2, 0.3, 0.5 (4x4, 6x6, 8x8 / 10x10)"""
+    ps.apply()
+    fig, ax = plt.subplots(3, 3, figsize=(ps.WIDTH_2COL, 6.3), sharey=True, gridspec_kw=dict(wspace=0.08, hspace=0.42))
+    spec = [(0.2, 4), (0.2, 6), (0.2, 8), (0.3, 4), (0.3, 6), (0.3, 8), (0.5, 4), (0.5, 6), (0.5, 10)]
+    for k, (a, (j2, L)) in enumerate(zip(ax.flat, spec)):
+        im = panel(a, j2, L, rf"$\bf ({'abcdefghi'[k]})$ ${L}\times{L}$, $J_2={j2:g}$", weak=False)
+    for a in ax[:, 0]: a.set_ylabel(r"$\omega\,/\,J$")
+    for a in ax.flat: a.tick_params(labelsize=6.6)
+    hl = [Line2D([], [], color=ps.ON_OURS, marker=ps.MK["ours"], ms=4, mec="white", label="PP-NQS, lowest line"),
+          Line2D([], [], color="none", marker=ps.MK["ours"], ms=4.5, mfc="white", mec=ps.ON_OURS, label=r"$\Gamma$ ($S=0$, not fitted)"),
+          Line2D([], [], color=ps.ON_REF, ls="--", lw=1.0, label=r"VMC $22\times22$, $J_2=0$ (b, c) / 0.45 (i)"),
+          Line2D([], [], color=ps.ON_REF, ls=":", lw=1.0, label=r"VMC $22\times22$, $J_2=0.3$ (b, c, e, f) / 0.55 (i)"),
+          Line2D([], [], color="none", marker=ps.MK["ref"], ms=5, mfc="none", mec=ps.ON_REF, label="exact Lanczos, same lattice"),
+          Line2D([], [], color="none", marker="*", ms=7, mfc="white", mec=ps.ON_REF, mew=1.1, label=r"NQS, $S=1$ gap at M, same lattice (i) [C&H 2024]"),
+          Line2D([], [], color="none", marker=ps.MK["ref2"], ms=4.2, mfc="white", mec=ps.ON_REF, mew=1.1, label=r"VMC, $S=1$ gap at M, same lattice (i) [F&B 2020]")]
+    nb = lambda: Line2D([], [], color="none", label=" ")
+    hl = [hl[0], hl[1], nb(), hl[2], hl[3], nb(), hl[4], hl[5], hl[6]]
+    fig.legend(handles=hl, loc="lower center", bbox_to_anchor=(0.46, 0.94), ncol=3, fontsize=6.3, frameon=False)
+    cb = fig.colorbar(im, ax=list(ax.flat), pad=0.012, fraction=0.018); cb.set_label(r"$S(\mathbf{k},\omega)$ (arb. units)", fontsize=7)
+    cb.ax.tick_params(labelsize=6)
+    _drop_empty(fig)
+    out = os.path.join(ps.FIGROOT, "J1J2"); os.makedirs(out, exist_ok=True)
+    fig.savefig(os.path.join(out, "fig_j1j2_sizes_all.pdf"), bbox_inches="tight"); fig.savefig(os.path.join(out, "fig_j1j2_sizes_all.png"), dpi=220, bbox_inches="tight")
+    plt.close(fig); print("wrote", os.path.join(out, "fig_j1j2_sizes_all.pdf"))
 
 if __name__ == "__main__":
-    main03() if sys.argv[1:] == ["03"] else main()
+    {"03": main03, "all": main_all}.get((sys.argv[1:] or [""])[0], main)()

@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\bk}{\mathbf k}
+\title{Dynamics of frustrated 2D magnets: how other methods work, and where PP-NQS differs}
+\author{Internal note, PP-NQS project}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+
+\noindent The quantity of interest is the dynamical spin correlator of the ground state $|\Psi_0\rangle$,
+\begin{equation*}
+C(\bk,t)=\langle\Psi_0|S^z_{-\bk}(t)\,S^z_{\bk}|\Psi_0\rangle=\sum_n |\langle n|S^z_{\bk}|\Psi_0\rangle|^2\,e^{-i(E_n-E_0)t},
+\qquad S(\bk,\omega)=\sum_n |\langle n|S^z_{\bk}|\Psi_0\rangle|^2\,\delta(\omega-E_n+E_0).
+\end{equation*}
+A method either computes $C(\bk,t)$ in real time, computes $S(\bk,\omega)$ from a set of excited states, or reconstructs $S(\bk,\omega)$ from imaginary-time data. The sections below say which, and what each one approximates.
+
+\section{Quantum Monte Carlo with analytic continuation}
+\textbf{What it computes.} Stochastic series expansion and world-line QMC sample the imaginary-time correlator
+\begin{equation*}
+G(\bk,\tau)=\langle S^z_{-\bk}(\tau)S^z_{\bk}\rangle=\int_0^\infty d\omega\,S(\bk,\omega)\,e^{-\omega\tau}\quad(T=0),
+\end{equation*}
+exactly up to statistical errors, on large lattices ($48\times48$ for the square lattice~\cite{Shao2017}, $2\times20\times20$ for the bilayer~\cite{Lohofer2015}).
+
+\textbf{From imaginary to real time.} The spectrum follows from inverting the Laplace-type kernel $e^{-\omega\tau}$. This inversion is ill-posed: very different $S(\bk,\omega)$ give the same $G(\bk,\tau)$ within the noise, so maximum entropy~\cite{JarrellGubernatis1996} or stochastic analytic continuation~\cite{Sandvik1998} add assumptions about the spectrum. Peak positions of strong lines are reliable; close lines and continuum shapes are not. A real-time $C(\bk,t)$ is then the Fourier transform of the continued spectrum. That step is exact, but it inherits the uncertainty of the continuation, so the real-time signal is reconstructed rather than computed.
+
+\textbf{Real time directly.} QMC in real time has a phase (dynamical sign) problem: the statistical error grows exponentially with $t$, even for models that are sign-free in imaginary time, and only very short times are reachable.
+
+\textbf{Frustration.} For the $J_1$--$J_2$ model the next-nearest-neighbour bonds connect sites of the same sublattice, so no sublattice rotation makes all off-diagonal elements non-positive: QMC has a sign problem for every $J_2>0$, with exponential cost in $N/T$~\cite{TroyerWiese2005}. Some frustrated models are sign-free in a suitable basis (the Shastry--Sutherland model in the dimer basis~\cite{Wessel2018}); the $J_1$--$J_2$ model is not one of them.
+
+\section{Excitation-ansatz variational Monte Carlo}
+\textbf{Ground state.} Each spin is written as two fermions (partons, or spinons), $S^a_i=\tfrac12\sum_{\alpha\beta}f^\dagger_{i\alpha}\sigma^a_{\alpha\beta}f_{i\beta}$. A quadratic mean-field Hamiltonian for the fermions (hopping, pairing, optionally an antiferromagnetic field) gives a BCS-like state $|\Phi_0\rangle$; the Gutzwiller projector $P_G$ keeps one fermion per site and turns it into a spin state, $|\Psi_0\rangle=P_{S^z}J\,P_G|\Phi_0\rangle$ with a spin Jastrow factor $J$, optimized by VMC~\cite{FerrariBecca2018}. The mean-field structure is chosen for the phase: with an antiferromagnetic field for the N\'eel phase ($J_2/J_1\lesssim0.48$), without it and with $d_{xy}$ pairing for a gapless $Z_2$ spin liquid above.
+
+\textbf{Excited states.} At each momentum $\mathbf q$ a basis of $N$ states is built by moving one fermion by a lattice vector $\mathbf R$ (a particle--hole pair, i.e.\ two spinons) and projecting~\cite{LiYang2010,FerrariBecca2018}:
+\begin{equation*}
+|\mathbf q,\mathbf R\rangle=P_{S^z}J\,P_G\,\frac{1}{\sqrt N}\sum_i e^{i\mathbf q\cdot\mathbf r_i}\sum_\sigma\sigma\,f^\dagger_{i+\mathbf R,\sigma}f_{i,\sigma}|\Phi_0\rangle .
+\end{equation*}
+$H$ is diagonalized in this (non-orthogonal) basis; the eigenvalues are the excitation energies and their overlaps with $S^z_{\mathbf q}|\Psi_0\rangle$ give $S(\mathbf q,\omega)$. Magnons appear as bound states of the spinon pair.
+
+\textbf{What it approximates.} Both the ground state and the excited states. Excitations outside the two-spinon basis (four spinons, two magnons) enter only through the projection; the authors note that capturing multi-magnon features ``is more problematic''~\cite{FerrariBecca2018}. The spectrum depends on the parton state chosen for the phase, which matters at $J_2/J_1=0.5$, where the phase is debated. There is no time evolution. Lattices up to $22\times22$.
+
+\section{Time-dependent VMC and neural-network TDVP}
+\textbf{What it computes.} The state itself is evolved, $|\psi(\theta(t))\rangle$, with the parameters following the time-dependent variational principle, $S\,\dot\theta=-iF$, where the quantum geometric tensor $S$ and the force $F$ are sampled at every step~\cite{CarleoTroyer2017,SchmittHeyl2020,MendesSantos2023}. A real-time $C(\bk,t)$ follows from evolving $S^z_{\bk}|\psi\rangle$ (or a perturbed state) and taking overlaps.
+
+\textbf{What it approximates.} The variational manifold at every time step, plus sampling and the inversion of a sampled, often ill-conditioned $S$. Errors from one step feed into the next, so the variational error accumulates with time; near zeros of the wave function the estimators can become biased or need exponential numbers of samples~\cite{Sinibaldi2023}. Two-dimensional demonstrations have focused on Ising-type models. In our own $4\times4$ and $8\times8$ comparison, TDVP needs a ten times smaller time step, is sensitive to the regularizer, and at matched samples costs more than PP-NQS.
+
+\section{iPEPS: excitation ansatz and real-time evolution}
+\textbf{Excitation ansatz.} The ground state is an infinite projected entangled-pair state, the same tensor $A$ on every site, contracted with an environment of dimension $\chi\sim D^2$. An excited state at momentum $\bk$ replaces one tensor by a new tensor $B$ and sums over positions,
+\begin{equation*}
+|\Phi_{\bk}(B)\rangle=\sum_{\mathbf r}e^{i\bk\cdot\mathbf r}\,|\cdots A\,A\,B_{\mathbf r}\,A\,A\cdots\rangle,
+\end{equation*}
+and $B$ follows from a small generalized eigenvalue problem at each $\bk$~\cite{Vanderstraeten2019,Tu2024}. This single-quasiparticle ansatz describes one dressed, localized excitation moving with momentum $\bk$; continua made of two or more independent particles need two tensors at independent positions and are only partly captured. Spectra, not time signals, result. At $J_2/J_1=0.5$ the published results use $D=3$ (and $D=4$ at three momenta); the energies still decrease with $D$~\cite{Tu2024}.
+
+\textbf{Real-time iPEPS.} The state can be evolved by Trotter gates with simple, full or neighbourhood tensor updates~\cite{HubigCirac2019,Dziarmaga2021}. Each gate raises the bond dimension, which is truncated back to $D$; entanglement grows with time, so the $D$ needed at fixed accuracy grows rapidly, while contraction costs scale like $D^{10}$ or worse. Practical $D$ of about 6--10 limits the reachable times. A dynamical correlator needs the evolution of $S^z_0|\Psi_0\rangle$, which is not translation invariant; this requires a non-uniform region inside the infinite network that grows with the light cone, or finite PEPS, and is far less established than the uniform case.
+
+\section{MPS and DMRG on cylinders}
+\textbf{What it computes.} The 2D lattice is mapped onto a one-dimensional path; the ground state is an MPS from DMRG, and $S^z_0|\Psi_0\rangle$ is evolved in real time (time-evolving block decimation or MPS-TDVP)~\cite{WhiteFeiguin2004}. The result is a controlled real-time $C(\bk,t)$: errors are set by the bond dimension and the time step and can be converged. Frustrated examples include the triangular Heisenberg model~\cite{Verresen2019}.
+
+\textbf{Limitation.} The entanglement across a cut grows with the width $W$ of the lattice, so the bond dimension needed grows roughly exponentially with $W$~\cite{StoudenmireWhite2012}. Ground states reach $W\approx8$--12, real-time evolution typically $W\approx4$--8, because entanglement also grows with time. The geometry is a cylinder: open ends break translation along the length, and only $W$ momenta exist around the circumference. Our own $8\times8$ torus reference needed $D=2000$.
+
+\section{Exact diagonalization}
+Lanczos gives the exact spectrum and, from a Lanczos run started at $S^z_{\bk}|\Psi_0\rangle$, the exact poles and weights of $S(\bk,\omega)$ and hence the exact $C(\bk,t)$. With translation, point-group and spin-flip symmetry it reaches 36--40 sites ($6\times6$ at $J_2/J_1=0.5$~\cite{FerrariBecca2018}). It is the reference wherever it applies.
+
+\section{PP-NQS}
+\textbf{What it computes.} The real-time correlator directly, $C_{cj}(t)=\langle\psi|\sigma_c(t)\,\sigma_j|\psi\rangle$, with $\sigma_c(t)$ evolved in the Heisenberg picture as a sum of Pauli strings under the full Hamiltonian (second-order Trotter, $\delta t=0.05$; coefficient cutoff and Pauli-weight cap, retained norm monitored at every step), and contracted by Monte Carlo sampling of a symmetry-projected neural-network ground state $\psi$.
+
+\textbf{What it approximates.} The ground state (checked by its energy, variance and $\langle S^2\rangle$), the truncation and Trotter step of the operator (monitored), and sampling (bootstrap errors). No excited-state ansatz, no choice of phase, no analytic continuation, no time evolution of the variational state. Periodic $L\times L$ lattices with exact translation and point-group symmetry, up to $10\times10$ for the $J_1$--$J_2$ model and $30\times30$ for the TFIM.
+
+\textbf{Limitation.} The operator grows quickly with time, so the window is short ($t\le0.30$--0.40 in code time). Lines are extracted by a fit (rank-2 PSD-Prony); two lines closer than the window resolves, or a lowest line with little weight, are not separated. On $6\times6$ at $J_2/J_1=0.5$ this window misses the exact lowest line by $0.1$--$0.5\,J_1$ at four momenta, and the exact signal fitted the same way misses it by the same amount; recovering these lines needs $t\approx1$--$1.5$.
+
+\textbf{Validation.} On $6\times6$ at $J_2/J_1=0.5$, the PP-NQS correlator follows the exact one within $5\,\%$ of $C(\bk,0)$ at the seven momenta with $S(\bk)>0.35$ and within $15\,\%$ at the two weakest, and the extracted lines agree with the exact spectrum analysed with the same window within about one standard error at every momentum.
+
+\section*{Summary}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright}p{2.6cm}>{\raggedright}p{2.6cm}>{\raggedright}p{3.1cm}>{\raggedright}p{3.4cm}p{3.2cm}@{}}
+\toprule
+method & output & approximated & frustrated $J_1$--$J_2$ & geometry, size \\
+\midrule
+QMC + continuation & $G(\bk,\tau)$, then $S(\bk,\omega)$ & nothing; the continuation is ill-posed & sign problem & tori, up to $48\times48$ (sign-free) \\
+excitation VMC & $S(\bk,\omega)$ & ground state and excited-state basis (two spinons) & yes; parton state chosen per phase & tori, up to $22\times22$ \\
+t-VMC / NQS TDVP & $C(\bk,t)$ & state at every time step & error accumulates in time & tori \\
+iPEPS excitations & $S(\bk,\omega)$ & ground state ($D$), one-quasiparticle ansatz & yes; not converged in $D$ & infinite \\
+real-time iPEPS & $C(t)$, short times & state ($D$) at every step & dynamical correlators difficult & infinite \\
+MPS / DMRG & $C(\bk,t)$ & bond dimension (convergeable) & yes & cylinders, $W\approx4$--8 \\
+exact diag. & exact $S(\bk,\omega)$, $C(\bk,t)$ & nothing & yes & up to 36--40 sites \\
+PP-NQS & $C(\bk,t)$ & ground state; truncation and Trotter (monitored) & yes; same ansatz at every coupling & tori, up to $10\times10$ ($30\times30$ TFIM) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{Shao2017} H.~Shao, Y.~Q.~Qin, S.~Capponi, S.~Chesi, Z.~Y.~Meng, and A.~W.~Sandvik, Phys.\ Rev.\ X \textbf{7}, 041072 (2017).
+\bibitem{Lohofer2015} M.~Lohöfer, T.~Coletta, D.~G.~Joshi, F.~F.~Assaad, M.~Vojta, S.~Wessel, and F.~Mila, Phys.\ Rev.\ B \textbf{92}, 245137 (2015).
+\bibitem{JarrellGubernatis1996} M.~Jarrell and J.~E.~Gubernatis, Phys.\ Rep.\ \textbf{269}, 133 (1996).
+\bibitem{Sandvik1998} A.~W.~Sandvik, Phys.\ Rev.\ B \textbf{57}, 10287 (1998).
+\bibitem{TroyerWiese2005} M.~Troyer and U.-J.~Wiese, Phys.\ Rev.\ Lett.\ \textbf{94}, 170201 (2005).
+\bibitem{Wessel2018} S.~Wessel, I.~Niesen, J.~Stapmanns, B.~Normand, F.~Mila, P.~Corboz, and A.~Honecker, Phys.\ Rev.\ B \textbf{98}, 174432 (2018).
+\bibitem{FerrariBecca2018} F.~Ferrari and F.~Becca, Phys.\ Rev.\ B \textbf{98}, 100405(R) (2018).
+\bibitem{LiYang2010} T.~Li and F.~Yang, Phys.\ Rev.\ B \textbf{81}, 214509 (2010).
+\bibitem{CarleoTroyer2017} G.~Carleo and M.~Troyer, Science \textbf{355}, 602 (2017).
+\bibitem{SchmittHeyl2020} M.~Schmitt and M.~Heyl, Phys.\ Rev.\ Lett.\ \textbf{125}, 100503 (2020).
+\bibitem{MendesSantos2023} T.~Mendes-Santos, M.~Schmitt, and M.~Heyl, Phys.\ Rev.\ Lett.\ \textbf{131}, 046501 (2023).
+\bibitem{Sinibaldi2023} A.~Sinibaldi, C.~Giuliani, G.~Carleo, and F.~Vicentini, Quantum \textbf{7}, 1131 (2023).
+\bibitem{Vanderstraeten2019} L.~Vanderstraeten, J.~Haegeman, and F.~Verstraete, Phys.\ Rev.\ B \textbf{99}, 165121 (2019).
+\bibitem{Tu2024} W.-L.~Tu, L.~Vanderstraeten, N.~Schuch, H.-Y.~Lee, N.~Kawashima, and J.-Y.~Chen, PRX Quantum \textbf{5}, 010335 (2024).
+\bibitem{HubigCirac2019} C.~Hubig and J.~I.~Cirac, SciPost Phys.\ \textbf{6}, 031 (2019).
+\bibitem{Dziarmaga2021} J.~Dziarmaga, Phys.\ Rev.\ B \textbf{104}, 094411 (2021).
+\bibitem{WhiteFeiguin2004} S.~R.~White and A.~E.~Feiguin, Phys.\ Rev.\ Lett.\ \textbf{93}, 076401 (2004).
+\bibitem{Verresen2019} R.~Verresen, R.~Moessner, and F.~Pollmann, Nat.\ Phys.\ \textbf{15}, 750 (2019).
+\bibitem{StoudenmireWhite2012} E.~M.~Stoudenmire and S.~R.~White, Annu.\ Rev.\ Condens.\ Matter Phys.\ \textbf{3}, 111 (2012).
+\end{thebibliography}
+\end{document}

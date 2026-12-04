@@ -1,0 +1,22 @@
+\begin{algorithm*}[t]
+\caption{PP-NQS contraction at one output time $t$ ($x$ channel). For the $z$ channel the extra flip at $j$ is replaced by the factor $(\sigma\oplus F)_j$.}
+\label{alg:contract}
+\begin{algorithmic}[1]
+\Require $W(t)=\sum_Pc_PP$ sorted once into flip groups $F$; RBM parameters $(a,b,W)$; one site $j$ per orbit (\cref{prop:orbit})
+\State draw $N_s$ configurations $\sigma\sim|\psi|^2$ \Comment{exchange moves, fresh at each $t$}
+\For{each sample $\sigma$}
+  \State $\theta_h\gets b_h+\sum_qW_{hq}\sigma_q$ \Comment{once per sample}
+  \State $K_j\gets0$ for all $j$
+  \For{each flip group $F$ of $W(t)$}
+    \State $A_F\gets\sum_{P\in F}c_P\,(-i)^{|\mathcal Y_P|}\prod_{q\in\mathcal Y_P\cup\mathcal Z_P}\sigma_q$ \Comment{bit operations, no network call}
+    \State $\theta'_h\gets\theta_h-2\sum_{q\in F}W_{hq}\sigma_q$ \Comment{one update per group}
+    \For{each site $j$ with $\sigma\oplus F\oplus j$ in the $S^z=0$ sector}
+      \State $\theta''_h\gets\theta'_h-2W_{hj}(\sigma\oplus F)_j$ \Comment{$\mathcal O(M)$}
+      \State $K_j\gets K_j+A_F\,\psi(\sigma\oplus F\oplus j)/\psi(\sigma)$ \Comment{from $\theta''$ and $\theta$, \cref{eq:ratio,eq:pratio}}
+    \EndFor
+  \EndFor
+\EndFor
+\State $C_{cj}(t)\gets\frac1{N_s}\sum_\sigma K_j(\sigma)$; the other sites follow by symmetry
+\State $C(\mathbf k,t)\gets\sum_je^{i\mathbf k\cdot(\mathbf r_j-\mathbf r_c)}C_{cj}(t)$
+\end{algorithmic}
+\end{algorithm*}

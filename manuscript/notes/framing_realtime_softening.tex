@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\title{PP-NQS paper: framing, and draft sections on real-time dynamics and zone-boundary softening}
+\author{Internal draft for co-authors}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+
+\section*{Framing}
+
+\paragraph{One-sentence pitch.}
+PP-NQS gives the real-time spin correlator $C(\mathbf k,t)$ of frustrated two-dimensional magnets on periodic lattices of about 100 sites with only the ground state treated variationally; on 36 sites at $J_2/J_1=0.5$ its correlator matches the exact one to a few percent, and on the $J_1$--$J_2$ ladder it tracks the frustration-driven softening of the zone-boundary magnon with a window bias that we measure rather than assume.
+
+\paragraph{What the paper claims.}
+\begin{enumerate}
+\item \emph{Real-time dynamics on full periodic lattices, with only the ground state approximated.} PP-NQS evolves the operator under the full Hamiltonian (second-order Trotter step, monitored truncation) and contracts it with a symmetry-exact NQS ground state; no excited-state ansatz, choice of phase or analytic continuation is needed. For comparison (details in the separate note on other methods): QMC has a sign problem for the $J_1$--$J_2$ model and works in imaginary time, so real-time data follow only after an ill-posed analytic continuation; excitation-ansatz VMC and the iPEPS excitation ansatz give spectra from a chosen excited-state form, not a time signal; time-dependent VMC and NQS accumulate variational error with time; real-time iPEPS is limited to short times and small bond dimension; MPS/DMRG gives controlled real-time correlators, but on cylinders about 4--8 sites around.
+\item \emph{Validation at the level of the signal, on a frustrated lattice.} On $6\times6$ at $J_2/J_1=0.5$, $C(\mathbf k,t)$ follows the exact correlator within $5\,\%$ of $C(\mathbf k,0)$ at the seven momenta with $S(\mathbf k)>0.35$ and within $15\,\%$ at the two weakest, and the extracted lines agree with the exact spectrum analysed with the same window within about $1\sigma$ at every momentum.
+\item \emph{A physics trend with a quantified bias.} The zone-boundary line at $\mathrm X=(\pi,0)$ softens relative to the zone-boundary line near $\Sigma$ as $J_2$ grows. The short window biases both lines upward, but their ratio agrees with the exact value analysed the same way.
+\item \emph{Breadth.} The same machinery covers the TFIM (not SU(2)), the bilayer, the $J_1$--$J_2$ model and the Shastry--Sutherland model, and is cheaper than TDVP at matched samples.
+\end{enumerate}
+
+\paragraph{What the paper does not claim.}
+Converged lowest lines where two lines are close or the weight is spread (X, $\Gamma$--X$'$ at $J_2/J_1=0.5$); a gap at M on $10\times10$; continua. Recovering these needs $t\approx1$--$1.5$ with rank 4--5, beyond the present propagation (window scan on the $6\times6$ exact signal).
+
+\paragraph{Proposed order of the results.}
+(i) method and errors; (ii) validation: 16 sites against exact dynamics, then 36 sites against exact Lanczos at $J_2/J_1=0.5$; (iii) real-time correlators on the production lattices (new main figure, replaces the 16-site accuracy scatter, which moves to the appendix); (iv) zone-boundary softening with frustration; (v) sign-free benchmarks against QMC; (vi) limits and outlook.
+
+\section*{Draft section 1: Real-time correlators}
+
+The quantity PP-NQS computes is the real-time correlator
+\begin{equation*}
+C(\mathbf k,t)=\frac1N\sum_j e^{-i\mathbf k\cdot(\mathbf r_j-\mathbf r_c)}\,\langle\psi|\,\sigma_c(t)\,\sigma_j\,|\psi\rangle ,
+\end{equation*}
+not a spectrum. Spectral lines follow only after a fit, and their resolution is set by the length of the time window. We therefore test the method first on the signal itself.
+
+On the $6\times6$ lattice at $J_2/J_1=0.5$ the exact spectrum is known from Lanczos diagonalization~\cite{FerrariBecca2018}. We rebuild the exact $C(\mathbf k,t)$ from that spectrum, using the intensity in every frequency bin, and compare it with the PP-NQS production data ($t\le0.30$, $w=10$). Over the whole window the two differ by at most $0.05\,C(\mathbf k,0)$ at the seven momenta with $S(\mathbf k)>0.35$, and by $0.09$ and $0.14\,C(\mathbf k,0)$ at the two weakest momenta next to $\Gamma$, $(\pi/3,\pi/3)$ and $(0,\pi/3)$. The first moment from the initial slope of the imaginary part agrees within $0.06\,J_1$ at the strong momenta ($1.26$ against $1.27\,J_1$ at X, $1.85$ against $1.85\,J_1$ at $(0,2\pi/3)$). At the strongest momenta the few-percent residual is larger than the sampling error ($\chi^2/\mathrm{dof}$ up to 3), so the agreement is at the few-percent level, not within statistical error everywhere.
+
+Fitting the exact signal with the same rank-2 PSD-Prony on the same window gives what any method limited to this window would report. PP-NQS agrees with it within $1\sigma$ at every momentum (Table~\ref{tab:6x6}). The remaining distance to the exact lowest peaks, $0.1$--$0.5\,J_1$ at X, $(\pi,\pi/3)$ and the two momenta between $\Gamma$ and X$'$, is present in the exact signal analysed the same way: two lines lie too close, or the lowest one carries less than half of the weight, for a $t\le0.30$ window to separate them. A window scan on the exact signal shows that these lines are recovered to within $0.03\,J_1$ only at $t\approx1$--$1.5$ with rank 4--5.
+
+On the production lattices (main figure: TFIM $30\times30$, square $10\times10$, bilayer $2\times10\times10$, $J_1$--$J_2$ $8\times8$ and $10\times10$) we show $C(\mathbf k,t)$ directly, with the fitted model continued past the window only to display the fitted frequencies.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\mathbf k$ & exact lowest peak & exact, same window ($t\le0.30$, rank 2) & PP-NQS, $t\le0.30$ \\
+\midrule
+$(2\pi/3,\pi/3)$ & 1.43 & 1.50 & 1.47(8) \\
+X $(\pi,0)$ & 0.74 & 0.93 & 0.89(8) \\
+$(\pi,\pi/3)$ & 0.84 & 0.94 & 1.00(3) \\
+$(\pi,2\pi/3)$ & 0.81 & 0.89 & 0.89(2) \\
+M $(\pi,\pi)$ & 0.47 & 0.52 & 0.50(2) \\
+$(2\pi/3,2\pi/3)$ & 1.40 & 1.41 & 1.44(3) \\
+$(\pi/3,\pi/3)$ & 1.50 & 1.56 & 1.38(31) \\
+$(0,\pi/3)$ & 1.05 & 1.36 & 1.58(17) \\
+$(0,2\pi/3)$ & 1.11 & 1.41 & 1.42(27) \\
+\bottomrule
+\end{tabular}
+\caption{$6\times6$, $J_2/J_1=0.5$, lowest line in units of $J_1$. Exact values are taken from the published Lanczos spectrum~\cite{FerrariBecca2018} (digitized; peaks to $0.01\,J_1$).}
+\label{tab:6x6}
+\end{table}
+
+\noindent\emph{Status:} the signal comparison is stated in the text and the appendix, without a separate figure. For a definitive version the exact spectrum is being computed by us: the XDiag Lanczos script reproduces the exact $4\times4$ ground-state energy, $S(\mathbf k)$ and $C(\mathbf k,t)$, and the $6\times6$ runs (one job per momentum) are ready to submit.
+
+\section*{Draft section 2: Softening of the zone-boundary magnon with frustration}
+
+In the unfrustrated Heisenberg antiferromagnet the magnon at X$=(\pi,0)$ lies a few percent below the one at $(\pi/2,\pi/2)$, the zone-boundary anomaly~\cite{SandvikSingh2001,Shao2017}. Frustration is expected to deepen this minimum until the excitations at X merge into a continuum near $J_2/J_1\simeq0.5$~\cite{FerrariBecca2018}. We follow this softening on the same lattice and with the same window at every coupling.
+
+Because the short window biases each line upward by an amount that depends on the momentum, we use the ratio of the line at X to a zone-boundary line near $\Sigma$. On $6\times6$ the closest momentum to $\Sigma$ on the zone boundary is $(2\pi/3,\pi/3)$. At $t\le0.30$:
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$J_2/J_1$ & $\omega_{\mathrm X}$ & $\omega_{(2\pi/3,\pi/3)}$ & ratio \\
+\midrule
+0 & \emph{to add} & \emph{to add} & \emph{to add} \\
+0.2 & 1.72(6) & 2.11(3) & 0.82(3) \\
+0.3 & 1.39(6) & 1.89(3) & 0.74(3) \\
+0.5 & 0.89(8) & 1.47(8) & 0.61(6) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $J_2/J_1=0.5$ the exact spectrum analysed with the same window gives $0.93/1.50=0.62$, in agreement with $0.61(6)$, while the exact lowest peaks give $0.74/1.43=0.52$. The ratio therefore carries the same window bias as the exact data, and the trend is a property of the dynamics rather than of the fit. On $8\times8$ at the same window the ratio $\omega_{\mathrm X}/\omega_{(\pi/2,\pi/2)}$ falls from $0.935(7)$ at $J_2=0$, which agrees with QMC on the same lattice ($0.932$), to $0.63(9)$ at $J_2/J_1=0.2$; the $8\times8$ value at $0.3$ is left out because it is quoted at $t\le0.40$.
+
+\noindent\emph{Still needed:}
+\begin{enumerate}
+\item $6\times6$ at $J_2=0$: our square-lattice $6\times6$ lines exist; add them with the exact Lanczos spectrum from Ref.~\cite{FerrariBecca2018}, Supplemental Fig.~4, analysed the same way.
+\item Exact $6\times6$ spectra at $J_2/J_1=0.2$ and $0.3$: XDiag script tested on $4\times4$; cluster runs (one job per momentum, first a timing test at $J_2/J_1=0.5$, X) to be submitted. They measure the window bias of the ratio at every coupling, not only at $0.5$.
+\item The $8\times8$ ladder at $J_2/J_1=0.3$ at $t\le0.30$, so that all $8\times8$ couplings share one window.
+\item Truncation: $J_2/J_1=0.2$ and $0.3$ on $6\times6$ use $w=8$, $0.5$ uses $w=10$; accepted as is and stated in the caption (at $0.5$, $w=8\to10$ moves the X--M lines by at most $0.02\,J_1$).
+\end{enumerate}
+
+\end{document}

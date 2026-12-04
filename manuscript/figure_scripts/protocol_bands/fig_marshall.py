@@ -9,6 +9,7 @@ Output: figures/appendix/fig_marshall.{pdf,png} (two-column width)."""
 import os, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 import paper_style as ps
+NOSP = os.environ.get("NOSP", "0") == "1"   # 2 Dec: no spin-parity curve (spin parity removed from the paper) -> fig_marshall_v2
 D = os.path.expanduser("~/arnab/workspace/NQS-PP-study/local_4x4_checks/data")
 P2, P3, P5 = f"{D}/j1j2_J2_0.2/marshall/phases", f"{D}/j1j2_J2_0.3/marshall/phases", f"{D}/j1j2_J2_0.5/exactdyn/phases"
 EX = dict(color=ps.INK, ls="-", lw=1.7)
@@ -26,7 +27,7 @@ STATES = {
        ("8$\\times$8 $\\alpha=8$, Marshall prior (sampled)", f"{P3}/phase_8x8_c8l4_sampled_seed23.csv", ps.REF, (0, (5, 1.5, 1, 1.5)), False, "$\\alpha=8$ 8$\\times$8", 1.0)],
  0.5: [("4$\\times$4 exact ground state", f"{P5}/phase_exact4.csv", ps.INK, "-", True, "exact 4$\\times$4", 1.0),
        ("4$\\times$4 $\\alpha=4$ RBM", f"{P5}/phase_rbm_j1j2_4x4_J2_0.5_proj_a4_s2.csv", ps.ALT, "-", True, "$\\alpha=4$ 4$\\times$4", 1.0),
-       ("4$\\times$4 $\\alpha=4$ $\\times$ PP (spin parity)", f"{P5}/phase_pp_sp1_a4.csv", ps.OURS, ":", True, "$\\alpha=4\\times$PP 4$\\times$4", 0.4),
+       *([] if NOSP else [("4$\\times$4 $\\alpha=4$ $\\times$ PP (spin parity)", f"{P5}/phase_pp_sp1_a4.csv", ps.OURS, ":", True, "$\\alpha=4\\times$PP 4$\\times$4", 0.4)]),
        ("4$\\times$4 $\\alpha=8$ $\\times$ PP", f"{P5}/phase_rbm_j1j2_4x4_J2_0.5_pp_a8.csv", ps.OURS, "-", True, "$\\alpha=8\\times$PP 4$\\times$4", 1.0),
        ("6$\\times$6 $\\alpha=8$ $\\times$ PP (sampled)", f"{P5}/phase_6x6_pp_a8_sampled.csv", ps.OURS, "--", False, "$\\alpha=8\\times$PP 6$\\times$6", 1.0),
        ("10$\\times$10 $\\alpha=8$ $\\times$ PP (sampled)", f"{P5}/phase_10x10_pp_a8_sampled.csv", ps.OURS, (0, (5, 1.5, 1, 1.5)), False,
@@ -70,5 +71,6 @@ b.set_yticks(y); b.set_yticklabels([f"{r.lab}, $J_2={r.J2:g}$" for r in R.itertu
 b.set_xlim(0, 2.3); b.set_xlabel(r"Marshall-violating weight $W(|\phi|>\pi/2)$ (%)", fontsize=7); b.grid(axis="y", visible=False)
 b.text(0.0, 1.02, r"$\bf(d)$", transform=b.transAxes, ha="left", va="bottom", fontsize=7.3); b.tick_params(labelsize=6.4)
 OUT = os.path.expanduser("~/arnab/workspace/NQS-PP-study/manuscript/figures/appendix")
-fig.savefig(os.path.join(OUT, "fig_marshall.pdf"), bbox_inches="tight"); fig.savefig(os.path.join(OUT, "fig_marshall.png"), dpi=220, bbox_inches="tight")
+NAME = "fig_marshall_v2" if NOSP else "fig_marshall"
+fig.savefig(os.path.join(OUT, NAME + ".pdf"), bbox_inches="tight"); fig.savefig(os.path.join(OUT, NAME + ".png"), dpi=220, bbox_inches="tight")
 print(R[["J2", "lab", "W", "e"]].round(4).to_string(index=False))

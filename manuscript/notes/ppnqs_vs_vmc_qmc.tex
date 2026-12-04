@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\title{PP-NQS against VMC and QMC\,+\,SAC}
+\author{Internal note, PP-NQS project}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+
+On the same $6\times6$ lattice at $J_2/J_1=0.5$, PP-NQS reproduces the exact real-time signal. VMC is off by up to $0.2\,J$ at momenta where PP-NQS sits on the exact line (Fig.~\ref{fig:6x6}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.68\linewidth]{../figures/J1J2/fig_j205_6x6_sameway.pdf}
+\caption{$6\times6$ $J_1$--$J_2$ at $J_2/J_1=0.5$. Grey open diamonds: the exact Lanczos lowest peak. Black diamonds: the exact spectrum analysed the same way as our data (its $C(\mathbf k,t)$ fitted by rank-2 PSD-Prony on $t\le0.35$; bars show the spread with our noise added). Violet: PP-NQS, $w=10$, $t\le0.35$. Green squares: VMC on the same lattice. Exact and VMC values are digitized from Ferrari and Becca 2018, Supplemental Fig.~5.}
+\label{fig:6x6}
+\end{figure}
+
+\section*{Against VMC (excitation ansatz, Ferrari and Becca)}
+\begin{itemize}
+\item \textbf{Same lattice, same coupling.} Our $C(\mathbf k,t)$ agrees with the exact signal within error at all nine $6\times6$ momenta: its shape, its amplitude $|C(t)|$ and its first moment. When the exact spectrum is analysed with our window and fit, our lines fall within about $1\sigma$ of it at every momentum.
+\item \textbf{VMC's error cannot be seen from inside VMC.} Its excitations are restricted to projected two-spinon states built on a chosen parton state, so spectral weights can be wrong with no internal warning.
+  \begin{itemize}
+  \item At $(0,\pi/3)$, VMC puts 69\,\% of the weight at $1.35\,J$, where the exact spectrum has 41\,\% at $1.05\,J$ and the rest spread up to $2.8\,J$.
+  \item At $(2\pi/3,\pi/3)$ and $(2\pi/3,2\pi/3)$, VMC lies $0.23$ and $0.15\,J$ above the exact line; PP-NQS is within $0.06\,J$.
+  \end{itemize}
+\item \textbf{Our limits show up in our own data.} A resolution-limited line appears in the window and rank scans and in the weight split, without an exact reference. The only variational input is the ground state, checked by its energy, variance and $\langle S^2\rangle$.
+\item \textbf{No phase has to be chosen.} The same ansatz serves at $J_2/J_1=0.5$, where VMC must commit to a N\'eel or a spin-liquid parton state.
+\item \textbf{Where VMC is ahead.} It reaches larger lattices ($22\times22$) and resolves continua directly within its basis.
+\end{itemize}
+
+\section*{Against QMC\,+\,SAC}
+\begin{itemize}
+\item \textbf{Sign problem.} QMC has a sign problem on frustrated lattices, so QMC\,+\,SAC cannot treat the $J_1$--$J_2$ model at $0.3$ or $0.5$, or the Shastry--Sutherland model. That is the main reason for PP-NQS there.
+\item \textbf{Sign-free models.} There QMC\,+\,SAC remains the reference, on larger lattices, and PP-NQS serves as a check.
+  \begin{itemize}
+  \item On the $8\times8$ square lattice, the zone-boundary ratio agrees with same-lattice QMC: $0.935(7)$ against $0.932$. The lines themselves sit $0.14\,J$ high because of the short window.
+  \item The $2\times10\times10$ bilayer lies a median $0.05\,J$ above QMC on the larger $2\times20\times20$ lattice.
+  \end{itemize}
+\item \textbf{Both methods solve an inverse problem.} SAC continues imaginary-time data to real frequency; PP-NQS extracts frequencies from a short real-time window. Our raw data, however, is the physical real-time correlator, so it can be compared directly with exact dynamics or with experiment.
+\end{itemize}
+
+
+
+\end{document}

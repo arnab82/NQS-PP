@@ -63,3 +63,13 @@ cluster-submission/cluster/submit_pp_qmc.sh
 manuscript/figure_scripts/heisenberg_sizes/ppqmc*
 paper/tdvp_8x8_quartz/analysis/ppqmc_*
 paper/tdvp_8x8_quartz/analysis/poles/ppqmc_*
+
+# --- 2026-12-04: raw cluster snapshots (new folder names), figure backups/previews, local-only manuscript copies ---
+paper/Nov*-result/
+paper/Dec*-results/
+manuscript/figures/bak_*/
+manuscript/figures/preview_*/
+# old Overleaf copy with commented VB-QMC text (VB-QMC stays local)
+manuscript/overleaf-nov24.tex
+# partial chunk files of the super-resolution scans (merged into the un-prefixed CSVs)
+manuscript/figure_scripts/protocol_bands/superres/out/_*.csv

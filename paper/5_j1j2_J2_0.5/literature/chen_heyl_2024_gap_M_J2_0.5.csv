@@ -1,0 +1,9 @@
+# Chen & Heyl, Nat. Phys. 20, 1476 (2024), Fig. 3 (square J1-J2, J2/J1 = 0.5): gap between S=0 k=Gamma and S=1 k=M=(pi,pi), units of J1
+# source: Zenodo 10.5281/zenodo.11082907 (concept 10.5281/zenodo.7657551), MinSR-main/data/Fig3.csv, downloaded 2026-11-26
+L,N,Delta,u_Delta
+6,36,0.47026,0
+8,64,0.305472,0.00045
+10,100,0.22087,0.0014
+12,144,0.172368,0.0036
+16,256,0.119552,0.0127
+20,400,0.0852,0.012

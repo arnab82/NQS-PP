@@ -1,0 +1,9 @@
+STARTED 2026-11-24 13:54:22 | tbilayer 2x8 J=1.0 Jperp=1.0 xtx, source 1 | CompositeTruncation{Tuple{CoeffTruncation, WeightTruncation}}((CoeffTruncation(1.0e-6), WeightTruncation(10))) | t ≤ 0.30 dt 0.05 | 1 threads -> W_w10
+ 0.000            1  prop      0.0s  write    0.1s  RSS    0.4 GB
+ 0.050        60107  prop      0.4s  write    0.0s  RSS    0.5 GB
+ 0.100       596223  prop      2.3s  write    0.0s  RSS    0.6 GB
+ 0.150      3657981  prop     12.6s  write    0.0s  RSS    1.9 GB
+ 0.200     16290590  prop     73.0s  write    0.2s  RSS    5.3 GB
+ 0.250     50337712  prop    257.6s  write    0.5s  RSS    8.2 GB
+ 0.300     99145783  prop   1293.8s  write    1.0s  RSS    8.6 GB
+COMPLETED 2026-11-24 14:22:11 (last step 6)

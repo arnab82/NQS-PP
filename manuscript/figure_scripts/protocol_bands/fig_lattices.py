@@ -71,7 +71,7 @@ def main_fig():
     frame(a, r"$\bf(d)$ $J_1$–$J_2$", LIM)
     # (e) momentum paths: Gamma-X-M-Gamma in the right quadrant, the J1-J2 path (mirrored kx -> -kx, equivalent by C4v) in the left
     a = ax[4]
-    a.add_patch(Rectangle((-1, 0), 2, 1, fc="#f5f5f3", ec="#9a9a9a", lw=0.8, zorder=0)); a.plot([0, 0], [0, 1], color="#c9c9c9", lw=0.6, zorder=1)
+    a.add_patch(Rectangle((-1, 0), 2, 1, fc=("white" if os.environ.get("NOGREY") == "1" else "#f5f5f3"), ec="#9a9a9a", lw=0.8, zorder=0)); a.plot([0, 0], [0, 1], color="#c9c9c9", lw=0.6, zorder=1)
     def seg(p, q, c, lw, ls):
         a.plot([p[0], q[0]], [p[1], q[1]], color=c, lw=lw, ls=ls, zorder=3, solid_capstyle="round")
         m = (0.56 * q[0] + 0.44 * p[0], 0.56 * q[1] + 0.44 * p[1]); d = (q[0] - p[0], q[1] - p[1])
@@ -92,7 +92,7 @@ def main_fig():
         t_ = a_.get_title(loc="left"); a_.set_title("", loc="left")
         fig.text(a_.get_position().x0, top + 0.02, t_, ha="left", va="bottom", fontsize=7.6)
     out = os.path.join(ps.FIGROOT, "main"); os.makedirs(out, exist_ok=True)
-    for e_ in ("pdf", "png"): fig.savefig(os.path.join(out, f"fig_lattices.{e_}"), dpi=260, bbox_inches="tight")
+    for e_ in ("pdf", "png"): fig.savefig(os.path.join(out, f"fig_lattices{os.environ.get('SFX', '')}.{e_}"), dpi=260, bbox_inches="tight")
     print("wrote", os.path.join(out, "fig_lattices.png"))
 
 def ss_fig():
@@ -112,7 +112,7 @@ def ss_fig():
             q = (cx + 1, cy)
             if cx + 2 < n and cy - 1 >= 0: bond(a, q, (cx + 2, cy - 1), BLUE, 2.0, z=3)          # dimer 2 -> 3 (cell +1, -1)
     xs, ys = np.meshgrid(np.arange(n), np.arange(n)); a.scatter(xs.ravel(), ys.ravel(), **SITE)
-    a.add_patch(Rectangle((1.75, 1.75), 2.0, 2.0, fill=True, fc="#f1f1f1", ec="#6b6b6b", lw=0.8, ls="--", zorder=0))
+    a.add_patch(Rectangle((1.75, 1.75), 2.0, 2.0, fill=True, fc="#f1f1f1", ec="#6b6b6b", lw=0.8, ls="--", zorder=0))   # user 2026-12-02: no grey fill
     a.plot([0.2, 0.9], [-0.75, -0.75], color=INK, lw=0.9); a.text(1.0, -0.75, r"$J'$", va="center", fontsize=7)
     a.plot([2.0, 2.7], [-0.75, -0.75], color=BLUE, lw=2.0); a.text(2.8, -0.75, r"$J$", va="center", fontsize=7)
     a.add_patch(Rectangle((3.5, -0.92), 0.35, 0.3, fc="#f1f1f1", ec="#6b6b6b", lw=0.8, ls="--")); a.text(3.95, -0.75, "unit cell", va="center", fontsize=6.6)

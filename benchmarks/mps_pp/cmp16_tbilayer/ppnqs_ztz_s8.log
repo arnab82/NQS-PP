@@ -1,0 +1,14 @@
+point group |G| = 8, irrep characters 1,1,1,1,1,1,1,1
+STARTED 2026-11-24 12:42:16 | tbilayer 2x8 J=1.0 Jperp=1.0 ztz, source 1 | CompositeTruncation{Tuple{CoeffTruncation, WeightTruncation}}((CoeffTruncation(1.0e-6), WeightTruncation(6))) | t ≤ 0.40 dt 0.05 | RBM α=8 tb16_a8.bin | chunk 8/8, 2000 samples (seed 16007) in 2.3s, acc 0.393 | 2 threads
+OUT=cmp16_tbilayer/nqs_corr_ztz_tbilayer16_t1_s8.csv
+     t        |W|   groups     prop    group  contract                 C_c(t)  RSS GB
+ 0.000          1        1     0.0s     0.1s      1.5s    1.00000  +0.00000i     0.6
+ 0.050      66352     2059     0.0s     0.1s      9.2s    0.87206  -0.42683i     0.6
+ 0.100     615356     6684     0.0s     0.6s     39.9s    0.54318  -0.68152i     0.6
+ 0.150    3621039    13314     0.0s     3.9s    133.1s    0.16570  -0.71905i     1.0
+ 0.200    9484672    16325     0.0s    10.2s    235.7s   -0.14126  -0.57258i     1.7
+ 0.250   17217482    21164     0.0s    20.2s    391.1s   -0.33552  -0.21537i     2.5
+ 0.300   23386444    22462     0.0s    32.6s    452.6s   -0.30987  -0.03156i     3.2
+ 0.350   26565932    22772     0.0s    34.4s    481.0s   -0.16449  +0.27252i     3.4
+ 0.400   27913363    22817     0.0s    33.9s    468.2s   -0.00278  +0.42169i     3.8
+COMPLETED 2026-11-24 13:21:34

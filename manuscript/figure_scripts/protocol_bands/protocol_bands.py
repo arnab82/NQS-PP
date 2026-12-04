@@ -23,7 +23,7 @@ GXM = [(0, 0), (PI, 0), (PI, PI), (0, 0)]; GXML = ["Γ", "X", "M", "Γ"]
 LANCZOS6 = {(PI, 0): [0.78, 1.33], (PI, PI): [0.50], (2 * PI / 3, PI / 3): [1.45, 2.1]}   # Ferrari & Becca 2018 Suppl. Fig. 5, 36 sites
 SSD = f"{CR}/ShastrySutherland/ss-projected"
 SYS = {
-    "j1j2_05_6": dict(res=f"{CR}/J1-J2/projected_c8l4_pp/6x6_J20.5/c8l4_pp/dyn_cut1e-6_w10/results", w="w/j1j2_6.csv", L=6,
+    "j1j2_05_6": dict(res=os.environ.get("J205_6_RES", f"{CR}/J1-J2/projected_c8l4_pp/6x6_J20.5/c8l4_pp/dyn_cut1e-6_w10/results"), w="w/j1j2_6.csv", L=6,
                       nodes=FBN, labels=FBL, title="6×6 J1–J2, J2 = 0.5, RBM × pair product (+0.17 % vs exact), w10",
                       ref="lanczos"),
     "j1j2_02_6": dict(res=f"{CR}/J1-J2/projected_c8l4/6x6_J20.2/c8l4/dyn_cut1e-6_w8/results", w="w/j1j2_6.csv", L=6,

@@ -9,7 +9,7 @@ Errors: mean and standard error over the 8 tasks, parametric bootstrap (NB repli
 """
 import os, glob, subprocess, numpy as np, pandas as pd
 H = os.path.dirname(os.path.abspath(__file__)); O = os.path.join(H, os.environ.get("ACCOUT", "acc_tbilayer16")); os.makedirs(O, exist_ok=True)
-D = os.path.join(H, "cmp16_tbilayer"); SYS = "tbilayer16"
+D = os.environ.get("CMPDIR", os.path.join(H, "cmp16_tbilayer")); SYS = "tbilayer16"   # CMPDIR: results folder of another run (e.g. Big Red w10)
 PKG = os.path.expanduser("~/arnab/workspace/NQS-PP"); FIT = os.path.join(PKG, "scripts/analysis/psd_fit.jl")
 TMAX = float(os.environ.get("TMAX", "0.30")); NB = 100; PI = np.pi; rng = np.random.default_rng(5); SITES = np.arange(1, 17)
 # positions and layers of tbilayer16 (NQS-PP src/lattices.jl; basis 1, 2 = layer 1, basis 3, 4 = layer 2)
@@ -46,7 +46,8 @@ def nqs(ch):
     C = np.array([g[1] for g in G]); sem = (C.real.std(0, ddof=1) + 1j * C.imag.std(0, ddof=1)) / np.sqrt(len(G))
     return G[0][0], C.mean(0), sem, len(fs)
 
-ex = pd.read_csv(os.path.join(D, f"exact_{SYS}.csv")); pe = pd.read_csv(os.path.join(D, os.environ.get("PPEXACT", f"ppexact_{SYS}.csv")))
+L0 = os.path.join(H, "cmp16_tbilayer")   # exact and PP×exact references always from the local run
+ex = pd.read_csv(os.path.join(L0, f"exact_{SYS}.csv")); pe = pd.read_csv(os.path.join(L0, os.environ.get("PPEXACT", f"ppexact_{SYS}.csv")))
 R = {}
 for name, d in (("exact", ex), ("PPxexact", pe)):
     ts, cx, _ = grid(d, "time", "xx_re", "xx_im"); _, cz, _ = grid(d, "time", "zz_re", "zz_im"); R[name] = (ts, (2 * cx + cz) / 3, None)

@@ -1,0 +1,32 @@
+finalize wed2: Wed 25 Nov 10:15
+[j10]
+j10: 4 new results folders: arnab/workspace/NQS-PP-study/paper/Nov25-result/quartz-bigred/j1j2-projected/10x10_J20.5/c8l4_pp1118/dyn_cut2e-6_w10/results, arnab/workspace/NQS-PP-study/paper/Nov25-result/Co-worker/c8l4_pp1118/dyn_cut2e-6_w10/results, arnab/workspace/NQS-PP-study/paper/NOV24-results/own/j1j2-projected/10x10_J20.5/c8l4_pp1118/dyn_cut2e-6_w10/results, arnab/workspace/NQS-PP-study/paper/NOV24-results/x/c8l4_pp1118/dyn_cut2e-6_w10/results
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 j1j2_10_preview_cluster.py  (cwd manuscript/figure_scripts/protocol_bands/j1j2)
+   T0.30: 622 xx tasks, 400 zz tasks; samples per t:
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 j1j2_10_preview_cluster.py  (cwd manuscript/figure_scripts/protocol_bands/j1j2)
+   T0.35: 445 xx tasks, 289 zz tasks; samples per t:
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 j1j2_10_preview_cluster.py  (cwd manuscript/figure_scripts/protocol_bands/j1j2)
+   T0.40: 194 xx tasks, 184 zz tasks; samples per t:
+[bil] skipped
+[j203]
+j203: 373 task files from 5 folders -> paper/FINAL-wed2/pooled/j1j2_8x8_J20.3/results; reaching t = 0.30: {'xtx': (186, 93000), 'ztz': (186, 93000)}
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 protocol_bands.py run j1j2_03_8  (cwd manuscript/figure_scripts/protocol_bands)
+[j202]
+j202: 419 task files from 3 folders -> paper/FINAL-wed2/pooled/j1j2_8x8_J20.2/results; reaching t = 0.30: {'xtx': (210, 105000), 'ztz': (208, 104000)}
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 protocol_bands.py run j1j2_02_8  (cwd manuscript/figure_scripts/protocol_bands)
+[acc] skipped
+[figs]
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 paper_figures_main.py signfree bands_j1j2 accuracy accuracy_row fss3 ss_appendix  (cwd manuscript/figure_scripts/protocol_bands)
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 superres/first_moment_M.py  (cwd manuscript/figure_scripts/protocol_bands)
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 -c import fig_lattices as f; f.main_fig(); f.ss_fig()  (cwd manuscript/figure_scripts/protocol_bands)
+   staged figures/main/fig_lattices.pdf (Wed 10:21)
+   staged figures/main/fig_bands_signfree.pdf (Wed 10:20)
+   staged figures/main/fig_bands_j1j2.pdf (Wed 10:20)
+   staged figures/main/fig_accuracy.pdf (Wed 10:20)
+   staged figures/main/fig_accuracy_row.pdf (Wed 10:20)
+   staged figures/main/fig_fss_noss.pdf (Wed 10:20)
+   staged figures/appendix/fig_ss_lattice.pdf (Wed 10:21)
+   staged figures/appendix/fig_ss_bands.pdf (Wed 10:20)
+   staged figures/appendix/fig_first_moment_M.pdf (Wed 10:20)
+
+wrote /Users/arnab/arnab/workspace/NQS-PP-study/manuscript/overleaf_upload/final_numbers_wed2.md

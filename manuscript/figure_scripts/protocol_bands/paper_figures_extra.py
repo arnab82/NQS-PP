@@ -12,14 +12,14 @@ PI = np.pi; ps.apply()
 CR = os.path.expanduser("~/arnab/workspace/PP-Dynamics/PP-NQS-cluster-results")
 # one production state per system: (label, log, N, reference E/N in Pauli units or None, reference name)
 STATES = [
-    (r"square $10\times10$", f"{CR}/incoming_20261116_tushar/square_10x10_cut2e-6_w8_results/rbm_square_10x10_proj_a8_l4.log.csv", 100,
+    (r"2D Heisenberg $10\times10$", f"{CR}/incoming_20261116_tushar/square_10x10_cut2e-6_w8_results/rbm_square_10x10_proj_a8_l4.log.csv", 100,
      -0.671549 * 4, "QMC [Sandvik 1997]"),
-    (r"bilayer $8\times8\times2$", f"{CR}/incoming_20261114/bilayer_8x8_Jp1/c8l4/rbm_bilayer_8x8_Jp1_proj_a8_l4.log.csv", 128,
+    (r"Heisenberg bilayer $2\times8\times8$", f"{CR}/incoming_20261114/bilayer_8x8_Jp1/c8l4/rbm_bilayer_8x8_Jp1_proj_a8_l4.log.csv", 128,
      None, ""),          # no published finite-size energy (our SSE value removed 2026-11-21)
-    (r"S–S $8\times8$, $J'/J=0.80$", f"{CR}/ShastrySutherland/ss-projected/ss_8x8_jp0.80/c4l4/rbm_ss_8x8_jp0.80_proj_a4_l4.log.csv", 64, None, ""),
-    (r"$J_1$–$J_2$ $6\times6$, $J_2=0.5$", f"{CR}/J1-J2/projected_c8l4_pp/6x6_J20.5/c8l4_pp/rbm_j1j2_6x6_J2_0.5_proj_a8_l4.log.csv", 36,
+    (r"Shastry–Sutherland $8\times8$, $J'/J=0.80$", f"{CR}/ShastrySutherland/ss-projected/ss_8x8_jp0.80/c4l4/rbm_ss_8x8_jp0.80_proj_a4_l4.log.csv", 64, None, ""),
+    (r"$J_1$–$J_2$ $6\times6$, $J_2/J_1=0.5$", f"{CR}/J1-J2/projected_c8l4_pp/6x6_J20.5/c8l4_pp/rbm_j1j2_6x6_J2_0.5_proj_a8_l4.log.csv", 36,
      -0.503810 * 4, "exact [Schulz et al. 1996]"),
-    (r"$J_1$–$J_2$ $10\times10$, $J_2=0.5$", f"{CR}/incoming_20261118/states_10x10/c8l4_pp1118/rbm_j1j2_10x10_J2_0.5_proj_a8_l4.log.csv", 100,
+    (r"$J_1$–$J_2$ $10\times10$, $J_2/J_1=0.5$", f"{CR}/incoming_20261118/states_10x10/c8l4_pp1118/rbm_j1j2_10x10_J2_0.5_proj_a8_l4.log.csv", 100,
      -1.990516, "RBM+PP [Nomura & Imada 2021]"),   # 2026-11-22: 8x8 J2 = 0.5 not reported; the 10x10 state is the J2 = 0.5 production state
 ]
 def load_log(f, N):
@@ -29,56 +29,72 @@ def load_log(f, N):
         if key in f: d = d[d.iter <= mx]
     d["e"] = d.E / N; d["v"] = d.varE / N; return d
 
+V3 = os.environ.get("V3", "0") == "1"   # 2 Dec (reviewer list D): label/axis/legend fixes -> *_v3 (fig_cost_8x8 -> _v2); old files untouched
+NOSS = os.environ.get("NOSS", "0") == "1"   # user 2026-12-02: Shastry-Sutherland removed from the paper -> figures without it, saved as *_v2
+def _states(): return [x for x in STATES if not (NOSS and x[0].startswith("Shastry"))]
 def fig_training():
+    STATES = _states()
     n = len(STATES); fig, ax = plt.subplots(3, n, figsize=(ps.WIDTH_2COL, 4.6), sharex="col", gridspec_kw=dict(hspace=0.12, wspace=0.45))
     for j, (lab, f, N, eref, rname) in enumerate(STATES):
-        d = load_log(f, N); sm = lambda s: s.rolling(25, min_periods=1, center=True).median()
+        d = load_log(f, N); sm = lambda s: s.rolling(25, min_periods=1, center=True).median(); cl = MCOL[model_of(lab)]   # one colour per model (user 2026-11-26)
         a = ax[0, j]
         if eref is not None:
-            rel = (d.e - eref) / abs(eref); a.semilogy(d.iter, np.clip(rel, 1e-5, None), color=ps.OURS, lw=0.5, alpha=0.35)
-            a.semilogy(d.iter, np.clip(sm(rel), 1e-5, None), color=ps.OURS, lw=1.3); a.set_ylim(5e-4, 1)
+            rel = (d.e - eref) / abs(eref); a.semilogy(d.iter, np.clip(rel, 1e-5, None), color=cl, lw=0.5, alpha=0.35)
+            a.semilogy(d.iter, np.clip(sm(rel), 1e-5, None), color=cl, lw=1.3); a.set_ylim(5e-4, 1)
         else:
-            a.plot(d.iter, d.e, color=ps.OURS, lw=0.5, alpha=0.35); a.plot(d.iter, sm(d.e), color=ps.OURS, lw=1.3)
-            a.set_ylim(d.e.quantile(0.02) - 0.02, d.e.iloc[: max(len(d) // 10, 5)].median())
-        a.set_title(lab, fontsize=7.2, loc="left")
-        b = ax[1, j]; b.semilogy(d.iter, np.clip(d.S2, 1e-3, None), color=ps.ALT, lw=0.5, alpha=0.4)
-        b.semilogy(d.iter, np.clip(sm(d.S2), 1e-3, None), color=ps.ALT, lw=1.3); b.set_ylim(5e-3, 30)
-        c = ax[2, j]; c.semilogy(d.iter, d.v, color=ps.INK2, lw=0.5, alpha=0.4); c.semilogy(d.iter, sm(d.v), color=ps.INK2, lw=1.3)
+            a.plot(d.iter, d.e, color=cl, lw=0.5, alpha=0.35); a.plot(d.iter, sm(d.e), color=cl, lw=1.3)
+            a.set_ylim(d.e.quantile(0.02) - 0.02, d.e.iloc[: max(len(d) // 10, 5)].median()); a.set_ylabel(r"$E/N$", fontsize=7)
+        a.set_title(lab.replace(" $", "\n$", 1), fontsize=7.0, loc="left")
+        S2F = 3e-4 if V3 else 1e-3
+        b = ax[1, j]; b.semilogy(d.iter, np.clip(d.S2, S2F, None), color=cl, lw=0.5, alpha=0.4)
+        b.semilogy(d.iter, np.clip(sm(d.S2), S2F, None), color=cl, lw=1.3); b.set_ylim(S2F if V3 else 5e-3, 30)
+        c = ax[2, j]; c.semilogy(d.iter, d.v, color=cl, lw=0.5, alpha=0.4); c.semilogy(d.iter, sm(d.v), color=cl, lw=1.3)
         c.set_xlabel("iteration")
         for a_ in (a, b, c): a_.tick_params(labelsize=6.5)
-    ax[0, 2].set_ylabel(r"$E/N$", fontsize=7); ax[0, 0].set_ylabel(r"$\Delta E/|E|$", fontsize=8); ax[1, 0].set_ylabel(r"$\langle S^2\rangle$", fontsize=8); ax[2, 0].set_ylabel(r"var$(E)/N$", fontsize=8)
-    ps.save(fig, "fig_training")
+    ax[0, 0].set_ylabel(r"$\Delta E/|E|$", fontsize=8); ax[1, 0].set_ylabel(r"$\langle S^2\rangle$", fontsize=8); ax[2, 0].set_ylabel(r"var$(E)/N$", fontsize=8)
+    ps.save(fig, "fig_training" + ("_v3" if V3 else "_v2" if NOSS else ""))
 
 CRJ, CRS, CRT = f"{CR}/J1-J2/projected_c8l4", f"{CR}/ShastrySutherland/ss-projected", f"{CR}/TFIM/PP-NQS-TFIM-update-2026-11-07"
 TUSS = f"{CR}/incoming_20261116_tushar/pp_nqs_10x10_SS_results/ss-projected"
 # every production state for the V-score panel: (group, label, log, N)
-VSTATES = [
-    ("square", r"$10\times10$", STATES[0][1], 100),
-    ("bilayer", r"$6\times6\times2$", f"{CR}/incoming_20261111/bilayer-projected/bilayer_6x6_Jp1/c8l4/rbm_bilayer_6x6_Jp1_proj_a8_l4.log.csv", 72),
-    ("bilayer", r"$8\times8\times2$", STATES[1][1], 128),
-    ("J1–J2", r"$10\times10$, $J_2=0.2$", f"{CRJ}/10x10_J20.2/c8l4/rbm_j1j2_10x10_J2_0.2_proj_a8_l4.log.csv", 100),
-    ("J1–J2", r"$12\times12$, $J_2=0.2$", f"{CRJ}/12x12_J20.2/c8l4/rbm_j1j2_12x12_J2_0.2_proj_a8_l4.log.csv", 144),
-    ("J1–J2", r"$6\times6$, $J_2=0.5$", STATES[3][1], 36),
-    # ("J1–J2", r"$8\times8$, $J_2=0.45$", f"{CR}/incoming_20261114/8x8_J20.45/c8l4_pp_sp/rbm_j1j2_8x8_J2_0.45_proj_a8_l4.log.csv", 64),   # removed 2026-11-22: 8x8 J2 >= 0.45 not in the paper
-    # ("J1–J2", r"$8\times8$, $J_2=0.5$", STATES[4][1], 64),   # removed 2026-11-22: 8x8 J2 >= 0.45 not in the paper
-    # ("J1–J2", r"$8\times8$, $J_2=0.55$", f"{CR}/incoming_20261114/8x8_J20.55/c8l4_pp_sp/rbm_j1j2_8x8_J2_0.55_proj_a8_l4.log.csv", 64),   # removed 2026-11-22: 8x8 J2 >= 0.45 not in the paper
-    ("J1–J2", r"$10\times10$, $J_2=0.5$", f"{CR}/incoming_20261118/states_10x10/c8l4_pp1118/rbm_j1j2_10x10_J2_0.5_proj_a8_l4.log.csv", 100),
-    ("S–S", r"$6\times6$, $J'/J=0.72$", f"{CRS}/ss_6x6_jp0.72/c4l4/rbm_ss_6x6_jp0.72_proj_a4_l4.log.csv", 36),
-    ("S–S", r"$6\times6$, $J'/J=0.80$", f"{CRS}/ss_6x6_jp0.80/c4l4/rbm_ss_6x6_jp0.80_proj_a4_l4.log.csv", 36),
-    ("S–S", r"$8\times8$, $J'/J=0.72$", f"{CRS}/ss_8x8_jp0.72/c4l4/rbm_ss_8x8_jp0.72_proj_a4_l4.log.csv", 64),
-    ("S–S", r"$8\times8$, $J'/J=0.80$", STATES[2][1], 64),
-    ("S–S", r"$10\times10$, $J'/J=0.72$", f"{TUSS}/ss_10x10_jp0.72/c4l4/rbm_ss_10x10_jp0.72_proj_a4_l4.log.csv", 100),
-    ("S–S", r"$10\times10$, $J'/J=0.80$", f"{TUSS}/ss_10x10_jp0.80/c4l4/rbm_ss_10x10_jp0.80_proj_a4_l4.log.csv", 100),
+VSTATES = [   # user 2026-11-26: the production states of the paper; Shastry-Sutherland left out (spin-contaminated, qualitative only)
+    ("2D Heisenberg", r"$8\times8$", f"{CR}/incoming_20261118/heis8-singlet/train/8x8/rbm_8x8_alpha8_c_s2_sym.bin.log.csv", 64),
+    ("2D Heisenberg", r"$10\times10$", STATES[0][1], 100),
+    ("Heisenberg bilayer", r"$2\times6\times6$", f"{CR}/incoming_20261111/bilayer-projected/bilayer_6x6_Jp1/c8l4/rbm_bilayer_6x6_Jp1_proj_a8_l4.log.csv", 72),
+    ("Heisenberg bilayer", r"$2\times8\times8$", STATES[1][1], 128),
+    ("Heisenberg bilayer", r"$2\times10\times10$", {"V": 200 * (200 * 0.0996) / (200 * -3.146739) ** 2}, 200),   # independent check (1e5 samples) of the used it1210 state; its training log alternates between two sampled levels
+    ("$\\mathbf{J_1}$–$\\mathbf{J_2}$", r"$6\times6$, $J_2/J_1=0.2$", f"{CR}/incoming_20261118/j1j2-projected/6x6_J20.2/c8l4/rbm_j1j2_6x6_J2_0.2_proj_a8_l4.log.csv", 36),
+    ("$\\mathbf{J_1}$–$\\mathbf{J_2}$", r"$8\times8$, $J_2/J_1=0.2$", f"{CR}/incoming_20261118/j1j2-projected/8x8_J20.2/c8l4/rbm_j1j2_8x8_J2_0.2_proj_a8_l4.log.csv", 64),
+    ("$\\mathbf{J_1}$–$\\mathbf{J_2}$", r"$6\times6$, $J_2/J_1=0.3$", "/Users/arnab/arnab/workspace/NQS-PP-study/local_4x4_checks/data/j1j2_J2_0.3/state_6x6/rbm_j1j2_6x6_J2_0.3_proj_a8_l4.log.csv", 36),
+    ("$\\mathbf{J_1}$–$\\mathbf{J_2}$", r"$8\times8$, $J_2/J_1=0.3$", "/Users/arnab/arnab/workspace/NQS-PP-study/local_4x4_checks/data/j1j2_J2_0.3/marshall/state_8x8/rbm_j1j2_8x8_J2_0.3_proj_a8_l4.log.csv", 64),
+    ("$\\mathbf{J_1}$–$\\mathbf{J_2}$", r"$6\times6$, $J_2/J_1=0.5$", STATES[3][1], 36),
+    ("$\\mathbf{J_1}$–$\\mathbf{J_2}$", r"$10\times10$, $J_2/J_1=0.5$", f"{CR}/incoming_20261118/states_10x10/c8l4_pp1118/rbm_j1j2_10x10_J2_0.5_proj_a8_l4.log.csv", 100),
+    ("Shastry–Sutherland", r"$6\times6$, $J'/J=0.72$", f"{CRS}/ss_6x6_jp0.72/c4l4/rbm_ss_6x6_jp0.72_proj_a4_l4.log.csv", 36),
+    ("Shastry–Sutherland", r"$6\times6$, $J'/J=0.80$", f"{CRS}/ss_6x6_jp0.80/c4l4/rbm_ss_6x6_jp0.80_proj_a4_l4.log.csv", 36),
+    ("Shastry–Sutherland", r"$8\times8$, $J'/J=0.72$", f"{CRS}/ss_8x8_jp0.72/c4l4/rbm_ss_8x8_jp0.72_proj_a4_l4.log.csv", 64),
+    ("Shastry–Sutherland", r"$8\times8$, $J'/J=0.80$", STATES[2][1], 64),
+    ("Shastry–Sutherland", r"$10\times10$, $J'/J=0.72$", f"{TUSS}/ss_10x10_jp0.72/c4l4/rbm_ss_10x10_jp0.72_proj_a4_l4.log.csv", 100),
+    ("Shastry–Sutherland", r"$10\times10$, $J'/J=0.80$", f"{TUSS}/ss_10x10_jp0.80/c4l4/rbm_ss_10x10_jp0.80_proj_a4_l4.log.csv", 100),
     ("TFIM", r"$8\times8$", f"{CRT}/PP-NQS-TFIM-small-2026-11-06/tfim_8x8_g3.044/rbm_tfim_8x8_g3.044_alpha4.bin.log.csv", 64),
     ("TFIM", r"$12\times12$", f"{CRT}/PP-NQS-TFIM-small-2026-11-06/tfim_12x12_g3.044/rbm_tfim_12x12_g3.044_alpha4.bin.log.csv", 144),
     ("TFIM", r"$16\times16$", f"{CRT}/PP-NQS-TFIM-small-2026-11-06/tfim_16x16_g3.044/rbm_tfim_16x16_g3.044_alpha4.bin.log.csv", 256),
     ("TFIM", r"$24\times24$", f"{CRT}/PP-NQS-TFIM-t1/tfim_24x24_g3.044/rbm_tfim_24x24_g3.044_alpha4.bin.log.csv", 576),
 ]
 
-MAXIT = {"c8l4_pp1118": 2474}          # states used as a snapshot of a longer run: V from the iterations up to the snapshot
-NI_V = {r"$6\times6$, $J_2=0.5$": 36 * 0.037 / 72.54722 ** 2, r"$8\times8$, $J_2=0.5$": 64 * 0.25 / 127.73465 ** 2,
-        r"$10\times10$, $J_2=0.5$": 100 * 0.79 / 199.05174 ** 2}      # Nomura & Imada 2021 RBM+PP, VarBench (J1J2/square_*_P_0.5.md)
+MAXIT = {"c8l4_pp1118": 2474, "c8l4_it1210": 1210}          # states used as a snapshot of a longer run: V from the iterations up to the snapshot
+NI_V = {r"$6\times6$, $J_2/J_1=0.5$": 36 * 0.037 / 72.54722 ** 2, r"$8\times8$, $J_2/J_1=0.5$": 64 * 0.25 / 127.73465 ** 2,
+        r"$10\times10$, $J_2/J_1=0.5$": 100 * 0.79 / 199.05174 ** 2}      # Nomura & Imada 2021 RBM+PP, VarBench (J1J2/square_*_P_0.5.md)
 NI_6x6 = (36 * 0.037 / 72.54722 ** 2, (72.548590160286 - 72.54722) / 72.548590160286)   # (V, rel. error vs exact)
+# one colour and marker per Hamiltonian (validated categorical palette, violet first; green stays reserved for references)
+MCOL = {"2D Heisenberg": "#6250d6", "$\\mathbf{J_1}$–$\\mathbf{J_2}$": "#eb6834", "Heisenberg bilayer": "#1baf7a",
+        "Shastry–Sutherland": "#eda100", "TFIM": "#e87ba4"}
+MMK = {"2D Heisenberg": "o", "$\\mathbf{J_1}$–$\\mathbf{J_2}$": "^", "Heisenberg bilayer": "s", "Shastry–Sutherland": "v", "TFIM": "p"}
+def model_of(lab):
+    for k, g in (("2D Heisenberg", "2D Heisenberg"), ("Heisenberg bilayer", "Heisenberg bilayer"), ("Shastry", "Shastry–Sutherland"),
+                 ("TFIM", "TFIM")):
+        if lab.startswith(k): return g
+    return "$\\mathbf{J_1}$–$\\mathbf{J_2}$"
+
 def vscore(d, N):
     """V = N var(E) / E^2 (VarBench; E, var(E) totals, Tr H = 0 for every model here, so E_inf = 0)."""
     return N * d.varE / d.E ** 2
@@ -87,7 +103,9 @@ def fig_var_energy():
     """(a) relative energy error against the V-score along training (25-iteration blocks, log–log), states with a reference;
     (b) V-score of every production state (median of the last 100 iterations, bar: 16–84 % range). Writes table_var_energy.csv
     (incl. the zero-variance extrapolation of E against var(E) over the lowest-variance 40 % of blocks, indicative only)."""
-    rows = []
+    rows = []; STATES = _states(); VST = [v for v in VSTATES if not (NOSS and v[0].startswith("Shastry"))]
+    if NOSS:   # user 2026-12-02: model order TFIM, 2D Heisenberg, bilayer, J1-J2 (stable within a model)
+        GO = ["TFIM", "2D Heisenberg", "Heisenberg bilayer"]; VST = sorted(VST, key=lambda v: GO.index(v[0]) if v[0] in GO else len(GO))
     fig = plt.figure(figsize=(ps.WIDTH_2COL, 3.5)); gs = fig.add_gridspec(1, 2, width_ratios=[1.05, 1.0], wspace=0.62)
     a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
     MKS = ["o", "s", "^", "D"]
@@ -104,20 +122,25 @@ def fig_var_energy():
         d["blk"] = d.iter // 25; T = d.groupby("blk").agg(E=("E", "median"), varE=("varE", "median"), e=("e", "median"))
         T["V"] = vscore(T, N); T["rel"] = (T.e - eref) / abs(eref); T = T[(T.rel > 0) & (T.V > 0)]
         k = len([r for r in rows if r["E_ref"] is not None]) - 1; mk = MKS[k % 4]
-        a.plot(T.V, T.rel, "-", color=ps.OURS, lw=0.8, alpha=0.45, zorder=2)
-        a.plot(T.V.iloc[:-4], T.rel.iloc[:-4], mk, ms=2.2, color=ps.OURS, alpha=0.35, mew=0, zorder=2)
-        a.plot([V], [rows[-1]["rel_last"]], mk, ms=7, color=ps.OURS, mec="white", mew=0.8, zorder=4)
-        off = {0: (7, -3, "left", "top"), 1: (7, -3, "left", "top"), 2: (6, 4, "left", "bottom"), 3: (7, -2, "left", "top")}[k]
+        cl = MCOL[model_of(lab)]
+        a.plot(T.V, T.rel, "-", color=cl, lw=0.9, alpha=0.6, zorder=2)
+        a.plot(T.V.iloc[:-4], T.rel.iloc[:-4], mk, ms=2.2, color=cl, alpha=0.45, mew=0, zorder=2)
+        a.plot([V], [rows[-1]["rel_last"]], mk, ms=7, color=cl, mec="white", mew=0.8, zorder=4)
+        off = {0: (7, -3, "left", "top"), 1: (7, -3, "left", "top"), 2: (10, 9, "left", "bottom"), 3: (7, -2, "left", "top")}[k]
         a.annotate(lab, (V, rows[-1]["rel_last"]), xytext=off[:2], textcoords="offset points", fontsize=6.6, color=ps.INK, ha=off[2], va=off[3])
     a.set_xscale("log"); a.set_yscale("log"); a.set_xlabel(r"V-score $N\,\mathrm{var}(E)/E^2$"); a.set_ylabel(r"$(E-E_{\rm ref})/|E_{\rm ref}|$")
     vv = np.logspace(-4.5, 1, 12); a.plot(vv, 0.3 * vv, ls=":", color=ps.LIT, lw=1.0, zorder=1, label=r"$0.3\,V$ (guide, this work)")
     a.plot(vv, 10 ** -1.8 * vv, ls="-.", color=ps.REF, lw=1.0, zorder=1, label=r"$10^{-1.8}V$ (Wu et al. 2024, fit)")
-    a.plot([NI_6x6[0]], [NI_6x6[1]], "D", ms=6, mfc="none", mec=ps.REF, mew=1.1, zorder=4, label=r"Nomura & Imada, $6\times6$ $J_2=0.5$")
+    a.plot([NI_6x6[0]], [NI_6x6[1]], "D", ms=6, mfc="none", mec=ps.REF, mew=1.1, zorder=4, label=r"Nomura & Imada, $6\times6$, $J_2/J_1=0.5$")
     a.legend(loc="upper left", fontsize=6.0, frameon=False)
     a.set_xlim(1e-4, 8); a.set_ylim(8e-6, 1.2); ps.panel(a, "a")
     # (b) V-score of every production state
     ys, labs, grp_y = [], [], {}
-    for i, (grp, lab, f, N) in enumerate(VSTATES):
+    for i, (grp, lab, f, N) in enumerate(VST):
+        if isinstance(f, dict):                          # fixed V from an independent check (open marker, no bar)
+            y = -len(ys) - 0.6 * len(grp_y) if grp not in grp_y else -len(ys) - 0.6 * (len(grp_y) - 1)
+            if grp not in grp_y: grp_y[grp] = y
+            b.plot([f["V"]], [y], MMK[grp], ms=4.8, mfc="white", mec=MCOL[grp], mew=1.1, zorder=3); ys.append(y); labs.append(lab); continue
         if not os.path.exists(f): print("missing", f); continue
         d = pd.read_csv(f).dropna(subset=["E", "varE"]); d = d[np.isfinite(d.E)].drop_duplicates("iter", keep="last").sort_values("iter")
         for key, mx in MAXIT.items():
@@ -125,8 +148,8 @@ def fig_var_energy():
         d = d.tail(100)
         V = vscore(d, N); y = -len(ys) - 0.6 * len(grp_y) if grp not in grp_y else -len(ys) - 0.6 * (len(grp_y) - 1)
         if grp not in grp_y: grp_y[grp] = y
-        b.errorbar([V.median()], [y], xerr=[[V.median() - V.quantile(0.16)], [V.quantile(0.84) - V.median()]], fmt="o", ms=4.5,
-                   color=ps.OURS, mec="white", mew=0.5, elinewidth=0.9, zorder=3)
+        b.errorbar([V.median()], [y], xerr=[[V.median() - V.quantile(0.16)], [V.quantile(0.84) - V.median()]], fmt=MMK[grp], ms=4.8,
+                   color=MCOL[grp], mec="white", mew=0.5, elinewidth=0.9, zorder=3)
         ys.append(y); labs.append(lab)
         if lab in NI_V: b.plot([NI_V[lab]], [y], "D", ms=5, mfc="none", mec=ps.REF, mew=1.0, zorder=4,
                                label="Nomura & Imada 2021 (VarBench)" if not b.get_legend_handles_labels()[0] else None)
@@ -134,9 +157,10 @@ def fig_var_energy():
     for g, y0 in grp_y.items():
         b.text(1.02, y0 + 0.15, g, transform=b.get_yaxis_transform(), fontsize=7, color=ps.INK, fontweight="bold", va="bottom", ha="left")
     b.set_xlabel(r"V-score (last 100 iterations)"); b.set_ylim(min(ys) - 0.8, 0.8); ps.panel(b, "b")
-    b.legend(loc="upper left", fontsize=6.0, frameon=False)
-    T = pd.DataFrame(rows); T.to_csv(ps.outpath("table_var_energy") + ".csv", index=False); print(T.round(5).to_string(index=False))
-    ps.save(fig, "fig_var_energy")
+    if V3: b.legend(loc="center", bbox_to_anchor=(0.5, 0.735), fontsize=6.0, frameon=False)   # empty region between TFIM and Heisenberg points
+    else: b.legend(loc="lower left" if NOSS else "upper left", fontsize=6.0, frameon=False)   # NOSS: TFIM now on top, legend moved off its points
+    T = pd.DataFrame(rows); T.to_csv(ps.outpath("table_var_energy" + ("_v3" if V3 else "_v2" if NOSS else "")) + ".csv", index=False); print(T.round(5).to_string(index=False))
+    ps.save(fig, "fig_var_energy" + ("_v3" if V3 else "_v2" if NOSS else ""))
 
 FIGS = {"training": fig_training, "varE": fig_var_energy}
 
@@ -284,15 +308,15 @@ def fig_tfim_benchmark(axes=None, letters="abc"):
     """(a) energy per site relative to the CNN of Mendes-Santos et al. 2023; (b) energy variance per site, ours vs CNN;
     (c) |S(Gamma,t)|/S(Gamma,0) (conserved by the exact dynamics up to the gap phase) as a truncation check, all sizes."""
     T = pd.read_csv(f"{TF}/analysis/tfim_summary.csv"); T = T[T.L >= 8]
-    fig, (a, b, c) = plt.subplots(1, 3, figsize=(ps.WIDTH_2COL, 2.4), gridspec_kw=dict(wspace=0.42)) if axes is None else (None, axes)
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(ps.WIDTH_2COL, 2.5), gridspec_kw=dict(wspace=0.42)) if axes is None else (None, axes)
     q = T.dropna(subset=["E_lit"])
     a.errorbar(q.L, (q.E - q.E_lit) * 1e5, q.dE * 1e5, fmt="o-", color=ps.OURS, ms=4.5, mec="white", mew=0.4, lw=1.1)
-    a.axhline(0, color=ps.REF, ls="--", lw=1.0, label="CNN [Mendes-Santos et al. 2023]")
-    a.set_xlabel(r"$L$"); a.set_ylabel(r"$(E_{\rm ours}-E_{\rm CNN})/N$  [$10^{-5}$]"); a.set_ylim(-6.5, 1.5); a.legend(loc="upper left", fontsize=6.0)
+    a.axhline(0, color=ps.REF, ls="--", lw=1.0, label="CNN (Mendes-Santos 2023)")
+    a.set_xlabel(r"$L$"); a.set_ylabel(r"$(E_{\rm ours}-E_{\rm CNN})/N$  [$10^{-5}$]"); a.set_ylim(-6.5, 1.5); a.legend(loc="upper left", fontsize=5.6, frameon=False)
     a.set_xticks([8, 12, 16, 20, 24]); ps.panel(a, letters[0])
     b.semilogy(T.L, T["var"], "o-", color=ps.OURS, ms=4.5, mec="white", mew=0.4, lw=1.1, label="PP-NQS (RBM)")
-    b.semilogy(q.L, q.var_lit, ps.MK["ref"] + "--", color=ps.REF, mfc="white", ms=4.5, mew=1.1, lw=1.0, label="CNN [Mendes-Santos et al. 2023]")
-    b.set_xlabel(r"$L$"); b.set_ylabel(r"var$(E)/N$"); b.legend(loc="lower left", fontsize=6.0); b.set_ylim(1.5e-5, 1.5e-3); b.set_xticks([8, 12, 16, 20, 24]); ps.panel(b, letters[1])
+    b.semilogy(q.L, q.var_lit, ps.MK["ref"] + "--", color=ps.REF, mfc="white", ms=4.5, mew=1.1, lw=1.0, label="CNN (Mendes-Santos 2023)")
+    b.set_xlabel(r"$L$"); b.set_ylabel(r"var$(E)/N$"); b.legend(loc="lower left", fontsize=5.6, frameon=False); b.set_ylim(1.5e-5, 1.5e-3); b.set_xticks([8, 12, 16, 20, 24]); ps.panel(b, letters[1])
     U = f"{TF}/PP-NQS-TFIM-update-2026-11-07"
     sets = [(r"$8\times8$", f"{U}/PP-NQS-TFIM-small-2026-11-06/tfim_8x8_g3.044/results/nqs_corr_*_t1_s*.csv", "#c9c2f4"),
             (r"$16\times16$", f"{U}/PP-NQS-TFIM-small-2026-11-06/tfim_16x16_g3.044/results/nqs_corr_*_t1_s*.csv", "#9a8de8"),
@@ -349,7 +373,7 @@ def fig_tfim_4x4(axes=None, letters="ab"):
     b.plot(x, [dom(pe, kx, ky, 3) for kx, ky in pts], ps.MK["ref"] + "-", color=ps.REF, mfc="white", ms=5, lw=1.0, label="exact signal")
     b.plot(x, [dom(pn, kx, ky, 1) for kx, ky in pts], "o-", color=ps.OURS, ms=4, mec="white", mew=0.4, lw=1.0, label="PP-NQS, rank 1")
     b.plot(x, [dom(pn, kx, ky, 2) for kx, ky in pts], ps.MK["alt"], color=ps.ALT, ms=4, mec="white", mew=0.3, label="PP-NQS, rank 2")
-    b.axhline(gap, color=ps.LIT, ls=":", lw=1.0, label=rf"ED gap {gap:.3f}")
+    b.axhline(gap, color=ps.LIT, ls=":", lw=1.0, label=(rf"exact gap, $4\times4$ Lanczos: {gap:.3f}" if os.environ.get("REFK") == "1" else rf"ED gap {gap:.3f}"))
     ps.kpath(b, list(x), ["Γ", "", "X", "", "M", "", "Γ"]); b.set_ylabel(r"dominant line, $\omega\,/\,J$"); b.legend(fontsize=6.3, loc="upper left")
     ps.panel(b, letters[1]); fig is not None and ps.save(fig, "fig_tfim_4x4")
 
@@ -425,7 +449,7 @@ FIGS.update({"tfim_4x4": fig_tfim_4x4, "tfim_rs": fig_tfim_realspace, "tfim_win"
 from matplotlib.colors import LinearSegmentedColormap, LogNorm as _LogNorm
 FBZ = os.path.join(pb.OUT, "fullbz", "fullbz_lines.csv")
 VIOLET = LinearSegmentedColormap.from_list("paper_violet", ["#ffffff", "#e7e3fb", "#b9aff1", "#8577e2", "#6250d6", "#2e2273"])
-GAPLESS = {"square_10", "square_10_106k", "bilayer_8_Cplus", "j1j2_02_8"}            # Goldstone mode at Gamma (not measured, drawn at 0)
+GAPLESS = {"square_10", "square_10_106k", "bilayer_8_Cplus", "bilayer_10_Cplus", "j1j2_02_8", "j1j2_05_10"}            # Goldstone mode at Gamma (not measured, drawn at 0)
 NOGAMMA = {"ss_10_0.72", "ss_10_0.80", "ss_10_0.63_exact"}           # S(Gamma) = 0 in the singlet: no line
 
 def _grid(D, L, col):
@@ -450,7 +474,9 @@ def bz_panel(ax, D, L, col, cmap, norm=None, hatch_sd=None, label="", vmin=None,
     cb = plt.colorbar(im, ax=ax, fraction=0.046, pad=0.03); cb.ax.tick_params(labelsize=6); cb.set_label(label, fontsize=7)
     return im
 
-FBZ_EXTRA = {"square_10_106k": os.path.join(H, "square", "sq10", "sq10_100k_fullbz.csv")}   # 10x10 square, 106k samples, t <= 0.35
+FBZ_EXTRA = {"square_10_106k": os.path.join(H, "square", "sq10", "sq10_100k_fullbz.csv"),
+             "j1j2_05_10": os.path.join(pb.OUT, "fullbz", "j1j2_05_10_fullbz.csv"),
+             "bilayer_10_Cplus": os.path.join(pb.OUT, "fullbz", "bilayer_10_fullbz.csv"), "bilayer_10_Cminus": os.path.join(pb.OUT, "fullbz", "bilayer_10_fullbz.csv")}   # 2x10x10, t <= 0.35, paper tasks (fullbz_bilayer_10.py)   # 10x10 J2 = 0.5, t <= 0.40, paper task set (fullbz_j1j2_10.py)   # 10x10 square, 106k samples, t <= 0.35
 def _prep(tag):
     D = pd.read_csv(FBZ_EXTRA.get(tag, FBZ)); D = D[D.tag == tag].copy(); g0 = np.isclose(D.kx % (2 * PI), 0, atol=1e-4) & np.isclose(D.ky % (2 * PI), 0, atol=1e-4)
     if tag in GAPLESS: D.loc[g0, "omega"] = 0.0; D.loc[g0, "sd"] = 0.0
@@ -588,7 +614,8 @@ def fig_cost_8x8():
     a.loglog(ch[ok], sm[ok] * 100, color=ps.OURS, lw=1.4, label="NQS training (complex $\\alpha=8$)")
     D = pd.read_csv(DMRG8); D["ch"] = D.cum_s * 64 / 3600
     a.loglog(D.ch, D.dE_rel_vs_Sandvik1997 * 100, ps.MK["ref2"] + "-", color=ps.REF, mfc="white", ms=4.5, lw=1.1, label="DMRG, $D=200$-2000")
-    for _, r in D.iterrows(): a.annotate(f"{int(r.D)}", (r.ch, r.dE_rel_vs_Sandvik1997 * 100), xytext=(4, 3), textcoords="offset points", fontsize=5.8, color=ps.INK2)
+    OFF = {800: (-14, -10), 1200: (-7, 5), 1600: (-7, 5), 2000: (-7, 5)} if V3 else {}
+    for _, r in D.iterrows(): a.annotate(f"{int(r.D)}", (r.ch, r.dE_rel_vs_Sandvik1997 * 100), xytext=OFF.get(int(r.D), (4, 3)), textcoords="offset points", fontsize=5.8, color=ps.INK2)
     e_end, ch_end = D.dE_rel_vs_Sandvik1997.iloc[-1] * 100, D.ch.iloc[-1]          # same accuracy: NQS at 45 core-h, DMRG at ch_end
     a.plot([45, ch_end], [e_end, e_end], ls=":", color=ps.LIT, lw=0.9)
     a.text(np.sqrt(45 * ch_end), e_end * 0.93, f"{ch_end / 45:.1f}$\\times$", ha="center", va="top", fontsize=6.2, color=ps.INK2)
@@ -606,8 +633,9 @@ def fig_cost_8x8():
     a.plot([last.ch, lo], [last.dE_rel_vs_Sandvik1997 * 100, 0.16], "--", color=ps.REF, lw=0.9)
     a.scatter([lo], [0.16], marker="s", s=22, facecolor="white", edgecolor=ps.REF, zorder=5)
     r2 = lambda v: float(f"{v:.2g}")
-    a.annotate(f"DMRG extrap., $D\\approx{Ds/1e4:.1f}\\times10^4$\n{r2(lo):,.0f}–{r2(hi):,.0f} core-h", (lo, 0.16), xytext=(lo, 0.3),
-               textcoords="data", fontsize=6.0, ha="center", va="center", color=ps.INK)
+    a.annotate(f"DMRG extrap., $D\\approx{Ds/1e4:.1f}\\times10^4$\n{r2(lo):,.0f}–{r2(hi):,.0f} core-h", (lo, 0.16), xytext=((1.3e3, 1.9) if V3 else (lo, 0.3)),
+               textcoords="data", fontsize=6.0, ha="center", va="center", color=ps.INK,
+               arrowprops=(dict(arrowstyle="-", color=ps.INK2, lw=0.6, shrinkA=6, shrinkB=3) if V3 else None))
     a.set_xlabel("core-hours"); a.set_ylabel(r"$(E-E_{\rm QMC})/|E_{\rm QMC}|$ (%)"); a.set_xlim(2, 2e4); a.set_ylim(0.08, 30)
     a.legend(fontsize=6.3, loc="upper right"); ps.panel(a, "a")
     import glob
@@ -634,7 +662,7 @@ def fig_cost_8x8():
                    arrowprops=dict(arrowstyle="<->", color=ps.INK2, lw=0.7, shrinkA=2, shrinkB=2))
     b.set_ylim(0.1, 1e7)
     b.set_xlabel(r"$t$"); b.set_ylabel("core-seconds per sample, per time step"); b.legend(fontsize=6.3, loc="center left", bbox_to_anchor=(0.01, 0.43)); ps.panel(b, "b")
-    ps.save(fig, "fig_cost_8x8")
+    ps.save(fig, "fig_cost_8x8" + ("_v2" if V3 else ""))
 FIGS.update({"cost8": fig_cost_8x8})
 
 # ------------------------------------------------------------------ all correlation functions in one compact figure (2026-11-22)
@@ -707,19 +735,29 @@ FIGS["corr_all"] = fig_correlations_all
 
 def fig_fullbz_all():
     """one figure for every full-zone map (2026-11-22): lowest line on all L^2 momenta, 2 x 4 panels; hatched: bootstrap error > 0.3 J"""
-    spec = [("square_10_106k", 10, r"square $10\times10$", 3.2, 0.3), ("bilayer_8_Cplus", 8, r"bilayer $2\times8\times8$, $k_z=0$", 3.2, 0.3),
-            ("bilayer_8_Cminus", 8, r"bilayer $2\times8\times8$, $k_z=\pi$", 3.2, 0.3), ("j1j2_02_8", 8, r"$J_1$–$J_2$ $8\times8$, $J_2=0.2$", 2.6, 0.3),
-            ("ss_10_0.63_exact", 10, r"S–S $10\times10$, $0.63$", 1.6, 0.3), ("ss_10_0.72", 10, r"S–S $10\times10$, $0.72$", 1.6, 0.3),
-            ("ss_10_0.80", 10, r"S–S $10\times10$, $0.80$", 1.6, 0.3), ("tfim_30", 30, r"TFIM $30\times30$, $g_c$", 10, None)]
-    fig, ax = plt.subplots(2, 4, figsize=(ps.WIDTH_2COL, 3.25), gridspec_kw=dict(hspace=0.12, wspace=0.55))
+    spec = [("square_10_106k", 10, r"2D Heisenberg" + "\n" + r"$10\times10$", 3.2, 0.3), ("bilayer_8_Cplus", 8, r"Heisenberg bilayer" + "\n" + r"$2\times8\times8$, $k_z=0$", 3.2, 0.3),
+            ("bilayer_8_Cminus", 8, r"Heisenberg bilayer" + "\n" + r"$2\times8\times8$, $k_z=\pi$", 3.2, 0.3), ("j1j2_02_8", 8, r"$J_1$–$J_2$" + "\n" + r"$8\times8$, $J_2/J_1=0.2$", 2.6, 0.3),
+            ("ss_10_0.63_exact", 10, r"Shastry–Sutherland" + "\n" + r"$10\times10$, $J'/J=0.63$", 1.6, 0.3), ("ss_10_0.72", 10, r"Shastry–Sutherland" + "\n" + r"$10\times10$, $J'/J=0.72$", 1.6, 0.3),
+            ("ss_10_0.80", 10, r"Shastry–Sutherland" + "\n" + r"$10\times10$, $J'/J=0.80$", 1.6, 0.3), ("tfim_30", 30, r"TFIM" + "\n" + r"$30\times30$, $g_c$", 10, None)]
+    nc = 4
+    if NOSS:   # 5 panels: square, bilayer x2, J1-J2, TFIM on a 2 x 3 grid, last cell empty
+        spec = [x for x in spec if not x[0].startswith("ss_")]; nc = 3
+        spec.append(("j1j2_05_10", 10, r"$J_1$–$J_2$" + "\n" + r"$10\times10$, $J_2/J_1=0.5$", 2.6, 0.3))   # user 2026-12-02: fills the empty cell
+        spec = [x for x in spec if not x[0].startswith("bilayer_8")] + [   # user 2026-12-02: production bilayer lattice 2x10x10
+            ("bilayer_10_Cplus", 10, r"Heisenberg bilayer" + "\n" + r"$2\times10\times10$, $k_z=0$", 3.2, 0.3),
+            ("bilayer_10_Cminus", 10, r"Heisenberg bilayer" + "\n" + r"$2\times10\times10$, $k_z=\pi$", 3.2, 0.3)]
+        order = ["tfim_30", "square_10_106k", "bilayer_10_Cplus", "bilayer_10_Cminus", "j1j2_02_8", "j1j2_05_10"]   # user 2026-12-02: TFIM, Heisenberg, bilayer, J1-J2
+        spec = sorted(spec, key=lambda x: order.index(x[0]))
+    fig, ax = plt.subplots(2, nc, figsize=(ps.WIDTH_2COL, 3.6 if nc == 4 else 4.4), gridspec_kw=dict(hspace=0.30, wspace=0.55))
+    for a in list(ax.flat)[len(spec):]: a.set_visible(False)
     for i, (a, (tag, L, tt, wmax, hatch)) in enumerate(zip(ax.flat, spec)):
         D = _prep(tag)
         bz_panel(a, D, L, "omega", VIOLET, hatch_sd=hatch, label=r"$\omega/J$", vmin=0, vmax=wmax)
         if tag in GAPLESS: a.plot([0], [0], "o", ms=3.5, mfc="white", mec=ps.OURS, mew=0.9)
         a.set_title(rf"$\bf ({'abcdefgh'[i]})$ " + tt, fontsize=6.6, loc="left", pad=4)
-        if i % 4: a.set_ylabel("")
-        if i < 4: a.set_xlabel("")
-    ps.save(fig, "fig_fullbz_all")
+        if i % nc: a.set_ylabel("")
+        if i < nc and i + nc < len(spec): a.set_xlabel("")
+    ps.save(fig, "fig_fullbz_all" + ("_v2" if NOSS else ""))
 FIGS["bz_all"] = fig_fullbz_all
 
 def fig_tfim_checks():
@@ -740,7 +778,12 @@ def fig_tfim_gs():
         ax[0, j] = fig.add_subplot(bot[0, j]); ax[1, j] = fig.add_subplot(bot[1, j], sharex=ax[0, j])
     fig_tfim_training(ax=ax); ps.panel(ax[0, 0], "d")
     ps.save(fig, "fig_tfim_gs")
-FIGS.update({"tfim_checks": fig_tfim_checks, "tfim_gs": fig_tfim_gs})
+def fig_tfim_checks_v2():
+    """user 2026-12-02: only the 4x4 check against exact dynamics (old panels a, b); the window (c, d) and weight-cap (e, f) panels
+    are stated with numbers in the text"""
+    fig, ax = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL * 0.9, 2.55), gridspec_kw=dict(wspace=0.32))
+    fig_tfim_4x4(axes=ax, letters="ab"); ps.save(fig, "fig_tfim_checks_v2")
+FIGS.update({"tfim_checks": fig_tfim_checks, "tfim_gs": fig_tfim_gs, "tfim_checks_v2": fig_tfim_checks_v2})
 
 if __name__ == "__main__":
     for n_ in sys.argv[1:] or list(FIGS):

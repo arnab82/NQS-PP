@@ -1,0 +1,18 @@
+finalize thu: Thu 26 Nov 12:10
+[j10]
+j10: 5 new results folders: arnab/workspace/NQS-PP-study/paper/Nov26-result/j1j2-projected/10x10_J20.5/c8l4_pp1118/dyn_cut2e-6_w10/results, arnab/workspace/NQS-PP-study/paper/Nov25-result/quartz-bigred/j1j2-projected/10x10_J20.5/c8l4_pp1118/dyn_cut2e-6_w10/results, arnab/workspace/NQS-PP-study/paper/Nov25-result/Co-worker/c8l4_pp1118/dyn_cut2e-6_w10/results, arnab/workspace/NQS-PP-study/paper/NOV24-results/own/j1j2-projected/10x10_J20.5/c8l4_pp1118/dyn_cut2e-6_w10/results, arnab/workspace/NQS-PP-study/paper/NOV24-results/x/c8l4_pp1118/dyn_cut2e-6_w10/results
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 j1j2_10_preview_cluster.py  (cwd manuscript/figure_scripts/protocol_bands/j1j2)
+   T0.30: 668 xx tasks, 423 zz tasks; samples per t:
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 j1j2_10_preview_cluster.py  (cwd manuscript/figure_scripts/protocol_bands/j1j2)
+   T0.35: 495 xx tasks, 311 zz tasks; samples per t:
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 j1j2_10_preview_cluster.py  (cwd manuscript/figure_scripts/protocol_bands/j1j2)
+   T0.40: 229 xx tasks, 208 zz tasks; samples per t:
+[bil] skipped
+[j203]
+j203: 748 task files from 6 folders -> paper/FINAL-thu/pooled/j1j2_8x8_J20.3/results; reaching t = 0.30: {'xtx': (376, 188000), 'ztz': (372, 186000)}
+$ /Users/arnab/miniconda3/envs/pyscf/bin/python3 protocol_bands.py run j1j2_03_8  (cwd manuscript/figure_scripts/protocol_bands)
+[j202] skipped
+[acc] skipped
+[figs] skipped
+
+wrote /Users/arnab/arnab/workspace/NQS-PP-study/manuscript/overleaf_upload/final_numbers_thu.md

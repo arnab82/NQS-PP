@@ -556,8 +556,113 @@ at once). J1–J2 J2 = 0.5 10×10 xtx only (ztz finished): 53 R finish by Wed 25
 Plan: re-pool bilayer iso t <= 0.30 with each copy (draftnote in the band caption / tab:compare until the 48/48 pool), final Thu 26;
 10×10 J2 = 0.5 t <= 0.40 re-pool at each copy, final ~Fri 27–Sat 28.
 
+**2026-11-25 morning — Quartz squeue (user paste):** finished since the 23 Nov evening squeue: 10×10 J2 = 0.5 xx to 0.35 12991621 566–578 (R 579–587, PD 588–600); xx to 0.40 13024080 49–66 (R 67–82, PD 83–200) and 13024082 248–261 (R 262–274, PD 275–280); zz to 0.40 13024084 58–69 (R 70–74, PD 75–170); zz to 0.45 13024087 185–197 (R 198–205, PD 206–230); xx to 0.45 13024089 284–300 (R 301–314, PD 315–340); posts 12991622, 13024081/83/85/88/90 PD (dependency). 8×8 J2 = 0.3 extra: xtx 13037594 51–64 done (R 65, PD 66–100), ztz 13037595 51–65 done (PD 66–100, none R); post 13037596 PD. For the Wed-evening freeze: copy these results and pool locally (finalize.py); the posts will not run before the freeze. Keep all Quartz tasks running (later version).
+**2026-11-25 morning — Big Red squeue (user paste):** no array task pending any more. 10×10 J2 = 0.5 (t ≤ 0.30) 9094761: R 637/638/642/644/645/649/650/657/659/661/666/667/674/675/677/680 (1-06:40 to 1-20:41, 2-day wall), CG 620/626/628/629 at the 2-day wall, rest of 615–680 left the queue. 8×8 J2 = 0.3 extra 9141458/59 and 8×8 J2 = 0.2 extra 9133962/63: all left the queue except CG entries at the 4 h wall (9141458_142; 9141459_129/139/145/166; 9133962_307/315/335/354/362/386/392; 9133963_318/340/343/345/346/362/365/374). 6×6 J2 = 0.3 9131047: CG 5/24 at the 8 h wall, 9131048 gone. Old CG 9085450_34/38. S–S W(t) props 9140615/16 R (~1-18:40); 9140617/18 gone. Held: 9131045/46 (pp_xtx_6 / pp_ztz_6, JobHeldUser). Posts 9141460, 9133964, 9131049, 9094762, 9085451 PD (dependency; the CG tasks block them). For the freeze: pool locally from the result files (only tasks that reached the window count).
+**2026-11-25 ~12:45 — bilayer 2×10×10 to t = 0.35 (user's Quartz account, for the window-limited (π/5,0,0) and (3π/5,0,0), next version):** it1210 state copied from the coworker's 25 Nov snapshot to /N/slate/abachhar/PP-NQS/bilayer-projected/bilayer_10x10_Jp1/c8l4_it1210 (md5 b7138be6c81b30809740729292c59f47 checked on Quartz). KEEP_W=1 STAGE=contract RUN_TAG=it1210 RUNS=10:1e-6:8:0.35 ARRAY=101-148 (new seeds; 1–48 used): xtx 13087611_[101-148], ztz 13087612_[101-148], post 13087613. W(t) reused from c8l4/dyn_cut1e-6_w8/W on Slate (t6, t7 both channels). 500 samples/task, 64 CPUs, 200G, 24 h. Pool later with the coworker's 27 zz / 3 xx tasks that reach 0.35. Also asked: 8×8 J2 = 0.3 extra contraction ARRAY=301-500 on Quartz (W on scratch, t6 both channels) — job ids not yet logged.
 **2026-11-24 ~12:10 — 16-site bilayer, larger truncation (user: "use 1e-7 w12", t <= 0.40, on the cluster):** local w10 test
 (PP×exact, 1e-6 + w10, t <= 0.30) brought (0,0,π) from 2.403 to 2.711 (exact 2.773) and M k_z=π from 0.449 to 0.618 (exact 0.700).
 Package patched with the tbilayer16 lattice + point group (cluster/lattices.jl, projected.jl; .bak_20261124), state
 trained/tbilayer16/tb16_a8.bin (md5 493fcd94…), cluster/submit_tbilayer16_w12.sh (prop 240G/16 cpus + 8 contraction tasks per channel,
 2000 samples, same seeds as local). Local smoke test of prop + contraction on tbilayer16 passed.
+**2026-11-25 evening — Big Red squeue (user paste):** 6×6 J2 = 0.5 extra samples (tasks 25–72, user-submitted, < 20 h wall): xtx 9169584_[25-72] all 48 R (1:03–4:43); ztz 9169585 R 28/29/46/50/53/57/60/62/72 only (other 39 left the queue → check result files); post 9169586 PD (dependency). 10×10 J2 = 0.5 (t ≤ 0.30, sensitivity only) 9094761 R 649/650/657/659/661/666/667/674/675/677/680 (1-15 to 1-22). S–S W(t) props 9140615/16 R 2-03. Held: 9131045/46. Posts 9141460, 9133964, 9131049, 9094762, 9085451 PD (dependency). Not in the 26 Nov freeze; pool 6×6 J2 = 0.5 tasks 25–72 for the next version.
+**2026-11-26 — Big Red + Quartz squeue (user paste):** Big Red: 8×8 J2 = 0.3 extra contraction ARRAY=301-500 (FORCE_SUBMIT=1, 500 samples, 32 CPUs, 64G, TASK_TIME 8 h) = xtx 9172751, ztz 9172752, post 9172753 (PD dependency); still R: xtx 400/401/403/420/424/425/428/450/451/457/476/488/489/494, ztz 432/442/455/459/460/461/465/473/486/487 (5–7.7 h, close to the 8 h wall; Quartz needed ~1.9 h xx / 0.7 h zz), the rest left the queue → sacct. 6×6 J2 = 0.5 9169584/85 all left the queue, post 9169586 PD. 10×10 9094761 gone. S–S props 9140615/16 R 2-21. Held 9131045/46. Quartz: 8×8 J2 = 0.3 13037594/95 PD 76–100 (≤ 75 done). Bilayer t ≤ 0.35 13087611/12: R 101–107 (up to 16 h of the 24 h wall), PD 108–148. 10×10 J2 = 0.5 extensions: 12991621 R 591–598, PD 599–600; 13024080 R 79–93, PD 94–200; 13024082 R 272–280; 13024084 R 82–86, PD 87–170; 13024087 R 210–215, PD 216–230; 13024089 R 309–324, PD 325–340. Posts PD.
+**2026-11-26 — 8×8 J2 = 0.3, longer window for the window-limited Γ–X′ points (next version):** W(t) on scratch reaches t8 = 0.40 in both channels (…/8x8_J20.3/c8l4/dyn_cut1e-6_w8/W). Retained norm (xx / zz): 0.9969 / 0.9969 at t = 0.30, 0.9875 / 0.9875 at 0.35, 0.9643 / 0.9644 at 0.40 → t ≤ 0.35 passes the 98 % rule; t ≤ 0.40 only as a check (as 10×10, 96.5 %). Old t ≤ 0.40 task 101 timing (64 CPUs, 500 samples): grouping ≈ 2 h/task fixed, contraction ≈ 2.1 h xx / 0.5 h zz per 500 samples, peak RSS 53 GB. Proposed (Quartz): KEEP_W=1 STAGE=contract J2S=0.3 RUNS="8:1e-6:8:0.4" ARRAY=601-650 N_SAMPLES=2000 CHUNK_CPUS=64 CHUNK_MEM=128G TASK_TIME=16:00:00 (ids 601–650 unused). Job ids: pending.
+User 2026-11-26: production window for this 8×8 J2 = 0.3 run is t ≤ 0.40 (norm 96.4 %, same exception as 10×10 96.5 %); t ≤ 0.30 / 0.35 reported as the window-convergence check. Next version: add 8×8 J2 = 0.3 to the norm-exception sentence (Nov26-overleaf.tex L684) and to tab:norm.
+**2026-11-26 ~13:50 — Quartz cleanup (user):** cancelled 8×8 J2 = 0.3 t ≤ 0.30 extras 13037594/95 (task 76 was 11 min in) + post 13037596, and the PENDING tasks of the 10×10 J2 = 0.5 arrays 12991621 (599–600), 13024080 (94–200), 13024084 (87–170), 13024087 (218–230), 13024089 (326–340); their ~55 running tasks finish (posts 12991622, 13024081/83/85/88/90 wait for them). Bilayer t ≤ 0.35 13087611/12 kept. 8×8 J2 = 0.3 t ≤ 0.40 (601–650) not yet in the queue at this point.
+**2026-11-26 ~14:00 — 8×8 J2 = 0.3 t ≤ 0.40 submitted (Quartz):** xtx 13100842_[601-650], ztz 13100843_[601-650], post 13100844 (2000 samples, 64 CPUs, 128G, 16 h; W(t) from scratch). Production window t ≤ 0.40 (norm 96.4 %), check at 0.30 / 0.35; pool with the old t ≤ 0.40 tasks 101–120. The ~55 running 10×10 tasks still run (only pending ones were cancelled).
+**2026-11-26 ~14:05 — Quartz:** user cancelled all running 10×10 J2 = 0.5 tasks too (12991621, 13024080/82/84/87/89); their posts 12991622, 13024081/83/85/88/90 now runnable (None) and combine what finished. Queue: 8×8 J2 = 0.3 t ≤ 0.40 13100842/43 PD (Priority), bilayer 13087611/12 R 101–109, PD to 148.
+**2026-11-26 — Quartz:** user holds the pending bilayer t ≤ 0.35 tasks (13087611 109–148, 13087612 110–148) so the 8×8 J2 = 0.3 t ≤ 0.40 run (13100842/43) goes first; running bilayer tasks 101–109 continue. Release with scontrol release 13087611 13087612.
+**2026-11-26 — bilayer xx resubmitted with 48 h:** xx tasks reach only t = 0.30 in ~18 h (24 h limit too short for the 0.35 step). New xtx 13100947_[102-148] (500 samples, 64 CPUs, 200G, 48 h, same ids/seeds, FORCE_SUBMIT) + post 13100948; to hold behind 8×8 J2 = 0.3. Old 13087611_[102-148] to be cancelled; 13087611_101 left running (6 h left). zz 13087612 unchanged (24 h is enough: 101/102 reached 0.35).
+**2026-11-26 ~14:20 — Quartz queue:** 8×8 J2 = 0.3 13100842/43 [601–650] PD (Priority) + post 13100844; bilayer xx 13100947 [102–148] held, old xx 13087611 only 101 R (18 h); zz 13087612 R 103–110, [111–148] held; posts 13087613, 13100948 PD; 10×10 posts 12991622, 13024081/83/85/88/90 PD (Priority).
+**2026-11-27 ~18:30 — 8×8 J2 = 0.3 t ≤ 0.40 partial pool (next version):** copied 601–650 (tarball j1j2_8x8_J03_t040_1127_1823.tgz → paper/Nov26-result/new_8x8_J03_t040; 49 zz to 0.40, ztz 603 TIMEOUT 8 h and absent; xx 38 to 0.40, 11 to 0.35, 1 to 0.30, 12 still running). Pooled with old tasks (sample-weighted, task bootstrap) by manuscript/figure_scripts/protocol_bands/pool_j1j2_03_8_t040_nov27.py → out/pool_nov27_j1j2_03_8 (old-only mode reproduces the 26 Nov t40 fit exactly). t ≤ 0.40 (58 xx / 69 zz tasks): (0,3π/4) 1.29(7) [paper 1.02(17), VMC 1.28], (0,π/2) 0.90(12) [0.84(21), VMC 1.40], (0,π/4) 0.17(21) unresolved, (π/2,π/2) 1.97(5) [2.31(39), VMC 1.93]; median sd 0.19 → 0.06 J; M soft 0.02(2). Preview manuscript/figures/preview_j1j2_03_8_t040_nov27.png. Re-pool after the 12 xx tasks + post 13100844 finish.
+**2026-11-27 — 8×8 J2 = 0.3 pooled t ≤ 0.40: bootstrap / window / rank checks** (protocol_bands/sens_j1j2_03_8_nov27.py → out/pool_nov27_j1j2_03_8/sens_lines.csv, figures/preview_j1j2_03_8_sens_nov27.png): rank 2 = rank 3 = symmetric pencil within errors at t ≤ 0.40 for (π/2,π/2), (3π/4,π/4), X, (π,π/4), (π,3π/4), (π/4,π/4), (0,3π/4); window-stable 0.35→0.40 there. (0,π/2) still rising with window (0.42→0.73→0.90; methods 0.87–1.07; VMC 1.40) → window-limited; (0,π/4) drifts down 0.53→0.17, VMC 0.91 → unresolved. Strong X–M lines drift −0.04…−0.06 J from 0.35 to 0.40 (sd 0.01). xx/zz matched pool (MATCH=1) changes nothing.
+**2026-11-27 — paper switched to t ≤ 0.40 for 8×8 J2 = 0.3 (user):** out/j1j2_03_8_lines.csv + poles tJ1.2 now hold the t ≤ 0.40 pool (tJ1.0 = t ≤ 0.35; S column kept from the old all-task pool; M = soft pole); old files in protocol_bands/out/bak_pre_t040_nov27/. Redrawn: main/fig_bands_j1j2, J1J2/fig_j1j2_03_sizes, appendix/fig_window_norm (staged). Text edits: manuscript/overleaf_upload/EDITS_j1j2_03_t040_nov27.md (E1–E19; VMC framed as qualitative guide). Re-pool + redraw after the 12 running xx tasks finish.
+**2026-11-29 — bilayer 2×10×10 → t ≤ 0.35 (user):** interim pool (co-worker 1–48 + 101–148 copied 29 Nov; 21 xx / 75 zz tasks reach 0.35) via figure_scripts/bilayer_analysis/bilayer_10_iso035.py → out/poles/bil10iso035_*; paper_figures_main.py defaults to it (Fig. 4c,d + bilayer-sizes 2×10×10 redrawn). Median offset vs QMC +0.04 J (was +0.09 at t ≤ 0.30). Pending: 29 xx tasks of 13100947 (~30 h), wnorm job for the t = 0.35 norm; text edits in manuscript/overleaf_upload/EDITS_bilayer_t035_pending.md.
+
+**2026-11-30 — bilayer 2×10×10 decision (user):** paper keeps the INTERIM t ≤ 0.35 figures uploaded 29 Nov (21 xx / 75 zz; fits in figure_scripts/protocol_bands/out/bak_bil035_interim_1129/). Re-pools (30/75, 30/30, 30/60, 30/15, xx/zz/both bootstraps + matrix pencil) did not fix Γ k_z=π (≈2.0 vs 2.31 at t ≤ 0.35; 2.2–2.3 at t ≤ 0.30) or (4π/5,4π/5,π) (two lines 1.0/2.0 J); only change the paper data if these get solved (t = 0.35 norm, rank 3, remaining 18 xx). Active out/poles/bil10iso035_* = 30/30 + zz-subset bootstrap. Text edits: manuscript/overleaf_upload/EDITS_bilayer_t035_interim_nov30.md.
+**2026-11-30 (later) — paper bilayer pool = 21 xx / 21 zz (user):** matched task ids, BIL10_RES=paper/Nov26-result/bil10_pool035/results, NZZ=21 (10 500 samples per channel), t ≤ 0.35; fits out/bak_bil035_x21z21_1130/ = active out/poles/bil10iso035_*. Figures staged in manuscript/overleaf_upload/upload_figures_nov30/. Update again when all 48 xx tasks are in (matched 48/48). Edits: EDITS_bilayer_t035_interim_nov30.md.
+
+## 2026-11-30 — 6×6 J1–J2, J2 = 0.5: better ground state, re-contracted with the stored W(t)
+
+Why: against exact Lanczos (Ferrari & Becca 2018 Suppl. Fig. 5, digitized 30 Nov), the 6×6 PP-NQS signal has its spectral
+centroid 0.1–0.2 J too high at (π,π/3), (0,π/3), (0,2π/3) (rank-1 σ ≤ 0.04 J): not window (synthetic exact signal fitted
+the same way gives the exact lines to ~0.01 J), not truncation (w8 → w10 moves ≤ 0.02 J), not sampling. Suspect the state
+(c8l4_pp: +0.170 %, ⟨S²⟩ 0.003, var/N 0.039, acceptance 0.11). W(t) does not depend on the state, so only training +
+contraction are needed. Run from the package's `cluster/` folder on the cluster. Every command: DRY_RUN_SUBMIT=1 first.
+
+### G0. Is the 6×6 w10 W(t) still on scratch? (scratch purges after 30 days)
+```bash
+B=/N/slate/$USER/PP-NQS/j1j2-projected/6x6_J20.5
+WSRC=$(readlink -f $B/c8l4_pp/dyn_cut1e-6_w10/W 2>/dev/null); [ -d "$WSRC" ] || WSRC=/N/scratch/$USER/PP-NQS/j1j2-projected/6x6_J20.5/c8l4_pp/dyn_cut1e-6_w10/W
+echo $WSRC; ls $WSRC | grep -c '^W_xtx'; ls $WSRC | grep -c '^W_ztz'; ls $WSRC | grep '_t7\.bin\|_t7\b' | head   # t7 = t 0.35
+```
+If it is gone: `STAGE=prop REUSE_W=0 RUN_TAG=pp J2S=0.5 RUNS="6:1e-6:10:0.35" ./submit_j1j2_projected_dynamics.sh` (480 GB, ≤ 96 h, Quartz), then G2 with the new W.
+
+### G1. Train three candidate states (small jobs: 32–64 CPUs, 16–32 GB; Quartz or Big Red)
+A — spin parity on, α = 8, warm start from the current state (as the 8×8 `pp_sp` recipe):
+```bash
+export INIT_FROM=/N/slate/$USER/PP-NQS/j1j2-projected/6x6_J20.5/c8l4_pp/rbm_j1j2_6x6_J2_0.5_proj_a8_l4
+SIZES=6 J2S=0.5 PP=1 SPIN_PARITY=1 RUN_TAG=pp_sp NS=8000 ITERS=3000 ./submit_j1j2_projected_large.sh
+unset INIT_FROM
+```
+B — α = 8 continued, twice the samples, persistent chains (acceptance was 0.11):
+```bash
+export INIT_FROM=/N/slate/$USER/PP-NQS/j1j2-projected/6x6_J20.5/c8l4_pp/rbm_j1j2_6x6_J2_0.5_proj_a8_l4
+PERSIST_CHAINS=1 SIZES=6 J2S=0.5 PP=1 RUN_TAG=pp_pc NS=8000 ITERS=3000 ./submit_j1j2_projected_large.sh
+unset INIT_FROM
+```
+C — α = 16 from scratch:
+```bash
+SIZES=6 J2S=0.5 PP=1 ALPHA=16 RUN_TAG=pp NS=8000 ITERS=3000 TRAIN_CPUS=64 TRAIN_MEM=32G SEGMENTS=2 TRAIN_TIME=24:00:00 ./submit_j1j2_projected_large.sh
+```
+Each ends with a check job (`check.txt`, 100k samples). Keep a state only if ΔE/|E| < +0.17 % (the current one) and
+⟨S²⟩ < 0.01, with plain and robust energies agreeing. Progress: `tail -3 $B/c*_pp*/rbm_*.log.csv`.
+
+### G2. Point the new states at the stored W(t) (no propagation), then contract (24 chunks × 2000 samples per channel)
+```bash
+B=/N/slate/$USER/PP-NQS/j1j2-projected/6x6_J20.5          # WSRC from G0
+for T in c8l4_pp_sp c8l4_pp_pc; do mkdir -p $B/$T/dyn_cut1e-6_w10 && ln -sfn $WSRC $B/$T/dyn_cut1e-6_w10/W; done
+# α = 16: the W file names carry the run label (…_a8_…), so link them under the a16 name
+mkdir -p $B/c16l4_pp/dyn_cut1e-6_w10/W
+for f in $WSRC/W_*_a8_*.bin $WSRC/DONE_*_a8; do [ -e "$f" ] && ln -sfn "$f" "$B/c16l4_pp/dyn_cut1e-6_w10/W/$(basename "$f" | sed 's/_a8_/_a16_/; s/_a8$/_a16/')"; done
+ls $B/c16l4_pp/dyn_cut1e-6_w10/W | head -3
+
+STAGE=contract RUN_TAG=pp_sp J2S=0.5 RUNS="6:1e-6:10:0.35" ./submit_j1j2_projected_dynamics.sh
+STAGE=contract RUN_TAG=pp_pc J2S=0.5 RUNS="6:1e-6:10:0.35" ./submit_j1j2_projected_dynamics.sh
+STAGE=contract RUN_TAG=pp ALPHA=16 J2S=0.5 RUNS="6:1e-6:10:0.35" ./submit_j1j2_projected_dynamics.sh
+```
+The contraction chains to each check job automatically (it waits for `<stem>.done`); a state that fails G1's check can
+have its array cancelled before it starts (only these new arrays, nothing else). Each array: 2 channels × 24 tasks,
+64 CPUs, 200 GB, 24 h.
+
+### G3. Copy back and compare (local)
+`results/*_combined.csv`, `results/geometry_*.csv`, `check.txt`, `rbm_*.log.csv` for each new folder. Locally:
+`J205_6_RES=<results dir> TAG=j1j2_05_6_<tag> python3 figure_scripts/protocol_bands/pool_j1j2_05_6_t035.py`, then compare
+rank-1 centroids and lowest lines with exact Lanczos (figures/J1J2/fig_j205_literature).
+
+### G2 correction (2026-11-30, later) + old-state samples
+W(t) checked on scratch (propagated on Quartz 10–11 Nov, jobs 12754731 / 12754732, saved to t = 0.40 = step 8; purge
+≈ 10–11 Dec). Contract to t = 0.40. All α = 8 runs share the job name `pc_<obs>_6x6_J20.5_cut1e-6_w10_a8`, so every
+α = 8 contraction after the first needs FORCE_SUBMIT=1 (otherwise it prints "already queued" and is not submitted).
+```bash
+STAGE=contract RUN_TAG=pp_sp J2S=0.5 RUNS="6:1e-6:10:0.40" ./submit_j1j2_projected_dynamics.sh
+FORCE_SUBMIT=1 STAGE=contract RUN_TAG=pp_pc J2S=0.5 RUNS="6:1e-6:10:0.40" ./submit_j1j2_projected_dynamics.sh
+STAGE=contract RUN_TAG=pp ALPHA=16 J2S=0.5 RUNS="6:1e-6:10:0.40" ./submit_j1j2_projected_dynamics.sh
+# old state c8l4_pp: chunks 25-48 (new ids/seeds), t <= 0.40, baseline at the same window + 2x samples at t <= 0.35
+FORCE_SUBMIT=1 REUSE_W=0 ARRAY=25-48 STAGE=contract RUN_TAG=pp J2S=0.5 RUNS="6:1e-6:10:0.40" ./submit_j1j2_projected_dynamics.sh
+```
+
+**2026-11-30 (evening) — G-runs probably unnecessary.** Rebuilding the exact 6×6 signal from the FULL Lanczos intensity
+profile (not just its peaks) and fitting it with our rank-2 code on the same window gives X 0.93, (π,π/3) 0.94,
+(π,2π/3) 0.88, M 0.52, (2π/3,π/3) 1.50, (0,π/3) 1.36 [1.20–1.52], (0,2π/3) 1.41–1.45; our w10 t ≤ 0.35 lines (0.91, 0.97,
+0.88, 0.49, 1.49, 1.54(13), 1.42(18)) agree within errors, and |C(t)| and the first moment agree too. The earlier
+"signal too high" came from a peak-only reconstruction. The 6×6 offsets from the exact peak positions are the short
+window resolving broad spectra, not the state → the new-state trainings/contractions (G1/G2) are optional; user decides.
+
+**2026-11-30 (night) — 6×6 J2 = 0.5, old state c8l4_pp, extra samples (submitted):**
+- Quartz, t ≤ 0.35, 64 CPUs 200 GB: tasks 25–48 xtx 13213732, ztz 13213733, post 13213734 (running). Duplicate 16-CPU copy 13213808/09/10: cancel.
+- Big Red, t ≤ 0.35, 64 CPUs 200 GB: tasks 49–72 xtx 9240796, ztz 9240797, post 9240798.
+- Big Red, t ≤ 0.30, 32 CPUs 80 GB: tasks 173–272 xtx 9241996, ztz 9241997, post 9241998 (check MaxRSS of the first task; 69 GB expected).
+- Quartz, t ≤ 0.30, tasks 73–172: not yet submitted (run from ~/file-transfer-NQS/cluster).
+W(t) on scratch, propagated 10–11 Nov → purge ≈ 10 Dec. Afterwards: pool all tasks at t ≤ 0.30 (pool_j1j2_05_6_t035.py with TMAX
+logic) and redraw fig_j205_6x6_sameway_t0.30 with the tighter errors.

@@ -5,13 +5,15 @@
 # exact values (2.773 and 0.700 J at t <= 0.30). Same RBM state (trained/tbilayer16/tb16_a8.bin, alpha 8, complex) and the same
 # seeds as the local run (SEED = 1000 k + 7), 2000 samples per task and time, 8 tasks per channel.
 #   STEP=submit ./submit_tbilayer16_w12.sh          # propagation (2 jobs) + contraction arrays (afterok)
+#   CUT=1e-6 WMAX=10 TMAX=0.3 PROP_MEM=64G CON_MEM=64G PROP_TIME=8:00:00 CON_TIME=8:00:00 STEP=submit ./submit_tbilayer16_w12.sh
+#                                                   # paper setting (user 2026-11-24): 1e-6 + w10, t <= 0.30
 #   DRY=1 STEP=submit ./submit_tbilayer16_w12.sh    # print the sbatch lines only
 # Output: /N/slate/$USER/PP-NQS/tbilayer16/c1e-7_w12/{results,logs}; W(t) on /N/scratch (large: up to ~1e9 strings per channel).
 set -euo pipefail
 D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; PKG="$(cd "$D/.." && pwd)"
 ACCOUNT="${ACCOUNT:-r01859}"; PART="${PART:-general}"; DRY="${DRY:-0}"
 JULIAENV="${JULIAENV:-$PKG/env}"
-TAG="c1e-7_w12"; RUN="/N/slate/$USER/PP-NQS/tbilayer16/$TAG"; W="/N/scratch/$USER/PP-NQS/tbilayer16/$TAG/W"
+TAG="c${CUT:-1e-7}_w${WMAX:-12}_t${TMAX:-0.4}"; RUN="/N/slate/$USER/PP-NQS/tbilayer16/$TAG"; W="/N/scratch/$USER/PP-NQS/tbilayer16/$TAG/W"
 RBM="$PKG/trained/tbilayer16/tb16_a8.bin"
 LAT="LATTICE=tbilayer16,JPERP=1,J=1"
 TRUNC="PAULI_CUTOFF=${CUT:-1e-7},WEIGHT_TRUNCATION=${WMAX:-12},T_MAX=${TMAX:-0.4},DT=0.05,MAX_TERMS=${MAX_TERMS:-5e8}"

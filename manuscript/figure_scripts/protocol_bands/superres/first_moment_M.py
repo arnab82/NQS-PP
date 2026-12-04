@@ -89,6 +89,9 @@ def main():
         a.plot(x[e], d.pole[e], ps.MK["ref"], ms=4.6, mfc="none", mec=ps.ON_REF, mew=1.0, zorder=5)
     draw(ax[0], "ss_0.72", -0.0012); draw(ax[0], "ss_0.80", 0.0012); draw(ax[1], "j1j2_0.5")
     ax[1].plot([1 / 36], [0.50], ps.MK["ref"], ms=4.6, mfc="none", mec=ps.ON_REF, mew=1.0, zorder=5)    # exact Lanczos 6x6 (F&B 2018)
+    CH = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/5_j1j2_J2_0.5/literature/chen_heyl_2024_gap_M_J2_0.5.csv", comment="#")
+    ax[1].plot(1 / CH.N, CH.Delta, color=ps.ON_REF, lw=0.7, ls=":", zorder=3)   # S = 1 gap at M, L = 6-20 (Chen & Heyl 2024, Zenodo data of Fig. 3)
+    ax[1].errorbar(1 / CH.N, CH.Delta, CH.u_Delta, fmt="*", ms=6.5, mfc="white", mec=ps.ON_REF, ecolor=ps.ON_REF, mew=1.0, elinewidth=0.7, capsize=1.2, lw=0, zorder=6)
     for a, t in zip(ax[:2], (r"$\bf(a)$ Shastry–Sutherland, M", r"$\bf(b)$ $J_1$–$J_2$, $J_2=0.5$, M")):
         a.axhline(0, color=ps.INK2, lw=0.6, zorder=1); a.set_xlim(0, 0.068); a.set_ylim(-0.35, 1.0); a.set_title(t, loc="left", fontsize=7.8)
         a.set_xlabel(r"$1/N$"); a.set_xticks(XT); a.set_xticklabels(XL, fontsize=6.2); a.grid(False)
@@ -105,6 +108,7 @@ def main():
           Line2D([], [], color=ps.INK, marker="o", ls="none", ms=3.6, label="lowest pole (rank 2)"),
           Line2D([], [], color="none", marker=ps.MK["ref"], mfc="none", mec=ps.ON_REF, ms=4.6, label="exact lowest level"),
           Line2D([], [], color="none", marker="v", mfc="none", mec=ps.ON_REF, ms=5, label="exact, 16 sites (open)"),
+          Line2D([], [], color=ps.ON_REF, ls=":", lw=0.7, marker="*", mfc="white", mec=ps.ON_REF, ms=6.5, label=r"$S=1$ gap at M, $L=6$–20 (b) [C&H 2024]"),
           Line2D([], [], color=ps.OURS, lw=1.2, label=r"S–S $J'/J=0.72$; $J_1$–$J_2$ in (b)"),
           Line2D([], [], color=ps.ALT, lw=1.2, label=r"S–S $J'/J=0.80$"),
           Line2D([], [], color=ps.OURS, lw=0.9, ls="--", marker="s", ms=3.8, label=r"$J_1$–$J_2$, $J_2=0.5$ in (c)")]

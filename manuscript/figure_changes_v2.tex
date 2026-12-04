@@ -1,0 +1,861 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{amsmath,amssymb,graphicx,float,xcolor,listings,hyperref,cleveref}
+\graphicspath{{figures/}}
+\providecommand{\Var}{\mathrm{Var}}
+\renewcommand{\cite}[1]{[#1]}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,backgroundcolor=\color{gray!8},keepspaces=true,literate={ä}{{\"a}}1{ö}{{\"o}}1{ü}{{\"u}}1{–}{{--}}1{—}{{---}}1{×}{{$\times$}}1}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.4em}
+\title{Figure changes, 2 Dec 2026 (\texttt{overleaf\_dec1} $\to$ \texttt{overleaf\_v2}): old and new blocks}
+\author{PP-NQS manuscript}\date{}
+\begin{document}\maketitle
+To undo a change: copy the \emph{old} LaTeX source of a figure back into the Overleaf file (line numbers: \texttt{overleaf\_dec1.tex} for old, \texttt{overleaf\_v2.tex} for new), reverse the text edits listed under it (new $\to$ old), and delete the new figure file if nothing else uses it. All old figure files are still in \texttt{figures/}. Cross-references to labels that are not in this document print as ??.
+\tableofcontents\clearpage
+
+\section{Main band figures: weight strips, lowest line only}
+Both main band figures now show only the drawn lowest pole in the heat map, with a strip below each panel: the line weight as points and the full $S(\mathbf k)$ as a dotted line. The frustrated figure gets the new 6$\times$6 $J_2=0.5$ panel ($t\le0.35$, 58 $xx$/58 $zz$ tasks; exact Lanczos dash-dot, VMC dotted). Captions shortened. Sign-free: same image file in dec1 and v2, only the caption changed. Frustrated: dec1 used the dated file \texttt{fig\_bands\_j1j2\_dec01\_strips.pdf}, which was renamed and redrawn, so its image is not kept.
+
+\subsection*{OLD \texttt{fig:bands-signfree} (dec1 L829)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/main/fig_bands_signfree_strips.pdf}
+\caption{Low-energy excitation bands of the sign-problem-free models: (a) TFIM on $30\times30$ at $g_c$, (b) 2D Heisenberg model on $10\times10$, (c, d) Heisenberg bilayer on $2\times10\times10$ in the $k_z=0$ and $k_z=\pi$ channels.
+Violet: the PP-NQS lowest line (\cref{eq:band-selection}; the dominant line for the TFIM). The open marker at $\Gamma$ marks the singlet's zero weight, not a fitted line; in (d) the Goldstone mode at M is drawn at its fitted value.
+Green: the weight of the drawn line, broadened by a Gaussian (logarithmic scale). The strips below give this weight (points) and the full $S(\mathbf k)$ (dotted).
+Black: QMC with stochastic analytic continuation, on $48\times48$ sites in (b) \cite{Shao2017}, with the open diamond at $(\pi,0)$ on the same $10\times10$ lattice, and on $2\times20\times20$ sites in (c, d) \cite{Lohofer2015}.
+Fit windows are listed in \cref{sec:res-extraction} and numerical comparisons in \cref{tab:compare}.}
+\label{old-fig:bands-signfree}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/main/fig_bands_signfree_strips.pdf}
+\caption{Low-energy excitation bands of the sign-problem-free models: (a) TFIM on $30\times30$ at $g_c$, (b) 2D Heisenberg model on $10\times10$, (c, d) Heisenberg bilayer on $2\times10\times10$ in the $k_z=0$ and $k_z=\pi$ channels.
+Violet: the PP-NQS lowest line (\cref{eq:band-selection}; the dominant line for the TFIM). The open marker at $\Gamma$ marks the singlet's zero weight, not a fitted line; in (d) the Goldstone mode at M is drawn at its fitted value.
+Green: the weight of the drawn line, broadened by a Gaussian (logarithmic scale). The strips below give this weight (points) and the full $S(\mathbf k)$ (dotted).
+Black: QMC with stochastic analytic continuation, on $48\times48$ sites in (b) \cite{Shao2017}, with the open diamond at $(\pi,0)$ on the same $10\times10$ lattice, and on $2\times20\times20$ sites in (c, d) \cite{Lohofer2015}.
+Fit windows are listed in \cref{sec:res-extraction} and numerical comparisons in \cref{tab:compare}.}
+\label{fig:bands-signfree}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fig:bands-signfree} (v2 L831)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{main/fig_bands_signfree_strips.pdf}
+\caption{Low-energy excitation bands of the sign-problem-free models: (a) TFIM on $30\times30$ at $g_c$, (b) 2D Heisenberg model on $10\times10$, (c, d) Heisenberg bilayer on $2\times10\times10$ in the $k_z=0$ and $k_z=\pi$ channels.
+Violet: the PP-NQS lowest line (\cref{eq:band-selection}; the dominant line for the TFIM). The open marker at $\Gamma$ marks the singlet's zero weight, not a fitted line; in (d) the Goldstone mode at M is drawn at its fitted value.
+Green: the weight of the drawn line, broadened by a Gaussian (logarithmic scale). The strips below give this weight (points) and the full $S(\mathbf k)$ (dotted).
+Black: QMC with stochastic analytic continuation, on $48\times48$ sites in (b) \cite{Shao2017}, with the open diamond at $(\pi,0)$ on the same $10\times10$ lattice, and on $2\times20\times20$ sites in (c, d) \cite{Lohofer2015}.
+Fit windows are listed in \cref{sec:res-extraction} and numerical comparisons in \cref{tab:compare}.}
+\label{new-fig:bands-signfree}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{main/fig_bands_signfree_strips.pdf}
+\caption{Low-energy excitation bands of the sign-problem-free models: (a) TFIM on $30\times30$ at $g_c$, (b) 2D Heisenberg model on $10\times10$, (c, d) Heisenberg bilayer on $2\times10\times10$ in the $k_z=0$ and $k_z=\pi$ channels.
+Violet: the PP-NQS lowest line (\cref{eq:band-selection}; the dominant line for the TFIM). The open marker at $\Gamma$ marks the singlet's zero weight, not a fitted line; in (d) the Goldstone mode at M is drawn at its fitted value.
+Green: the weight of the drawn line, broadened by a Gaussian (logarithmic scale). The strips below give this weight (points) and the full $S(\mathbf k)$ (dotted).
+Black: QMC with stochastic analytic continuation, on $48\times48$ sites in (b) \cite{Shao2017}, with the open diamond at $(\pi,0)$ on the same $10\times10$ lattice, and on $2\times20\times20$ sites in (c, d) \cite{Lohofer2015}.
+Fit windows are listed in \cref{sec:res-extraction} and numerical comparisons in \cref{tab:compare}.}
+\label{fig:bands-signfree}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:bands-frustrated} (dec1 L872)}
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\vspace{2em}Image not kept: \texttt{figures/main/fig\_bands\_j1j2\_dec01\_strips.pdf} was renamed (no dates in file names) and then redrawn; the current version is the NEW figure below.\vspace{2em}}}
+\caption{Low-energy excitation bands of the $J_1$--$J_2$ model: (a) $J_2/J_1=0.2$ and (b) $0.3$ on $8\times8$, (c) $0.5$ on $6\times6$, and (d) $0.5$ on $10\times10$. Symbols, background and strips are as in \cref{fig:bands-signfree}; $\Sigma=(\pi/2,\pi/2)$ and $\mathrm X'=(0,\pi)$.
+(a, b, d) VMC on $22\times22$ \cite{FerrariBecca2018}, shown for the band shape: $J_2/J_1=0$ (dashed) and $0.3$ (dotted) in (a), $0.3$ (dotted) in (b), and $0.45$ (dashed) and $0.55$ (dotted) in (d).
+(c) Exact Lanczos (dash-dot) and VMC (dotted) on the same $6\times6$ lattice \cite{FerrariBecca2018}, drawn to zero at $\Gamma$ only to close the path. The magenta diamonds show the exact spectrum, rebuilt from the Lanczos intensities and fitted with the same window and rank-2 code as PP-NQS.
+(d) The $S=1$ gap at M on the same lattice from neural-network states (star) \cite{ChenHeyl2024} and from VMC (square) \cite{FerrariBecca2020}, drawn slightly apart.
+Fit windows are listed in \cref{sec:res-extraction} and numerical comparisons in \cref{tab:compare}.}
+\label{old-fig:bands-frustrated}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/main/fig_bands_j1j2_dec01_strips.pdf}
+\caption{Low-energy excitation bands of the $J_1$--$J_2$ model: (a) $J_2/J_1=0.2$ and (b) $0.3$ on $8\times8$, (c) $0.5$ on $6\times6$, and (d) $0.5$ on $10\times10$. Symbols, background and strips are as in \cref{fig:bands-signfree}; $\Sigma=(\pi/2,\pi/2)$ and $\mathrm X'=(0,\pi)$.
+(a, b, d) VMC on $22\times22$ \cite{FerrariBecca2018}, shown for the band shape: $J_2/J_1=0$ (dashed) and $0.3$ (dotted) in (a), $0.3$ (dotted) in (b), and $0.45$ (dashed) and $0.55$ (dotted) in (d).
+(c) Exact Lanczos (dash-dot) and VMC (dotted) on the same $6\times6$ lattice \cite{FerrariBecca2018}, drawn to zero at $\Gamma$ only to close the path. The magenta diamonds show the exact spectrum, rebuilt from the Lanczos intensities and fitted with the same window and rank-2 code as PP-NQS.
+(d) The $S=1$ gap at M on the same lattice from neural-network states (star) \cite{ChenHeyl2024} and from VMC (square) \cite{FerrariBecca2020}, drawn slightly apart.
+Fit windows are listed in \cref{sec:res-extraction} and numerical comparisons in \cref{tab:compare}.}
+\label{fig:bands-frustrated}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fig:bands-frustrated} (v2 L874)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{main/fig_bands_j1j2_strips.pdf}
+\caption{Low-energy excitation bands of the $J_1$--$J_2$ model: (a) $J_2/J_1=0.2$ and (b) $0.3$ on $8\times8$, (c) $0.5$ on $6\times6$, and (d) $0.5$ on $10\times10$. Symbols, background and strips are as in \cref{fig:bands-signfree}; $\Sigma=(\pi/2,\pi/2)$ and $\mathrm X'=(0,\pi)$.
+(a, b, d) VMC on $22\times22$ \cite{FerrariBecca2018}, shown for the band shape: $J_2/J_1=0$ (dashed) and $0.3$ (dotted) in (a), $0.3$ (dotted) in (b), and $0.45$ (dashed) and $0.55$ (dotted) in (d).
+(c) Exact Lanczos (dash-dot) and VMC (dotted) on the same $6\times6$ lattice \cite{FerrariBecca2018}, drawn to zero at $\Gamma$ only to close the path. The magenta diamonds show the exact spectrum, rebuilt from the Lanczos intensities and fitted with the same window and rank-2 code as PP-NQS.
+(d) The $S=1$ gap at M on the same lattice from neural-network states (star) \cite{ChenHeyl2024} and from VMC (square) \cite{FerrariBecca2020}, drawn slightly apart.
+Fit windows are listed in \cref{sec:res-extraction} and numerical comparisons in \cref{tab:compare}.}
+\label{new-fig:bands-frustrated}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{main/fig_bands_j1j2_strips.pdf}
+\caption{Low-energy excitation bands of the $J_1$--$J_2$ model: (a) $J_2/J_1=0.2$ and (b) $0.3$ on $8\times8$, (c) $0.5$ on $6\times6$, and (d) $0.5$ on $10\times10$. Symbols, background and strips are as in \cref{fig:bands-signfree}; $\Sigma=(\pi/2,\pi/2)$ and $\mathrm X'=(0,\pi)$.
+(a, b, d) VMC on $22\times22$ \cite{FerrariBecca2018}, shown for the band shape: $J_2/J_1=0$ (dashed) and $0.3$ (dotted) in (a), $0.3$ (dotted) in (b), and $0.45$ (dashed) and $0.55$ (dotted) in (d).
+(c) Exact Lanczos (dash-dot) and VMC (dotted) on the same $6\times6$ lattice \cite{FerrariBecca2018}, drawn to zero at $\Gamma$ only to close the path. The magenta diamonds show the exact spectrum, rebuilt from the Lanczos intensities and fitted with the same window and rank-2 code as PP-NQS.
+(d) The $S=1$ gap at M on the same lattice from neural-network states (star) \cite{ChenHeyl2024} and from VMC (square) \cite{FerrariBecca2020}, drawn slightly apart.
+Fit windows are listed in \cref{sec:res-extraction} and numerical comparisons in \cref{tab:compare}.}
+\label{fig:bands-frustrated}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\begin{lstlisting}
+OLD: On the $6\times6$ lattice, the PP-NQS spectrum reproduces the exact Lanczos energies at $M$ and $(2\pi/3, \pi/3)$ (\cref{fig:bands-frustrated}c, \cref{tab:compare}). At $X$, two exact eigenstates lie closer than the frequency resolution of the time window, and the extracted line, $0.89(8)\,J$, lies close to the lower of them ($0.78\,J$), within $1.4$ standard errors.
+NEW: On the $6\times6$ lattice ($t\le0.35$), the PP-NQS spectrum reproduces the exact Lanczos energies at $M$ and $(2\pi/3, \pi/3)$ (\cref{fig:bands-frustrated}c, \cref{tab:compare}). Along the zone boundary the lines lie $0.1$--$0.2\,J$ above the lowest exact level; at $X$, two exact eigenstates ($0.78$ and $1.33\,J$) lie closer than the frequency resolution of the window. The exact spectrum, fitted in the same way on the same window, gives the same lines: PP-NQS agrees with it within $0.04\,J$ at every momentum with $S(\mathbf k)>0.5$, so the remaining offset reflects the window, not the state. The PP-NQS lines also lie closer to the exact levels than the VMC results of Ref.~\cite{FerrariBecca2018} at seven of nine momenta (median deviation $0.10$ against $0.16\,J$).
+\end{lstlisting}
+
+\clearpage
+
+\section{Shastry--Sutherland removed}
+The two S--S figures are commented out with the whole subsection (\texttt{app:ss}); five appendix figures are redrawn without S--S points (\texttt{\_v2} files).
+
+\subsection*{OLD \texttt{fig:ss-lattice} (dec1 L2803)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_ss_lattice.pdf}
+\caption{(a) Shastry--Sutherland lattice: interdimer coupling $J'$ on the square-lattice bonds (black) and intradimer coupling $J$ on orthogonal dimers (blue); the shaded square is the four-site unit cell.
+(b) Ground-state phases along $J'/J$ in the thermodynamic limit: dimer phase up to $0.675(2)$ and plaquette phase up to $0.765(15)$~\cite{CorbozMila2013}, a proposed gapless spin liquid (SL) for $0.785(5)$--$0.82(1)$~\cite{YangSandvikWang2022,CorbozZhangPonsioenMila2026}, N\'eel order beyond; the narrow grey interval is not settled.
+Arrows: the couplings studied here.}
+\label{old-fig:ss-lattice}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{appendix/fig_ss_lattice.pdf}
+\caption{(a) Shastry--Sutherland lattice: interdimer coupling $J'$ on the square-lattice bonds (black) and intradimer coupling $J$ on orthogonal dimers (blue); the shaded square is the four-site unit cell.
+(b) Ground-state phases along $J'/J$ in the thermodynamic limit: dimer phase up to $0.675(2)$ and plaquette phase up to $0.765(15)$~\cite{CorbozMila2013}, a proposed gapless spin liquid (SL) for $0.785(5)$--$0.82(1)$~\cite{YangSandvikWang2022,CorbozZhangPonsioenMila2026}, N\'eel order beyond; the narrow grey interval is not settled.
+Arrows: the couplings studied here.}
+\label{fig:ss-lattice}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\paragraph{NEW.} \texttt{fig:ss-lattice} is removed in v2 (commented out at L2787).
+
+
+\subsection*{OLD \texttt{fig:ss-bands} (dec1 L2865)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_ss_bands.pdf}
+\caption{Shastry--Sutherland model.
+(a)--(c) Low-energy bands on $8\times8$ at $J'/J=0.63$, 0.72 and 0.80 (rank-2 PSD-Prony, \cref{sec:psdprony}; $t\le0.30$); symbols and intensities follow \cref{fig:bands-signfree}.
+At 0.63 the propagated operator is contracted with the exact dimer-product ground state (black diamonds), without an NQS or Monte Carlo sampling.
+At 0.72 and 0.80, most of the weight at M lies in a near-zero pole, drawn as a soft mode
+(d) $S(\mathrm M)/N$ against $1/L$ at $J'/J=0.72$ and 0.80; open symbols: exact 16 sites, filled: PP-NQS ($6\times6$, $8\times8$, $10\times10$), bootstrap errors.}
+\label{old-fig:ss-bands}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{appendix/fig_ss_bands.pdf}
+\caption{Shastry--Sutherland model.
+(a)--(c) Low-energy bands on $8\times8$ at $J'/J=0.63$, 0.72 and 0.80 (rank-2 PSD-Prony, \cref{sec:psdprony}; $t\le0.30$); symbols and intensities follow \cref{fig:bands-signfree}.
+At 0.63 the propagated operator is contracted with the exact dimer-product ground state (black diamonds), without an NQS or Monte Carlo sampling.
+At 0.72 and 0.80, most of the weight at M lies in a near-zero pole, drawn as a soft mode
+(d) $S(\mathrm M)/N$ against $1/L$ at $J'/J=0.72$ and 0.80; open symbols: exact 16 sites, filled: PP-NQS ($6\times6$, $8\times8$, $10\times10$), bootstrap errors.}
+\label{fig:ss-bands}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\paragraph{NEW.} \texttt{fig:ss-bands} is removed in v2 (commented out at L2849).
+
+
+\subsection*{OLD \texttt{fig:app-training} (dec1 L3025)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_training.pdf}
+\caption{Training of the production ground states (stochastic reconfiguration, point-group projected complex RBM, $\alpha=8$; $\alpha=4$
+for Shastry--Sutherland). Top: relative energy error against the reference named in \cref{tab:app-nqs} (bilayer and Shastry--Sutherland, no reference: $E/N$); middle: total spin $\langle S^2\rangle$; bottom: energy variance per site. Faint: every iteration; solid: running
+median over 25 iterations. Energies and variances in the units of the Pauli Hamiltonian ($E_{\rm Pauli}=4E_J$).}
+\label{old-fig:app-training}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{appendix/fig_training.pdf}
+\caption{Training of the production ground states (stochastic reconfiguration, point-group projected complex RBM, $\alpha=8$; $\alpha=4$
+for Shastry--Sutherland). Top: relative energy error against the reference named in \cref{tab:app-nqs} (bilayer and Shastry--Sutherland, no reference: $E/N$); middle: total spin $\langle S^2\rangle$; bottom: energy variance per site. Faint: every iteration; solid: running
+median over 25 iterations. Energies and variances in the units of the Pauli Hamiltonian ($E_{\rm Pauli}=4E_J$).}
+\label{fig:app-training}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fig:app-training} (v2 L3009)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_training_v2.pdf}
+\caption{Training of the production ground states (stochastic reconfiguration, point-group projected complex RBM, $\alpha=8$). Top: relative energy error against the reference named in \cref{tab:app-nqs} (bilayer, no reference: $E/N$); middle: total spin $\langle S^2\rangle$; bottom: energy variance per site. Faint: every iteration; solid: running
+median over 25 iterations. Energies and variances in the units of the Pauli Hamiltonian ($E_{\rm Pauli}=4E_J$).}
+\label{new-fig:app-training}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{appendix/fig_training_v2.pdf}
+\caption{Training of the production ground states (stochastic reconfiguration, point-group projected complex RBM, $\alpha=8$). Top: relative energy error against the reference named in \cref{tab:app-nqs} (bilayer, no reference: $E/N$); middle: total spin $\langle S^2\rangle$; bottom: energy variance per site. Faint: every iteration; solid: running
+median over 25 iterations. Energies and variances in the units of the Pauli Hamiltonian ($E_{\rm Pauli}=4E_J$).}
+\label{fig:app-training}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:app-varE} (dec1 L3033)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_var_energy.pdf}
+\caption{Energy and variance. (a) Relative energy error against the V-score $V=N\Var E/E^2$ \cite{Wu2024VarBench} along training,
+for the states with a reference energy (\cref{tab:app-nqs}); small points: medians over blocks of 25 iterations, from the start of
+training (upper right) to the end; large markers: the final states (median of the last 100 iterations). Dotted: $\Delta E/|E|=0.3\,V$, a guide; dash-dotted: $\Delta E/|E|=10^{-1.8}\,V$, the fit of Ref.~\cite{Wu2024VarBench} over many models and methods; open diamond: the RBM with pair product of Ref.~\cite{NomuraImada2021} on 6$\times$6 at $J_2=0.5$ (VarBench).
+(b) V-score of every production ground state of this work (one color and marker per model), median of the last 100 iterations (open: $2\times10\times10$ bilayer, from its independent check); bar: 16--84\,\% range over those iterations; open diamonds: Ref.~\cite{NomuraImada2021} on the same lattices (VarBench). All models have ${\rm Tr}\,H=0$, so $V$ needs no energy offset. The wide bar of the $6\times6$ Shastry--Sutherland state at $J'/J=0.72$ comes from variance spikes during training (\cref{app:ss}).}
+\label{old-fig:app-varE}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{appendix/fig_var_energy.pdf}
+\caption{Energy and variance. (a) Relative energy error against the V-score $V=N\Var E/E^2$ \cite{Wu2024VarBench} along training,
+for the states with a reference energy (\cref{tab:app-nqs}); small points: medians over blocks of 25 iterations, from the start of
+training (upper right) to the end; large markers: the final states (median of the last 100 iterations). Dotted: $\Delta E/|E|=0.3\,V$, a guide; dash-dotted: $\Delta E/|E|=10^{-1.8}\,V$, the fit of Ref.~\cite{Wu2024VarBench} over many models and methods; open diamond: the RBM with pair product of Ref.~\cite{NomuraImada2021} on 6$\times$6 at $J_2=0.5$ (VarBench).
+(b) V-score of every production ground state of this work (one color and marker per model), median of the last 100 iterations (open: $2\times10\times10$ bilayer, from its independent check); bar: 16--84\,\% range over those iterations; open diamonds: Ref.~\cite{NomuraImada2021} on the same lattices (VarBench). All models have ${\rm Tr}\,H=0$, so $V$ needs no energy offset. The wide bar of the $6\times6$ Shastry--Sutherland state at $J'/J=0.72$ comes from variance spikes during training (\cref{app:ss}).}
+\label{fig:app-varE}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fig:app-varE} (v2 L3016)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_var_energy_v2.pdf}
+\caption{Energy and variance. (a) Relative energy error against the V-score $V=N\Var E/E^2$ \cite{Wu2024VarBench} along training,
+for the states with a reference energy (\cref{tab:app-nqs}); small points: medians over blocks of 25 iterations, from the start of
+training (upper right) to the end; large markers: the final states (median of the last 100 iterations). Dotted: $\Delta E/|E|=0.3\,V$, a guide; dash-dotted: $\Delta E/|E|=10^{-1.8}\,V$, the fit of Ref.~\cite{Wu2024VarBench} over many models and methods; open diamond: the RBM with pair product of Ref.~\cite{NomuraImada2021} on 6$\times$6 at $J_2=0.5$ (VarBench).
+(b) V-score of every production ground state of this work (one color and marker per model), median of the last 100 iterations (open: $2\times10\times10$ bilayer, from its independent check); bar: 16--84\,\% range over those iterations; open diamonds: Ref.~\cite{NomuraImada2021} on the same lattices (VarBench). All models have ${\rm Tr}\,H=0$, so $V$ needs no energy offset.}
+\label{new-fig:app-varE}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{appendix/fig_var_energy_v2.pdf}
+\caption{Energy and variance. (a) Relative energy error against the V-score $V=N\Var E/E^2$ \cite{Wu2024VarBench} along training,
+for the states with a reference energy (\cref{tab:app-nqs}); small points: medians over blocks of 25 iterations, from the start of
+training (upper right) to the end; large markers: the final states (median of the last 100 iterations). Dotted: $\Delta E/|E|=0.3\,V$, a guide; dash-dotted: $\Delta E/|E|=10^{-1.8}\,V$, the fit of Ref.~\cite{Wu2024VarBench} over many models and methods; open diamond: the RBM with pair product of Ref.~\cite{NomuraImada2021} on 6$\times$6 at $J_2=0.5$ (VarBench).
+(b) V-score of every production ground state of this work (one color and marker per model), median of the last 100 iterations (open: $2\times10\times10$ bilayer, from its independent check); bar: 16--84\,\% range over those iterations; open diamonds: Ref.~\cite{NomuraImada2021} on the same lattices (VarBench). All models have ${\rm Tr}\,H=0$, so $V$ needs no energy offset.}
+\label{fig:app-varE}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:app-pencil} (dec1 L2364)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_psd_vs_pencil.pdf}
+\caption{Sensitivity to the extraction method. (a) Lowest line from the symmetric matrix pencil against the PSD-Prony rank-2 line,
+every resolved momentum of the nine systems of \cref{tab:app-methods}, fit window $t\le0.30$; horizontal bars: PSD-Prony bootstrap
+error. (b) Distribution over the same momenta of the differences pencil $-$ rank 2 (filled), rank 3 $-$ rank 2 (black) and rank 1 $-$
+rank 2 (dashed).}
+\label{old-fig:app-pencil}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{appendix/fig_psd_vs_pencil.pdf}
+\caption{Sensitivity to the extraction method. (a) Lowest line from the symmetric matrix pencil against the PSD-Prony rank-2 line,
+every resolved momentum of the nine systems of \cref{tab:app-methods}, fit window $t\le0.30$; horizontal bars: PSD-Prony bootstrap
+error. (b) Distribution over the same momenta of the differences pencil $-$ rank 2 (filled), rank 3 $-$ rank 2 (black) and rank 1 $-$
+rank 2 (dashed).}
+\label{fig:app-pencil}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fig:app-pencil} (v2 L2345)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_psd_vs_pencil_v2.pdf}
+\caption{Sensitivity to the extraction method. (a) Lowest line from the symmetric matrix pencil against the PSD-Prony rank-2 line,
+every resolved momentum of the nine systems of \cref{tab:app-methods}, fit window $t\le0.30$; horizontal bars: PSD-Prony bootstrap
+error. (b) Distribution over the same momenta of the differences pencil $-$ rank 2 (filled), rank 3 $-$ rank 2 (black) and rank 1 $-$
+rank 2 (dashed).}
+\label{new-fig:app-pencil}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{appendix/fig_psd_vs_pencil_v2.pdf}
+\caption{Sensitivity to the extraction method. (a) Lowest line from the symmetric matrix pencil against the PSD-Prony rank-2 line,
+every resolved momentum of the nine systems of \cref{tab:app-methods}, fit window $t\le0.30$; horizontal bars: PSD-Prony bootstrap
+error. (b) Distribution over the same momenta of the differences pencil $-$ rank 2 (filled), rank 3 $-$ rank 2 (black) and rank 1 $-$
+rank 2 (dashed).}
+\label{fig:app-pencil}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:app-window} (dec1 L2405)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_window_norm.pdf}
+\caption{Window sensitivity and the norm rule. (a) Retained Hilbert--Schmidt norm of the production operators (\cref{eq:norm}), $x$ channel; markers: operators followed to $t=0.40$ ($10\times10$ square and $J_2/J_1=0.5$, $8\times8$ at $J_2/J_1=0.3$); dashed: the 98\,\% acceptance threshold. (b) Square Heisenberg 8$\times$8, PP-NQS: lowest line at X,
+$(\pi/2,\pi/2)$ and $(\pi,3\pi/4)$ against the fit window $t_{\max}$, for PSD-Prony rank 2 (filled, bootstrap errors over tasks),
+rank 3 (open, dotted) and the symmetric matrix pencil (open, dashed). (c) The window alone: exact time evolution of the exact
+4$\times$4 ground state at $J_2=0$, 0.2 and 0.5 (no truncation, no sampling); change of the rank-2 line between successive windows,
+$\omega(t_{\max})-\omega(t_{\max}-0.05)$, for every momentum of the irreducible wedge (15); box: quartiles, whiskers: full range,
+markers: momenta.}
+
+\label{old-fig:app-window}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_window_norm.pdf}
+\caption{Window sensitivity and the norm rule. (a) Retained Hilbert--Schmidt norm of the production operators (\cref{eq:norm}), $x$ channel; markers: operators followed to $t=0.40$ ($10\times10$ square and $J_2/J_1=0.5$, $8\times8$ at $J_2/J_1=0.3$); dashed: the 98\,\% acceptance threshold. (b) Square Heisenberg 8$\times$8, PP-NQS: lowest line at X,
+$(\pi/2,\pi/2)$ and $(\pi,3\pi/4)$ against the fit window $t_{\max}$, for PSD-Prony rank 2 (filled, bootstrap errors over tasks),
+rank 3 (open, dotted) and the symmetric matrix pencil (open, dashed). (c) The window alone: exact time evolution of the exact
+4$\times$4 ground state at $J_2=0$, 0.2 and 0.5 (no truncation, no sampling); change of the rank-2 line between successive windows,
+$\omega(t_{\max})-\omega(t_{\max}-0.05)$, for every momentum of the irreducible wedge (15); box: quartiles, whiskers: full range,
+markers: momenta.}
+
+\label{fig:app-window}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fig:app-window} (v2 L2386)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_window_norm_v2.pdf}
+\caption{Window sensitivity and the norm rule. (a) Retained Hilbert--Schmidt norm of the production operators (\cref{eq:norm}), $x$ channel; markers: operators followed to $t=0.40$ ($10\times10$ square and $J_2/J_1=0.5$, $8\times8$ at $J_2/J_1=0.3$); dashed: the 98\,\% acceptance threshold. (b) Square Heisenberg 8$\times$8, PP-NQS: lowest line at X,
+$(\pi/2,\pi/2)$ and $(\pi,3\pi/4)$ against the fit window $t_{\max}$, for PSD-Prony rank 2 (filled, bootstrap errors over tasks),
+rank 3 (open, dotted) and the symmetric matrix pencil (open, dashed). (c) The window alone: exact time evolution of the exact
+4$\times$4 ground state at $J_2=0$, 0.2 and 0.5 (no truncation, no sampling); change of the rank-2 line between successive windows,
+$\omega(t_{\max})-\omega(t_{\max}-0.05)$, for every momentum of the irreducible wedge (15); box: quartiles, whiskers: full range,
+markers: momenta.}
+
+\label{new-fig:app-window}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_window_norm_v2.pdf}
+\caption{Window sensitivity and the norm rule. (a) Retained Hilbert--Schmidt norm of the production operators (\cref{eq:norm}), $x$ channel; markers: operators followed to $t=0.40$ ($10\times10$ square and $J_2/J_1=0.5$, $8\times8$ at $J_2/J_1=0.3$); dashed: the 98\,\% acceptance threshold. (b) Square Heisenberg 8$\times$8, PP-NQS: lowest line at X,
+$(\pi/2,\pi/2)$ and $(\pi,3\pi/4)$ against the fit window $t_{\max}$, for PSD-Prony rank 2 (filled, bootstrap errors over tasks),
+rank 3 (open, dotted) and the symmetric matrix pencil (open, dashed). (c) The window alone: exact time evolution of the exact
+4$\times$4 ground state at $J_2=0$, 0.2 and 0.5 (no truncation, no sampling); change of the rank-2 line between successive windows,
+$\omega(t_{\max})-\omega(t_{\max}-0.05)$, for every momentum of the irreducible wedge (15); box: quartiles, whiskers: full range,
+markers: momenta.}
+
+\label{fig:app-window}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\begin{lstlisting}
+OLD: The two extraction methods agree to a median 0.005--0.031\,$J$ at $t\le0.30$, within the bootstrap error at 75--100\,\% of the momenta (\cref{fig:app-pencil},\cref{tab:app-methods}), whereas at $t\le0.25$ the medians are 0.006--0.055\,$J$. The outliers in \cref{fig:app-pencil}a are momenta with small $S(\mathbf k)$ or two lines of similar weight within $\pi/t_{\max}$ (8$\times$8 Shastry--Sutherland near X, $J_1$--$J_2$ between M and X), which are reported as sampling- or window-limited.
+NEW: The two extraction methods agree to a median 0.008--0.025\,$J$ at $t\le0.30$, within the bootstrap error at 90--92\,\% of the momenta (\cref{fig:app-pencil},\cref{tab:app-methods}), whereas at $t\le0.25$ the medians are 0.012--0.021\,$J$. The outliers in \cref{fig:app-pencil}a are momenta with small $S(\mathbf k)$ or two lines of similar weight within $\pi/t_{\max}$ ($J_1$--$J_2$ between M and X), which are reported as sampling- or window-limited.
+\end{lstlisting}
+
+\clearpage
+
+\section{Full-zone maps: production lattices, model order}
+\texttt{fig:fullbz-all} redrawn with six panels in the order TFIM, square, bilayer, $J_1$--$J_2$: the bilayer is now $2\times10\times10$ (21 $xx$/21 $zz$ tasks, $t\le0.35$) and 10$\times$10 $J_2=0.5$ is added (same tasks as \cref{fig:bands-frustrated}d).
+
+\subsection*{OLD \texttt{fig:fullbz-all} (dec1 L2592)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_fullbz_all.pdf}
+\caption{Lowest line on every momentum of the lattice, all $L^2$ momenta fitted independently by rank-2 PSD-Prony: (a) square, 10$\times$10 (106\,000 samples, $t\le0.35$); (b, c) bilayer, $2\times8\times8$, $k_z=0$ and $\pi$ ($t\le0.35$); (d) $J_1$--$J_2$, 8$\times$8, $J_2=0.2$ ($t\le0.30$); (e--g) Shastry--Sutherland, 10$\times$10, $J'/J=0.63$ (exact dimer state, no sampling), 0.72 and 0.80 ($t\le0.30$); (h) TFIM, 30$\times$30, $g_c$ (dominant line, $t\le0.5$). Hatched: bootstrap error above 0.3\,$J$; open circle at $\Gamma$: $\omega=0$ with zero weight for a singlet, not fitted; dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{old-fig:fullbz-all}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_fullbz_all.pdf}
+\caption{Lowest line on every momentum of the lattice, all $L^2$ momenta fitted independently by rank-2 PSD-Prony: (a) square, 10$\times$10 (106\,000 samples, $t\le0.35$); (b, c) bilayer, $2\times8\times8$, $k_z=0$ and $\pi$ ($t\le0.35$); (d) $J_1$--$J_2$, 8$\times$8, $J_2=0.2$ ($t\le0.30$); (e--g) Shastry--Sutherland, 10$\times$10, $J'/J=0.63$ (exact dimer state, no sampling), 0.72 and 0.80 ($t\le0.30$); (h) TFIM, 30$\times$30, $g_c$ (dominant line, $t\le0.5$). Hatched: bootstrap error above 0.3\,$J$; open circle at $\Gamma$: $\omega=0$ with zero weight for a singlet, not fitted; dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{fig:fullbz-all}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fig:fullbz-all} (v2 L2573)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_fullbz_all_v2.pdf}
+\caption{Lowest line on every momentum of the lattice, all $L^2$ momenta fitted independently by rank-2 PSD-Prony: (a) TFIM, 30$\times$30, $g_c$ (dominant line, $t\le0.5$); (b) square, 10$\times$10 (106\,000 samples, $t\le0.35$); (c, d) bilayer, $2\times10\times10$, $k_z=0$ and $\pi$ ($t\le0.35$, 21 $xx$ and 21 $zz$ tasks, as in \cref{fig:bands-signfree}); (e) $J_1$--$J_2$, 8$\times$8, $J_2=0.2$ ($t\le0.30$); (f) $J_1$--$J_2$, 10$\times$10, $J_2=0.5$ ($t\le0.40$, same tasks as \cref{fig:bands-frustrated}d). Hatched: bootstrap error above 0.3\,$J$; open circle at $\Gamma$: $\omega=0$ with zero weight for a singlet, not fitted; dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{new-fig:fullbz-all}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_fullbz_all_v2.pdf}
+\caption{Lowest line on every momentum of the lattice, all $L^2$ momenta fitted independently by rank-2 PSD-Prony: (a) TFIM, 30$\times$30, $g_c$ (dominant line, $t\le0.5$); (b) square, 10$\times$10 (106\,000 samples, $t\le0.35$); (c, d) bilayer, $2\times10\times10$, $k_z=0$ and $\pi$ ($t\le0.35$, 21 $xx$ and 21 $zz$ tasks, as in \cref{fig:bands-signfree}); (e) $J_1$--$J_2$, 8$\times$8, $J_2=0.2$ ($t\le0.30$); (f) $J_1$--$J_2$, 10$\times$10, $J_2=0.5$ ($t\le0.40$, same tasks as \cref{fig:bands-frustrated}d). Hatched: bootstrap error above 0.3\,$J$; open circle at $\Gamma$: $\omega=0$ with zero weight for a singlet, not fitted; dashed: the path $\Gamma$--X--M--$\Gamma$ of the band figures.}
+\label{fig:fullbz-all}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\begin{lstlisting}
+OLD: The signals also exist to $t=0.35$, where the operator retains about $96\,\%$ of its norm; the $2\times8\times8$ figures (\cref{fig:bilayer,fig:bilayer-sizes}, \cref{fig:fullbz-all}b, c) show this longer record as a
+NEW: The signals also exist to $t=0.35$, where the operator retains about $96\,\%$ of its norm; the $2\times8\times8$ figures (\cref{fig:bilayer-sizes}b, e) show this longer record as a
+\end{lstlisting}
+
+\clearpage
+
+\section{Why rank 2: figure removed}
+\texttt{fig:app-rank} (alias \texttt{fig:extract}) deleted; the argument is now made in the text with the 6$\times$6 $t\le0.35$ numbers and \cref{tab:app-methods}.
+
+\subsection*{OLD \texttt{fig:app-rank} (dec1 L2341)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_extraction.pdf}
+\caption{Why rank 2. (a) $J_1$--$J_2$, 6$\times$6, $J_2=0.5$, PP-NQS data fitted on $t\le0.30$: the effective rank-1 frequency (triangles) and the rank-2 lowest line (circles), bootstrap errors over tasks; open diamonds: exact Lanczos peaks of the same 36-site
+lattice \cite{FerrariBecca2018}. (b) 4$\times$4 $J_1$--$J_2$, where exact dynamics is available: median error over all momenta of the
+lowest line against the exact one, as a function of the fit window $t_{\max}$, for rank 2 (solid colours) and rank 1 (faint), on the
+exact signals (diamonds) and on the PP-NQS signals of the trained states (circles); solid $J_2=0.5$, dashed $J_2=0.2$.}
+\label{old-fig:app-rank}\label{old-fig:extract}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{appendix/fig_extraction.pdf}
+\caption{Why rank 2. (a) $J_1$--$J_2$, 6$\times$6, $J_2=0.5$, PP-NQS data fitted on $t\le0.30$: the effective rank-1 frequency (triangles) and the rank-2 lowest line (circles), bootstrap errors over tasks; open diamonds: exact Lanczos peaks of the same 36-site
+lattice \cite{FerrariBecca2018}. (b) 4$\times$4 $J_1$--$J_2$, where exact dynamics is available: median error over all momenta of the
+lowest line against the exact one, as a function of the fit window $t_{\max}$, for rank 2 (solid colours) and rank 1 (faint), on the
+exact signals (diamonds) and on the PP-NQS signals of the trained states (circles); solid $J_2=0.5$, dashed $J_2=0.2$.}
+\label{fig:app-rank}\label{fig:extract}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\paragraph{NEW.} \texttt{fig:app-rank} is removed in v2 (deleted).
+
+
+\subsection*{Text edits (old $\to$ new)}
+
+\begin{lstlisting}
+OLD: A rank-1 fit, which over a short window approximates the weight-averaged frequency of the low-energy line and the higher-energy spectral weight, lies higher, by a median of $0.12$--$0.35\,J$ (\cref{fig:extract,tab:app-methods}), whereas allowing damped poles lowers the frequency by $0.4$--$0.9\,J$, because damping and frequency cannot be separated reliably over the short window
+NEW: A rank-1 fit, which over a short window approximates the weight-averaged frequency of the low-energy line and the higher-energy spectral weight, lies higher, by a median of $0.12$--$0.27\,J$ (\cref{tab:app-methods}), whereas allowing damped poles lowers the frequency by $0.4$--$0.9\,J$, because damping and frequency cannot be separated reliably over the short window
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: The outcome is summarized in \cref{sec:res-protocol}; the numbers are given here (\cref{fig:app-rank}).
+NEW: The outcome is summarized in \cref{sec:res-protocol}; the numbers are given here. A one-pole fit follows the weight-averaged frequency of the lowest line and the higher-energy weight, so it lies above the lowest line at every momentum with continuum weight: over all systems the median shift rank 1 $-$ rank 2 is 0.12--0.27\,$J$ (\cref{tab:app-methods}). On the 6$\times$6 $J_1$--$J_2$ lattice at $J_2/J_1=0.5$ ($t\le0.35$), rank 1 lies 0.09--0.50\,$J$ above rank 2; at X it returns 1.21\,$J$ against the exact lowest level of 0.78\,$J$, whereas rank 2 gives 0.93\,$J$ (\cref{tab:app-j1j2-05}).
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: Rank 1 lies above the lowest line at every momentum with continuum weight (\cref{fig:app-rank}a). Over all systems the median shift rank 1 $-$ rank 2 is 0.12--0.35\,$J$ (\cref{tab:app-methods}). At X of 6$\times$6 $J_2=0.5$ it returns 1.22\,$J$ against the exact 0.78\,$J$, whereas rank 2 gives 0.84--0.89\,$J$. On 4$\times$4 (\cref{fig:app-rank}b) the rank-1 error decreases only slowly with the window (0.17\,$J$ at $t\le0.30$ for $J_2=0.5$), because a one-pole model follows the combined spectral weight rather than the lowest line.
+NEW: On 4$\times$4, where exact dynamics is available, the rank-1 error decreases only slowly with the window (0.17\,$J$ at $t\le0.30$ for $J_2=0.5$).
+\end{lstlisting}
+
+\clearpage
+
+\section{TFIM: benchmark removed, checks cut to (a, b)}
+\texttt{fig:tfim-bench} commented out (energies and variances stay in the text); \texttt{fig:app-tfim-checks} keeps only the 4$\times$4 test (new file \texttt{TFIM/fig\_tfim\_checks\_v2.pdf}). \texttt{fig:tfim-heat} unchanged.
+
+\subsection*{OLD \texttt{fig:tfim-bench} (dec1 L2508)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_benchmark.pdf}
+\caption{TFIM at $g_c$: ground states and truncation. (a) Energy per site relative to the CNN of Mendes-Santos \emph{et al.}
+\cite{MendesSantos2023} (negative: ours lower). (b) Energy variance per site, PP-NQS (RBM, $\alpha=4$) and CNN \cite{MendesSantos2023}. (c)
+$|S(\Gamma,t)|/S(\Gamma,0)$ for $L=8$--30 (shaded: $\pm2\,\%$; all curves stay within $4\,\%$), a check of the truncated operator on the uniform mode.}
+\label{old-fig:tfim-bench}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_benchmark.pdf}
+\caption{TFIM at $g_c$: ground states and truncation. (a) Energy per site relative to the CNN of Mendes-Santos \emph{et al.}
+\cite{MendesSantos2023} (negative: ours lower). (b) Energy variance per site, PP-NQS (RBM, $\alpha=4$) and CNN \cite{MendesSantos2023}. (c)
+$|S(\Gamma,t)|/S(\Gamma,0)$ for $L=8$--30 (shaded: $\pm2\,\%$; all curves stay within $4\,\%$), a check of the truncated operator on the uniform mode.}
+\label{fig:tfim-bench}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\paragraph{NEW.} \texttt{fig:tfim-bench} is removed in v2 (commented out at L2489).
+
+
+\subsection*{OLD \texttt{fig:app-tfim-checks} (dec1 L2537)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_checks.pdf}
+\caption{TFIM checks at $g_c$. (a, b) 4$\times$4 against exact dynamics of the exact ground state: ${\rm Re}\,C_j(t)$ at the source, a nearest and a next-nearest neighbor (points: PP-NQS; lines: exact), and the dominant line along $\Gamma$--X--M--$\Gamma$ from $t\le0.5$ (exact signal, rank 3; PP-NQS, ranks 1 and 2; dotted: exact gap). (c) $\Gamma$ gap on 30$\times$30 against the fit window, ranks 1--3, jackknife errors over 24 tasks. (d) $\Delta(\Gamma)\cdot L$ (rank 1) for $L=8$--30; dashed: CNN on $L\le12$ \cite{MendesSantos2023}. (e, f) Weight cap on 20$\times$20: the same 8 tasks contracted with $W(t)$ at $w\le6$ and $w\le8$ ($10^{-6}$ cutoff), band (rank 1, $t\le0.5$) and paired difference $\omega_{w6}-\omega_{w8}$, jackknife errors.}
+\label{old-fig:app-tfim-checks}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{TFIM/fig_tfim_checks.pdf}
+\caption{TFIM checks at $g_c$. (a, b) 4$\times$4 against exact dynamics of the exact ground state: ${\rm Re}\,C_j(t)$ at the source, a nearest and a next-nearest neighbor (points: PP-NQS; lines: exact), and the dominant line along $\Gamma$--X--M--$\Gamma$ from $t\le0.5$ (exact signal, rank 3; PP-NQS, ranks 1 and 2; dotted: exact gap). (c) $\Gamma$ gap on 30$\times$30 against the fit window, ranks 1--3, jackknife errors over 24 tasks. (d) $\Delta(\Gamma)\cdot L$ (rank 1) for $L=8$--30; dashed: CNN on $L\le12$ \cite{MendesSantos2023}. (e, f) Weight cap on 20$\times$20: the same 8 tasks contracted with $W(t)$ at $w\le6$ and $w\le8$ ($10^{-6}$ cutoff), band (rank 1, $t\le0.5$) and paired difference $\omega_{w6}-\omega_{w8}$, jackknife errors.}
+\label{fig:app-tfim-checks}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fig:app-tfim-checks} (v2 L2518)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{TFIM/fig_tfim_checks_v2.pdf}
+\caption{TFIM at $g_c$ on 4$\times$4 against exact dynamics of the exact ground state. (a) ${\rm Re}\,C_j(t)$ at the source, a nearest and a next-nearest neighbor (points: PP-NQS; lines: exact). (b) The dominant line along $\Gamma$--X--M--$\Gamma$ from $t\le0.5$ (exact signal, rank 3; PP-NQS, ranks 1 and 2; dotted: exact gap).}
+\label{new-fig:app-tfim-checks}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{TFIM/fig_tfim_checks_v2.pdf}
+\caption{TFIM at $g_c$ on 4$\times$4 against exact dynamics of the exact ground state. (a) ${\rm Re}\,C_j(t)$ at the source, a nearest and a next-nearest neighbor (points: PP-NQS; lines: exact). (b) The dominant line along $\Gamma$--X--M--$\Gamma$ from $t\le0.5$ (exact signal, rank 3; PP-NQS, ranks 1 and 2; dotted: exact gap).}
+\label{fig:app-tfim-checks}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\begin{lstlisting}
+OLD: Our ground states lie below the CNN energies at $L=8$--24 with 6.5--8.6 times smaller variance (\cref{fig:tfim-bench}a, b).
+NEW: Our ground states lie below the CNN energies at $L=8$--24 with 6.5--8.6 times smaller variance.
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: The energy per site lies $(2.5$--$5.1)\times10^{-5}$ below the CNN at every size where both exist, and the variance per site is $4\times10^{-5}$--$10^{-4}$ against $(2.6$--$7.4)\times10^{-4}$ (\cref{fig:tfim-bench}a,b).
+NEW: The energy per site lies $(2.5$--$5.1)\times10^{-5}$ below the CNN at every size where both exist, and the variance per site is $4\times10^{-5}$--$10^{-4}$ against $(2.6$--$7.4)\times10^{-4}$.
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: $|S(\Gamma,t)|/S(\Gamma,0)$, constant in the exact dynamics apart from the slow gap phase, stays within 4\,\% of 1 to $t=0.5$ at every size (\cref{fig:tfim-bench}c): the truncated operator keeps the uniform mode.
+NEW: $|S(\Gamma,t)|/S(\Gamma,0)$, constant in the exact dynamics apart from the slow gap phase, stays within 4\,\% of 1 to $t=0.5$ at every size: the truncated operator keeps the uniform mode.
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: On 30$\times$30 ranks 1--3 agree within the jackknife errors at every window from $t\le0.20$ to 0.50 (0.173--0.185\,$J$, \cref{fig:app-tfim-checks}c); at $t\le0.5$ the errors are smallest, and rank 1 gives 0.183(5)\,$J$. $\Delta\cdot L$ is flat in the window within errors for every size (\cref{fig:app-tfim-checks}d), at 4.6--5.1 for $L=8$--24 at $t\le0.5$ against 4.37 for the CNN on $L\le12$; at 30$\times$30 it is 5.5, an upper bound (\cref{fig:tfim}).
+NEW: On 30$\times$30 ranks 1--3 agree within the jackknife errors at every window from $t\le0.20$ to 0.50 (0.173--0.185\,$J$); at $t\le0.5$ the errors are smallest, and rank 1 gives 0.183(5)\,$J$. $\Delta\cdot L$ is flat in the window within errors for every size, at 4.6--5.1 for $L=8$--24 at $t\le0.5$ against 4.37 for the CNN on $L\le12$; at 30$\times$30 it is 5.5, an upper bound (\cref{fig:tfim}).
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: band of width 9.5\,$J$, with a systematic $+0.005\,J$ near the zone boundary (\cref{fig:app-tfim-checks}e, f); the $\Gamma$ gap changes by
+NEW: band of width 9.5\,$J$, with a systematic $+0.005\,J$ near the zone boundary; the $\Gamma$ gap changes by
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: \paragraph{Training.} The TFIM states (RBM, $\alpha=4$, translation symmetry, no spin penalty, so no $\langle S^2\rangle$) converge in 200--400 iterations at every size; from $L=8$ on the energy ends below the CNN and the variance several times lower (\cref{fig:tfim-bench}a, b).
+NEW: \paragraph{Training.} The TFIM states (RBM, $\alpha=4$, translation symmetry, no spin penalty, so no $\langle S^2\rangle$) converge in 200--400 iterations at every size; from $L=8$ on the energy ends below the CNN and the variance several times lower.
+\end{lstlisting}
+
+\clearpage
+
+\section{Square lattice: size figures $\to$ table columns}
+\texttt{fig:square-sizes} and \texttt{fig:square-fss} commented out; their numbers moved into \cref{tab:app-square} (4$\times$4, 6$\times$6, 10$\times$10 columns and a dip row). The $S(\pi,\pi)/N$ citation goes to \cref{fig:fss}b.
+
+\subsection*{OLD \texttt{fig:square-sizes} (dec1 L2639)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_heatmaps_sizes.pdf}
+\caption{Square Heisenberg model on four lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony
+poles ($C_{\rm iso}=(2C^{xx}+C^{zz})/3$, Gaussian broadening $\sigma=0.1\,J$, log scale) with the PP-NQS lowest line (circles; bars:
+bootstrap over tasks; open circles at $\Gamma$: $\omega=0$ with zero weight for a singlet, not fitted). (a) 4$\times$4, $C_{4v}$-projected complex RBM
+($\alpha=8$), 16\,000 samples, $t\le0.30$ (the record ends at $t=0.30$); diamonds: exact Lanczos lines (ours). (b) 6$\times$6, real RBM
+($\alpha=8$), 240\,000 samples. (c) 8$\times$8, $C_{4v}$-projected complex RBM ($\alpha=8$), 190\,000 samples. (d) 10$\times$10, $C_{4v}$-projected
+complex RBM ($\alpha=8$), 106\,000 samples. (b--d) $t\le0.35$. Cutoff $10^{-6}$ ($2\times10^{-6}$ for 10$\times$10), weight cap 8.}
+\label{old-fig:square-sizes}
+
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{Heisenberg/fig_square_heatmaps_sizes.pdf}
+\caption{Square Heisenberg model on four lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony
+poles ($C_{\rm iso}=(2C^{xx}+C^{zz})/3$, Gaussian broadening $\sigma=0.1\,J$, log scale) with the PP-NQS lowest line (circles; bars:
+bootstrap over tasks; open circles at $\Gamma$: $\omega=0$ with zero weight for a singlet, not fitted). (a) 4$\times$4, $C_{4v}$-projected complex RBM
+($\alpha=8$), 16\,000 samples, $t\le0.30$ (the record ends at $t=0.30$); diamonds: exact Lanczos lines (ours). (b) 6$\times$6, real RBM
+($\alpha=8$), 240\,000 samples. (c) 8$\times$8, $C_{4v}$-projected complex RBM ($\alpha=8$), 190\,000 samples. (d) 10$\times$10, $C_{4v}$-projected
+complex RBM ($\alpha=8$), 106\,000 samples. (b--d) $t\le0.35$. Cutoff $10^{-6}$ ($2\times10^{-6}$ for 10$\times$10), weight cap 8.}
+\label{fig:square-sizes}
+
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\paragraph{NEW.} \texttt{fig:square-sizes} is removed in v2 (commented out at L2620).
+
+
+\subsection*{OLD \texttt{fig:square-fss} (dec1 L2651)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Heisenberg/fig_square_fss.pdf}
+\caption{Square Heisenberg model, size dependence, PP-NQS on 8$\times$8 (190\,000 samples) and 10$\times$10 (106\,000 samples). (a) $S(\pi,\pi)/N$ against $1/L$: QMC for $L=6$--16 \cite{Sandvik1997} and PP-NQS. (b) Zone-boundary lines against $1/L$, $(\pi,0)$ (circles) and $(\pi/2,\pi/2)$ (triangles; not a momentum of 10$\times$10): PP-NQS (rank 2, $t\le0.35$), QMC magnon energies for $L=8$--32 (Sandvik and Singh~\cite{SandvikSingh2001}, read from their Fig.~2b) and, at $1/L=0$, the series expansion \cite{ZhengOitmaaHamer2005}.}
+\label{old-fig:square-fss}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{Heisenberg/fig_square_fss.pdf}
+\caption{Square Heisenberg model, size dependence, PP-NQS on 8$\times$8 (190\,000 samples) and 10$\times$10 (106\,000 samples). (a) $S(\pi,\pi)/N$ against $1/L$: QMC for $L=6$--16 \cite{Sandvik1997} and PP-NQS. (b) Zone-boundary lines against $1/L$, $(\pi,0)$ (circles) and $(\pi/2,\pi/2)$ (triangles; not a momentum of 10$\times$10): PP-NQS (rank 2, $t\le0.35$), QMC magnon energies for $L=8$--32 (Sandvik and Singh~\cite{SandvikSingh2001}, read from their Fig.~2b) and, at $1/L=0$, the series expansion \cite{ZhengOitmaaHamer2005}.}
+\label{fig:square-fss}
+\end{figure}
+\end{lstlisting}
+\clearpage
+
+\paragraph{NEW.} \texttt{fig:square-fss} is removed in v2 (commented out at L2633).
+
+
+\subsection*{Text edits (old $\to$ new)}
+
+\begin{lstlisting}
+OLD: The PP-NQS bands show the zone-boundary dip emerging with system size (\cref{fig:square-sizes}).
+NEW: The PP-NQS bands show the zone-boundary dip emerging with system size (\cref{tab:app-square}).
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: The corresponding band, obtained from $190\,000$ samples, is shown in \cref{fig:square-sizes}c, with the extracted lines reported in \cref{tab:app-square}.
+NEW: The extracted lines, from $190\,000$ samples, are reported in \cref{tab:app-square}.
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: The $10\times10$ state was contracted with $106\,000$ samples through $t\le0.35$ (\cref{fig:square-sizes}d).
+NEW: The $10\times10$ state was contracted with $106\,000$ samples through $t\le0.35$.
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: The equal-time structure factor remains close to QMC (\cref{fig:square-fss}a).
+NEW: The equal-time structure factor remains close to QMC (\cref{fig:fss}b).
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: \Cref{fig:square-sizes} summarizes the evolution from $4\times4$ to $10\times10$.
+NEW: \Cref{tab:app-square} summarizes the evolution from $4\times4$ to $10\times10$.
+\end{lstlisting}
+
+\clearpage
+
+\section{Bilayer: $S(\mathbf k)$ only}
+\texttt{fig:bilayer} keeps only panels (a, b), the static structure factor; the band panels duplicated \cref{fig:bilayer-sizes}.
+
+\subsection*{OLD \texttt{fig:bilayer} (dec1 L2737)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_8x8.pdf}
+\caption{Square bilayer, $2\times8\times8$, $J_\perp=J$. (a, b) Lowest line along $\Gamma$--X--M--$\Gamma$ in the optical ($k_z=0$) and acoustic ($k_z=\pi$)
+channels: PP-NQS (circles, rank-2 PSD-Prony on the exploratory extension to $t\le0.35$, bootstrap errors over tasks; open circles at $\Gamma$ of the $k_z=0$
+channel: $\omega=0$ with zero weight for a singlet, not fitted) against QMC with stochastic analytic continuation on $2\times20\times20$ sites (diamonds)
+\cite{Lohofer2015}; dashed: linear spin waves. (c, d) Static structure factor relative to $S(\pi,\pi,0)$ ($k_z=0$) and $S(0,0,\pi)$ ($k_z=\pi$), normalized as in Ref.~\cite{Lohofer2015}; the N\'eel peak at $(\pi,\pi,\pi)$ lies above the axis range.}
+\label{old-fig:bilayer}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{bilayer-heis/fig_bilayer_8x8.pdf}
+\caption{Square bilayer, $2\times8\times8$, $J_\perp=J$. (a, b) Lowest line along $\Gamma$--X--M--$\Gamma$ in the optical ($k_z=0$) and acoustic ($k_z=\pi$)
+channels: PP-NQS (circles, rank-2 PSD-Prony on the exploratory extension to $t\le0.35$, bootstrap errors over tasks; open circles at $\Gamma$ of the $k_z=0$
+channel: $\omega=0$ with zero weight for a singlet, not fitted) against QMC with stochastic analytic continuation on $2\times20\times20$ sites (diamonds)
+\cite{Lohofer2015}; dashed: linear spin waves. (c, d) Static structure factor relative to $S(\pi,\pi,0)$ ($k_z=0$) and $S(0,0,\pi)$ ($k_z=\pi$), normalized as in Ref.~\cite{Lohofer2015}; the N\'eel peak at $(\pi,\pi,\pi)$ lies above the axis range.}
+\label{fig:bilayer}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fig:bilayer} (v2 L2724)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{bilayer-heis/fig_bilayer_8x8_sk.pdf}
+\caption{Square bilayer, $2\times8\times8$, $J_\perp=J$: static structure factor along $\Gamma$--X--M--$\Gamma$ relative to (a) $S(\pi,\pi,0)$ in the $k_z=0$ channel and (b) $S(0,0,\pi)$ in the $k_z=\pi$ channel, normalized as in Ref.~\cite{Lohofer2015}: PP-NQS (circles, bootstrap errors over tasks) against QMC on $2\times20\times20$ sites (diamonds) \cite{Lohofer2015}; the N\'eel peak at $(\pi,\pi,\pi)$ lies above the axis range. The lines of the same lattice are shown in \cref{fig:bilayer-sizes}.}
+\label{new-fig:bilayer}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{bilayer-heis/fig_bilayer_8x8_sk.pdf}
+\caption{Square bilayer, $2\times8\times8$, $J_\perp=J$: static structure factor along $\Gamma$--X--M--$\Gamma$ relative to (a) $S(\pi,\pi,0)$ in the $k_z=0$ channel and (b) $S(0,0,\pi)$ in the $k_z=\pi$ channel, normalized as in Ref.~\cite{Lohofer2015}: PP-NQS (circles, bootstrap errors over tasks) against QMC on $2\times20\times20$ sites (diamonds) \cite{Lohofer2015}; the N\'eel peak at $(\pi,\pi,\pi)$ lies above the axis range. The lines of the same lattice are shown in \cref{fig:bilayer-sizes}.}
+\label{fig:bilayer}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{Text edits (old $\to$ new)}
+
+\begin{lstlisting}
+OLD: \paragraph{Static structure factor.} \Cref{fig:bilayer} compares the $2\times8\times8$ lines and static structure factor with QMC on the larger $2\times20\times20$ lattice \cite{Lohofer2015}, so part of every difference is the difference in lattice size.
+NEW: \paragraph{Static structure factor.} \Cref{fig:bilayer} compares the $2\times8\times8$ static structure factor with QMC on the larger $2\times20\times20$ lattice \cite{Lohofer2015}, so part of every difference is the difference in lattice size.
+\end{lstlisting}
+
+\clearpage
+
+\section{$J_1$--$J_2$: sizes figure merged with $J_2=0.3$}
+\texttt{fig:j1j2} becomes the 3$\times$3 figure \texttt{J1J2/fig\_j1j2\_sizes\_all.pdf} (rows $J_2=0.2$, 0.3, 0.5); \texttt{fig:app-j1j2-03-sizes} commented out. The 6$\times$6 $J_2=0.5$ panel uses $t\le0.35$.
+
+\subsection*{OLD \texttt{fig:j1j2} (dec1 L3002)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_sizes.pdf}
+\caption{$J_1$--$J_2$ model on all lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony poles (log scale) with the PP-NQS lowest line (circles; bars: bootstrap over tasks where available; open circles at $\Gamma$: $S(\Gamma)=0$ for a singlet, not fitted). Top, $J_2=0.2$: (a) 4$\times$4, (b) 6$\times$6, (c) 8$\times$8; bottom, $J_2=0.5$: (d) 4$\times$4, (e) 6$\times$6, (f) 10$\times$10. Windows $t\le0.30$, and $t\le0.40$ for 10$\times$10 ($(2C^{xx}+C^{zz})/3$ from the tasks that reach $t=0.40$: 53\,650 $xx$ and 83\,200 $zz$ samples). Open diamonds: exact Lanczos lines of the same lattice (4$\times$4, ours; 6$\times$6 at $J_2=0.5$, \cite{FerrariBecca2018}); dashed and dotted: VMC on 22$\times$22 at $J_2=0$ and 0.3 in (b, c) and at $J_2=0.45$ and 0.55 in (f) \cite{FerrariBecca2018}; star in (f): $S=1$ gap at M on the same lattice \cite{ChenHeyl2024}.}
+\label{old-fig:j1j2}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{J1J2/fig_j1j2_sizes.pdf}
+\caption{$J_1$--$J_2$ model on all lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony poles (log scale) with the PP-NQS lowest line (circles; bars: bootstrap over tasks where available; open circles at $\Gamma$: $S(\Gamma)=0$ for a singlet, not fitted). Top, $J_2=0.2$: (a) 4$\times$4, (b) 6$\times$6, (c) 8$\times$8; bottom, $J_2=0.5$: (d) 4$\times$4, (e) 6$\times$6, (f) 10$\times$10. Windows $t\le0.30$, and $t\le0.40$ for 10$\times$10 ($(2C^{xx}+C^{zz})/3$ from the tasks that reach $t=0.40$: 53\,650 $xx$ and 83\,200 $zz$ samples). Open diamonds: exact Lanczos lines of the same lattice (4$\times$4, ours; 6$\times$6 at $J_2=0.5$, \cite{FerrariBecca2018}); dashed and dotted: VMC on 22$\times$22 at $J_2=0$ and 0.3 in (b, c) and at $J_2=0.45$ and 0.55 in (f) \cite{FerrariBecca2018}; star in (f): $S=1$ gap at M on the same lattice \cite{ChenHeyl2024}.}
+\label{fig:j1j2}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{NEW \texttt{fig:j1j2} (v2 L2986)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_sizes_all.pdf}
+\caption{$J_1$--$J_2$ model on all lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony poles (log scale) with the PP-NQS lowest line (circles; bars: bootstrap over tasks where available; open circles at $\Gamma$: $S(\Gamma)=0$ for a singlet, not fitted). Rows: $J_2=0.2$, (a) 4$\times$4, (b) 6$\times$6, (c) 8$\times$8; $J_2=0.3$, (d) 4$\times$4, (e) 6$\times$6, (f) 8$\times$8; $J_2=0.5$, (g) 4$\times$4, (h) 6$\times$6, (i) 10$\times$10. Windows $t\le0.30$, $t\le0.35$ for 6$\times$6 at $J_2=0.5$ (58 $xx$ and 58 $zz$ tasks), and $t\le0.40$ for 8$\times$8 at $J_2=0.3$ and for 10$\times$10 ($(2C^{xx}+C^{zz})/3$ from the tasks that reach $t=0.40$: 53\,650 $xx$ and 83\,200 $zz$ samples). Open diamonds: exact Lanczos lines of the same lattice (4$\times$4, ours; 6$\times$6 at $J_2=0.5$, \cite{FerrariBecca2018}); dashed and dotted: VMC on 22$\times$22 at $J_2=0$ and 0.3 in (b, c), at the same coupling in (e, f), and at $J_2=0.45$ and 0.55 in (i) \cite{FerrariBecca2018}; star and square in (i): $S=1$ gap at M on the same lattice from neural-network states \cite{ChenHeyl2024} and VMC \cite{FerrariBecca2020}, drawn slightly apart for visibility.}
+\label{new-fig:j1j2}
+\end{figure}
+\paragraph{Source (new).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{J1J2/fig_j1j2_sizes_all.pdf}
+\caption{$J_1$--$J_2$ model on all lattice sizes: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ from the pooled rank-2 PSD-Prony poles (log scale) with the PP-NQS lowest line (circles; bars: bootstrap over tasks where available; open circles at $\Gamma$: $S(\Gamma)=0$ for a singlet, not fitted). Rows: $J_2=0.2$, (a) 4$\times$4, (b) 6$\times$6, (c) 8$\times$8; $J_2=0.3$, (d) 4$\times$4, (e) 6$\times$6, (f) 8$\times$8; $J_2=0.5$, (g) 4$\times$4, (h) 6$\times$6, (i) 10$\times$10. Windows $t\le0.30$, $t\le0.35$ for 6$\times$6 at $J_2=0.5$ (58 $xx$ and 58 $zz$ tasks), and $t\le0.40$ for 8$\times$8 at $J_2=0.3$ and for 10$\times$10 ($(2C^{xx}+C^{zz})/3$ from the tasks that reach $t=0.40$: 53\,650 $xx$ and 83\,200 $zz$ samples). Open diamonds: exact Lanczos lines of the same lattice (4$\times$4, ours; 6$\times$6 at $J_2=0.5$, \cite{FerrariBecca2018}); dashed and dotted: VMC on 22$\times$22 at $J_2=0$ and 0.3 in (b, c), at the same coupling in (e, f), and at $J_2=0.45$ and 0.55 in (i) \cite{FerrariBecca2018}; star and square in (i): $S=1$ gap at M on the same lattice from neural-network states \cite{ChenHeyl2024} and VMC \cite{FerrariBecca2020}, drawn slightly apart for visibility.}
+\label{fig:j1j2}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\subsection*{OLD \texttt{fig:app-j1j2-03-sizes} (dec1 L2974)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{J1J2/fig_j1j2_03_sizes.pdf}
+\caption{$J_1$--$J_2$ model at $J_2/J_1=0.3$: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ on (a) $4\times4$, (b) $6\times6$ and (c) $8\times8$ lattices, rank-2 PSD-Prony on $t\le0.30$ ((c): $t\le0.40$), with the PP-NQS lowest line and task-bootstrap errors. Momenta with $S(\mathbf k)\lesssim0.7$ carry larger errors.
+Diamonds in (a): exact Lanczos lines of the same lattice; dotted in (b, c): VMC on $22\times22$ at the same coupling \cite{FerrariBecca2018}.}
+\label{old-fig:app-j1j2-03-sizes}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{J1J2/fig_j1j2_03_sizes.pdf}
+\caption{$J_1$--$J_2$ model at $J_2/J_1=0.3$: $S(\mathbf k,\omega)$ along $\Gamma$--X--M--$\Gamma$ on (a) $4\times4$, (b) $6\times6$ and (c) $8\times8$ lattices, rank-2 PSD-Prony on $t\le0.30$ ((c): $t\le0.40$), with the PP-NQS lowest line and task-bootstrap errors. Momenta with $S(\mathbf k)\lesssim0.7$ carry larger errors.
+Diamonds in (a): exact Lanczos lines of the same lattice; dotted in (b, c): VMC on $22\times22$ at the same coupling \cite{FerrariBecca2018}.}
+\label{fig:app-j1j2-03-sizes}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\paragraph{NEW.} \texttt{fig:app-j1j2-03-sizes} is removed in v2 (commented out at L2958).
+
+
+\subsection*{Text edits (old $\to$ new)}
+
+\begin{lstlisting}
+OLD: The size dependence is pronounced at $X$: the line falls from $1.72(11)\,J$ on $4\times4$, in agreement with the exact value $1.69\,J$, to $1.39(6)\,J$ on $6\times6$ and $1.13(7)\,J$ on $8\times8$ (\cref{fig:app-j1j2-03-sizes}).
+NEW: The size dependence is pronounced at $X$: the line falls from $1.72(11)\,J$ on $4\times4$, in agreement with the exact value $1.69\,J$, to $1.39(6)\,J$ on $6\times6$ and $1.13(7)\,J$ on $8\times8$ (\cref{fig:j1j2}d--f).
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: is the reference (\cref{fig:j1j2}e): M 0.49(4) / 0.50(2)\,$J$ (exact 0.50), X 0.84(14) / 0.89(8)\,$J$ (exact 0.78), $(2\pi/3,\pi/3)$ 1.39(16) / 1.47(8)\,$J$ (exact 1.45) at $t\le0.25$ / 0.30; no weight at $\omega<0$.
+NEW: is the reference (\cref{fig:j1j2}h): M 0.49(1) / 0.48(1)\,$J$ (exact 0.50), X 0.94(4) / 0.93(3)\,$J$ (exact 0.78), $(2\pi/3,\pi/3)$ 1.48(5) / 1.50(3)\,$J$ (exact 1.45) at $t\le0.30$ / 0.35 (58 $xx$ and 58 $zz$ tasks, 116\,000 samples per channel); no weight at $\omega<0$.
+\end{lstlisting}
+
+\clearpage
+
+\section{MPS vs NQS cost figure removed}
+\texttt{fig:app-mps} commented out; the numbers stay in the text.
+
+\subsection*{OLD \texttt{fig:app-mps} (dec1 L3263)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{appendix/fig_mps_vs_nqs.pdf}
+\caption{MPS against NQS as the state in the contraction. (a) Square Heisenberg 4$\times$4: contraction cost per sample and per thread
+against $t$ for the same stored $W(t)$ ($10^{-6}$ cutoff, weight cap 8, both channels), with configurations drawn by perfect sampling from
+a DMRG MPS of bond dimension $D=256$ (exact for 16 sites) and from the C$_{4v}$-projected RBM ($\alpha=8$). (b) Samples needed for a
+given statistical error relative to independent samples: $2\tau_{\rm int}$ of the Metropolis sampler used in production (16 chains,
+two sweeps between samples), measured for the local energy and for the per-sample estimators of $S(X)$ and $S(M)$; perfect sampling
+of an MPS gives independent samples (dashed line, 1).}
+\label{old-fig:app-mps}
+\end{figure}
+\paragraph{Source (old).}
+\begin{lstlisting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{appendix/fig_mps_vs_nqs.pdf}
+\caption{MPS against NQS as the state in the contraction. (a) Square Heisenberg 4$\times$4: contraction cost per sample and per thread
+against $t$ for the same stored $W(t)$ ($10^{-6}$ cutoff, weight cap 8, both channels), with configurations drawn by perfect sampling from
+a DMRG MPS of bond dimension $D=256$ (exact for 16 sites) and from the C$_{4v}$-projected RBM ($\alpha=8$). (b) Samples needed for a
+given statistical error relative to independent samples: $2\tau_{\rm int}$ of the Metropolis sampler used in production (16 chains,
+two sweeps between samples), measured for the local energy and for the per-sample estimators of $S(X)$ and $S(M)$; perfect sampling
+of an MPS gives independent samples (dashed line, 1).}
+\label{fig:app-mps}
+\end{figure*}
+\end{lstlisting}
+\clearpage
+
+\paragraph{NEW.} \texttt{fig:app-mps} is removed in v2 (commented out at L3238).
+
+
+\subsection*{Text edits (old $\to$ new)}
+
+\begin{lstlisting}
+OLD: \item \emph{Cost per sample.} On 4$\times$4, where $D=256$ is exact, the MPS route already costs more per sample than the NQS route (\cref{fig:app-mps}a): 3.3 times at $t=0.05$, 2.2--2.4 at $t=0.10$--0.15, 1.9 at $t=0.20$--0.25 and 1.2 at $t=0.30$.
+NEW: \item \emph{Cost per sample.} On 4$\times$4, where $D=256$ is exact, the MPS route already costs more per sample than the NQS route: 3.3 times at $t=0.05$, 2.2--2.4 at $t=0.10$--0.15, 1.9 at $t=0.20$--0.25 and 1.2 at $t=0.30$.
+\end{lstlisting}
+
+\begin{lstlisting}
+OLD: needs $2\tau_{\rm int}$ times more samples (\cref{fig:app-mps}b).
+NEW: needs $2\tau_{\rm int}$ times more samples.
+\end{lstlisting}
+
+\clearpage
+
+\section{Other caption edit}
+\texttt{fig:accuracy}: the bilayer reference in panel (a) now points to the section instead of the removed 16-site table.
+\begin{lstlisting}
+OLD: (operator $10^{-6}+w_{10}$, \cref{tab:app-bilayer16})
+NEW: (operator $10^{-6}+w_{10}$, \cref{app:sys-bilayer})
+\end{lstlisting}
+\end{document}

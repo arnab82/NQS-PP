@@ -1,0 +1,16 @@
+# Ferrari & Becca, PRB 102, 014417 (2020), arXiv:2005.12941, Fig. 4: VMC (Gutzwiller-projected fermionic state, Li-Yang excitation ansatz)
+# lowest triplet (S=1) gap at q=(pi,pi) on LxL clusters (L=10 upper panel, L=16 lower panel); H = J1 sum S.S + J2 sum S.S (spin-1/2, Eq. 1); y axis unlabeled in the figure, taken as units of J1
+# extracted from the vector paths of fig4.pdf in the arXiv source (not by eye); u_Delta = half-length of the plotted error bar
+L,J2,Delta,u_Delta
+10,0.48,0.1879,0.0018
+10,0.50,0.2161,0.0033
+10,0.52,0.2358,0.0033
+10,0.54,0.2526,0.0028
+10,0.56,0.2775,0.0040
+10,0.58,0.2898,0.0032
+16,0.48,0.0504,0.0050
+16,0.50,0.0678,0.0039
+16,0.52,0.0819,0.0037
+16,0.54,0.0980,0.0046
+16,0.56,0.1031,0.0063
+16,0.58,0.1118,0.0047

@@ -15,6 +15,8 @@ PI = np.pi; WIN = os.environ.get("WIN", "1.2"); TWIN = pb.TCODE[WIN]
 # Sigma = (pi/2, pi/2). The lower pole there is unstable in position (1.15-1.68 J) and weight (17-44 %) across 20/40/60/all-task
 # subsets and drops below 20 % at t <= 0.25, while the dominant pole stays at 2.14-2.26 J (scratchpad sigma_sub test).
 DOMINANT = {}   # was {"j1j2_03_8": [(2, 2)]}; removed 2026-11-24 when the 128/147-task pool brought the lower pole below 20 % (standard rule gives the same line)
+LOWEST_ONLY = False   # user 2026-12-01: main band figures show only the plotted (lowest) pole; heat_poles/heat stash the poles per column
+STASH = {}            # id(ax) -> dict(ax, e, OMe, xs, cols, sig): read by paper_figures_main.apply_lowest_only
 BIL_POLES = "poles_t035"      # bilayer 8x8x2: t <= 0.35 (user 2026-11-16: at t <= 0.30 rank 2 splits the k_z = 0 X line; t <= 0.35 resolves one line)
 OUTF = ps.FIGROOT   # ps.save() puts each figure in its system folder (paper_style.FOLDER)
 ps.apply()
@@ -49,16 +51,17 @@ def heat(ax, name, L, nodes, win, wmax):
     """S(k, ω) from the pooled rank-2 poles (Gaussian σ = 0.1 J), grey ramp, log scale."""
     p = pd.read_csv(os.path.join(pb.OUT, "poles", f"{name}_tJ{win}_boot_r2.csv")); p = p[(p.real == 0) & (p.weight > 0)]
     pts, xs, ticks = pb.path_points(L, nodes); OMe = np.linspace(0, wmax, 241); OM = 0.5 * (OMe[1:] + OMe[:-1])
-    Z = np.zeros((len(OM), len(pts)))
+    Z = np.zeros((len(OM), len(pts))); cols = [None] * len(pts)
     for i, (m, n) in enumerate(pts):
         if (m % L, n % L) == (0, 0): continue
         kx, ky = (2 * PI * m / L) % (2 * PI), (2 * PI * n / L) % (2 * PI)
         g = p[np.isclose(p.kx % (2 * PI), kx, atol=1e-5) & np.isclose(p.ky % (2 * PI), ky, atol=1e-5)]
         if g.empty: g = p[[key(a, b) == key(kx, ky) for a, b in zip(p.kx, p.ky)]]          # C4v image, if this k was not fitted
-        g = g.drop_duplicates(["omega", "weight"])
+        g = g.drop_duplicates(["omega", "weight"]); cols[i] = g
         for o, w in zip(g.omega, g.weight): Z[:, i] += w * np.exp(-0.5 * ((OM - o) / 0.1) ** 2) / (0.1 * np.sqrt(2 * PI))
     e = np.r_[xs[0], 0.5 * (xs[1:] + xs[:-1]), xs[-1]]; vmax = Z.max()
     ax.set_facecolor(ps.HEAT_BG)
+    if LOWEST_ONLY: STASH[id(ax)] = dict(ax=ax, e=e, OMe=OMe, xs=np.asarray(xs, float), cols=cols, sig=0.1)
     return ax.pcolormesh(e, OMe, np.maximum(Z, vmax * 1e-3), cmap=ps.SEQ, norm=LogNorm(vmin=vmax * 1e-3, vmax=vmax), shading="flat", rasterized=True)
 
 # ------------------------------------------------------------------ square 8×8: PP-NQS vs PP-QMC on the same W(t)
@@ -182,7 +185,7 @@ def fig_bilayer(L=8):
     def sw(kx, ky, ch):
         g = (np.cos(kx) + np.cos(ky)) / 2; sg = -1 if ch == "Cminus" else 1; return 0.5 * np.sqrt(max(25 - (4 * g + sg) ** 2, 0))
     fig, axs = plt.subplots(2, 2, figsize=(ps.WIDTH_2COL, 4.2), sharex=True, gridspec_kw=dict(height_ratios=[1.6, 1], hspace=0.24, wspace=0.22))
-    CH = {"Cplus": (0.0, r"acoustic-like channel, $k_z=0$", (PI, PI), 1.15), "Cminus": (PI, r"optical-like channel, $k_z=\pi$", (0.0, 0.0), 9.5)}
+    CH = {"Cplus": (0.0, r"optical channel, $k_z=0$", (PI, PI), 1.15), "Cminus": (PI, r"acoustic channel, $k_z=\pi$", (0.0, 0.0), 9.5)}
     ii = np.linspace(0, 30, 400)
     for c_, (ch, (kz, lab, kref, ytop)) in enumerate(CH.items()):
         a, w = axs[0, c_], axs[1, c_]
@@ -220,6 +223,41 @@ def fig_bilayer(L=8):
     axs[0, 0].legend(loc="lower center", fontsize=6.6); axs[0, 0].set_ylabel(r"$\omega\,/\,J$")
     axs[1, 0].set_ylabel(r"$S(\mathbf{k})/S(\pi,\pi,0)$"); axs[1, 1].set_ylabel(r"$S(\mathbf{k})/S(0,0,\pi)$")
     ps.save(fig, os.path.join(OUTF, f"fig_bilayer_{L}x{L}")); plt.close(fig)
+
+def fig_bilayer_sk(L=8):
+    """user 2026-12-02: only the static-structure-factor panels (old c, d) of fig_bilayer; the line panels repeat fig_bilayer_sizes.
+    S(k) relative to S(pi,pi,0) (k_z = 0) and S(0,0,pi) (k_z = pi), PP-NQS 2xLxL against QMC 2x20x20 (Lohofer et al. 2015)."""
+    BD = os.path.join(H, "..", "bilayer_analysis"); D = os.path.join(BD, f"c8l4_{L}x{L}")
+    Q = pd.read_csv("/Users/arnab/arnab/workspace/NQS-PP-study/paper/2_square_bilayer/digitized/lohofer_2015_fig3_g1.csv")
+    def pos(kx, ky):
+        a_, b_ = sorted([abs(kx), abs(ky)], reverse=True)
+        if np.isclose(b_, 0): return 10 * a_ / PI
+        if np.isclose(a_, PI): return 10 + 10 * b_ / PI
+        if np.isclose(a_, b_): return 20 + 10 * (1 - a_ / PI)
+        return None
+    fig, axs = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL, 2.3), gridspec_kw=dict(wspace=0.22))
+    CH = {"Cplus": (0.0, r"$k_z=0$", (PI, PI), 1.15, r"$S(\mathbf{k})/S(\pi,\pi,0)$"), "Cminus": (PI, r"$k_z=\pi$", (0.0, 0.0), 9.5, r"$S(\mathbf{k})/S(0,0,\pi)$")}
+    for c_, (ch, (kz, lab, kref, ytop, yl)) in enumerate(CH.items()):
+        w = axs[c_]
+        s_ = Q[(Q.quantity == "S_rel") & np.isclose(Q.kz, kz)].sort_values("i"); si, sv = s_.i.values.astype(float), s_.value.values.astype(float)
+        gap = np.where(np.diff(si) > 1)[0]; si = np.insert(si, gap + 1, np.nan); sv = np.insert(sv, gap + 1, np.nan)
+        w.plot(si, sv, ps.MK["ref"] + "-", color=ps.REF, mfc="white", ms=3.5, lw=0.9, label=r"QMC $2\times20\times20$ [Lohöfer et al. 2015]")
+        SG = pd.read_csv(os.path.join(D, f"bilayer_{L}_{ch}_signals.csv")); S0 = SG[np.isclose(SG.t, 0)]
+        s0 = lambda kx, ky: S0[np.isclose(S0.kx, kx, atol=1e-5) & np.isclose(S0.ky, ky, atol=1e-5)].sort_values("real").Re.values
+        ref = s0(*kref); rows = {}
+        for (kx, ky) in set(zip(S0.kx.round(6), S0.ky.round(6))):
+            x = pos(kx, ky)
+            if x is None or x in rows or (ch == "Cplus" and np.isclose(kx, 0) and np.isclose(ky, 0)): continue
+            rel = s0(kx, ky) / ref; rows[x] = (rel[0], np.std(rel[1:]))
+        X = np.array(sorted(rows)); Y = np.array([rows[x] for x in X]); ws = np.where(Y[:, 0] <= ytop, Y[:, 0], np.nan)
+        w.plot(X, ws, "-", color=ps.OURS, lw=1.3)
+        w.errorbar(X, ws, Y[:, 1], fmt="o", ms=4.5, color=ps.OURS, mec="white", mew=0.5, elinewidth=1, label=rf"PP-NQS $2\times{L}\times{L}$")
+        w.set_ylim(0, ytop); w.set_ylabel(yl); w.set_title(lab, loc="left", fontsize=8.5)
+        w.set_xticks([0, 10, 20, 30]); w.set_xticklabels(["Γ", "X", "M", "Γ"]); w.set_xlim(0, 30); w.grid(axis="x", visible=False)
+        for t_ in (10, 20): w.axvline(t_, color=ps.GRID, lw=0.8, zorder=0)
+        ps.panel(w, "ab"[c_])
+    axs[0].legend(loc="upper left", fontsize=6.4, frameon=False)
+    ps.save(fig, os.path.join(OUTF, f"fig_bilayer_{L}x{L}_sk")); plt.close(fig)
 
 # ------------------------------------------------------------------ extraction: rank 1 (centroid) vs rank 2 (lowest line)
 def fig_extraction():
@@ -263,19 +301,25 @@ def fig_extraction():
     ps.save(fig, os.path.join(OUTF, "fig_extraction")); plt.close(fig)
 
 # ------------------------------------------------------------------ J1–J2 6×6 (J2 = 0.2, 0.5) and 8×8 (J2 = 0.2)
+J1J2_WEAK = None  # S(k) threshold: momenta below it drawn open/grey (sampling-limited); fig_bands_j1j2 sets 0.5 (user 2026-11-25)
+J1J2_ERR = True   # error bars on the J1-J2 band panels; fig_bands_j1j2 switches them off (user 2026-11-25: less cluttered)
+
 def j1j2_panel(a, name, ref):
     c = pb.SYS[name]; L = c["L"]; D = pd.read_csv(os.path.join(pb.OUT, f"{name}_lines.csv"))
     for (m_, n_) in DOMINANT.get(name, ()):          # dominant pole instead of the lowest one (see DOMINANT)
         P = pd.read_csv(os.path.join(pb.OUT, "poles", f"{name}_tJ{WIN}_boot_r2.csv")); P = P[P.weight > 0]
         kx_, ky_ = 2 * PI * m_ / L, 2 * PI * n_ / L
         g = P[np.isclose(P.kx % (2 * PI), kx_ % (2 * PI), atol=1e-4) & np.isclose(P.ky % (2 * PI), ky_ % (2 * PI), atol=1e-4)]
-        dom = lambda h: h.omega.loc[h.weight.idxmax()]
+        dom = lambda h: (lambda q: q.omega.loc[q.weight.idxmax()] if len(q) else np.nan)(h[h.omega > 0.05])   # dominant pole above 0.05 J (no negative/zero-frequency pole)
         sel = (D.m % L == m_ % L) & (D.n % L == n_ % L)
         D.loc[sel, f"w{WIN}"] = dom(g[g.real == 0]); D.loc[sel, f"sd{WIN}"] = np.std([dom(h) for _, h in g[g.real > 0].groupby("real")])
     im = heat(a, name, L, c["nodes"], WIN, 3.2)
     pts, xs, ticks = pb.path_points(L, c["nodes"]); kof = {mn: (r.kx, r.ky) for mn, (_, r) in zip(pts, D.iterrows())}
     connect(a, D.x, np.where((D.m % L == 0) & (D.n % L == 0), 0.0, D[f"w{WIN}"]))   # through Γ at 0 (no weight; user 2026-11-24)
-    a.errorbar(D.x, D[f"w{WIN}"], D[f"sd{WIN}"], fmt=ps.MK["ours"], color=ps.ON_OURS, ms=4.5, lw=0, elinewidth=1, mec="white", mew=0.5, label="PP-NQS, lowest line", zorder=3)
+    a.errorbar(D.x, D[f"w{WIN}"], D[f"sd{WIN}"] if J1J2_ERR else None, fmt=ps.MK["ours"], color=ps.ON_OURS, ms=4.5, lw=0, elinewidth=1, mec="white", mew=0.5, label="PP-NQS, lowest line", zorder=3)
+    if J1J2_WEAK:   # weak momenta (sampling-limited), as fig_j1j2_03_sizes
+        wk = ((D.S < J1J2_WEAK) & ~((D.m % L == 0) & (D.n % L == 0))).values
+        a.plot(D.x[wk], D[f"w{WIN}"][wk], ps.MK["ours"], ms=4.5, mfc="white", mec="0.45", mew=0.9, zorder=4)
     if ref == "lanczos":
         first = True
         for i, mn in enumerate(pts):
@@ -321,7 +365,7 @@ def fig_tfim():
                    pd.read_csv(os.path.expanduser("~/arnab/workspace/PP-Dynamics/NQS-PP-results/analysis_2026-11-08/tfim/gap_scan_jk_L20.csv"), names=c)])
     G = G[(G.tmax == 0.5) & (G["rank"] == 1) & G.label.isin(["new_8", "new_12", "new_16", "L20_w6", "new_24_t1", "rerun_30"])].sort_values("L")
     lit = pd.read_csv(f"{T}/analysis/lit_tfim.csv"); eta = 0.0363
-    fig = plt.figure(figsize=(ps.WIDTH_2COL, 2.7)); gs = fig.add_gridspec(1, 3, width_ratios=[1.45, 1, 1], wspace=0.38)
+    fig = plt.figure(figsize=(ps.WIDTH_2COL, 2.5)); gs = fig.add_gridspec(1, 3, wspace=0.42)   # same frame as fig_tfim_benchmark (user 2026-11-26)
     a, b, d = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
     OMe = np.linspace(0, 11, 221); OM = 0.5 * (OMe[1:] + OMe[:-1]); Z = np.zeros((len(OM), len(path))); dom = []
     for i, (m, n) in enumerate(path):
@@ -337,13 +381,13 @@ def fig_tfim():
     a.legend(loc="lower center", fontsize=6.5)
     A = np.mean(G[G.L.isin([8, 12])].S0 / G[G.L.isin([8, 12])].L ** (1 - eta)); LL = np.linspace(6, 32, 50)
     b.plot(LL, A * LL ** (1 - eta), color=ps.LIT, ls="--", lw=1, label=r"$A\,L^{1-\eta}$, 3D Ising $\eta$")
-    b.plot(lit.L, lit.S0, ps.MK["ref"], color=ps.REF, mfc="white", ms=5, mew=1.2, label="CNN [Mendes-Santos et al. 2023]")
+    b.plot(lit.L, lit.S0, ps.MK["ref"], color=ps.REF, mfc="white", ms=5, mew=1.2, label="CNN (Mendes-Santos 2023)")
     b.errorbar(G.L, G.S0, G.S0_err, fmt="o", color=ps.OURS, ms=4.5, mec="white", mew=0.4, label="PP-NQS")
-    b.set_xlabel(r"$L$"); b.set_ylabel(r"$S^{zz}(\Gamma)$"); b.legend(loc="upper left", fontsize=6.3)
+    b.set_xlabel(r"$L$"); b.set_ylabel(r"$S^{zz}(\Gamma)$"); b.legend(loc="upper left", fontsize=5.8, frameon=False)
     ps.panel(b, "b")
-    d.plot(lit.L, lit.gap * lit.L, ps.MK["ref"], color=ps.REF, mfc="white", ms=5, mew=1.2, label="CNN [Mendes-Santos et al. 2023]")
+    d.plot(lit.L, lit.gap * lit.L, ps.MK["ref"], color=ps.REF, mfc="white", ms=5, mew=1.2, label="CNN (Mendes-Santos 2023)")
     d.errorbar(G.L, G.gap * G.L, G.gap_err * G.L, fmt="o", color=ps.OURS, ms=4.5, mec="white", mew=0.4, label=r"PP-NQS, $t\leq0.5$")
-    d.set_xlabel(r"$L$"); d.set_ylabel(r"$\Delta(\Gamma)\cdot L$"); d.legend(loc="upper left", fontsize=6.3); d.set_ylim(3.8, 6.4)
+    d.set_xlabel(r"$L$"); d.set_ylabel(r"$\Delta(\Gamma)\cdot L$"); d.legend(loc="upper left", fontsize=5.8, frameon=False); d.set_ylim(3.8, 6.4)
     ps.panel(d, "c")
     ps.save(fig, os.path.join(OUTF, "fig_tfim")); plt.close(fig)
 
@@ -352,10 +396,15 @@ SR_SYS = ["j1j2_02_6", "j1j2_05_6", "j1j2_02_8", "ss_6_0.63", "ss_6_0.72", "ss_6
 SR_LAB = {"j1j2_02_6": r"$J_1$–$J_2$ 0.2, 6×6", "j1j2_05_6": r"$J_1$–$J_2$ 0.5, 6×6", "j1j2_02_8": r"$J_1$–$J_2$ 0.2, 8×8",
           "ss_6_0.63": "S–S 0.63, 6×6", "ss_6_0.72": "S–S 0.72, 6×6", "ss_6_0.80": "S–S 0.80, 6×6",
           "ss_8_0.63": "S–S 0.63, 8×8", "ss_8_0.72": "S–S 0.72, 8×8", "ss_8_0.80": "S–S 0.80, 8×8"}
+NOSS = os.environ.get("NOSS", "0") == "1"
+NEW6 = os.environ.get("NEW6", "0") == "1"   # 2 Dec: 6x6 J2 = 0.5 from the 58 xx / 58 zz pool (superres/out/j1j2_05_6n_superres.csv) -> *_v3
+SFX = "_v3" if NEW6 else ("_v2" if NOSS else "")   # user 2026-12-02: Shastry-Sutherland removed from the paper -> figures without it, saved as *_v2
 def fig_psd_vs_pencil():
     rows = []
-    for n in SR_SYS:
-        d = pd.read_csv(os.path.join(H, "superres", "out", f"{n}_superres.csv")); d = d[np.isclose(d.eta, 0)]
+    for n in [x for x in SR_SYS if not (NOSS and x.startswith("ss"))]:
+        d = pd.read_csv(os.path.join(H, "superres", "out", f"{n + ('n' if NEW6 and n == 'j1j2_05_6' else '')}_superres.csv")); d = d[np.isclose(d.eta, 0)]
+        if os.environ.get("PEN6_035") == "1" and n == "j1j2_05_6":   # user 2026-12-03: 6x6 J2 = 0.5 at its production window t <= 0.35 (tJ = 1.4), as in tab:app-methods
+            d = pd.read_csv(os.path.join(H, "superres", "out", "j1j2_05_6n_superres_t035.csv")); d = d[np.isclose(d.eta, 0) & np.isclose(d.tJ.astype(float), 1.4)].assign(tJ=float(WIN))
         piv = d.pivot_table(index=["m", "n", "tJ"], columns="method", values="omega").reset_index(); piv["system"] = n
         e2 = d[d.method == "psd2"].groupby(["m", "n", "tJ"]).agg(lo=("lo", "mean"), hi=("hi", "mean")).reset_index()
         piv = piv.merge(e2, on=["m", "n", "tJ"], how="left"); piv["sd2"] = (piv.hi - piv.lo) / 2
@@ -366,10 +415,10 @@ def fig_psd_vs_pencil():
                                        med_r3=("d_r3", lambda v: np.nanmedian(np.abs(v))), med_r1=("d_r1", "median"),
                                        within=("d_smp", lambda v: 0)).reset_index()
     T["within"] = [float(np.mean(np.abs(g.d_smp.values) <= np.maximum(g.sd2.values, 1e-9))) for _, g in R.groupby(["system", "tJ"])]
-    T.to_csv(ps.outpath("table_psd_vs_pencil") + ".csv", index=False); print(T.round(3).to_string(index=False))
+    T.to_csv(ps.outpath("table_psd_vs_pencil" + SFX) + ".csv", index=False); print(T.round(3).to_string(index=False))
     fig, (a, b) = plt.subplots(1, 2, figsize=(ps.WIDTH_2COL, 2.9), gridspec_kw=dict(width_ratios=[1, 1.15], wspace=0.3))
     q = R[R.tJ.astype(str) == WIN]
-    for fam, col, mk in (("j1j2", ps.OURS, "o"), ("ss", ps.ALT, "^")):
+    for fam, col, mk in ((("j1j2", ps.OURS, "o"),) if NOSS else (("j1j2", ps.OURS, "o"), ("ss", ps.ALT, "^"))):
         g = q[q.system.str.startswith(fam)]
         a.errorbar(g.psd2, g.smp, xerr=g.sd2, fmt=mk, color=col, ms=4, mec="white", mew=0.4, elinewidth=0.7, alpha=0.9,
                    label=r"$J_1$–$J_2$" if fam == "j1j2" else "Shastry–Sutherland")
@@ -382,30 +431,44 @@ def fig_psd_vs_pencil():
     b.hist(q.d_r1.dropna(), bins=bins, histtype="step", color=ps.ALT, lw=1.2, ls="--", label="rank 1 − rank 2")
     b.axvline(0, color=ps.LIT, lw=0.8); b.set_xlabel(r"difference of the lowest line, $J$"); b.set_ylabel("momenta"); b.legend(loc="upper left", fontsize=6.6)
     b.set_title("method sensitivity", loc="left", fontsize=8.5); ps.panel(b, "b")
-    ps.save(fig, os.path.join(OUTF, "fig_psd_vs_pencil")); plt.close(fig)
+    ps.save(fig, os.path.join(OUTF, "fig_psd_vs_pencil" + SFX)); plt.close(fig)
 
 # ------------------------------------------------------------------ appendix: window sensitivity and the operator norm
 def fig_window_norm():
     WN = os.path.expanduser("~/arnab/workspace/PP-Dynamics/PP-NQS-cluster-results/incoming_20261114/wnorm")
     import glob
-    fig = plt.figure(figsize=(ps.WIDTH_2COL, 4.6)); gsw = fig.add_gridspec(2, 2, height_ratios=[1, 0.85], hspace=0.55, wspace=0.3)
-    ax = [fig.add_subplot(gsw[0, 0]), fig.add_subplot(gsw[0, 1]), fig.add_subplot(gsw[1, :])]
-    a = ax[0]; fam_col = {"square": ps.INK2, "bilayer": "#8c6d1f", "j1j2": ps.OURS, "ss": ps.ALT}
+    fig = plt.figure(figsize=(ps.WIDTH_2COL, 2.55)); gsw = fig.add_gridspec(1, 3, wspace=0.42)   # one row (user 2026-11-26)
+    ax = [fig.add_subplot(gsw[0, i]) for i in range(3)]
+    a = ax[0]   # production operators only (tab:norm), one colour per model (user 2026-11-26)
+    PROD = {"xtx_square_8x8_cut1e-6_w8_a8": "square", "xtx_bilayer_8x8_Jp1_cut1e-6_w8_a8": "bilayer",
+            "xtx_6x6_J20.2_cut1e-6_w8_a8": "j1j2", "xtx_8x8_J20.2_cut1e-6_w8_a8": "j1j2", "xtx_6x6_J20.5_cut1e-6_w10_a8": "j1j2",
+            "xtx_ss_8x8_jp0.63_cut1e-6_w8_a4": "ss", "xtx_ss_8x8_jp0.72_cut1e-6_w8_a4": "ss", "xtx_ss_8x8_jp0.80_cut1e-6_w8_a4": "ss"}
+    if NOSS: PROD = {k: v for k, v in PROD.items() if v != "ss"}
+    NAME = {"square": "2D Heisenberg", "bilayer": "Heisenberg bilayer", "j1j2": r"$J_1$–$J_2$", "ss": "Shastry–Sutherland"}
     seen = set()
     for f in sorted(glob.glob(os.path.join(WN, "*.csv"))):
-        if "wnorm_all" in f or "triangular" in f: continue
+        if "wnorm_all" in f: continue
         d = pd.read_csv(f); nc = [c for c in d.columns if c.startswith("norm")][0]
         for lab, g in d.groupby("label"):
-            if not lab.startswith("xtx"): continue
-            fam = "bilayer" if "bilayer" in lab else "ss" if "_ss_" in lab or lab.startswith("xtx_ss") else "square" if "square" in lab else "j1j2"
-            g = g.sort_values("t"); L_ = "_nolegend_" if fam in seen else {"square": "square", "bilayer": "bilayer", "j1j2": r"$J_1$–$J_2$", "ss": "Shastry–Sutherland"}[fam]
-            seen.add(fam); a.plot(g.t, 100 * g[nc], "-", color=fam_col[fam], lw=1.0, alpha=0.85, label=L_)
-    a.axhline(98, color=ps.REF, ls="--", lw=1, label="98 % rule"); a.set_ylim(97.5, 100.1); a.set_xlim(0, 0.31)
-    a.set_xlabel(r"$t$"); a.set_ylabel(r"retained norm $\sum_S|c_S|^2$ (%)"); a.legend(loc="center left", fontsize=6.2)
-    a.set_title("operator norm (all runs)", loc="left", fontsize=8.5); ps.panel(a, "a")
+            fam = PROD.get(lab)
+            if fam is None or (lab == "xtx_6x6_J20.5_cut1e-6_w10_a8" and "c8l4_pp_" not in f): continue
+            g = g.sort_values("t"); a.plot(g.t, 100 * g[nc], "-", color=ps.MODEL[fam], lw=1.1, alpha=0.9, label=None if fam in seen else NAME[fam]); seen.add(fam)
+    # tabulated operators (tab:norm and the text): 10x10 square (2e-6 + w8) to t = 0.40, 10x10 J1-J2 J2 = 0.5 (2e-6 + w10) to 0.40, 8x8 J2 = 0.3 to 0.30
+    TAB = (("square", (0, 0.25, 0.30, 0.35, 0.40), (1, 0.9995, 0.9970, 0.9884, 0.9681), r"2D Heisenberg $10\times10$"),
+           ("j1j2", (0, 0.20, 0.25, 0.30, 0.35, 0.40), (1, 0.999695, 0.9983, 0.9944, 0.9850, 0.9651), r"$J_1$–$J_2$: $10\times10$, $8\times8$"),
+           ("j1j2", (0, 0.25, 0.30, 0.35, 0.40), (1, 0.9995, 0.9969, 0.9875, 0.9643), None))   # 8x8 J2 = 0.3 to t = 0.40 (production from 27 Nov)
+    for fam, tt, nn, txt in TAB:
+        a.plot(tt, 100 * np.array(nn), "-", color=ps.MODEL[fam], lw=1.1, alpha=0.9, marker=ps.MODEL_MK[fam], ms=3.2, mec="white", mew=0.4)
+        # 27 Nov: no in-panel labels (three operators end near 96.5 %); the caption names the curves with markers
+    RULE = 95 if os.environ.get("N95") == "1" else 98   # user 2026-12-02: norm rule 95 %, windows 0.30-0.40
+    a.axhline(RULE, color=ps.REF, ls="--", lw=1, label=f"{RULE} % rule"); a.set_ylim(RULE - 0.4 if RULE == 95 else 96.2, 100.15); a.set_xlim(0, 0.41)
+    h_, l_ = a.get_legend_handles_labels(); LO = ["2D Heisenberg", "Heisenberg bilayer", r"$J_1$–$J_2$", "Shastry–Sutherland", f"{RULE} % rule"]   # user 2026-12-02: model order
+    o_ = sorted(range(len(l_)), key=lambda i: LO.index(l_[i]) if l_[i] in LO else len(LO))
+    a.set_xlabel(r"$t$"); a.set_ylabel(r"retained norm $\sum_P|c_P|^2$ (%)", fontsize=8); a.legend([h_[i] for i in o_], [l_[i] for i in o_], loc=("lower left" if RULE == 98 else (0.02, 0.12)), fontsize=5.4, frameon=False)
+    a.set_title("production operators", loc="left", fontsize=7.5); ps.panel(a, "a")
     W8 = pd.read_csv(os.path.join(H, "square", "sq8win", "sq8_windows.csv"))
     b = ax[1]
-    KS = (((4, 0), "X", ps.OURS, "o"), ((2, 2), r"$(\frac{\pi}{2},\frac{\pi}{2})$", ps.ALT, "^"), ((4, 3), r"$(\pi,\frac{3\pi}{4})$", ps.INK2, "s"))
+    KS = (((4, 0), "X", ps.OURS, "o"), ((2, 2), r"$(\frac{\pi}{2},\frac{\pi}{2})$", "#a99ff0", "^"), ((4, 3), r"$(\pi,\frac{3\pi}{4})$", "#35279a", "s"))   # square: violet shades
     for (mn, lab, col, mk) in KS:
         for meth, ls, mfc, off in (("psd2", "-", None, 0.0), ("psd3", ":", "white", -0.006), ("smp", "--", "white", 0.006)):
             q = W8[(W8.method == meth) & (W8.m == mn[0]) & (W8.n == mn[1])].sort_values("tmax")
@@ -416,44 +479,47 @@ def fig_window_norm():
     h_, l_ = b.get_legend_handles_labels()
     h_ += [Line2D([], [], color=ps.INK2, ls="-", label="rank 2"), Line2D([], [], color=ps.INK2, ls=":", marker="o", mfc="white", label="rank 3"),
            Line2D([], [], color=ps.INK2, ls="--", marker="o", mfc="white", label="pencil")]
-    b.legend(handles=h_, loc="center right", fontsize=6.2, ncol=2)
+    b.legend(handles=h_, loc="center right", fontsize=5.4, ncol=2, frameon=False, columnspacing=0.8, handlelength=1.6)
     b.set_xlabel(r"fit window $t_{\max}$"); b.set_ylabel(r"lowest line, $\omega\,/\,J$"); b.set_xticks([0.25, 0.30, 0.35, 0.40]); b.set_ylim(1.1, 2.75)
-    b.set_title(r"square $8\times8$: lines vs. window", loc="left", fontsize=8.5); ps.panel(b, "b")
+    b.set_title(r"2D Heisenberg $8\times8$", loc="left", fontsize=7.5); ps.panel(b, "b")
     # (c) the window alone: exact evolution of the exact 4x4 ground state (no truncation, no sampling; superres/exact4_window.py,
     # exact4_window_analyse.py), rank-2 lowest line on t <= t_max, every momentum of the irreducible wedge, J2 = 0, 0.2, 0.5
     c = ax[2]; X4 = pd.read_csv(os.path.join(H, "superres", "exact4", "win_rank_lines.csv")); X4 = X4[X4["rank"] == 2]
     om = lambda tm: X4[np.isclose(X4["T"], tm)].set_index(["J2", "kx", "ky"]).omega
-    MOD = ((0.0, r"$J_2=0$", ps.INK2, "s"), (0.2, r"$J_2=0.2$", ps.OURS, "o"), (0.5, r"$J_2=0.5$", ps.ALT, "^"))
+    MOD = ((0.0, r"$J_2/J_1=0$", ps.MODEL["square"], "o"), (0.2, r"$J_2/J_1=0.2$", ps.J1J2_SHADE["0.2"], "^"), (0.5, r"$J_2/J_1=0.5$", ps.J1J2_SHADE["0.5"], "v"))
     labs = []
     for k_, tm in enumerate((0.25, 0.30, 0.35, 0.40)):   # successive windows: omega(t_max) - omega(t_max - 0.05)
         d_ = (om(tm) - om(round(tm - 0.05, 2))).dropna(); labs.append(rf"${tm - 0.05:.2f}\to{tm:.2f}$")
         bp = c.boxplot([d_.values], positions=[k_ + 1], vert=False, widths=0.5, patch_artist=True, showfliers=False, whis=(0, 100),
                        medianprops=dict(color=ps.INK))
-        for patch in bp["boxes"]: patch.set(facecolor="#e7e3fb", edgecolor=ps.OURS)
+        for patch in bp["boxes"]: patch.set(facecolor="#f2f1ee", edgecolor=ps.INK2)
         for m_, (j2, lab, col, mk) in enumerate(MOD):
             v = d_.xs(j2, level="J2").values
             c.plot(v, np.full(len(v), k_ + 1) + (m_ - 1) * 0.13, mk, ms=3.2, color=col, alpha=0.85, label=lab if k_ == 0 else None)
-    c.set_yticks([1, 2, 3, 4]); c.set_yticklabels(labs, fontsize=7.5); c.axvline(0, color=ps.LIT, lw=0.8); c.set_xlim(-0.01, 0.01)
-    c.legend(loc="center right", fontsize=6.6, ncol=1, frameon=False)
-    c.set_xlabel(r"$\omega(t_{\max})-\omega(t_{\max}-0.05)$, $J$, every momentum of the wedge (rank 2)")
-    c.set_title(r"$4\times4$, exact dynamics (no truncation, no sampling): change of the lowest line between windows",
-                loc="left", fontsize=8.5); ps.panel(c, "c")
-    ps.save(fig, os.path.join(OUTF, "fig_window_norm")); plt.close(fig)
+    c.set_yticks([1, 2, 3, 4]); c.set_yticklabels(labs, fontsize=6.4); c.axvline(0, color=ps.LIT, lw=0.8); c.set_xlim(-0.0068, 0.0012); c.set_xticks([-0.006, -0.003, 0.0]); c.set_xticklabels(["$-0.006$", "$-0.003$", "0"])
+    c.legend(loc="lower left", fontsize=5.4, ncol=1, frameon=False)
+    c.set_xlabel(r"$\omega(t_{\max})-\omega(t_{\max}-0.05)$ ($J$)")
+    c.set_title(r"$4\times4$, exact dynamics: window change", loc="left", fontsize=7.5); ps.panel(c, "c")
+    ps.save(fig, os.path.join(OUTF, "fig_window_norm" + ("_v2" if NOSS else ""))); plt.close(fig)
 
 # ------------------------------------------------------------------ heatmaps: square 8×8 and 10×10, bilayer 8×8×2
 def heat_poles(ax, P, L, nodes, wmax, kfilter=None):
     """S(k, ω) along `nodes` from pooled rank-2 poles P (columns kx, ky, real, omega, weight); Gaussian σ = 0.1 J, log scale."""
     P = P[(P.real == 0) & (P.weight > 0)]; pts, xs, ticks = pb.path_points(L, nodes)
-    OMe = np.linspace(0, wmax, 241); OM = 0.5 * (OMe[1:] + OMe[:-1]); Z = np.zeros((len(OM), len(pts))); low = np.full(len(pts), np.nan)
+    OMe = np.linspace(0, wmax, 241); OM = 0.5 * (OMe[1:] + OMe[:-1]); Z = np.zeros((len(OM), len(pts))); low = np.full(len(pts), np.nan); cols = [None] * len(pts)
     for i, (m, n) in enumerate(pts):
-        if (m % L, n % L) == (0, 0): continue
+        if (m % L, n % L) == (0, 0):   # not in the full heat map; stashed for the line-only map (user 2026-12-01: Gamma of k_z = pi has a real line)
+            if LOWEST_ONLY:
+                g0 = P[np.isclose(P.kx % (2 * PI), 0, atol=1e-4) & np.isclose(P.ky % (2 * PI), 0, atol=1e-4)]; cols[i] = g0.drop_duplicates(["omega", "weight"]) if len(g0) else None
+            continue
         kx, ky = (2 * PI * m / L) % (2 * PI), (2 * PI * n / L) % (2 * PI)
         g = P[np.isclose(P.kx % (2 * PI), kx, atol=1e-4) & np.isclose(P.ky % (2 * PI), ky, atol=1e-4)]
         if g.empty: g = P[[key(a, b) == key(kx, ky) for a, b in zip(P.kx, P.ky)]]
-        g = g.drop_duplicates(["omega", "weight"])
+        g = g.drop_duplicates(["omega", "weight"]); cols[i] = g
         for o, w in zip(g.omega, g.weight): Z[:, i] += w * np.exp(-0.5 * ((OM - o) / 0.1) ** 2) / (0.1 * np.sqrt(2 * PI))
         low[i] = pb.lowest(g) if len(g) else np.nan
     e = np.r_[xs[0], 0.5 * (xs[1:] + xs[:-1]), xs[-1]]; vmax = Z.max(); ax.set_facecolor(ps.HEAT_BG)
+    if LOWEST_ONLY: STASH[id(ax)] = dict(ax=ax, e=e, OMe=OMe, xs=np.asarray(xs, float), cols=cols, sig=0.1)
     im = ax.pcolormesh(e, OMe, np.maximum(Z, vmax * 1e-3), cmap=ps.SEQ, norm=LogNorm(vmin=vmax * 1e-3, vmax=vmax), shading="flat", rasterized=True)
     return im, xs, ticks, low
 
@@ -494,7 +560,7 @@ def fig_bilayer_heatmaps(L=8):
     ps.save(fig, os.path.join(OUTF, f"fig_bilayer_{L}x{L}_heatmaps")); plt.close(fig)
 
 FIGS = {"square": fig_square, "ss": fig_ss, "ssfss": fig_ssfss, "j1j2_6": fig_j1j2_6, "j1j2_8": fig_j1j2_8,
-        "bilayer": fig_bilayer, "extraction": fig_extraction, "tfim": fig_tfim, "psd_pencil": fig_psd_vs_pencil, "window_norm": fig_window_norm, "square_heat": fig_square_heatmaps, "bilayer_heat": fig_bilayer_heatmaps}
+        "bilayer": fig_bilayer, "extraction": fig_extraction, "tfim": fig_tfim, "psd_pencil": fig_psd_vs_pencil, "bilayer_sk": fig_bilayer_sk, "window_norm": fig_window_norm, "square_heat": fig_square_heatmaps, "bilayer_heat": fig_bilayer_heatmaps}
 if __name__ == "__main__":
     for n in sys.argv[1:] or list(FIGS):
         FIGS[n](); print("wrote", n)

@@ -127,13 +127,19 @@ for k, j2 in enumerate((0.0, 0.5)):
     a.set_xlabel(r"$t$"); a.set_ylabel(r"rms$_j\,|C^{zz}_j-C^{zz}_{j,\rm exact}|$" if k == 0 else ""); a.set_ylim(0, None)
     a.set_title(rf"$4\times4$, $J_2={j2:g}$: $C^{{zz}}_j(t)$ error", loc="left", fontsize=8.5); ps.panel(a, "ab"[k])
 a = ax[2]
+CONV2 = os.environ.get("CONV2") == "1"   # user 2026-12-03: (c) follows the caption -- filled/solid = sampled, open/dotted = exact sums; legend off the data
 for j2, col in ((0.0, ps.INK2), (0.5, ps.ALT)):
-    s = pd.read_csv(os.path.join(T4, f"out_L4_J2{j2}_dt0.005_ns0_tdvp_e1_steps.csv")); a.plot(s.t, 1 - s.fidelity_vs_exact, "o-", color=col, ms=3.4, lw=1.1, label=rf"$J_2={j2:g}$, exact sums")
+    s = pd.read_csv(os.path.join(T4, f"out_L4_J2{j2}_dt0.005_ns0_tdvp_e1_steps.csv"))
+    if CONV2: a.plot(s.t, 1 - s.fidelity_vs_exact, "o:", color=col, ms=3.4, lw=1.0, mfc="white", label=rf"$J_2={j2:g}$, exact sums")
+    else: a.plot(s.t, 1 - s.fidelity_vs_exact, "o-", color=col, ms=3.4, lw=1.1, label=rf"$J_2={j2:g}$, exact sums")
     fs = [pd.read_csv(f) for f in sorted(glob.glob(os.path.join(T4, f"out_L4_J2{j2}_dt0.005_ns2000_tdvp_e*_steps.csv")))]
     if fs:
         q = pd.concat(fs).groupby("t").fidelity_vs_exact.agg(["mean", "std"]).reset_index()
-        a.errorbar(q.t, 1 - q["mean"], q["std"], fmt="o:", color=col, ms=3.4, lw=1.0, mfc="white", capsize=2, label=rf"$J_2={j2:g}$, 4×2000 samples")
-a.set_xlabel(r"$t$"); a.set_ylabel(r"$1-F$, TDVP state vs exact"); a.legend(loc="upper left", fontsize=6.0)
+        if CONV2: a.errorbar(q.t, 1 - q["mean"], q["std"], fmt="o-", color=col, ms=3.4, lw=1.1, capsize=2, label=rf"$J_2={j2:g}$, 4×2000 samples")
+        else: a.errorbar(q.t, 1 - q["mean"], q["std"], fmt="o:", color=col, ms=3.4, lw=1.0, mfc="white", capsize=2, label=rf"$J_2={j2:g}$, 4×2000 samples")
+a.set_xlabel(r"$t$"); a.set_ylabel(r"$1-F$, TDVP state vs exact")
+if CONV2: a.legend(loc="upper left", fontsize=5.6, frameon=False, handlelength=1.6, borderaxespad=0.2)
+else: a.legend(loc="upper left", fontsize=6.0)
 a.set_title(r"TDVP infidelity ($\delta t=0.005$)", loc="left", fontsize=8.5); ps.panel(a, "c")
 PATH = [(0.0, 1.571), (0.0, 3.142), (1.571, 3.142), (3.142, 3.142), (1.571, 1.571)]; PL = [r"$(\frac{\pi}{2},0)$", "X", r"$(\pi,\frac{\pi}{2})$", "M", r"$(\frac{\pi}{2},\frac{\pi}{2})$"]
 LSTY = {"TDVP-NQS, 4×2000 samples": (ps.ALT, "D", True), "TDVP-NQS (SNR), 4×2000 samples": (ps.INK2, "v", True), "PP-NQS, 4×2000 samples": (ps.OURS, "o", True)}
