@@ -3,10 +3,11 @@
 Dynamical correlation functions of quantum spin models from **Pauli-propagated operators contracted with
 neural-quantum-state ground states** (PP-NQS):
 
-$$
-C_j(t) = \langle\psi|\, O_c(t)\, O_j \,|\psi\rangle, \qquad
-O_c(t) = e^{iHt} O_c\, e^{-iHt} = \sum_S c_S(t)\, S \quad (\text{Pauli strings } S)
-$$
+```math
+C_j(t) = \langle\psi|\,\hat O_c(t)\,\hat O_j\,|\psi\rangle,
+\qquad
+\hat O_c(t) = e^{i\hat Ht}\,\hat O_c\,e^{-i\hat Ht} = \sum_{S} c_S(t)\,\hat S \quad (\hat S:\ \text{Pauli strings})
+```
 
 The Heisenberg-picture operator is propagated as a truncated Pauli sum (coefficient cutoff + weight cap) and contracted
 with samples of a trained NQS through a local estimator whose variance is bounded by 1 at every time. Spectra are read
