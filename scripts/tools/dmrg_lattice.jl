@@ -1,24 +1,21 @@
 #!/usr/bin/env julia
 # dmrg_lattice.jl -- DMRG reference energies on the periodic clusters of lattices.jl, for sizes beyond exact
-# diagonalization (Shastry–Sutherland 6×6, triangular_aniso 6×6, ...). U(1) (S^z) conserving ITensorMPS DMRG in the
+# diagonalization (triangular_aniso 6×6, ...). U(1) (S^z) conserving ITensorMPS DMRG in the
 # lattices.jl site order; the bond dimension m is raised in stages. After each stage: E/N (Pauli and S·S) and the
 # largest truncation error ε of that stage's last sweep. At the end: a linear fit E(ε) over the last three stages,
 # extrapolated to ε = 0 (the standard 2D-DMRG estimate), with the spread of the two-stage fits as a rough error.
-#   LATTICE=shastry_sutherland LX=3 LY=3 J1=1 COUPLINGS="0.72 0.80" MAXDIMS="200 400 800 1200 1600" \
+#   LATTICE=triangular_aniso LX=6 LY=6 J1=1 COUPLINGS="0.5 1.0" MAXDIMS="200 400 800 1200 1600" \
 #     BLAS_THREADS=4 julia --project=<env with ITensorMPS> dmrg_lattice.jl > out.txt
-# COUPLINGS: J′ (shastry_sutherland, J = J1 on the dimers, prior neel), or J′ (triangular_aniso).
-# Validation points: shastry_sutherland J′/J = 0.63 is the dimer product, −1.5 exactly (Pauli); 16-site clusters (LX=LY=2)
-# against exact diagonalization.
+# COUPLINGS: J′ (triangular_aniso). Validation: 16-site clusters (LX=LY=4) against exact diagonalization.
 using ITensors, ITensorMPS, Printf, LinearAlgebra
 BLAS.set_num_threads(parse(Int, get(ENV, "BLAS_THREADS", "4")))
 include(joinpath(@__DIR__, "..", "..", "src", "lattices.jl"))      # lattice only: runs in any env with ITensorMPS
-name = get(ENV, "LATTICE", "shastry_sutherland"); Lx = parse(Int, get(ENV, "LX", "3")); Ly = parse(Int, get(ENV, "LY", "3"))
+name = get(ENV, "LATTICE", "triangular_aniso"); Lx = parse(Int, get(ENV, "LX", "3")); Ly = parse(Int, get(ENV, "LY", "3"))
 J1 = parse(Float64, get(ENV, "J1", "1.0"))
 cps = parse.(Float64, split(get(ENV, "COUPLINGS", "0.80")))
 maxdims = parse.(Int, split(get(ENV, "MAXDIMS", "200 400 800 1200")))
 nsweep = parse(Int, get(ENV, "SWEEPS_PER_STAGE", "6"))
-build(c) = name == "shastry_sutherland" ? shastry_sutherland(Lx, Ly; J = J1, Jp = c, prior = :neel) :
-           name == "triangular_aniso" ? triangular_aniso(Lx, Ly; J = J1, Jp = c, prior = :none) : error("LATTICE $name not wired")
+build(c) = name == "triangular_aniso" ? triangular_aniso(Lx, Ly; J = J1, Jp = c, prior = :none) : error("LATTICE $name not wired")
 
 "Largest truncation error of the most recent sweep."
 mutable struct TruncObs <: AbstractObserver

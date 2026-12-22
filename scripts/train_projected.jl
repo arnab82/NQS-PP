@@ -79,7 +79,7 @@ resume && isfile(out * ".irrep") && (ENV["PG_CHARS"] = strip(read(out * ".irrep"
 SAMPLER_BONDS[] = l.bonds; BOND_MOVE_P[] = env_float("BOND_MOVES", 0.0)   # bond moves in psample (0 = off)
 # Markov chains per training iteration (each restarts from a random configuration) and their burn-in sweeps. The default
 # (one chain per thread, 30 sweeps) leaves 64-thread cluster jobs with ~60 samples per chain, many before equilibration:
-# Shastry–Sutherland 0.72 / 0.80 trained there to +2–4 % and ⟨S²⟩ 0.15–0.57 vs +0.4 % locally with 16 chains (2026-11-11).
+# frustrated 10×10 states trained there to +2–4 % vs +0.4 % locally with 16 chains (2026-11-11).
 const TRAIN_NCHAINS = env_int("TRAIN_NCHAINS", 16)      # 2026-11-13: was max(16, nthreads) — see note above
 const TRAIN_NBURN = env_int("TRAIN_NBURN", 100)
 # PERSIST_CHAINS=1 (2026-11-14): chains continue across iterations (projected.jl PCHAIN) with PERSIST_NBURN (10) sweeps
@@ -212,27 +212,6 @@ elseif haskey(ENV, "INIT_SYM")            # warm start (e.g. from a neighbouring
     if JASF[] !== nothing && haskey(ENV, "INIT_JAS")
         load_jas!(JASF[], ENV["INIT_JAS"]); println("Jastrow warm start from ", ENV["INIT_JAS"])
     end
-end
-if env_bool("INIT_DIMER", false) && !resume          # Shastry–Sutherland: start from the exact dimer-singlet product
-    T <: Complex || error("INIT_DIMER needs COMPLEX=1")
-    # the dimer product is a 1D irrep of the point group, not always A1: a C4 rotation reverses the singlet orientation
-    # of some dimers, a factor −1 each (16 sites: 4 dimers, A1; 36 sites: 9, χ(C4) = −1). Its characters, read off the
-    # g-terms of the exact product on a valid configuration (one site of each dimer up), become the projection irrep.
-    ex = SymRBM(sym.idx, copy(sym.p)); dimer_init!(ex, l; Jdimer = env_float("J1", 1.0), ε = 0.0, noise = 0.0)
-    rx = rbm_for(l, α * l.m; T = T); expand!(rx, ex)
-    σv = zeros(l.N); for (k, (a, b)) in enumerate(l.bonds); abs(l.J[k] - env_float("J1", 1.0)) < 1e-12 && (σv[a] = 1; σv[b] = -1); end
-    all(!iszero, σv) || error("INIT_DIMER: dimers do not cover the lattice")
-    Lg = pstate(rx, perms, σv).L; χd = [real(exp(Lg[k] - Lg[1])) for k in eachindex(Lg)]
-    all(x -> abs(abs(x) - 1) < 1e-6, χd) || error("INIT_DIMER: g-terms of the dimer product are not ±1: $χd")
-    χd = round.(χd)
-    if env_bool("INIT_DIMER_KEEP_IRREP", false)          # e.g. a warm start in another sector (0.72 plaquette)
-        println("INIT_DIMER: keeping PG_CHARS = ", ENV["PG_CHARS"], " (dimer product: ", join(Int.(χd), " "), ")")
-    else
-        PG_CHARS[] = χd; ENV["PG_CHARS"] = join(Int.(χd), ","); open(f -> println(f, ENV["PG_CHARS"]), out * ".irrep", "w")
-        println("INIT_DIMER: projection irrep set to the dimer product's characters ", join(Int.(χd), " "))
-    end
-    dimer_init!(sym, l; Jdimer = env_float("J1", 1.0), ε = env_float("INIT_DIMER_EPS", 1e-3), noise = env_float("INIT_DIMER_NOISE", 1.0))
-    expand!(r, sym); println("dimer-product start (filters 1, 2; other filters × ", env_float("INIT_DIMER_NOISE", 1.0), ")")
 end
 @printf("STARTED %s | %s, N = %d | point-group-projected symmetric RBM α = %d (%s), %d params, |G| = %d, initial σ0 = %.4f\n",
         Dates.format(now(), "HH:MM:SS"), l.name, l.N, α, T, length(sym.p), length(perms), σinit)

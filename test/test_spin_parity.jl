@@ -1,6 +1,6 @@
 # test_spin_parity.jl -- exactness of the spin-parity projection (projected.jl with_spin_parity): ψ_P(σ) =
 # Σ_g χ(g)[ψ(gσ) + p ψ(−gσ)] on two 16-site clusters,
-#   (a) Shastry–Sutherland 2×2 cells, J′/J = 0.72, Marshall prior, complex RBM (α = 2), p = +1;
+#   (a) square 4×4 Heisenberg (J1–J2 with J2 = 0), Marshall prior, complex RBM (α = 2), p = +1;
 #   (b) J1–J2 4×4, J2 = 0.5, complex RBM (α = 2) × pair product, Marshall off, p = +1 (and p = −1 for the state check).
 # Checks against direct evaluation: global spin flip eigenvalue of the exact vector, fast / general ratios, cached
 # updates, exact ⟨H⟩ and ⟨S²⟩ from the local estimators over all S^z = 0 configurations, log-derivatives by finite
@@ -88,7 +88,7 @@ function check(name, env, sp; pp = false, ppnoise = 0.3)
     ok = all(x < (k == "log-derivative" ? 1e-6 : 1e-8) for (k, x) in worst); println(ok ? "  PASS" : "  FAIL"); ok
 end
 only = get(ENV, "TEST_ONLY", "")                # TEST_ONLY=2: only the J1–J2 pair-product case
-ok1 = only in ("", "1") ? check("Shastry–Sutherland 16, J′ = 0.72", ("LATTICE" => "shastry_sutherland", "LX" => "2", "LY" => "2", "J1" => "1", "J2" => "0.72", "PRIOR" => "neel"), 1) : true
+ok1 = only in ("", "1") ? check("square 4×4 Heisenberg", ("LATTICE" => "j1j2", "LX" => "4", "LY" => "4", "J1" => "1", "J2" => "0.0", "PRIOR" => "none"), 1) : true
 ok2 = only in ("", "2") ? check("J1–J2 4×4, J2 = 0.5, × pair product", ("LATTICE" => "j1j2", "LX" => "4", "LY" => "4", "J2" => "0.5", "PRIOR" => "none"), 1; pp = true) : true
 # pure d-wave pairing (no noise): exact zeros of f make det F = 0 for many terms (placeholder pair-product states);
 # ratios, updates and estimators must handle those terms (Big Red smoke-test failure, 2026-11-11)

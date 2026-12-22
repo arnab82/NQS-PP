@@ -21,7 +21,7 @@ repository and use this package.
 | | |
 |---|---|
 | `src/nqs_core.jl` | RBM and translation-symmetric RBM ansätze, Metropolis sampling, local energies, stochastic reconfiguration |
-| `src/lattices.jl`, `src/lattices_pauli.jl` | lattices (square, J1–J2, bilayer, Shastry–Sutherland, triangular, TFIM, ...) and their Pauli Hamiltonians |
+| `src/lattices.jl`, `src/lattices_pauli.jl` | lattices (square, J1–J2, bilayer, triangular, kagome, TFIM, ...) and their Pauli Hamiltonians |
 | `src/projected.jl`, `src/pairproduct.jl` | point-group-projected complex RBMs with Jastrow, pair-product and spin-parity factors |
 | `src/pp_nqs_lib.jl`, `src/pauli_w_io.jl` | Pauli propagation $W(t)$, save/load, PP-NQS contraction kernels |
 | `src/PSDProny.jl` | `PauliNQS.PSDProny`: positive-semidefinite Prony fits of correlation functions |

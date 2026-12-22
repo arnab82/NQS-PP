@@ -91,21 +91,6 @@ j1j2_square(L; J1 = 1.0, J2 = 0.5) =
                   [(1, 1, 1, 0, J1), (1, 1, 0, 1, J1), (1, 1, 1, 1, J2), (1, 1, 1, -1, J2)], (s, i, j) -> iseven(i + j))
 
 """
-Shastry–Sutherland: square lattice, J′ (`Jp`) on all nearest-neighbour bonds, J on orthogonal diagonal dimers.
-Cell 2×2 sites, basis s1 = (0,0), s2 = (1,0), s3 = (0,1), s4 = (1,1); dimers s1–s4 (diagonal, in the cell) and
-s2–s3 of the cell at (+1, −1) (anti-diagonal). Exact dimer-singlet ground state for J′/J ≲ 0.675.
-`prior = :neel`: Marshall sublattice (x + y) even (s1, s4), exact only for J = 0;
-`prior = :dimer`: s1, s2, one site of every dimer, so the dimer-singlet product has exactly this sign.
-"""
-shastry_sutherland(Lx, Ly; J = 1.0, Jp = 0.5, prior = :dimer) =
-    build_lattice("Shastry-Sutherland $(2Lx)x$(2Ly) J=$J Jp=$Jp prior=$prior", Lx, Ly, 4,
-                  [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)], (2.0, 0.0), (0.0, 2.0),
-                  [(1, 4, 0, 0, J), (2, 3, 1, -1, J),                                        # dimers
-                   (1, 2, 0, 0, Jp), (2, 1, 1, 0, Jp), (3, 4, 0, 0, Jp), (4, 3, 1, 0, Jp),    # horizontal J′
-                   (1, 3, 0, 0, Jp), (3, 1, 0, 1, Jp), (2, 4, 0, 0, Jp), (4, 2, 0, 1, Jp)],   # vertical J′
-                  prior === :dimer ? ((s, i, j) -> s in (1, 2)) : ((s, i, j) -> s in (1, 4)))
-
-"""
 Kagome: triangular Bravais lattice a1 = (2, 0), a2 = (1, √3); basis A = (0,0), B = a1/2, C = a2/2 (an up triangle).
 Up triangles A–B–C in the cell, down triangles B(R)–A(R+a1), C(R)–A(R+a2), B(R)–C(R+a1−a2). Not bipartite: there is
 no Marshall rule, so A is all false (sign learned by a complex RBM). `prior = :sublattice` puts A on basis site 1
@@ -336,32 +321,6 @@ function SymRBM(l::Lattice, F::Int; σ0 = 0.05, rng = Random.default_rng(), T::T
     return SymRBM(idx, randp(rng, F * N, σ0, T))
 end
 
-"""
-    dimer_init!(sym, l; Jdimer = 1.0, ε = 1e-3, noise = 1.0) -> sym
-
-Shastry–Sutherland (prior = :dimer): sets filters 1 and 2 of a SymRBM so that the projected state is the dimer-singlet
-product, exact for J′/J ≲ 0.675. With zero biases ψ(σ) = (−1)^{#↓ on A} Π_h 2cosh(Σ_q W_hq σ_q); a hidden unit with
-weight w on the two sites (a, b) of one dimer gives cosh(w(σ_a + σ_b)): 1 for antiparallel, cos(2|w|) for parallel at
-w = i|w|. w = i(π/4)(1 − ε) suppresses parallel dimers by sin(πε/2) (ε = 0 would give exact zeros and divergent
-tanh in the gradient). The dimer prior puts one site of every dimer in A, which gives the singlet signs. Filter 1
-covers the dimer through site 1, filter 2 the dimer through site 2 (the two orientations); translations generate one
-hidden unit per dimer. The other filters are multiplied by `noise` (0: the exact product, up to ε; 1: unchanged small
-random filters, which keeps their gradients nonzero for training from this start). Dimer bonds: coupling `Jdimer`.
-"""
-function dimer_init!(sym, l::Lattice; Jdimer = 1.0, ε = 1e-3, noise = 1.0)
-    occursin("prior=dimer", l.name) || error("dimer_init! needs shastry_sutherland with PRIOR=dimer")
-    nd = count(J -> abs(J - Jdimer) < 1e-12, l.J); nd == l.N ÷ 2 || error("found $nd bonds with J = $Jdimer, expected N/2 dimers (J′ = J?)")
-    N = l.N; F = length(sym.p) ÷ N; F >= 2 || error("dimer_init! needs at least 2 filters")
-    sym.p .*= noise
-    w = im * (π / 4) * (1 - ε)
-    for (f, site) in ((1, 1), (2, 2))
-        k = findfirst(k -> abs(l.J[k] - Jdimer) < 1e-12 && site in l.bonds[k], eachindex(l.bonds))
-        a, b = l.bonds[k]; (l.A[a] ⊻ l.A[b]) || error("dimer ($a, $b) not split by the dimer prior")
-        sym.p[(f - 1) * N + 1:f * N] .= 0; sym.p[(f - 1) * N + a] = w; sym.p[(f - 1) * N + b] = w
-    end
-    return sym
-end
-
 "An RBM evaluator sized for SymRBM(l, F): M = F · (number of cells), Marshall sign from the lattice."
 rbm_for(l::Lattice, F::Int; T::Type = Float64) = RBM{T}(zeros(T, l.N), zeros(T, F * length(l.trans)), zeros(T, F * length(l.trans), l.N), copy(l.A))
 
@@ -371,7 +330,7 @@ rbm_for(l::Lattice, F::Int; T::Type = Float64) = RBM{T}(zeros(T, l.N), zeros(T, 
 
 Lattice chosen by the environment (cluster jobs); `nothing` if LATTICE is unset (plain NX×NY square).
     LATTICE   square | bilayer | columnar_dimer | ladder | collinear1 | collinear2 | trimer_lieb | trimer_hexagon | j1j2 |
-              shastry_sutherland (J1 = J dimer, J2 = J′ nearest neighbour, PRIOR = dimer | neel)
+              triangular | triangular_aniso | honeycomb_j1j2 | kagome
     LX, LY    unit cells (default NX, NY, then 4)
     J, JPERP              square / bilayer            (1, 1)
     J1, J2                dimer and trimer models     (1, 0.5)
@@ -395,8 +354,6 @@ function lattice_from_env()
     name == "triangular" ? triangular(Lx, Ly; J = J1, prior = env_str("PRIOR", "none") == "120" ? :p120 : :none) :
     name == "honeycomb_j1j2" ? honeycomb_j1j2(Lx, Ly; J1 = J1, J2 = J2, prior = Symbol(env_str("PRIOR", "neel"))) :
     name == "kagome" ? kagome(Lx, Ly; J = J1, prior = Symbol(env_str("PRIOR", "none"))) :
-    name == "shastry_sutherland" ? shastry_sutherland(Lx, Ly; J = J1, Jp = J2,          # PRIOR=auto: dimer below J′/J = 0.7
-                                       prior = (pr = env_str("PRIOR", "auto"); pr == "auto" ? (J2 / J1 < 0.7 ? :dimer : :neel) : Symbol(pr))) :
     error("unknown LATTICE '$name'")
 end
 
