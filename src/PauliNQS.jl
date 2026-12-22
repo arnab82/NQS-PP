@@ -6,7 +6,7 @@ correlation functions C_j(t) = <psi|O_c(t) O_j|psi> of quantum spin models on fi
 
 Components
 - RBM / symmetric RBM ground states, stochastic reconfiguration, local estimators   (nqs_core.jl)
-- lattices (square, J1-J2, bilayer, Shastry-Sutherland, triangular, TFIM, ...)          (lattices.jl, lattices_pauli.jl)
+- lattices (square, J1-J2, bilayer, triangular, kagome, TFIM, ...)          (lattices.jl, lattices_pauli.jl)
 - point-group-projected complex RBMs with Jastrow / pair-product / spin-parity factors (projected.jl, pairproduct.jl)
 - Pauli-propagated operators W(t): build, save/load, contraction with an NQS          (pp_nqs_lib.jl, pauli_w_io.jl)
 - PSD-Prony spectral extraction                                                        (PauliNQS.PSDProny)

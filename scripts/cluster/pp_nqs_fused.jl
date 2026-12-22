@@ -152,7 +152,7 @@ function main()
         end
         get(ENV, "PG_CHARS", "") in ("scan", "auto") && error("PG_CHARS=$(ENV["PG_CHARS"]) but no .irrep file next to $(rbm_file): train with train_projected.jl first")
         perms = Base.invokelatest(load_spin_parity, perms, replace(rbm_file, r"\.bin$" => ""))   # <stem>.spinparity (train_projected.jl SPIN_PARITY)
-        Main.SAMPLER_BONDS[] = lat.bonds; Main.BOND_MOVE_P[] = env_float("BOND_MOVES", 0.0)   # bond moves in psample (0 = off; Shastry–Sutherland: 0.5)
+        Main.SAMPLER_BONDS[] = lat.bonds; Main.BOND_MOVE_P[] = env_float("BOND_MOVES", 0.0)   # bond moves in psample (0 = off)
         Main.TERM_SIGN[] |> isempty || println("spin-parity projection: ", length(perms), " terms")
         println("point group |G| = $(length(perms)), irrep characters ", get(ENV, "PG_CHARS", "all +1"))
     end

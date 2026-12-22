@@ -288,8 +288,7 @@ end
 # Bond moves: with probability BOND_MOVE_P[] a proposal swaps the two spins of a uniformly chosen bond of
 # SAMPLER_BONDS[] (rejected unless antiparallel) instead of a random up–down pair anywhere. Both proposals are
 # symmetric, so their mixture keeps detailed balance. They matter near dimer / plaquette states, where a random
-# exchange almost always creates a parallel dimer (amplitude ≈ 0): Shastry–Sutherland 6×6 at J′/J = 0.63 trained with
-# acceptance 0.07. Set by train_projected.jl / check_projected.jl (BOND_MOVES=p, bonds of the lattice); 0 = off.
+# exchange almost always creates a parallel dimer (amplitude ≈ 0) and the acceptance drops below 0.1. Set by train_projected.jl / check_projected.jl (BOND_MOVES=p, bonds of the lattice); 0 = off.
 const SAMPLER_BONDS = Ref{Vector{Tuple{Int,Int}}}(Tuple{Int,Int}[])
 const BOND_MOVE_P = Ref(0.0)
 # Persistent chains (PERSIST_CHAINS=1 in train_projected.jl): every chain continues from where it stopped in the previous
@@ -644,14 +643,14 @@ function best_point_group(l)
         g = lattice_point_group(l; center = c)
         length(g) > length(best) && (best = g)
     end
-    for u in 0:11, v in 0:11                 # then the remaining 1/12 points (Shastry–Sutherland: C4 at the empty plaquette,
-        (iseven(u) && iseven(v)) && continue # a quarter of the 2×2 cell); taken only if strictly larger, so lattices whose
+    for u in 0:11, v in 0:11                 # then the remaining 1/12 points (rotation centres at a quarter of a
+        (iseven(u) && iseven(v)) && continue # 2×2 cell); taken only if strictly larger, so lattices whose
         c = l.pos[1] .+ (u / 12) .* l.a1 .+ (v / 12) .* l.a2      # group the 1/6 grid already finds are unchanged
         g = lattice_point_group(l; center = c)
         length(g) > length(best) && (best = g)
     end
-    # nonsymmorphic operations (glides / screws: a point operation followed by half a cell translation, e.g. the
-    # Shastry–Sutherland p4g glides). They close only up to cell translations, under which the translation-symmetric
+    # nonsymmorphic operations (glides / screws: a point operation followed by half a cell translation, e.g. p4g
+    # glides). They close only up to cell translations, under which the translation-symmetric
     # RBM is invariant, so each is stored as its canonical coset representative (the cell translation t minimising
     # (t∘g)(1)); the set is used only if it is closed under composition and strictly larger.
     get(ENV, "PG_GLIDES", "1") == "0" && return best   # PG_GLIDES=0: point operations only (states trained before 2026-11-10)

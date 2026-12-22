@@ -1,7 +1,7 @@
 #!/usr/bin/env julia
 #=
 check_lattice_state.jl -- acceptance check of a trained Heisenberg-type RBM on ANY lattice of lattices.jl
-(square, bilayer, j1j2, triangular, kagome, honeycomb_j1j2, shastry_sutherland, ladder, ...): fresh samples,
+(square, bilayer, j1j2, triangular, kagome, honeycomb_j1j2, ladder, ...): fresh samples,
 E/N, var(E)/N, V-score = N var(E)/E², ⟨S²_tot⟩ (exact all-pairs estimator) and, for a complex RBM, the average sign
 structure |⟨e^{iφ(σ)}⟩| with φ the learned phase on top of the Marshall prior (1 = Marshall up to a global phase).
 

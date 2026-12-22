@@ -9,7 +9,6 @@ amplitude (sign/phase included; test_lattices.jl only checks log|ψ|).
   (3) Prop. pg: ψ_χ(gσ) = χ(g)^{-1}... checked as ψ_χ(gσ) = χ(g) ψ_χ(σ) for χ = ±1 (6×6 J2 = 0.5 RBM × PP, |G| = 8),
       and ψ_χ(Tσ) = ψ_χ(σ) (projected state keeps zero momentum).
   (4) Spin parity: ψ_RBM(−σ) = ψ_RBM(σ) without biases (Marshall sign included).
-  (5) 36-site Shastry–Sutherland dimer product: characters under the 8 p4g cosets.
   (6) Push-through lemma: δ_SR = δ_minSR (random complex matrices).
     julia --project=. -t 8 test/verify_propositions.jl
 =#
@@ -91,20 +90,6 @@ let w = 0.0
     end
     check(w < 1e-9, @sprintf("ψ_RBM(−σ) = ψ_RBM(σ) incl. Marshall sign ((−1)^{N_A}, N_A = 32): %.1e", w))
 end
-
-# ---------------------------------------------------------------- (5) 36-site Shastry–Sutherland dimer product
-println("(5) 36-site Shastry–Sutherland dimer-singlet product: characters under the p4g cosets")
-lss = shastry_sutherland(3, 3; J = 1.0, Jp = 0.63, prior = :dimer)
-dimers = [b for (b, J) in zip(lss.bonds, lss.J) if J == 1.0]
-ψd(σ) = prod(σ[a] == σ[b] ? 0.0 : (σ[a] > 0 ? 1.0 : -1.0) for (a, b) in dimers)   # Π (|↑↓⟩ − |↓↑⟩), orientation a→b
-G = best_point_group(lss)
-σ0 = zeros(36); for (a, b) in dimers; s = rand(rng, (-1.0, 1.0)); σ0[a] = s; σ0[b] = -s; end
-order(g) = (h = copy(g); for n in 1:8; all(PauliNQS.canonical_coset(lss, h) .== PauliNQS.canonical_coset(lss, collect(1:36))) && return n; h = [g[h[q]] for q in 1:36]; end; 0)
-chars = [ψd(shift(g, σ0)) / ψd(σ0) for g in G]
-@printf("  |G| = %d; characters χ(g) = %s; element orders %s\n", length(G), string(Int.(round.(chars))), string(order.(G)))
-@printf("  order-4 elements (C4, C4³): χ = %s\n", string(Int.(round.(chars[order.(G) .== 4]))))
-irr = "$D/NQS-PP-study/local_4x4_checks/data/shastry_sutherland/ss6_jp0.63_dimer.irrep"
-isfile(irr) && @printf("  stored irrep of the trained 6×6 dimer-start state: %s\n", strip(read(irr, String)))
 
 # ---------------------------------------------------------------- (6) push-through
 println("(6) push-through lemma")

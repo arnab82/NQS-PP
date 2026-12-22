@@ -63,9 +63,6 @@ signals(Mq, iq) = (q = qs[iq]; ph = [cis(dotq(q, bpos(s2) .- bpos(s1))) for s1 i
                         "Cminus" => [(M[1, 1] + M[2, 2] - M[1, 2] - M[2, 1]) / 2 for M in Mq]) :
           m == 3 ? Dict("Codd" => [(M[1, 1] + M[3, 3] - M[1, 3] - M[3, 1]) / 2 for M in Mq],
                         "Ceven" => [(M[1, 1] + M[3, 3] + M[1, 3] + M[3, 1]) / 2 for M in Mq]) :
-          m == 4 ? Dict("CdAminus" => [(M[1, 1] + M[4, 4] - M[1, 4] - M[4, 1]) / 2 for M in Mq],     # Shastry–Sutherland:
-                        "CdAplus" => [(M[1, 1] + M[4, 4] + M[1, 4] + M[4, 1]) / 2 for M in Mq],      # dimer A = sites 1–4,
-                        "CdBminus" => [(M[2, 2] + M[3, 3] - M[2, 3] - M[3, 2]) / 2 for M in Mq]) :  # dimer B = 2–3
           Dict{String,Vector{ComplexF64}}()))
 
 """
@@ -123,12 +120,6 @@ function ed(io)
             names = m == 2 ? ("Cplus", "Cminus") : ("Ceven", "Codd")
             for (nm, par) in zip(names, (1.0, -1.0))
                 ops[nm] = [cis(dotq(q, R(j))) * sgn(par)(lat.basis[j]) / sqrt(2) for j in 1:N]
-            end
-        end
-        if m == 4                                         # Shastry–Sutherland dimer channels
-            dw(b, pair, par) = b == pair[1] ? 1.0 : b == pair[2] ? par : 0.0
-            for (nm, pair, par) in (("CdAminus", (1, 4), -1.0), ("CdAplus", (1, 4), 1.0), ("CdBminus", (2, 3), -1.0))
-                ops[nm] = [cis(dotq(q, R(j))) * dw(lat.basis[j], pair, par) / sqrt(2) for j in 1:N]
             end
         end
         for (key, w) in ops, (cw, Z) in chans
